@@ -7,5 +7,12 @@
   "input": {
     "item": "minecraft:glass_bottle"
   },
-  "result": "minecraft:potion"
+  "result": {
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:water"
+      }
+    },
+    "item": "minecraft:potion"
+  }
 }

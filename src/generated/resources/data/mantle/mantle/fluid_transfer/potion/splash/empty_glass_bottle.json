@@ -1,9 +1,9 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:not",
+      "condition": "fabric:not",
       "value": {
-        "type": "mantle:tag_filled",
+        "condition": "mantle:tag_filled",
         "tag": "c:bottles/splash"
       }
     }

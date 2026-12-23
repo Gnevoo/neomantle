@@ -1,7 +1,7 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "mantle:tag_filled",
+      "condition": "mantle:tag_filled",
       "tag": "c:bottles/lingering"
     }
   ],
@@ -13,5 +13,12 @@
   "input": {
     "tag": "c:bottles/lingering"
   },
-  "result": "minecraft:lingering_potion"
+  "result": {
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:water"
+      }
+    },
+    "item": "minecraft:lingering_potion"
+  }
 }
