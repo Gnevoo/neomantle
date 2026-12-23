@@ -28,4 +28,5 @@ version.properties
 /*.project
 /.settings/
 /*.launch
-/out
+/out#test logs
+/logs/
