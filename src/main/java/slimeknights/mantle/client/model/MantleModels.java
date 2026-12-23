@@ -16,6 +16,7 @@ public final class MantleModels {
     GeometryLoaders.register(Mantle.getResource("item_layer"), MantleItemLayerModel.LOADER);
     GeometryLoaders.register(Mantle.getResource("colored_block"), ColoredBlockModel.LOADER);
     GeometryLoaders.register(Mantle.getResource("fallback"), FallbackModelLoader.INSTANCE);
+    GeometryLoaders.register(Mantle.getResource("composite"), CompositeModel.LOADER);
 
     // NBT dynamic models - require specific data defined in the block/item to use
     GeometryLoaders.register(Mantle.getResource("nbt_key"), NBTKeyModel.LOADER);

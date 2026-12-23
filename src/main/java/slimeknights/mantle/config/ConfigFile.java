@@ -333,6 +333,16 @@ public final class ConfigFile {
       return add(key, defaultValue, List.of("Allowed values: " + allowed), element -> Enum.valueOf(type, element.getAsString()), value -> new JsonPrimitive(value.name()));
     }
 
+    /** Adds a text option */
+    public Value<String> define(String key, String defaultValue) {
+      return add(key, defaultValue, List.of(), element -> {
+        if (!element.getAsJsonPrimitive().isString()) {
+          throw new IllegalArgumentException("must be text");
+        }
+        return element.getAsString();
+      }, JsonPrimitive::new);
+    }
+
     /** Adds a list of strings */
     public Value<List<String>> defineList(String key, List<String> defaultValue) {
       return add(key, List.copyOf(defaultValue), List.of(),

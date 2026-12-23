@@ -59,5 +59,5 @@ No class from `net.neoforged`, no Porting Lib, no compatibility layer.
 
 Signatures must be checked, never guessed. The sources use Mojang names:
 
-- Fabric API: folder `fabsrc` of the scratchpad given in the task.
-- Minecraft: folder `mcsrc` of the scratchpad. It contains NeoForge patches: methods with a NeoForge comment or a `net.neoforged` type do not exist here.
+- Fabric API: the `-sources.jar` files of `.gradle/loom-cache/remapped_mods`.
+- Minecraft: `./gradlew genSources` writes them next to the game jar in `.gradle/loom-cache`.

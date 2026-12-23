@@ -16,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
 
 /** Copies the first frame of the passed texture into its own texture */
 public class DeanimateTextureGenerator extends GenericTextureGenerator {
-  private static final Map<ResourceLocation,ResourceLocation> deanimate = new HashMap<>();
+  private final Map<ResourceLocation,ResourceLocation> deanimate = new HashMap<>();
   public DeanimateTextureGenerator(PackOutput packOutput, @Nullable ResourceProvider resources, String folder) {
     super(packOutput, resources, folder);
   }
