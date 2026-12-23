@@ -4,26 +4,17 @@ import com.google.gson.JsonObject;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelBuilder;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import slimeknights.mantle.Mantle;
 
-/** Loader for {@link slimeknights.mantle.client.model.NBTKeyModel} */
+/** Builder for {@link slimeknights.mantle.client.model.NBTKeyModel} */
 @Setter
 @Accessors(fluent = true)
-public class NBTKeyModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBuilder<T> {
+public class NBTKeyModelBuilder extends GeometryBuilder {
   private String key = null;
   private ResourceLocation extraTexturesKey = null;
-  public NBTKeyModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
-    super(Mantle.getResource("nbt_key"), parent, existingFileHelper, false);
-  }
 
-  /** @deprecated use {@link #NBTKeyModelBuilder(T, ExistingFileHelper)} */
-  @SuppressWarnings("unused")
-  @Deprecated(forRemoval = true)
-  public NBTKeyModelBuilder(ResourceLocation loaderId, T parent, ExistingFileHelper existingFileHelper) {
-    this(parent, existingFileHelper);
+  public NBTKeyModelBuilder() {
+    super(Mantle.getResource("nbt_key"));
   }
 
   @Override

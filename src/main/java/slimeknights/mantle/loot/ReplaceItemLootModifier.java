@@ -9,12 +9,9 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import net.neoforged.neoforge.common.loot.LootModifier;
 import slimeknights.mantle.data.MantleCodecs;
 import slimeknights.mantle.recipe.helper.ItemOutput;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
@@ -38,7 +35,7 @@ public class ReplaceItemLootModifier extends LootModifier {
   /** Functions merged into a single function for ease of use */
   private final BiFunction<ItemStack, LootContext, ItemStack> combinedFunctions;
 
-  protected ReplaceItemLootModifier(LootItemCondition[] conditionsIn, Ingredient original, ItemOutput replacement, LootItemFunction[] functions) {
+  protected ReplaceItemLootModifier(List<LootItemCondition> conditionsIn, Ingredient original, ItemOutput replacement, LootItemFunction[] functions) {
     super(conditionsIn);
     this.original = original;
     this.replacement = replacement;
@@ -51,7 +48,6 @@ public class ReplaceItemLootModifier extends LootModifier {
     return new Builder(original, replacement);
   }
 
-  @Nonnull
   @Override
   protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
     ListIterator<ItemStack> iterator = generatedLoot.listIterator();
@@ -66,7 +62,7 @@ public class ReplaceItemLootModifier extends LootModifier {
   }
 
   @Override
-  public MapCodec<? extends IGlobalLootModifier> codec() {
+  public MapCodec<? extends LootModifier> codec() {
     return CODEC;
   }
 

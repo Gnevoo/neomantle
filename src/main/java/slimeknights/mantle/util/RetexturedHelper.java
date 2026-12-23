@@ -21,9 +21,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.util.typed.TypedMap;
+import slimeknights.mantle.util.typed.TypedMapBuilder;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -40,7 +40,7 @@ public final class RetexturedHelper {
   /** Tag name for texture blocks. Should not be used directly, use the utils to interact */
   public static final String TAG_TEXTURE = "texture";
   /** Property for tile entities containing a texture block */
-  public static final ModelProperty<Block> BLOCK_PROPERTY = new ModelProperty<>(block -> block != Blocks.AIR);
+  public static final TypedMap.Key<Block> BLOCK_PROPERTY = new TypedMap.Key<>() {};
 
 
   /* Texture name */
@@ -155,29 +155,28 @@ public final class RetexturedHelper {
 
   /* Block entity */
 
-  /** Helper to call client side when the model data changes to refresh model data */
+  /** Call client side when the texture changes to redraw the block */
   public static void onTextureUpdated(BlockEntity self) {
     // update the texture in BE data
     Level level = self.getLevel();
     if (level != null && level.isClientSide) {
-      self.requestModelDataUpdate();
       BlockState state = self.getBlockState();
       level.sendBlockUpdated(self.getBlockPos(), state, state, 0);
     }
   }
 
-  /** Creates a builder with the block property as specified */
-  public static ModelData.Builder getModelDataBuilder(Block block) {
-    // cannot support air, saves a conditional on usage
-    if (block == Blocks.AIR) {
-      block = null;
+  /** Creates a builder for the render data of a block entity, with the texture block unless it is air */
+  public static TypedMapBuilder getRenderDataBuilder(Block block) {
+    TypedMapBuilder builder = TypedMapBuilder.builder();
+    if (block != Blocks.AIR) {
+      builder.put(BLOCK_PROPERTY, block);
     }
-    return ModelData.builder().with(BLOCK_PROPERTY, block);
+    return builder;
   }
 
-  /** Creates model data with the block property as specified */
-  public static ModelData getModelData(Block block) {
-    return getModelDataBuilder(block).build();
+  /** Creates the render data of a block entity with just the texture block */
+  public static TypedMap getRenderData(Block block) {
+    return getRenderDataBuilder(block).build();
   }
 
 
@@ -198,12 +197,6 @@ public final class RetexturedHelper {
         tooltip.add(Component.translatableEscape(KEY_ID, BuiltInRegistries.BLOCK.getKey(block)).withStyle(ChatFormatting.DARK_GRAY));
       }
     }
-  }
-
-  /** @deprecated use {@link #addTooltip(ItemStack, List, TooltipFlag)} */
-  @Deprecated(forRemoval = true)
-  public static void addTooltip(ItemStack stack, List<Component> tooltip) {
-    addTooltip(stack, tooltip, TooltipFlag.NORMAL);
   }
 
   /**

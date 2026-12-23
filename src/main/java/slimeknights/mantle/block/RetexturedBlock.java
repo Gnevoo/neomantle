@@ -3,7 +3,6 @@ package slimeknights.mantle.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -13,7 +12,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.HitResult;
 import slimeknights.mantle.block.entity.IRetexturedBlockEntity;
 import slimeknights.mantle.util.RetexturedHelper;
 
@@ -36,7 +34,7 @@ public abstract class RetexturedBlock extends Block implements EntityBlock {
   }
 
   @Override
-  public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader world, BlockPos pos, Player player) {
+  public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state) {
     return getPickBlock(world, pos, state);
   }
 
@@ -55,7 +53,7 @@ public abstract class RetexturedBlock extends Block implements EntityBlock {
    * @param stack Item stack
    */
   public static void updateTextureBlock(Level world, BlockPos pos, ItemStack stack) {
-    if (!stack.isComponentsPatchEmpty() && world.getBlockEntity(pos) instanceof IRetexturedBlockEntity te) {
+    if (!stack.getComponentsPatch().isEmpty() && world.getBlockEntity(pos) instanceof IRetexturedBlockEntity te) {
       te.updateTexture(RetexturedHelper.getTextureName(stack));
     }
   }

@@ -16,7 +16,6 @@ import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -34,8 +33,6 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.common.conditions.FalseCondition;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -45,9 +42,6 @@ import slimeknights.mantle.data.predicate.item.ItemPredicate;
 import slimeknights.mantle.util.JsonHelper;
 
 import javax.annotation.Nullable;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -55,8 +49,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-
-import static slimeknights.mantle.util.JsonHelper.DEFAULT_GSON;
 
 /**
  * Command to disable recipes based on various presets or by ID.
@@ -187,30 +179,14 @@ public class RemoveRecipesCommand {
     }
   }
 
-  /** Gets the JSON to remove a recipe */
-  private static String getRemoveJson(HolderLookup.Provider registries) {
-    JsonObject json = new JsonObject();
-    ICondition.writeConditions(registries, json, FalseCondition.INSTANCE);
-    return DEFAULT_GSON.toJson(json);
-  }
-
-  /** Saves the JSON string at the given ID */
-  private static boolean saveJson(Path data, String folder, ResourceLocation id, String json) {
+  /** Saves the JSON that removes a recipe or advancement at the given ID */
+  private static boolean saveJson(Path data, String folder, ResourceLocation id, JsonObject json) {
     Path path = data.resolve(id.getNamespace() + '/' + folder + '/' + id.getPath() + ".json");
-    try {
-      Files.createDirectories(path.getParent());
-      try (BufferedWriter writer = Files.newBufferedWriter(path)) {
-        writer.write(json);
-        return true;
-      }
-    } catch(IOException e){
-      Mantle.logger.error("Couldn't save {} {}", folder, id, e);
-      return false;
-    }
+    return GeneratePackHelper.saveJson(json, path);
   }
 
-  /** Saves the JSON string at the given ID */
-  private static int saveJsons(Path data, String folder, List<ResourceLocation> ids, String json) {
+  /** Saves the JSON that removes a recipe or advancement at each of the given IDs */
+  private static int saveJsons(Path data, String folder, List<ResourceLocation> ids, JsonObject json) {
     int successes = 0;
     for (ResourceLocation id : ids) {
       if (saveJson(data, folder, id, json)) {
@@ -261,12 +237,12 @@ public class RemoveRecipesCommand {
     GeneratePackHelper.saveMcmeta(pack);
 
     // create the object for removing recipes
-    String jsonString = getRemoveJson(access);
+    JsonObject removeJson = GeneratePackHelper.makeConditionRemoveJson();
 
     // save all the removals
     Path data = pack.resolve(PackType.SERVER_DATA.getDirectory());
-    int recipeSuccesses = saveJsons(data, "recipe", recipes, jsonString);
-    int advancementSuccesses = saveJsons(data, "advancement", advancements, jsonString);
+    int recipeSuccesses = saveJsons(data, "recipe", recipes, removeJson);
+    int advancementSuccesses = saveJsons(data, "advancement", advancements, removeJson);
 
     // send success
     float time = (System.nanoTime() - startTime) / 1000000f;
@@ -290,13 +266,12 @@ public class RemoveRecipesCommand {
     // create the object for removing recipes
     Path data = pack.resolve(PackType.SERVER_DATA.getDirectory());
     Path path = data.resolve(id.getNamespace() + "/recipe/" + id.getPath() + ".json");
-    if (!GeneratePackHelper.saveConditionRemove(context.getSource().getServer().registryAccess(), path)) {
+    if (!GeneratePackHelper.saveConditionRemove(path)) {
       throw GeneratePackHelper.FAILED_SAVE.create(id);
     }
 
     // create the object for removing advancements
-    String jsonString = getRemoveJson(context.getSource().getServer().registryAccess());
-    int advancementSuccesses = saveJsons(data, "advancement", advancements, jsonString);
+    int advancementSuccesses = saveJsons(data, "advancement", advancements, GeneratePackHelper.makeConditionRemoveJson());
 
     // send success
     float time = (System.nanoTime() - startTime) / 1000000f;

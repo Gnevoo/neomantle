@@ -1,40 +1,44 @@
 package slimeknights.mantle.recipe.ingredient;
 
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.common.IngredientLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.recipe.helper.LoadableIngredientSerializer;
 import slimeknights.mantle.registration.object.FluidObject;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
-import java.util.stream.Stream;
+import java.util.List;
 
 /** Ingredient that matches a container of fluid */
 @SuppressWarnings("unused")  // API
-public class FluidContainerIngredient implements ICustomIngredient {
+public class FluidContainerIngredient implements CustomIngredient {
+  public static final ResourceLocation ID = Mantle.getResource("fluid_container");
   /** Loadable for parsing and serializing this ingredient */
   public static final RecordLoadable<FluidContainerIngredient> LOADABLE = RecordLoadable.create(
     FluidIngredient.LOADABLE.requiredField("fluid", i -> i.fluidIngredient),
     IngredientLoadable.ALLOW_EMPTY.nullableField("display", i -> i.display),
     FluidContainerIngredient::new);
-  /** Ingredient type instance, registered by {@link MantleIngredients} */
-  public static final IngredientType<FluidContainerIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  /** Ingredient serializer instance, registered by {@link MantleIngredients} */
+  public static final CustomIngredientSerializer<FluidContainerIngredient> SERIALIZER = new LoadableIngredientSerializer<>(ID, LOADABLE);
 
   /** Ingredient to use for matching */
   private final FluidIngredient fluidIngredient;
   /** Internal ingredient to display the ingredient recipe viewers */
   @Nullable
   private final Ingredient display;
+
   protected FluidContainerIngredient(FluidIngredient fluidIngredient, @Nullable Ingredient display) {
     this.fluidIngredient = fluidIngredient;
     this.display = display;
@@ -52,54 +56,47 @@ public class FluidContainerIngredient implements ICustomIngredient {
 
   /** Creates an instance from a fluid ingredient with a display container */
   public static FluidContainerIngredient fromFluid(FluidObject<?> fluid) {
-    return fromIngredient(fluid.ingredient(FluidType.BUCKET_VOLUME), Ingredient.of(fluid.asItem()));
+    return fromIngredient(fluid.ingredient(FluidStack.BUCKET), Ingredient.of(fluid.asItem()));
   }
 
   @Override
   public boolean test(@Nullable ItemStack stack) {
-    // first, must have a fluid capability
     if (stack == null || stack.isEmpty()) {
       return false;
     }
-    IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-    if (handler == null || handler.getTanks() != 1) {
+    Storage<FluidVariant> storage = ContainerItemContext.withConstant(stack.copyWithCount(1)).find(FluidStorage.ITEM);
+    if (storage == null) {
       return false;
     }
-    // second, must contain enough fluid
-    FluidStack contained = handler.getFluidInTank(0);
-    if (contained.isEmpty() || fluidIngredient.getAmount(contained.getFluid()) != contained.getAmount() || !fluidIngredient.test(contained.getFluid())) {
+    FluidStack contained = null;
+    for (StorageView<FluidVariant> view : storage.nonEmptyViews()) {
+      if (contained != null) {
+        return false;
+      }
+      contained = FluidStack.of(view.getResource(), FluidStack.fromDroplets(view.getAmount()));
+    }
+    if (contained == null || contained.isEmpty()) {
       return false;
     }
-    // so far so good, from this point on we are forced to make copies as we need to try draining, so copy and fetch the copy's cap
-    ItemStack copy = stack.copyWithCount(1);
-    IFluidHandlerItem copyHandler = copy.getCapability(Capabilities.FluidHandler.ITEM);
-    if (copyHandler == null) {
-      return false;
-    }
-    // alright, we know it has the fluid, the question is just whether draining the fluid will give us the desired result
-    Fluid fluid = copyHandler.getFluidInTank(0).getFluid();
-    int amount = fluidIngredient.getAmount(fluid);
-    FluidStack drained = copyHandler.drain(amount, FluidAction.EXECUTE);
-    // we need an exact match, and we need the resulting container item to be the same as the item stack's container item
-    return drained.getFluid() == fluid && drained.getAmount() == amount && ItemStack.matches(stack.getCraftingRemainingItem(), copyHandler.getContainer());
+    return fluidIngredient.getAmount(contained.getFluid()) == contained.getAmount() && fluidIngredient.test(contained.getFluid());
   }
 
   @Override
-  public Stream<ItemStack> getItems() {
+  public List<ItemStack> getMatchingStacks() {
     // no container? unfortunately hard to display this recipe so show nothing
     if (display == null) {
-      return Stream.empty();
+      return List.of();
     }
-    return Arrays.stream(display.getItems());
+    return Arrays.asList(display.getItems());
   }
 
   @Override
-  public boolean isSimple() {
-    return false;
+  public boolean requiresTesting() {
+    return true;
   }
 
   @Override
-  public IngredientType<?> getType() {
-    return TYPE;
+  public CustomIngredientSerializer<?> getSerializer() {
+    return SERIALIZER;
   }
 }

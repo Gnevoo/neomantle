@@ -6,7 +6,7 @@ import com.google.gson.JsonSerializationContext;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.helper.ItemOutput;
@@ -16,12 +16,6 @@ public class EmptyFluidWithNBTTransfer extends EmptyFluidContainerTransfer {
   public static final ResourceLocation ID = Mantle.getResource("empty_nbt");
   public EmptyFluidWithNBTTransfer(Ingredient input, ItemOutput filled, FluidOutput fluid) {
     super(input, filled, fluid);
-  }
-
-  /** @deprecated use {@link #EmptyFluidWithNBTTransfer(Ingredient, ItemOutput, FluidOutput)} */
-  @Deprecated(forRemoval = true)
-  public EmptyFluidWithNBTTransfer(Ingredient input, ItemOutput filled, FluidStack fluid) {
-    this(input, filled, FluidOutput.fromStack(fluid));
   }
 
   @Override

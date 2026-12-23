@@ -14,7 +14,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.registration.FluidBuilder;
 
@@ -23,8 +22,6 @@ import java.util.function.Supplier;
 /** Fluid with a bucket form, but no block form (hence no flowing) */
 @AllArgsConstructor
 public class UnplaceableFluid extends Fluid {
-  /** Forge fluid attributes builder */
-  private final Supplier<? extends FluidType> type;
   /** Bucket form of the liquid, use a supplier to air if no bucket form */
   @Nullable
   private final Supplier<? extends Item> bucket;
@@ -32,26 +29,20 @@ public class UnplaceableFluid extends Fluid {
   private final int tickRate;
 
   public UnplaceableFluid(FluidBuilder<?> builder) {
-    type = builder.getType();
     bucket = builder.getBucket();
     explosionResistance = builder.getExplosionResistance();
     tickRate = builder.getTickRate();
   }
 
   @SuppressWarnings("unused")  // API
-  public UnplaceableFluid(Supplier<? extends FluidType> type, @Nullable Supplier<? extends Item> bucket) {
-    this(type, bucket, 100, 5);
+  public UnplaceableFluid(@Nullable Supplier<? extends Item> bucket) {
+    this(bucket, 100, 5);
   }
 
 
   @Override
   protected float getExplosionResistance() {
     return explosionResistance;
-  }
-
-  @Override
-  public FluidType getFluidType() {
-    return type.get();
   }
 
   @Override

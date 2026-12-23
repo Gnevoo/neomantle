@@ -9,9 +9,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import slimeknights.mantle.block.RetexturedBlock;
 import slimeknights.mantle.util.RetexturedHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 
 import javax.annotation.Nonnull;
 
@@ -28,10 +28,9 @@ public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements I
     super(type, pos, state);
   }
 
-  @Nonnull
   @Override
-  public ModelData getModelData() {
-    return RetexturedHelper.getModelData(texture);
+  public TypedMap getRenderData() {
+    return RetexturedHelper.getRenderData(texture);
   }
 
   @Override

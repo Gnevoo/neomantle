@@ -5,22 +5,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.Mantle;
 
 /**
  * Packet to drop the book as item from lectern
  */
 @AllArgsConstructor
-public class DropLecternBookPacket implements IThreadsafePacket {
+public class DropLecternBookPacket implements ISimplePacket {
   public static final Type<DropLecternBookPacket> TYPE = new Type<>(Mantle.getResource("drop_lectern_book"));
   public static final StreamCodec<RegistryFriendlyByteBuf,DropLecternBookPacket> STREAM_CODEC = ISimplePacket.codec(DropLecternBookPacket::new);
 
@@ -40,15 +38,10 @@ public class DropLecternBookPacket implements IThreadsafePacket {
     return TYPE;
   }
 
-  @SuppressWarnings("deprecation")
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
-    if(!(context.player() instanceof ServerPlayer player)) {
-      return;
-    }
-
-    ServerLevel world = player.serverLevel();
-    if(!world.hasChunkAt(pos)) {
+  public void handle(Player player) {
+    Level world = player.level();
+    if (world.isClientSide || !world.isLoaded(pos) || !player.canInteractWithBlock(pos, 1)) {
       return;
     }
 

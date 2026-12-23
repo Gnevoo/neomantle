@@ -2,7 +2,8 @@ package slimeknights.mantle.client.render;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import slimeknights.mantle.data.listener.ReloadListeners;
+import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.datamap.RegistryDataMapLoader;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 
@@ -28,15 +29,13 @@ public record ChannelFluids(FluidCuboid down, Center center, Side side) {
   /** Used to prevent being initialized multiple times */
   private static boolean initialized = false;
 
-  /**
-   * Call during the event to register the reload listener
-   */
-  public static void initialize(RegisterClientReloadListenersEvent event) {
+  /** Registers the reload listener, mods that use this must call it from their client initializer */
+  public static void initialize() {
     if (initialized) {
       return;
     }
     initialized = true;
-    event.registerReloadListener(REGISTRY);
+    ReloadListeners.resources(Mantle.getResource("channel_fluids"), REGISTRY);
   }
 
   /** Gets a fluid for the center */

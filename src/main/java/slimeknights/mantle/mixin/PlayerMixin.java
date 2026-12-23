@@ -1,0 +1,44 @@
+package slimeknights.mantle.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.SwordItem;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import slimeknights.mantle.event.CriticalHitCallback;
+import slimeknights.mantle.item.action.ToolActions;
+
+/** Fires {@link CriticalHitCallback} and lets any tool with {@link ToolActions#SWORD_SWEEP} sweep */
+@Mixin(Player.class)
+abstract class PlayerMixin {
+  @Unique
+  private static final float VANILLA_MULTIPLIER = 1.5f;
+
+  /** Index 9 is the local with whether the attack is critical */
+  @ModifyVariable(method = "attack", at = @At("STORE"), index = 9)
+  private boolean mantle$isCritical(boolean critical, @Local(argsOnly = true) Entity target, @Share("multiplier") LocalFloatRef multiplier) {
+    multiplier.set(CriticalHitCallback.EVENT.invoker().getMultiplier((Player)(Object)this, target, critical ? VANILLA_MULTIPLIER : 1));
+    return multiplier.get() > 1;
+  }
+
+  @ModifyExpressionValue(method = "attack", at = @At(value = "CONSTANT", args = "floatValue=1.5F"))
+  private float mantle$criticalMultiplier(float original, @Share("multiplier") LocalFloatRef multiplier) {
+    return multiplier.get();
+  }
+
+  @WrapOperation(method = "attack", constant = @Constant(classValue = SwordItem.class))
+  private boolean mantle$canSweep(Object item, Operation<Boolean> original) {
+    return ToolActions.SWORD_SWEEP.canPerform(((LivingEntity)(Object)this).getItemInHand(InteractionHand.MAIN_HAND));
+  }
+}

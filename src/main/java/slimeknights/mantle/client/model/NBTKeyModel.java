@@ -1,11 +1,8 @@
 package slimeknights.mantle.client.model;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Either;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Transformation;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.Minecraft;
@@ -16,7 +13,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.core.BlockMath;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -24,103 +21,71 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.neoforged.neoforge.client.model.CompositeModel;
-import net.neoforged.neoforge.client.model.geometry.BlockGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import slimeknights.mantle.client.model.baked.LayeredModel;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
+import slimeknights.mantle.client.model.geometry.UnbakedGeometry;
 import slimeknights.mantle.client.model.util.MantleItemLayerModel;
-import slimeknights.mantle.client.model.util.ModelTextureIteratable;
 import slimeknights.mantle.util.JsonHelper;
 
 import javax.annotation.Nullable;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
 
-/** Model which uses a key in NBT to select which texture variant to load. */
+/** Model which uses a key in custom data to select which texture variant to load. */
 @RequiredArgsConstructor
-public class NBTKeyModel implements IUnbakedGeometry<NBTKeyModel> {
+public class NBTKeyModel implements UnbakedGeometry {
   /** Model loader instance */
-  public static final IGeometryLoader<NBTKeyModel> LOADER = NBTKeyModel::deserialize;
+  public static final GeometryLoader<NBTKeyModel> LOADER = NBTKeyModel::deserialize;
 
-  /** Map of statically registered extra textures, used for addon mods */
-  private static final Multimap<ResourceLocation,Pair<String,ResourceLocation>> EXTRA_TEXTURES = HashMultimap.create();
-
-  /**
-   * Registers an extra variant texture for the model with the given key. Note that resource packs can override the extra texture
-   * @param key          Model key, should be defined in the model JSON if supported
-   * @param textureName  Name of the texture defined, corresponds to a possible value of the NBT key
-   * @param texture      Texture to use, same format as in resource packs
-   * @deprecated create a JSON under {@link TextureMapManager#FOLDER} at {@code key} with the texture name and texture.
-   */
-  @Deprecated(forRemoval = true)
-  public static void registerExtraTexture(ResourceLocation key, String textureName, ResourceLocation texture) {
-    EXTRA_TEXTURES.put(key, Pair.of(textureName, texture));
-  }
-
-  /** Key to check in item NBT */
+  /** Key to check in item custom data */
   private final String nbtKey;
   /** Key denoting which extra textures to fetch from the map */
   @Nullable
   private final ResourceLocation extraTexturesKey;
 
-  /** Map of textures for the model */
-  private Map<String,Material> textures = Collections.emptyMap();
-
-  @Override
-  public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, IGeometryBakingContext owner) {
-    textures = new HashMap<>();
+  /** Collects all variant textures for the given model context */
+  private Map<String,Material> collectTextures(GeometryContext owner) {
+    Map<String,Material> textures = new HashMap<>();
     // must have a default
-    Material defaultTexture = owner.getMaterial("default");
-    textures.put("default", defaultTexture);
-    // fetch others, not sure if there is a better way to get all defined textures
-    if (owner instanceof BlockGeometryBakingContext blockContext) {
-      ModelTextureIteratable iterable = new ModelTextureIteratable(null, blockContext.owner);
-      for (Map<String,Either<Material,String>> map : iterable) {
-        for (String key : map.keySet()) {
-          if (!textures.containsKey(key) && owner.hasMaterial(key)) {
-            textures.put(key, owner.getMaterial(key));
-          }
+    textures.put("default", owner.getMaterial("default"));
+    // fetch all textures defined on the model and its parents
+    for (Map<String,Either<Material,String>> map : owner.getTextureMaps()) {
+      for (String key : map.keySet()) {
+        if (!textures.containsKey(key) && owner.hasMaterial(key)) {
+          textures.put(key, owner.getMaterial(key));
         }
       }
     }
-    // fetch extra textures
+    // fetch extra textures from resource packs
     if (extraTexturesKey != null) {
-      // new system
       Map<String,ResourceLocation> extraTextures = TextureMapManager.INSTANCE.getTextureMap(Minecraft.getInstance().getResourceManager(), extraTexturesKey);
       for (Entry<String,ResourceLocation> extra : extraTextures.entrySet()) {
-        String key = extra.getKey();
-        if (!textures.containsKey(key)) {
-          textures.put(key, new Material(InventoryMenu.BLOCK_ATLAS, extra.getValue()));
-        }
-      }
-      // legacy system
-      for (Pair<String,ResourceLocation> extra : EXTRA_TEXTURES.get(extraTexturesKey)) {
-        String key = extra.getFirst();
-        if (!textures.containsKey(key)) {
-          textures.put(key, new Material(InventoryMenu.BLOCK_ATLAS, extra.getSecond()));
-        }
+        textures.putIfAbsent(extra.getKey(), new Material(InventoryMenu.BLOCK_ATLAS, extra.getValue()));
       }
     }
+    return Map.copyOf(textures);
   }
 
   /** Bakes a model for the given texture */
-  private static BakedModel bakeModel(IGeometryBakingContext owner, Material texture, Function<Material,TextureAtlasSprite> spriteGetter, Transformation rotation, ItemOverrides overrides) {
+  private static BakedModel bakeModel(GeometryContext owner, Material texture, Function<Material,TextureAtlasSprite> spriteGetter, Transformation rotation, ItemOverrides overrides) {
     TextureAtlasSprite sprite = spriteGetter.apply(texture);
-    CompositeModel.Baked.Builder builder = CompositeModel.Baked.builder(owner, sprite, overrides, owner.getTransforms());
-    builder.addQuads(MantleItemLayerModel.getDefaultRenderType(owner), MantleItemLayerModel.getQuadsForSprite(-1, -1, sprite, rotation, 0));
+    LayeredModel.Builder builder = LayeredModel.builder(owner, false, sprite, overrides);
+    builder.addQuads(owner.getRenderType(), MantleItemLayerModel.getQuadsForSprite(-1, -1, sprite, rotation, 0));
     return builder.build();
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
-    // setup transforms
-    Transformation transform = MantleItemLayerModel.applyTransform(modelTransform, owner.getRootTransform()).getRotation();
+  public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
+    Map<String,Material> textures = collectTextures(owner);
+    Transformation transform = modelTransform.getRotation();
+    if (!Transformation.identity().equals(transform)) {
+      transform = BlockMath.blockCenterToCorner(transform);
+    }
     // build variants map
-    Map<String, BakedModel> variants = new HashMap<>(textures.size());
+    Map<String,BakedModel> variants = new HashMap<>(textures.size());
     for (Entry<String,Material> entry : textures.entrySet()) {
       String key = entry.getKey();
       if (!key.equals("default")) {
@@ -139,7 +104,6 @@ public class NBTKeyModel implements IUnbakedGeometry<NBTKeyModel> {
 
     @Override
     public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity livingEntity, int pSeed) {
-      // 1.21: item NBT moved to the custom data component
       CustomData data = stack.get(DataComponents.CUSTOM_DATA);
       if (data != null && data.contains(nbtKey)) {
         return variants.getOrDefault(data.getUnsafe().getString(nbtKey), model);

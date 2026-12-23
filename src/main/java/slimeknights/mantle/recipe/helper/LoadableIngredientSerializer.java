@@ -1,30 +1,41 @@
 package slimeknights.mantle.recipe.helper;
 
 import com.mojang.serialization.MapCodec;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
+import net.minecraft.resources.ResourceLocation;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 
 /**
- * Helper building the {@link IngredientType} pieces (codec + stream codec) for a custom ingredient from a {@link RecordLoadable}.
+ * Helper building the {@link CustomIngredientSerializer} pieces (codec + stream codec) for a custom ingredient from a {@link RecordLoadable}.
  * @param <T>  Custom ingredient type
  */
-public record LoadableIngredientSerializer<T extends ICustomIngredient>(RecordLoadable<T> loadable) {
-  /** Builds a map codec bridging the loadable to the dynamic ops form vanilla expects */
-  public MapCodec<T> mapCodec() {
+public final class LoadableIngredientSerializer<T extends CustomIngredient> implements CustomIngredientSerializer<T> {
+  private final ResourceLocation id;
+  private final MapCodec<T> codec;
+  private final StreamCodec<RegistryFriendlyByteBuf,T> packetCodec;
+
+  public LoadableIngredientSerializer(ResourceLocation id, RecordLoadable<T> loadable) {
+    this.id = id;
     // custom ingredients do not need recipe context (no ID/SERIALIZER fields), so pass null for the context builder
-    return new LoadableRecipeSerializer.LoadableMapCodec<>(loadable, null);
+    this.codec = new LoadableRecipeSerializer.LoadableMapCodec<>(loadable, null);
+    this.packetCodec = StreamCodec.of(loadable::encode, loadable::decode);
   }
 
-  /** Builds a stream codec from the loadable */
-  public StreamCodec<RegistryFriendlyByteBuf,T> streamCodec() {
-    return StreamCodec.of((buf, val) -> loadable.encode(buf, val), buf -> loadable.decode(buf));
+  @Override
+  public ResourceLocation getIdentifier() {
+    return id;
   }
 
-  /** Builds the ingredient type for registration */
-  public IngredientType<T> type() {
-    return new IngredientType<>(mapCodec(), streamCodec());
+  @Override
+  public MapCodec<T> getCodec(boolean allowEmpty) {
+    return codec;
+  }
+
+  @Override
+  public StreamCodec<RegistryFriendlyByteBuf,T> getPacketCodec() {
+    return packetCodec;
   }
 }

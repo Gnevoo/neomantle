@@ -101,23 +101,6 @@ public class TemplateLevel extends Level {
   public MapId getFreeMapId() {
     return new MapId(this.maps.size());
   }
-
-  @Override
-  public float getDayTimeFraction() {
-    return 0;
-  }
-
-  @Override
-  public void setDayTimeFraction(float dayTimeFraction) {}
-
-  @Override
-  public float getDayTimePerTick() {
-    return 0;
-  }
-
-  @Override
-  public void setDayTimePerTick(float dayTimePerTick) {}
-
   @Override
   public void destroyBlockProgress(int breakerId, @Nonnull BlockPos pos, int progress) {}
 

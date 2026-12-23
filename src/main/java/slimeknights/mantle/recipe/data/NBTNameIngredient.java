@@ -2,33 +2,59 @@ package slimeknights.mantle.recipe.data;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
+import slimeknights.mantle.Mantle;
 
 import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
- * Ingredient for a NBT sensitive item from another mod, should never be used outside datagen.
+ * Ingredient for an NBT sensitive item from another mod, should never be used outside datagen.
  * <p>
- * Behavior change for the NeoForge 1.21 port: NeoForge replaced {@code StrictNBTIngredient} with
- * {@code DataComponentIngredient}. Since this is datagen-only it keeps a legacy {@link CompoundTag} and a
- * {@link MapCodec} that encodes {item, nbt}. Downstream datapacks may need the data-component format.
+ * Serializes {item, nbt} using a legacy {@link CompoundTag}. Downstream datapacks may need the data-component format.
  */
-public class NBTNameIngredient implements ICustomIngredient {
-  /** Ingredient type. Encode-only since the referenced items may not be loaded during datagen. Registered in MantleIngredients. */
-  // TODO(neoport): NBTNameIngredient uses legacy NBT; downstream datapacks may need component format
-  public static final IngredientType<NBTNameIngredient> TYPE = new IngredientType<>(
-    RecordCodecBuilder.mapCodec(inst -> inst.group(
+public class NBTNameIngredient implements CustomIngredient {
+  public static final ResourceLocation ID = Mantle.getResource("nbt_name");
+  /** Ingredient serializer. Registered in MantleIngredients. */
+  // TODO(fabric): NBTNameIngredient uses legacy NBT; downstream datapacks may need component format
+  public static final CustomIngredientSerializer<NBTNameIngredient> SERIALIZER = new CustomIngredientSerializer<>() {
+    private final MapCodec<NBTNameIngredient> codec = RecordCodecBuilder.mapCodec(inst -> inst.group(
       ResourceLocation.CODEC.fieldOf("item").forGetter(i -> i.name),
       CompoundTag.CODEC.optionalFieldOf("nbt").forGetter(i -> Optional.ofNullable(i.nbt))
-    ).apply(inst, (name, nbt) -> new NBTNameIngredient(name, nbt.orElse(null)))));
+    ).apply(inst, (name, nbt) -> new NBTNameIngredient(name, nbt.orElse(null))));
+    private final StreamCodec<RegistryFriendlyByteBuf,NBTNameIngredient> packetCodec = StreamCodec.composite(
+      ResourceLocation.STREAM_CODEC, i -> i.name,
+      ByteBufCodecs.optional(ByteBufCodecs.COMPOUND_TAG), i -> Optional.ofNullable(i.nbt),
+      (name, nbt) -> new NBTNameIngredient(name, nbt.orElse(null))
+    );
+
+    @Override
+    public ResourceLocation getIdentifier() {
+      return ID;
+    }
+
+    @Override
+    public MapCodec<NBTNameIngredient> getCodec(boolean allowEmpty) {
+      return codec;
+    }
+
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf,NBTNameIngredient> getPacketCodec() {
+      return packetCodec;
+    }
+  };
 
   private final ResourceLocation name;
   @Nullable
@@ -64,21 +90,20 @@ public class NBTNameIngredient implements ICustomIngredient {
   }
 
   @Override
-  public Stream<ItemStack> getItems() {
+  public List<ItemStack> getMatchingStacks() {
     // datagen-only; return the item if it happens to resolve so the ingredient is not considered empty
-    return Stream.of(BuiltInRegistries.ITEM.get(name))
-                 .filter(item -> item != Items.AIR)
-                 .map(ItemStack::new);
+    Item item = BuiltInRegistries.ITEM.get(name);
+    return item == Items.AIR ? List.of() : List.of(new ItemStack(item));
   }
 
   @Override
-  public boolean isSimple() {
-    return false;
+  public boolean requiresTesting() {
+    return true;
   }
 
   @Override
-  public IngredientType<?> getType() {
-    return TYPE;
+  public CustomIngredientSerializer<?> getSerializer() {
+    return SERIALIZER;
   }
 
   @Override
@@ -86,11 +111,11 @@ public class NBTNameIngredient implements ICustomIngredient {
     if (!(obj instanceof NBTNameIngredient other)) {
       return false;
     }
-    return name.equals(other.name) && java.util.Objects.equals(nbt, other.nbt);
+    return name.equals(other.name) && Objects.equals(nbt, other.nbt);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(name, nbt);
+    return Objects.hash(name, nbt);
   }
 }

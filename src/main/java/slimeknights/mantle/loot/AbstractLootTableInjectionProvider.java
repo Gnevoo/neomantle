@@ -2,11 +2,12 @@ package slimeknights.mantle.loot;
 
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import slimeknights.mantle.data.GenericDataProvider;
 
 import java.util.ArrayList;
@@ -33,36 +34,36 @@ public abstract class AbstractLootTableInjectionProvider extends GenericDataProv
     return allOf(builders.stream().map(builder -> {
       JsonObject json = LootTableInjection.LOADABLE.serialize(builder.build()).getAsJsonObject();
       if (builder.conditions.length > 0) {
-        ICondition.writeConditions(JsonOps.INSTANCE, json, List.of(builder.conditions));
+        json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(builder.conditions)).getOrThrow(IllegalStateException::new));
       }
       return saveJson(output, ResourceLocation.fromNamespaceAndPath(domain, builder.path), json);
     }));
   }
 
   /** Creates a new injection */
-  protected LootTableInjection.Builder inject(String path, ResourceLocation name, ICondition... conditions) {
+  protected LootTableInjection.Builder inject(String path, ResourceLocation name, ResourceCondition... conditions) {
     LootTableInjection.Builder builder = new LootTableInjection.Builder();
     builders.add(new Builder(path, name, builder, conditions));
     return builder;
   }
 
   /** Creates a new injection for the Minecraft domain */
-  protected LootTableInjection.Builder inject(String path, String name, ICondition... conditions) {
+  protected LootTableInjection.Builder inject(String path, String name, ResourceCondition... conditions) {
     return inject(path, ResourceLocation.parse(name), conditions);
   }
 
   /** Creates a new injection for the Minecraft domain */
-  protected LootTableInjection.Builder injectChest(String name, ICondition... conditions) {
+  protected LootTableInjection.Builder injectChest(String name, ResourceCondition... conditions) {
     return inject(name, ResourceLocation.withDefaultNamespace("chests/" + name), conditions);
   }
 
   /** Creates a new injection for the Minecraft domain */
-  protected LootTableInjection.Builder injectGameplay(String name, ICondition... conditions) {
+  protected LootTableInjection.Builder injectGameplay(String name, ResourceCondition... conditions) {
     return inject(name, ResourceLocation.withDefaultNamespace("gameplay/" + name), conditions);
   }
 
   /** Internal builder tuple */
-  private record Builder(String path, ResourceLocation name, LootTableInjection.Builder builder, ICondition[] conditions) {
+  private record Builder(String path, ResourceLocation name, LootTableInjection.Builder builder, ResourceCondition[] conditions) {
     public LootTableInjection build() {
       return builder.build(name);
     }

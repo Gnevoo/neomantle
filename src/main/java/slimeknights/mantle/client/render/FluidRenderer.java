@@ -17,19 +17,43 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import slimeknights.mantle.client.render.FluidCuboid.FluidFace;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 @SuppressWarnings({"WeakerAccess", "unused"})
 public class FluidRenderer {
+
+  /** Render attributes of a fluid, fetched once per fluid to share between all cuboids */
+  private record FluidRenderInfo(TextureAtlasSprite still, TextureAtlasSprite flowing, int color, int luminance, boolean upsideDown) {
+    /**
+     * Fetches the render attributes of the given fluid
+     * @return  Null if the fluid has no render sprites
+     */
+    @Nullable
+    private static FluidRenderInfo of(FluidStack fluid) {
+      FluidVariant variant = fluid.toVariant();
+      TextureAtlasSprite[] sprites = FluidVariantRendering.getSprites(variant);
+      if (sprites == null) {
+        return null;
+      }
+      int color = FluidVariantRendering.getColor(variant);
+      // the returned color has no alpha channel
+      if ((color & 0xFF000000) == 0) {
+        color |= 0xFF000000;
+      }
+      return new FluidRenderInfo(sprites[0], sprites[1], color, FluidVariantAttributes.getLuminance(variant), FluidVariantAttributes.isLighterThanAir(variant));
+    }
+  }
   /**
    * Gets a block sprite from the given location
    * @param sprite  Sprite name
@@ -272,30 +296,16 @@ public class FluidRenderer {
       return;
     }
 
-    // fluid attributes, fetch once for all fluids to save effort
-    IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-    TextureAtlasSprite still = getBlockSprite(clientFluid.getStillTexture(fluid));
-    TextureAtlasSprite flowing = getBlockSprite(clientFluid.getFlowingTexture(fluid));
-    int color = clientFluid.getTintColor(fluid);
-    FluidType type = fluid.getFluid().getFluidType();
-    light = withBlockLight(light, type.getLightLevel(fluid));
+    // fluid attributes, fetch once for all cuboids to save effort
+    FluidRenderInfo info = FluidRenderInfo.of(fluid);
+    if (info == null) {
+      return;
+    }
+    light = withBlockLight(light, info.luminance());
 
     // render all given cuboids
     for (FluidCuboid cube : cubes) {
-      renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
-    }
-  }
-
-  /** @deprecated use {@link #renderCuboid(PoseStack, VertexConsumer, FluidCuboid, TextureAtlasSprite, TextureAtlasSprite, int, int)} */
-  @Deprecated(forRemoval = true)
-  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, float yOffset, TextureAtlasSprite still, TextureAtlasSprite flowing, int color, int light, boolean isGas) {
-    if (yOffset != 0) {
-      matrices.pushPose();
-      matrices.translate(0, yOffset, 0);
-    }
-    renderCuboid(matrices, buffer, cube, still, flowing, cube.getFromScaled(), cube.getToScaled(), color, light);
-    if (yOffset != 0) {
-      matrices.popPose();
+      renderCuboid(matrices, buffer, cube, info.still(), info.flowing(), cube.getFromScaled(), cube.getToScaled(), info.color(), light);
     }
   }
 
@@ -368,14 +378,16 @@ public class FluidRenderer {
     if (fluid.isEmpty() || capacity <= 0) {
       return;
     }
-    IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-    FluidType type = fluid.getFluid().getFluidType();
+    FluidRenderInfo info = FluidRenderInfo.of(fluid);
+    if (info == null) {
+      return;
+    }
 
     // figure out the height to render the fluids
     float minY = cube.getFromScaled().y;
     float maxY = cube.getToScaled().y;
     float height = (fluid.getAmount() - offset) / capacity;
-    boolean flip = flipGas && type.isLighterThanAir();
+    boolean flip = flipGas && info.upsideDown();
     float scaledY;
     if (flip) {
       scaledY = maxY + (height * (minY - maxY));
@@ -384,8 +396,7 @@ public class FluidRenderer {
     }
     renderScaledCuboid(
       matrices, buffer.getBuffer(MantleRenderTypes.FLUID), cube, scaledY, flip,
-      getBlockSprite(clientFluid.getStillTexture(fluid)), getBlockSprite(clientFluid.getFlowingTexture(fluid)),
-      clientFluid.getTintColor(fluid), withBlockLight(light, type.getLightLevel(fluid))
+      info.still(), info.flowing(), info.color(), withBlockLight(light, info.luminance())
     );
   }
 
@@ -407,19 +418,18 @@ public class FluidRenderer {
     }
 
     // fluid attributes
-    IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
-    TextureAtlasSprite still = getBlockSprite(clientFluid.getStillTexture(fluid));
-    TextureAtlasSprite flowing = getBlockSprite(clientFluid.getFlowingTexture(fluid));
-    FluidType type = fluid.getFluid().getFluidType();
-    int color = clientFluid.getTintColor(fluid);
-    light = withBlockLight(light, type.getLightLevel(fluid));
+    FluidRenderInfo info = FluidRenderInfo.of(fluid);
+    if (info == null) {
+      return;
+    }
+    light = withBlockLight(light, info.luminance());
     VertexConsumer consumer = buffer.getBuffer(MantleRenderTypes.FLUID);
 
     // figure out the height to render the fluids
     float minY = model.getMinScaled().y;
     float maxY = model.getMaxScaled().y;
     float height = (fluid.getAmount() - offset) / capacity;
-    boolean flip = flipGas && type.isLighterThanAir();
+    boolean flip = flipGas && info.upsideDown();
     float scaledY;
     if (flip) {
       scaledY = maxY + (height * (minY - maxY));
@@ -430,7 +440,7 @@ public class FluidRenderer {
     // render cuboids
     for (FluidCuboid cube : model.getFluids()) {
       // draw cuboid
-      renderScaledCuboid(matrices, consumer, cube, scaledY, flip, still, flowing, color, light);
+      renderScaledCuboid(matrices, consumer, cube, scaledY, flip, info.still(), info.flowing(), info.color(), light);
     }
   }
 

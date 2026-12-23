@@ -4,16 +4,15 @@ import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.server.packs.resources.Resource;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.TrueCondition;
 import slimeknights.mantle.client.book.BookLoader;
 import slimeknights.mantle.client.book.IHTML;
 import slimeknights.mantle.client.book.data.content.ContentError;
 import slimeknights.mantle.client.book.data.element.ImageData;
 import slimeknights.mantle.client.book.repository.BookRepository;
 import slimeknights.mantle.client.screen.book.BookScreen;
-import slimeknights.mantle.util.DataLoadedConditionContext;
 import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlSerializable;
 
@@ -33,7 +32,7 @@ public class SectionData implements IDataItem, IConditional, IHTML {
   public Set<String> requirements = Sets.newHashSet();
   public boolean hideWhenLocked = false;
   public String data = "";
-  public ICondition condition = TrueCondition.INSTANCE;
+  public ResourceCondition condition = ResourceConditions.alwaysTrue();
 
   /** Contains arbitrary data to be used by custom transformers and other things */
   public Map<ResourceLocation, JsonElement> extraData = Collections.emptyMap();
@@ -145,7 +144,7 @@ public class SectionData implements IDataItem, IConditional, IHTML {
 
   @Override
   public boolean isConditionMet() {
-    return condition.test(DataLoadedConditionContext.INSTANCE);
+    return condition.test(null);
   }
 
   @Override

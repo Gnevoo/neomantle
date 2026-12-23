@@ -1,25 +1,52 @@
 package slimeknights.mantle.registration;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
+import net.minecraft.world.level.block.state.BlockState;
+import slimeknights.mantle.Mantle;
+import slimeknights.mantle.block.MantleCeilingHangingSignBlock;
+import slimeknights.mantle.block.MantleStandingSignBlock;
+import slimeknights.mantle.block.MantleWallHangingSignBlock;
+import slimeknights.mantle.block.MantleWallSignBlock;
 import slimeknights.mantle.block.entity.MantleHangingSignBlockEntity;
 import slimeknights.mantle.block.entity.MantleSignBlockEntity;
 
-import javax.annotation.Nullable;
+import java.util.Set;
+import java.util.function.Predicate;
 
-/**
- * Various objects registered under Mantle.
- * <p>
- * NeoForge 1.21 removed {@code @ObjectHolder} injection, so these are populated during block entity type
- * registration (see the {@code BLOCK_ENTITY_TYPE} branch of {@code Mantle#register}) instead of being injected.
- */
-public class MantleRegistrations {
+/** Various objects registered under Mantle */
+public final class MantleRegistrations {
   private MantleRegistrations() {}
 
-  /** Sign block entity type, assigned during registration. May be null before block entity types are registered. */
-  @Nullable
-  public static BlockEntityType<MantleSignBlockEntity> SIGN = null;
+  private static final ModRegistrar REGISTRAR = ModRegistrar.of(Mantle.modId);
 
-  /** Hanging sign block entity type, assigned during registration. May be null before block entity types are registered. */
-  @Nullable
-  public static BlockEntityType<MantleHangingSignBlockEntity> HANGING_SIGN = null;
+  /** Block entity of all signs added through Mantle */
+  public static final RegistryEntry<BlockEntityType<?>,BlockEntityType<MantleSignBlockEntity>> SIGN = REGISTRAR.register(Registries.BLOCK_ENTITY_TYPE, "sign",
+    () -> new OpenBlockEntityType<>(MantleSignBlockEntity::new, block -> block instanceof MantleStandingSignBlock || block instanceof MantleWallSignBlock));
+
+  /** Block entity of all hanging signs added through Mantle */
+  public static final RegistryEntry<BlockEntityType<?>,BlockEntityType<MantleHangingSignBlockEntity>> HANGING_SIGN = REGISTRAR.register(Registries.BLOCK_ENTITY_TYPE, "hanging_sign",
+    () -> new OpenBlockEntityType<>(MantleHangingSignBlockEntity::new, block -> block instanceof MantleCeilingHangingSignBlock || block instanceof MantleWallHangingSignBlock));
+
+  /** Loads the class, which adds the objects to the registrar */
+  public static void init() {}
+
+  /** Block entity type for any block that matches, so mods that load later are able to add theirs */
+  private static class OpenBlockEntityType<T extends BlockEntity> extends BlockEntityType<T> {
+    private final Predicate<Block> validBlocks;
+
+    @SuppressWarnings("DataFlowIssue")  // data fixers are never needed for mods
+    private OpenBlockEntityType(BlockEntitySupplier<? extends T> factory, Predicate<Block> validBlocks) {
+      super(factory, Set.of(), null);
+      this.validBlocks = validBlocks;
+    }
+
+    @Override
+    public boolean isValid(BlockState state) {
+      return validBlocks.test(state.getBlock());
+    }
+  }
 }

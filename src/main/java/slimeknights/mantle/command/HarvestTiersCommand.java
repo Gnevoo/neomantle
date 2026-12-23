@@ -10,9 +10,8 @@ import net.minecraft.network.chat.Component;
 /**
  * Command to dump the harvest tier ordering.
  * <p>
- * TODO(neoport): NeoForge 1.21 removed {@code TierSortingRegistry} and the {@code forge:item_tier_ordering.json} concept
- * entirely (tool tiers no longer have a global ordering or block tag mapping). This command therefore has no functional
- * equivalent and now only reports that the feature is unavailable. Revisit if Mantle reintroduces a tier ordering system.
+ * Minecraft 1.21 removed the global tool tier ordering and the block tag mapping that this command used to list, so
+ * there is no functional equivalent and the command only reports that the feature is unavailable.
  */
 public class HarvestTiersCommand {
   /** Message shown since tier ordering no longer exists in 1.21 */

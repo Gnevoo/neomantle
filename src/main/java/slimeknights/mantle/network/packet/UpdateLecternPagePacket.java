@@ -9,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.book.BookHelper;
 import slimeknights.mantle.util.BlockEntityHelper;
@@ -18,7 +17,7 @@ import slimeknights.mantle.util.BlockEntityHelper;
  * Packet to update the book page in a lectern
  */
 @AllArgsConstructor
-public class UpdateLecternPagePacket implements IThreadsafePacket {
+public class UpdateLecternPagePacket implements ISimplePacket {
   public static final Type<UpdateLecternPagePacket> TYPE = new Type<>(Mantle.getResource("update_lectern_page"));
   public static final StreamCodec<RegistryFriendlyByteBuf,UpdateLecternPagePacket> STREAM_CODEC = ISimplePacket.codec(UpdateLecternPagePacket::new);
 
@@ -41,9 +40,8 @@ public class UpdateLecternPagePacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
-    Player player = context.player();
-    if (player != null && this.page != null) {
+  public void handle(Player player) {
+    if (this.page != null) {
       Level world = player.getCommandSenderWorld();
       if (BlockEntityHelper.isBlockLoaded(world, pos)) {
         if (world.getBlockEntity(pos) instanceof LecternBlockEntity te) {

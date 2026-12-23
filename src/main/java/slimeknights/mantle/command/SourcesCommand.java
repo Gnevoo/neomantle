@@ -25,7 +25,7 @@ public class SourcesCommand {
   /** Error on invalid item or tag ID */
   private static final DynamicCommandExceptionType NOT_FOUND = new DynamicCommandExceptionType(id -> Mantle.makeComponent("command", "sources.not_found", id));
   /** List of subcommands to add */
-  private static final List<SourceFolder> FOLDERS = new ArrayList<>();
+  private static final List<SourceFolder<CommandSourceStack>> FOLDERS = new ArrayList<>();
 
   /** Registers this command with the builder */
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
@@ -33,7 +33,7 @@ public class SourcesCommand {
     subCommand.then(Commands.literal("path")
       .then(Commands.argument("path", ResourceLocationArgument.id())
         .executes(context -> run(context, context.getSource().getServer().getResourceManager(), ResourceLocationArgument.getId(context, "path")))));
-    for (SourceFolder source : FOLDERS) {
+    for (SourceFolder<CommandSourceStack> source : FOLDERS) {
       subCommand.then(Commands.literal(source.argument)
         .then(Commands.argument("id", ResourceLocationArgument.id()).suggests(source.suggestionProvider)
           .executes(context -> run(context, source.folder, ResourceLocationArgument.getId(context, "id"), source.extension))));
@@ -45,26 +45,29 @@ public class SourcesCommand {
     return run(context, context.getSource().getServer().getResourceManager(), id.withPath(folder + '/' + id.getPath() + extension));
   }
 
-  /** Runs for the given folder and extension */
-  public static int run(CommandContext<CommandSourceStack> context, ResourceManager manager, String folder, ResourceLocation id, String extension) throws CommandSyntaxException {
-    return run(context, manager, id.withPath(folder + '/' + id.getPath() + extension));
+  /** Runs the command on the server */
+  private static int run(CommandContext<CommandSourceStack> context, ResourceManager manager, ResourceLocation path) throws CommandSyntaxException {
+    List<String> packs = findPacks(manager, path);
+    context.getSource().sendSuccess(() -> formatPacks(path, packs), true);
+    return packs.size();
   }
 
-  /** Runs for the given ID and resource manager */
-  public static int run(CommandContext<CommandSourceStack> context, ResourceManager manager, ResourceLocation path) throws CommandSyntaxException {
+  /** Gets the names of the packs with the file, fails if there is none */
+  public static List<String> findPacks(ResourceManager manager, ResourceLocation path) throws CommandSyntaxException {
     List<String> packs = manager.getResourceStack(path).stream().map(Resource::sourcePackId).toList();
     if (packs.isEmpty()) {
       throw NOT_FOUND.create(path);
     }
-    // print all the packs its found in
-    context.getSource().sendSuccess(() -> {
-      MutableComponent component = Component.translatableEscape("command.mantle.sources.success", path);
-      for (String pack : packs) {
-        component = component.append(Component.literal("\n* " + (pack.isEmpty() ? "<unnamed>" : pack)));
-      }
-      return component;
-    }, true);
-    return packs.size();
+    return packs;
+  }
+
+  /** Lists the packs that have the file */
+  public static Component formatPacks(ResourceLocation path, List<String> packs) {
+    MutableComponent component = Component.translatableEscape("command.mantle.sources.success", path);
+    for (String pack : packs) {
+      component.append("\n* " + (pack.isEmpty() ? "<unnamed>" : pack));
+    }
+    return component;
   }
 
 
@@ -77,11 +80,11 @@ public class SourcesCommand {
   }
 
   /** Helper to allow adding custom folders to the sources command */
-  public record SourceFolder(String argument, String folder, String extension, SuggestionProvider<CommandSourceStack> suggestionProvider) {}
+  public record SourceFolder<S>(String argument, String folder, String extension, SuggestionProvider<S> suggestionProvider) {}
 
   /** Suggests value for the given folder */
   public static void register(String argument, String folder, String extension, SuggestionProvider<CommandSourceStack> suggestionProvider) {
-    FOLDERS.add(new SourceFolder(argument, folder, extension, suggestionProvider));
+    FOLDERS.add(new SourceFolder<>(argument, folder, extension, suggestionProvider));
   }
 
   /** Suggests values using the passed suggestion provider */

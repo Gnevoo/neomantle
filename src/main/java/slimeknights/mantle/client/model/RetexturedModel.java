@@ -10,8 +10,6 @@ import com.mojang.datafixers.util.Either;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -20,29 +18,25 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import slimeknights.mantle.client.model.baked.DynamicModel;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
+import slimeknights.mantle.client.model.geometry.UnbakedGeometry;
 import slimeknights.mantle.client.model.util.ColoredBlockModel;
-import slimeknights.mantle.client.model.util.DynamicBakedWrapper;
 import slimeknights.mantle.client.model.util.GeometryContextWrapper;
 import slimeknights.mantle.client.model.util.ModelHelper;
-import slimeknights.mantle.client.model.util.ModelTextureIteratable;
 import slimeknights.mantle.client.model.util.SimpleBlockModel;
 import slimeknights.mantle.util.RetexturedHelper;
+import slimeknights.mantle.util.typed.TypedMap;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,20 +50,20 @@ import java.util.function.Function;
  */
 @SuppressWarnings("WeakerAccess")
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
-public class RetexturedModel implements IUnbakedGeometry<RetexturedModel> {
+public class RetexturedModel implements UnbakedGeometry {
   /** Loader instance */
-  public static IGeometryLoader<RetexturedModel> LOADER = RetexturedModel::deserialize;
+  public static final GeometryLoader<RetexturedModel> LOADER = RetexturedModel::deserialize;
 
   private final SimpleBlockModel model;
   private final Set<String> retextured;
 
   @Override
-  public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, IGeometryBakingContext context) {
+  public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, GeometryContext context) {
     model.resolveParents(modelGetter, context);
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
+  public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
     // bake the model and return
     BakedModel baked = model.bake(owner, baker, spriteGetter, transform, overrides);
     return new Baked(baked, owner, model, transform, getAllRetextured(owner, this.model, retextured));
@@ -82,18 +76,26 @@ public class RetexturedModel implements IUnbakedGeometry<RetexturedModel> {
    * @param originalSet  Original list of names to retexture
    * @return  Set of textures including parent textures
    */
-  public static Set<String> getAllRetextured(IGeometryBakingContext owner, SimpleBlockModel model, Set<String> originalSet) {
+  public static Set<String> getAllRetextured(GeometryContext owner, SimpleBlockModel model, Set<String> originalSet) {
     Set<String> retextured = Sets.newHashSet(originalSet);
-    for (Map<String,Either<Material, String>> textures : ModelTextureIteratable.of(owner, model)) {
-      textures.forEach((name, either) ->
-        either.ifRight(parent -> {
-          if (retextured.contains(parent)) {
-            retextured.add(name);
-          }
-        })
-      );
+    for (Map<String,Either<Material,String>> textures : owner.getTextureMaps()) {
+      addRetextured(retextured, textures);
+    }
+    for (Map<String,Either<Material,String>> textures : model.getTextureMaps()) {
+      addRetextured(retextured, textures);
     }
     return Set.copyOf(retextured);
+  }
+
+  /** Adds any texture alias referencing a retextured name to the set */
+  private static void addRetextured(Set<String> retextured, Map<String,Either<Material,String>> textures) {
+    textures.forEach((name, either) ->
+      either.ifRight(parent -> {
+        if (retextured.contains(parent)) {
+          retextured.add(name);
+        }
+      })
+    );
   }
 
   /** Deserializes a retextured model from JSON */
@@ -136,18 +138,18 @@ public class RetexturedModel implements IUnbakedGeometry<RetexturedModel> {
   }
 
   /** Baked variant of the model, used to swap out quads based on the texture */
-  public static class Baked extends DynamicBakedWrapper<BakedModel> {
+  public static class Baked extends DynamicModel {
     /** Cache of texture name to baked model */
     private final Map<ResourceLocation,BakedModel> cache = new ConcurrentHashMap<>();
     /* Properties for rebaking */
-    private final IGeometryBakingContext owner;
+    private final GeometryContext owner;
     private final SimpleBlockModel model;
     private final ModelState transform;
     /** List of texture names that are retextured */
     private final Set<String> retextured;
     private final ItemOverrides overrides = new RetexturedOverride();
 
-    public Baked(BakedModel baked, IGeometryBakingContext owner, SimpleBlockModel model, ModelState transform, Set<String> retextured) {
+    public Baked(BakedModel baked, GeometryContext owner, SimpleBlockModel model, ModelState transform, Set<String> retextured) {
       super(baked);
       this.model = model;
       this.owner = owner;
@@ -174,25 +176,18 @@ public class RetexturedModel implements IUnbakedGeometry<RetexturedModel> {
     }
 
     @Override
-    public TextureAtlasSprite getParticleIcon(ModelData data) {
-      // if particle is retextured, fetch particle from the cached model
-      if (retextured.contains("particle")) {
-        Block block = data.get(RetexturedHelper.BLOCK_PROPERTY);
-        if (block != null) {
-          return getCachedModel(block).getParticleIcon(data);
-        }
-      }
-      return originalModel.getParticleIcon(data);
+    protected BakedModel getModel(@Nullable BlockState state, TypedMap data) {
+      Block block = data.get(RetexturedHelper.BLOCK_PROPERTY);
+      return block == null ? getWrappedModel() : getCachedModel(block);
     }
 
-    @Nonnull
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random, ModelData data, @Nullable RenderType renderType) {
-      Block block = data.get(RetexturedHelper.BLOCK_PROPERTY);
-      if (block == null) {
-        return originalModel.getQuads(state, direction, random, data, null);
+    public TextureAtlasSprite getParticleIcon(TypedMap data) {
+      // if particle is retextured, fetch particle from the cached model
+      if (retextured.contains("particle")) {
+        return super.getParticleIcon(data);
       }
-      return getCachedModel(block).getQuads(state, direction, random, data, null);
+      return getWrappedModel().getParticleIcon();
     }
 
     @Override
@@ -236,7 +231,7 @@ public class RetexturedModel implements IUnbakedGeometry<RetexturedModel> {
      * @param retextured  Set of textures that should be retextured
      * @param texture     New texture to replace those in the set
      */
-    public RetexturedContext(IGeometryBakingContext base, Set<String> retextured, ResourceLocation texture) {
+    public RetexturedContext(GeometryContext base, Set<String> retextured, ResourceLocation texture) {
       super(base);
       this.retextured = retextured;
       this.texture = new Material(InventoryMenu.BLOCK_ATLAS, texture);

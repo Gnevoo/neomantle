@@ -2,15 +2,19 @@ package slimeknights.mantle.loot.function;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import slimeknights.mantle.loot.MantleLoot;
 
 import java.util.List;
@@ -26,6 +30,7 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
 
   /** Fluid to add to the item */
   private final FluidStack fluid;
+
   protected SetFluidLootFunction(List<LootItemCondition> conditionsIn, FluidStack fluid) {
     super(conditionsIn);
     this.fluid = fluid;
@@ -33,17 +38,18 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
 
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
-    IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-    if (handler != null) {
-      handler.fill(fluid.copy(), FluidAction.EXECUTE);
-      return handler.getContainer();
+    SimpleContainer slot = new SimpleContainer(stack.copyWithCount(1));
+    Storage<FluidVariant> storage = ContainerItemContext.ofSingleSlot(InventoryStorage.of(slot, null).getSlot(0)).find(FluidStorage.ITEM);
+    if (storage != null) {
+      FluidTransferHelper.fill(storage, fluid, null);
+      return slot.getItem(0);
     }
     return stack;
   }
 
   @Override
   public LootItemFunctionType<SetFluidLootFunction> getType() {
-    return MantleLoot.SET_FLUID_FUNCTION;
+    return MantleLoot.SET_FLUID_FUNCTION.get();
   }
 
   /**

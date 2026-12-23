@@ -1,7 +1,6 @@
 package slimeknights.mantle.datagen;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +49,7 @@ public class MantleTags {
     /** Tag of empty glass bottles that would contain a lingering potion */
     public static final TagKey<Item> LINGERING_BOTTLE = common("bottles/lingering");
     /** Items in this tag remain on the player after death */
-    public static final TagKey<Item> SOULBOUND = ItemTags.create(Mantle.getResource("soulbound"));
+    public static final TagKey<Item> SOULBOUND = TagKey.create(Registries.ITEM, Mantle.getResource("soulbound"));
 
     /** Adds a common domain tag */
     private static TagKey<Item> common(String name) {

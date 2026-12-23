@@ -8,12 +8,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.util.OffhandCooldownTracker;
 
 /** Packet to tell a client to swing an entity arm, as the vanilla one resets cooldown */
-public class SwingArmPacket implements IThreadsafePacket {
+public class SwingArmPacket implements ISimplePacket {
   public static final Type<SwingArmPacket> TYPE = new Type<>(Mantle.getResource("swing_arm"));
   public static final StreamCodec<RegistryFriendlyByteBuf,SwingArmPacket> STREAM_CODEC = ISimplePacket.codec(SwingArmPacket::new);
 
@@ -42,7 +42,7 @@ public class SwingArmPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     HandleClient.handle(this);
   }
 

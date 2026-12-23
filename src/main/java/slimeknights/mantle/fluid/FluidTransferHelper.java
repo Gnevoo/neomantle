@@ -2,6 +2,16 @@ package slimeknights.mantle.fluid;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.ResourceAmount;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,22 +22,14 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.SoundAction;
-import net.neoforged.neoforge.common.SoundActions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.fluid.transfer.FluidContainerTransferManager;
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer;
@@ -35,11 +37,13 @@ import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferDirect
 import slimeknights.mantle.fluid.transfer.IFluidContainerTransfer.TransferResult;
 
 import javax.annotation.Nullable;
+import java.util.function.ToLongBiFunction;
 
 import static slimeknights.mantle.util.TranslationHelper.COMMA_FORMAT;
 
 /**
- * Alternative to {@link net.neoforged.neoforge.fluids.FluidUtil} since no one has time to make the forge util not a buggy mess
+ * Moves fluids between tanks and items. Works in millibuckets over the storages of the transfer API:
+ * amounts that are not a whole number of millibuckets are never moved, so nothing is lost by rounding.
  */
 @SuppressWarnings("unused")
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -47,69 +51,216 @@ public class FluidTransferHelper {
   private static final String KEY_FILLED = Mantle.makeDescriptionId("block", "tank.filled");
   private static final String KEY_DRAINED = Mantle.makeDescriptionId("block", "tank.drained");
 
-  /** Gets the given sound from the fluid */
-  public static SoundEvent getSound(FluidStack fluid, SoundAction action, SoundEvent fallback) {
-    SoundEvent event = fluid.getFluid().getFluidType().getSound(fluid, action);
-    if (event == null) {
-      return fallback;
-    }
-    return event;
-  }
+
+  /* Sounds */
 
   /** Gets the empty sound for a fluid */
   public static SoundEvent getEmptySound(FluidStack fluid) {
-    return getSound(fluid, SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
+    return FluidVariantAttributes.getEmptySound(fluid.toVariant());
   }
 
   /** Gets the fill sound for a fluid */
   public static SoundEvent getFillSound(FluidStack fluid) {
-    return getSound(fluid, SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL);
+    return FluidVariantAttributes.getFillSound(fluid.toVariant());
   }
 
-  /**
-   * Attempts to transfer fluid
-   * @param input    Fluid source
-   * @param output   Fluid destination
-   * @param maxFill  Maximum to transfer
-   * @return  True if transfer succeeded
-   */
-  public static FluidStack tryTransfer(IFluidHandler input, IFluidHandler output, int maxFill) {
-    return tryTransfer(input, output, input.drain(maxFill, FluidAction.SIMULATE));
+  /** Plays the sound and shows the message of filling a tank */
+  public static void playEmptySound(Level world, BlockPos pos, Player player, FluidStack transferred) {
+    playTransferEffects(world, pos, player, transferred, getEmptySound(transferred), KEY_FILLED);
   }
 
-  /**
-   * Attempts to transfer fluid
-   * @param input    Fluid source
-   * @param output   Fluid destination
-   * @param fluid    Fluid to transfer, will not be modified. Precondition is it must be valid to drain from the input.
-   * @return  True if transfer succeeded
-   */
-  public static FluidStack tryTransfer(IFluidHandler input, IFluidHandler output, FluidStack fluid) {
-    if (!fluid.isEmpty()) {
-      // next, find out how much we can fill
-      int simulatedFill = output.fill(fluid.copy(), FluidAction.SIMULATE);
-      if (simulatedFill > 0) {
-        // actually drain, use the fluid we successfully filled with just in case that changes
-        FluidStack drainedFluid = input.drain(fluid.copyWithAmount(simulatedFill), FluidAction.EXECUTE);
-        if (!drainedFluid.isEmpty()) {
-          // actually fill
-          int actualFill = output.fill(drainedFluid.copy(), FluidAction.EXECUTE);
-          // failed to fill everything we drained, so try putting the extra back
-          if (actualFill < drainedFluid.getAmount()) {
-            int toReturn = drainedFluid.getAmount() - actualFill;
-            drainedFluid.setAmount(actualFill);
-            int returned = input.fill(drainedFluid.copyWithAmount(toReturn), FluidAction.EXECUTE);
-            // failed to put the rest back, so all that's left to do is delete it
-            if (returned < toReturn) {
-              Mantle.logger.error("Lost {} fluid during transfer", toReturn - returned);
-            }
-          }
+  /** Plays the sound and shows the message of draining a tank */
+  public static void playFillSound(Level world, BlockPos pos, Player player, FluidStack transferred) {
+    playTransferEffects(world, pos, player, transferred, getFillSound(transferred), KEY_DRAINED);
+  }
+
+  private static void playTransferEffects(Level world, BlockPos pos, Player player, FluidStack transferred, SoundEvent sound, String message) {
+    world.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+    player.displayClientMessage(Component.translatable(message, COMMA_FORMAT.format(transferred.getAmount()), transferred.getHoverName()), true);
+  }
+
+
+  /* Storages */
+
+  /** Moves as much as possible without splitting a millibucket. The operation takes droplets and returns those moved. */
+  private static int moveWhole(int amount, TransactionContext transaction, ToLongBiFunction<Long,TransactionContext> operation) {
+    long moved;
+    try (Transaction nested = Transaction.openNested(transaction)) {
+      moved = operation.applyAsLong(FluidStack.toDroplets(amount), nested);
+      if (moved % FluidStack.DROPLETS_PER_MB == 0) {
+        nested.commit();
+        return FluidStack.fromDroplets(moved);
+      }
+    }
+    // the storage stopped in the middle of a millibucket, retry with the amount rounded down
+    long whole = moved - moved % FluidStack.DROPLETS_PER_MB;
+    if (whole > 0) {
+      try (Transaction nested = Transaction.openNested(transaction)) {
+        if (operation.applyAsLong(whole, nested) == whole) {
+          nested.commit();
+          return FluidStack.fromDroplets(whole);
         }
-        return drainedFluid;
+      }
+    }
+    return 0;
+  }
+
+  /**
+   * Fills a storage
+   * @param storage      Storage to fill
+   * @param fluid        Fluid and maximum amount, is not modified
+   * @param transaction  Current transaction, null to apply right away. Abort it to simulate.
+   * @return  Millibuckets filled
+   */
+  public static int fill(Storage<FluidVariant> storage, FluidStack fluid, @Nullable TransactionContext transaction) {
+    if (fluid.isEmpty()) {
+      return 0;
+    }
+    try (Transaction nested = Transaction.openNested(transaction)) {
+      FluidVariant variant = fluid.toVariant();
+      int filled = moveWhole(fluid.getAmount(), nested, (amount, context) -> storage.insert(variant, amount, context));
+      nested.commit();
+      return filled;
+    }
+  }
+
+  /**
+   * Drains a specific fluid from a storage
+   * @param storage      Storage to drain
+   * @param fluid        Fluid and maximum amount, is not modified
+   * @param transaction  Current transaction, null to apply right away. Abort it to simulate.
+   * @return  Fluid drained, empty if none
+   */
+  public static FluidStack drain(Storage<FluidVariant> storage, FluidStack fluid, @Nullable TransactionContext transaction) {
+    if (fluid.isEmpty()) {
+      return FluidStack.EMPTY;
+    }
+    try (Transaction nested = Transaction.openNested(transaction)) {
+      FluidVariant variant = fluid.toVariant();
+      int drained = moveWhole(fluid.getAmount(), nested, (amount, context) -> storage.extract(variant, amount, context));
+      nested.commit();
+      return fluid.copyWithAmount(drained);
+    }
+  }
+
+  /** Checks how much of the fluid fits in the storage */
+  public static int simulateFill(Storage<FluidVariant> storage, FluidStack fluid, @Nullable TransactionContext transaction) {
+    try (Transaction nested = Transaction.openNested(transaction)) {
+      return fill(storage, fluid, nested);
+    }
+  }
+
+  /** Gets the first fluid that can be drained from the storage, without draining it */
+  public static FluidStack getDrainable(Storage<FluidVariant> storage, @Nullable TransactionContext transaction) {
+    ResourceAmount<FluidVariant> content = StorageUtil.findExtractableContent(storage, transaction);
+    return content == null ? FluidStack.EMPTY : FluidStack.of(content.resource(), FluidStack.fromDroplets(content.amount()));
+  }
+
+  /**
+   * Attempts to transfer the first fluid of the input
+   * @param input        Fluid source
+   * @param output       Fluid destination
+   * @param maxFill      Maximum to transfer
+   * @param transaction  Current transaction, null to apply right away
+   * @return  Fluid transferred, empty if none
+   */
+  public static FluidStack tryTransfer(Storage<FluidVariant> input, Storage<FluidVariant> output, int maxFill, @Nullable TransactionContext transaction) {
+    FluidStack fluid = getDrainable(input, transaction);
+    fluid.limitSize(maxFill);
+    return tryTransfer(input, output, fluid, transaction);
+  }
+
+  /**
+   * Attempts to transfer a fluid. Either the whole result moves from the input to the output, or nothing changes.
+   * @param input        Fluid source
+   * @param output       Fluid destination
+   * @param fluid        Fluid and maximum amount to transfer
+   * @param transaction  Current transaction, null to apply right away
+   * @return  Fluid transferred, empty if none
+   */
+  public static FluidStack tryTransfer(Storage<FluidVariant> input, Storage<FluidVariant> output, FluidStack fluid, @Nullable TransactionContext transaction) {
+    int accepted = simulateFill(output, fluid, transaction);
+    if (accepted > 0) {
+      try (Transaction nested = Transaction.openNested(transaction)) {
+        FluidStack drained = drain(input, fluid.copyWithAmount(accepted), nested);
+        if (!drained.isEmpty() && fill(output, drained, nested) == drained.getAmount()) {
+          nested.commit();
+          return drained;
+        }
       }
     }
     return FluidStack.EMPTY;
   }
+
+
+  /* Items */
+
+  /** Single item able to hold fluid, along with whatever it becomes after moving the fluid */
+  private record ItemTank(SimpleContainer slot, Storage<FluidVariant> storage) {
+    /** Finds the storage for one item of the stack, null if it does not hold fluids. The stack is not modified. */
+    @Nullable
+    static ItemTank find(ItemStack stack) {
+      SimpleContainer slot = new SimpleContainer(stack.copyWithCount(1));
+      Storage<FluidVariant> storage = ContainerItemContext.ofSingleSlot(InventoryStorage.of(slot, null).getSlot(0)).find(FluidStorage.ITEM);
+      return storage == null ? null : new ItemTank(slot, storage);
+    }
+
+    ItemStack result() {
+      return slot.getItem(0);
+    }
+  }
+
+  /** Checks if the stack is able to hold fluids, through a JSON transfer or a storage */
+  public static boolean isFluidContainer(ItemStack stack) {
+    return !stack.isEmpty() && (FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack) || ItemTank.find(stack) != null);
+  }
+
+  /** Transfers fluid between a tank and a single item of the stack, which is not modified. Returns null if nothing moved. */
+  @Nullable
+  private static TransferResult transferItem(Storage<FluidVariant> tank, ItemStack stack, TransferDirection direction) {
+    if (stack.isEmpty()) {
+      return null;
+    }
+    // JSON transfers have priority
+    if (FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack)) {
+      FluidStack current = getDrainable(tank, null);
+      IFluidContainerTransfer transfer = FluidContainerTransferManager.INSTANCE.getTransfer(stack, current);
+      if (transfer != null) {
+        TransferResult result = transfer.transfer(stack, current, tank, direction);
+        if (result != null) {
+          return result;
+        }
+      }
+    }
+    ItemTank item = ItemTank.find(stack);
+    if (item == null) {
+      return null;
+    }
+    // reverse means try filling the item first
+    boolean fillFirst = direction == TransferDirection.REVERSE;
+    if (!fillFirst && direction.canEmpty()) {
+      FluidStack emptied = tryTransfer(item.storage, tank, Integer.MAX_VALUE, null);
+      if (!emptied.isEmpty()) {
+        return new TransferResult(item.result(), emptied, false);
+      }
+    }
+    if (direction.canFill()) {
+      FluidStack filled = tryTransfer(tank, item.storage, Integer.MAX_VALUE, null);
+      if (!filled.isEmpty()) {
+        return new TransferResult(item.result(), filled, true);
+      }
+    }
+    if (fillFirst) {
+      FluidStack emptied = tryTransfer(item.storage, tank, Integer.MAX_VALUE, null);
+      if (!emptied.isEmpty()) {
+        return new TransferResult(item.result(), emptied, false);
+      }
+    }
+    return null;
+  }
+
+
+  /* Players */
 
   /** Return options for interaction methods */
   public enum FluidInteractionResult {
@@ -133,70 +284,39 @@ public class FluidTransferHelper {
     }
   }
 
-  /** @deprecated use {@link #interactWithFilledBucket(Level, BlockPos, IFluidHandler, Player, InteractionHand, Direction)} or {@link #interactWithTank(Level, BlockPos, Player, InteractionHand, Direction, Direction)} */
-  @Deprecated(forRemoval = true)
-  public static boolean interactWithBucket(Level world, BlockPos pos, Player player, InteractionHand hand, Direction hit, Direction offset) {
-    if (player.getItemInHand(hand).getItem() instanceof BucketItem) {
-      IFluidHandler handler = world.getCapability(Capabilities.FluidHandler.BLOCK, pos, hit);
-      if (handler != null) {
-        return interactWithFilledBucket(world, pos, handler, player, hand, offset).hasContainer();
-      }
-    }
-    return false;
-  }
-
   /**
-   * Attempts to interact with a flilled bucket on a fluid tank. This is unique as it handles fish buckets, which don't expose fluid capabilities
+   * Attempts to empty a filled bucket into a tank. Unlike {@link #interactWithContainer(Level, BlockPos, Storage, Player, InteractionHand)}
+   * it handles fish buckets, which are not fluid storages.
    * @param world     World instance
    * @param pos       Block position
-   * @param handler   Fluid handler in the block entity
+   * @param tank      Tank in the block entity
    * @param player    Player
    * @param hand      Hand
    * @param offset    Direction to place fish
    * @return {@link FluidInteractionResult} indicating the type of interaction that happened.
    */
-  public static FluidInteractionResult interactWithFilledBucket(Level world, BlockPos pos, IFluidHandler handler, Player player, InteractionHand hand, Direction offset) {
+  public static FluidInteractionResult interactWithFilledBucket(Level world, BlockPos pos, Storage<FluidVariant> tank, Player player, InteractionHand hand, Direction offset) {
     ItemStack held = player.getItemInHand(hand);
-    if (held.getItem() instanceof BucketItem bucket) {
-      Fluid fluid = bucket.content;
-      if (fluid != Fluids.EMPTY) {
-        if (!world.isClientSide) {
-          FluidStack fluidStack = new FluidStack(bucket.content, FluidType.BUCKET_VOLUME);
-          // must empty the whole bucket
-          if (handler.fill(fluidStack, FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME) {
-            SoundEvent sound = getEmptySound(fluidStack);
-            handler.fill(fluidStack, FluidAction.EXECUTE);
-            bucket.checkExtraContent(player, world, held, pos.relative(offset));
-            world.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
-            player.displayClientMessage(Component.translatable(KEY_FILLED, COMMA_FORMAT.format(FluidType.BUCKET_VOLUME), fluidStack.getDisplayName()), true);
-            if (!player.isCreative()) {
-              player.setItemInHand(hand, held.getCraftingRemainingItem());
-            }
-            return FluidInteractionResult.DRAINED_STACK;
-          }
-        }
-        return FluidInteractionResult.CONTAINER;
-      }
+    if (!(held.getItem() instanceof BucketItem bucket) || bucket.content == Fluids.EMPTY) {
+      return FluidInteractionResult.MISSING;
     }
-    return FluidInteractionResult.MISSING;
-  }
-
-  /** Plays the sound from filling a TE */
-  public static void playEmptySound(Level world, BlockPos pos, Player player, FluidStack transferred) {
-    world.playSound(null, pos, getEmptySound(transferred), SoundSource.BLOCKS, 1.0F, 1.0F);
-    player.displayClientMessage(Component.translatable(KEY_FILLED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getDisplayName()), true);
-  }
-
-  /** Plays the sound from draining a TE */
-  public static void playFillSound(Level world, BlockPos pos, Player player, FluidStack transferred) {
-    world.playSound(null, pos, getFillSound(transferred), SoundSource.BLOCKS, 1.0F, 1.0F);
-    player.displayClientMessage(Component.translatable(KEY_DRAINED, COMMA_FORMAT.format(transferred.getAmount()), transferred.getDisplayName()), true);
-  }
-
-  /** @deprecated use {@link #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult)} */
-  @Deprecated(forRemoval = true)
-  public static boolean interactWithFluidItem(Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-    return interactWithContainer(world, pos, player, hand, hit).hasContainer();
+    if (!world.isClientSide) {
+      FluidStack fluid = new FluidStack(bucket.content, FluidStack.BUCKET);
+      // must empty the whole bucket
+      try (Transaction transaction = Transaction.openOuter()) {
+        if (fill(tank, fluid, transaction) != FluidStack.BUCKET) {
+          return FluidInteractionResult.CONTAINER;
+        }
+        transaction.commit();
+      }
+      bucket.checkExtraContent(player, world, held, pos.relative(offset));
+      playEmptySound(world, pos, player, fluid);
+      if (!player.isCreative()) {
+        player.setItemInHand(hand, held.getRecipeRemainder());
+      }
+      return FluidInteractionResult.DRAINED_STACK;
+    }
+    return FluidInteractionResult.CONTAINER;
   }
 
   /**
@@ -211,10 +331,9 @@ public class FluidTransferHelper {
    */
   public static FluidInteractionResult interactWithContainer(Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (!player.getItemInHand(hand).isEmpty()) {
-      // block must have a fluid handler capability
-      IFluidHandler handler = world.getCapability(Capabilities.FluidHandler.BLOCK, pos, hit.getDirection());
-      if (handler != null) {
-        return interactWithContainer(world, pos, handler, player, hand);
+      Storage<FluidVariant> tank = FluidStorage.SIDED.find(world, pos, hit.getDirection());
+      if (tank != null) {
+        return interactWithContainer(world, pos, tank, player, hand);
       }
     }
     return FluidInteractionResult.MISSING;
@@ -224,63 +343,28 @@ public class FluidTransferHelper {
    * Base logic to interact with a tank within a block entity.
    * @param world     World instance
    * @param pos       Tank position
-   * @param teHandler Fluid handler in the block entity
+   * @param tank      Tank in the block entity
    * @param player    Player instance
    * @param hand      Hand used
    * @return {@link FluidInteractionResult} indicating the type of interaction that happened.
-   * @see #interactWithContainer(Level, BlockPos, IFluidHandler, Player, InteractionHand)
    */
-  public static FluidInteractionResult interactWithContainer(Level world, BlockPos pos, IFluidHandler teHandler, Player player, InteractionHand hand) {
-    // fallback to JSON based transfer
+  public static FluidInteractionResult interactWithContainer(Level world, BlockPos pos, Storage<FluidVariant> tank, Player player, InteractionHand hand) {
     ItemStack stack = player.getItemInHand(hand);
-    if (FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack)) {
-      // only actually transfer on the serverside, client just has items
-      if (!world.isClientSide) {
-        FluidStack currentFluid = teHandler.drain(Integer.MAX_VALUE, FluidAction.SIMULATE);
-        IFluidContainerTransfer transfer = FluidContainerTransferManager.INSTANCE.getTransfer(stack, currentFluid);
-        if (transfer != null) {
-          TransferResult result = transfer.transfer(stack, currentFluid, teHandler, TransferDirection.AUTO);
-          if (result != null) {
-            if (result.didFill()) {
-              playFillSound(world, pos, player, result.fluid());
-            } else {
-              playEmptySound(world, pos, player, result.fluid());
-            }
-            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, result.stack()));
-            return result.didFill() ? FluidInteractionResult.FILLED_STACK : FluidInteractionResult.DRAINED_STACK;
-          }
-        }
-      }
+    if (!isFluidContainer(stack)) {
+      return FluidInteractionResult.MISSING;
+    }
+    // only transfer on the server, the client just needs to know it is a container
+    TransferResult result = world.isClientSide ? null : transferItem(tank, stack, TransferDirection.AUTO);
+    if (result == null) {
       return FluidInteractionResult.CONTAINER;
     }
-
-    // if the item has a capability, do a direct transfer
-    ItemStack copy = stack.copyWithCount(1);
-    IFluidHandlerItem itemHandler = copy.getCapability(Capabilities.FluidHandler.ITEM);
-    if (itemHandler != null) {
-      FluidInteractionResult result = FluidInteractionResult.CONTAINER;
-      if (!world.isClientSide) {
-        // first, try filling the TE from the item
-        FluidStack transferred = tryTransfer(itemHandler, teHandler, Integer.MAX_VALUE);
-        if (!transferred.isEmpty()) {
-          playEmptySound(world, pos, player, transferred);
-          result = FluidInteractionResult.DRAINED_STACK;
-        } else {
-          // if that failed, try filling the item handler from the TE
-          transferred = tryTransfer(teHandler, itemHandler, Integer.MAX_VALUE);
-          if (!transferred.isEmpty()) {
-            playFillSound(world, pos, player, transferred);
-            result = FluidInteractionResult.FILLED_STACK;
-          }
-        }
-        // if either worked, update the player's inventory
-        if (!transferred.isEmpty()) {
-          player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, itemHandler.getContainer()));
-        }
-      }
-      return result;
+    if (result.didFill()) {
+      playFillSound(world, pos, player, result.fluid());
+    } else {
+      playEmptySound(world, pos, player, result.fluid());
     }
-    return FluidInteractionResult.MISSING;
+    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, result.stack()));
+    return result.didFill() ? FluidInteractionResult.FILLED_STACK : FluidInteractionResult.DRAINED_STACK;
   }
 
   /**
@@ -291,8 +375,7 @@ public class FluidTransferHelper {
    * @param hand    Hand used
    * @param hit     Hit position
    * @return  True if interacted
-   * @see #interactWithTank(Level, BlockPos, Player, InteractionHand, Direction, Direction) 
-   * @see #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult) 
+   * @see #interactWithTank(Level, BlockPos, Player, InteractionHand, Direction, Direction)
    */
   public static boolean interactWithTank(Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     Direction direction = hit.getDirection();
@@ -308,143 +391,74 @@ public class FluidTransferHelper {
    * @param hit     Hit direction
    * @param offset  Offset to spawn the mob in the bucket, if present
    * @return  True if interacted
-   * @see #interactWithTank(Level, BlockPos, Player, InteractionHand, BlockHitResult) 
-   * @see #interactWithContainer(Level, BlockPos, Player, InteractionHand, BlockHitResult)
    */
   public static boolean interactWithTank(Level world, BlockPos pos, Player player, InteractionHand hand, Direction hit, Direction offset) {
     if (!player.getItemInHand(hand).isEmpty()) {
-      IFluidHandler handler = world.getCapability(Capabilities.FluidHandler.BLOCK, pos, hit);
-      if (handler != null) {
-        return interactWithContainer(world, pos, handler, player, hand).hasContainer()
-          || interactWithFilledBucket(world, pos, handler, player, hand, offset).hasContainer();
+      Storage<FluidVariant> tank = FluidStorage.SIDED.find(world, pos, hit);
+      if (tank != null) {
+        return interactWithContainer(world, pos, tank, player, hand).hasContainer()
+          || interactWithFilledBucket(world, pos, tank, player, hand, offset).hasContainer();
       }
     }
     return false;
   }
 
-  /**
-   * Attempts to transfer fluid from the passed stack into a tank.
-   * @param teHandler  Tank handler
-   * @param stack      Input stack, may be modified
-   * @param direction  Determines whether we may empty the item, fill, or both
-   * @return  Resulting stack after transfer
-   */
-  public static ItemStack interactWithTankSlot(IFluidHandler teHandler, ItemStack stack, TransferDirection direction) {
-    TransferResult result = interactWithStack(teHandler, stack, direction);
-    return result != null ? result.stack() : ItemStack.EMPTY;
-  }
+
+  /* Menus */
 
   /**
-   * Attempts to transfer fluid from the passed stack into a tank.
-   * @param teHandler  Tank handler
-   * @param stack      Input stack, may be modified
+   * Attempts to transfer fluid between a tank and an item.
+   * @param tank       Tank
+   * @param stack      Input stack, shrinks by one if something was transferred
    * @param direction  Determines whether we may empty the item, fill, or both
    * @return  What was transferred and the resulting stack, or null if no transfer happened.
    */
   @Nullable
-  public static TransferResult interactWithStack(IFluidHandler teHandler, ItemStack stack, TransferDirection direction) {
-    if (!stack.isEmpty()) {
-      // fallback to JSON based transfer
-      if (FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack)) {
-        // only actually transfer on the serverside, client just has items
-        FluidStack currentFluid = teHandler.drain(Integer.MAX_VALUE, FluidAction.SIMULATE);
-        IFluidContainerTransfer transfer = FluidContainerTransferManager.INSTANCE.getTransfer(stack, currentFluid);
-        if (transfer != null) {
-          TransferResult result = transfer.transfer(stack, currentFluid, teHandler, direction);
-          if (result != null) {
-            stack.shrink(1);
-            return result;
-          }
-        }
-      }
-
-      // if the item has a capability, do a direct transfer
-      ItemStack copy = stack.copyWithCount(1);
-      IFluidHandlerItem itemHandler = copy.getCapability(Capabilities.FluidHandler.ITEM);
-      if (itemHandler != null) {
-        // first, try filling the TE from the item
-        FluidStack transferred = FluidStack.EMPTY;
-        // reverse means try TE to item first
-        boolean didFill = true;
-        if (direction == TransferDirection.REVERSE) {
-          transferred = tryTransfer(teHandler, itemHandler, Integer.MAX_VALUE);
-        }
-        // if not reverse or reverse failed, try filling TE from item
-        if (direction.canEmpty() && transferred.isEmpty()) {
-          transferred = tryTransfer(itemHandler, teHandler, Integer.MAX_VALUE);
-          if (!transferred.isEmpty()) {
-            didFill = false;
-          }
-        }
-        // if that failed, try filling the item handler from the TE
-        if (direction != TransferDirection.REVERSE && direction.canFill() && transferred.isEmpty()) {
-          transferred = tryTransfer(teHandler, itemHandler, Integer.MAX_VALUE);
-        }
-        // if either worked, update the player's inventory
-        if (!transferred.isEmpty()) {
-          stack.shrink(1);
-          return new TransferResult(itemHandler.getContainer(), transferred, didFill);
-        }
-      }
+  public static TransferResult interactWithStack(Storage<FluidVariant> tank, ItemStack stack, TransferDirection direction) {
+    TransferResult result = transferItem(tank, stack, direction);
+    if (result != null) {
+      stack.shrink(1);
     }
-    return null;
+    return result;
   }
 
   /**
-   * Attempts to transfer fluid into the passed stack from the given handler.
-   * Similar to {@link #interactWithTankSlot(IFluidHandler, ItemStack, TransferDirection)} except filtered and unable to set direction.
-   * @param teHandler  Tank handler
-   * @param stack      Input stack, may be modified
-   * @param fluid      Determines the fluid used to fill the item
-   * @return  Resulting stack after transfer
-   */
-  public static ItemStack fillFromTankSlot(IFluidHandler teHandler, ItemStack stack, FluidStack fluid) {
-    TransferResult result = fillStack(teHandler, stack, fluid);
-    return result != null ? result.stack() : ItemStack.EMPTY;
-  }
-
-  /**
-   * Attempts to transfer fluid into the passed stack from the given handler.
-   * Similar to {@link #interactWithTankSlot(IFluidHandler, ItemStack, TransferDirection)} except filtered and unable to set direction.
-   * @param teHandler  Tank handler
-   * @param stack      Input stack, may be modified
-   * @param fluid      Determines the fluid used to fill the item
-   * @return  Resulting stack after transfer
+   * Attempts to fill an item with a specific fluid of a tank.
+   * @param tank   Tank
+   * @param stack  Input stack, shrinks by one if something was transferred
+   * @param fluid  Determines the fluid used to fill the item
+   * @return  What was transferred and the resulting stack, or null if no transfer happened.
    */
   @Nullable
-  public static TransferResult fillStack(IFluidHandler teHandler, ItemStack stack, FluidStack fluid) {
-    if (!stack.isEmpty()) {
-      // fallback to JSON based transfer
-      if (FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack)) {
-        // only actually transfer on the serverside, client just has items
-        IFluidContainerTransfer transfer = FluidContainerTransferManager.INSTANCE.getTransfer(stack, fluid);
-        if (transfer != null) {
-          TransferResult result = transfer.transfer(stack, fluid, teHandler, TransferDirection.FILL_ITEM);
-          if (result != null) {
-            stack.shrink(1);
-            return result;
-          }
-        }
+  public static TransferResult fillStack(Storage<FluidVariant> tank, ItemStack stack, FluidStack fluid) {
+    if (stack.isEmpty()) {
+      return null;
+    }
+    TransferResult result = null;
+    if (FluidContainerTransferManager.INSTANCE.mayHaveTransfer(stack)) {
+      IFluidContainerTransfer transfer = FluidContainerTransferManager.INSTANCE.getTransfer(stack, fluid);
+      if (transfer != null) {
+        result = transfer.transfer(stack, fluid, tank, TransferDirection.FILL_ITEM);
       }
-
-      // if the item has a capability, do a direct transfer
-      ItemStack copy = stack.copyWithCount(1);
-      IFluidHandlerItem itemHandler = copy.getCapability(Capabilities.FluidHandler.ITEM);
-      if (itemHandler != null) {
-        // first, try filling the TE from the item
-        FluidStack transferred = tryTransfer(teHandler, itemHandler, fluid.copy());
-        if (!transferred.isEmpty()) {
-          stack.shrink(1);
-          return new TransferResult(itemHandler.getContainer(), transferred, true);
+    }
+    if (result == null) {
+      ItemTank item = ItemTank.find(stack);
+      if (item != null) {
+        FluidStack filled = tryTransfer(tank, item.storage, fluid, null);
+        if (!filled.isEmpty()) {
+          result = new TransferResult(item.result(), filled, true);
         }
       }
     }
-    return null;
+    if (result != null) {
+      stack.shrink(1);
+    }
+    return result;
   }
-  
+
   /**
    * Same as {@link net.minecraft.world.item.ItemUtils#createFilledResult(ItemStack, Player, ItemStack)} but doesn't shrink results or check creative.
-   * Useful in UIs along {@link #interactWithTankSlot(IFluidHandler, ItemStack, TransferDirection)} or {@link #fillFromTankSlot(IFluidHandler, ItemStack, FluidStack)}
+   * Useful in UIs along {@link #interactWithStack(Storage, ItemStack, TransferDirection)}.
    */
   public static ItemStack getOrTransferFilled(Player player, ItemStack emptyStack, ItemStack filledStack) {
     // if no more helpd
@@ -469,7 +483,7 @@ public class FluidTransferHelper {
 
   /**
    * Combination of {@link #getOrTransferFilled(Player, ItemStack, ItemStack)} and {@link #playUISound(Player, SoundEvent)}.
-   * For working with {@link #interactWithStack(IFluidHandler, ItemStack, TransferDirection)} and {@link #fillStack(IFluidHandler, ItemStack, FluidStack)} in UIs.
+   * For working with {@link #interactWithStack(Storage, ItemStack, TransferDirection)} and {@link #fillStack(Storage, ItemStack, FluidStack)} in UIs.
    */
   public static ItemStack handleUIResult(Player player, ItemStack emptyStack, @Nullable TransferResult result) {
     if (result == null) {

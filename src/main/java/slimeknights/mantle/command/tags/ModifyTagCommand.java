@@ -33,6 +33,7 @@ import java.util.Locale;
 /** Command to add or remove an entry from a tag */
 public class ModifyTagCommand {
   private static final Dynamic2CommandExceptionType ERROR_READING_TAG = new Dynamic2CommandExceptionType((type, name) -> Component.translatableEscape("command.mantle.modify_tag.read_error", type, name));
+  private static final Dynamic2CommandExceptionType ERROR_NOT_IN_PACK = new Dynamic2CommandExceptionType((entry, name) -> Component.translatableEscape("command.mantle.modify_tag.not_in_pack", entry, name));
   private static final Dynamic2CommandExceptionType ERROR_WRITING_TAG = new Dynamic2CommandExceptionType((type, name) -> Component.translatableEscape("command.mantle.modify_tag.write_error", type, name));
 
   /**
@@ -100,14 +101,12 @@ public class ModifyTagCommand {
     Path tagPath = getPath(pack, registry, tag);
 
     // load in existing tag from the path, not using resource managers as we are just modifying locally
-    List<TagEntry> add = new ArrayList<>();
-    List<TagEntry> remove = new ArrayList<>();
+    List<TagEntry> entries = new ArrayList<>();
     boolean replace = false;
     if (Files.exists(tagPath)) {
       try (BufferedReader reader = Files.newBufferedReader(tagPath)) {
         TagFile tagfile = JsonHelper.parse(TagFile.CODEC, reader);
-        add.addAll(tagfile.entries());
-        remove.addAll(tagfile.remove());
+        entries.addAll(tagfile.entries());
         replace = tagfile.replace();
       } catch (Exception e) {
         Mantle.logger.error("Failed to load {} tag {} from {}", regName, tag, tagPath, e);
@@ -117,36 +116,19 @@ public class ModifyTagCommand {
 
     // add the new entry
     TagEntry tagEntry = entry.tagEntry();
-    int changed = 0;
-    if (action == Action.ADD) {
-      // ensure the entry is not being removed
-      if (remove(remove, tagEntry)) {
-        changed += 1;
-      }
-      if (add(add, tagEntry)) {
-        changed += 1;
-      }
-    } else {
-      // ensure the entry is not being added
-      if (remove(add, tagEntry)) {
-        changed += 1;
-      }
-      // remove it if not removed
-      if (add(remove, tagEntry)) {
-        changed += 1;
-      }
-    }
-
-    // save the new tag
-    if (changed > 0) {
-      saveTag(regName, tag, tagPath, new TagFile(add, replace, remove));
+    // tag files only add entries, so an entry from another pack cannot be removed here
+    boolean changed = action == Action.ADD ? add(entries, tagEntry) : remove(entries, tagEntry);
+    if (changed) {
+      saveTag(regName, tag, tagPath, new TagFile(entries, replace));
+    } else if (action == Action.REMOVE) {
+      throw ERROR_NOT_IN_PACK.create(entry, tag);
     }
 
     // success
     source.sendSuccess(() -> Component.translatableEscape(
       "command.mantle.modify_tag.success." + action.name().toLowerCase(Locale.ROOT),
       entry, regName, tagComponent(tag, tagPath), GeneratePackHelper.getOutputComponent(pack)), true);
-    return changed;
+    return changed ? 1 : 0;
   }
 
   /** Runs the command */
@@ -163,7 +145,7 @@ public class ModifyTagCommand {
     Path tagPath = getPath(pack, registry, tag);
 
     // add an empty tag at the target
-    saveTag(regName, tag, tagPath, new TagFile(List.of(), true, List.of()));
+    saveTag(regName, tag, tagPath, new TagFile(List.of(), true));
 
     // success
     source.sendSuccess(() -> Component.translatableEscape("command.mantle.modify_tag.success.clear", regName, tagComponent(tag, tagPath), GeneratePackHelper.getOutputComponent(pack)), true);
@@ -175,7 +157,7 @@ public class ModifyTagCommand {
 
   /** Checks if two entries are equal */
   private static boolean equals(TagEntry left, TagEntry right) {
-    return left.isTag() == right.isTag() && left.isRequired() == right.isRequired() && left.getId().equals(right.getId());
+    return left.tag == right.tag && left.required == right.required && left.id.equals(right.id);
   }
 
   /** Removes the entry from the list */

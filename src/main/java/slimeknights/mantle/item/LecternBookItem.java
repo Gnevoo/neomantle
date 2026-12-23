@@ -1,7 +1,9 @@
 package slimeknights.mantle.item;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -9,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Book item that can be placed on lecterns
@@ -32,23 +34,18 @@ public abstract class LecternBookItem extends TooltipItem implements ILecternBoo
     return InteractionResult.PASS;
   }
 
-  /**
-   * Event handler to control the lectern GUI
-   */
-  public static void interactWithBlock(PlayerInteractEvent.RightClickBlock event) {
-    Level world = event.getLevel();
+  /** Opens the screen of a lectern with one of our books, instead of the vanilla one */
+  public static InteractionResult interactWithBlock(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
     // client side has no access to the book, so just skip
-    if (world.isClientSide() || event.getEntity().isShiftKeyDown()) {
-      return;
-    }
-    // must be a lectern, and have the TE
-    BlockPos pos = event.getPos();
-    BlockState state = world.getBlockState(pos);
-    if (state.is(Blocks.LECTERN) && world.getBlockEntity(pos) instanceof LecternBlockEntity te) {
-      ItemStack stack = te.getBook();
-      if (!stack.isEmpty() && stack.getItem() instanceof ILecternBookItem book && book.openLecternScreen(world, pos, event.getEntity(), stack)) {
-        event.setCanceled(true);
+    if (!world.isClientSide() && !player.isSpectator() && !player.isShiftKeyDown()) {
+      BlockPos pos = hit.getBlockPos();
+      if (world.getBlockState(pos).is(Blocks.LECTERN) && world.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
+        ItemStack stack = lectern.getBook();
+        if (stack.getItem() instanceof ILecternBookItem book && book.openLecternScreen(world, pos, player, stack)) {
+          return InteractionResult.SUCCESS;
+        }
       }
     }
+    return InteractionResult.PASS;
   }
 }

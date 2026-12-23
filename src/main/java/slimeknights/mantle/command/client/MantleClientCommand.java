@@ -1,17 +1,18 @@
 package slimeknights.mantle.command.client;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.book.BookLoader;
 
@@ -21,10 +22,14 @@ import java.util.function.Consumer;
  * Root command for all commands in mantle
  */
 public class MantleClientCommand {
+  /**
+   * Name of the root command. Must differ from the server command: the client does not send a command to the server when it knows its root.
+   */
+  private static final String ROOT = "mantle-client";
   /** Suggestion provider that lists registered book ids */
-  public static SuggestionProvider<CommandSourceStack> REGISTERED_BOOKS;
+  public static SuggestionProvider<FabricClientCommandSource> REGISTERED_BOOKS;
   /** Suggestion provider that lists registered book domains */
-  public static SuggestionProvider<CommandSourceStack> REGISTERED_BOOK_DOMAINS;
+  public static SuggestionProvider<FabricClientCommandSource> REGISTERED_BOOK_DOMAINS;
 
 
   /** Registers all Mantle client command related content */
@@ -46,29 +51,26 @@ public class MantleClientCommand {
       -> SharedSuggestionProvider.suggestResource(BuiltInRegistries.ITEM.keySet(), builder));
 
     // add command listener
-    NeoForge.EVENT_BUS.addListener(MantleClientCommand::registerCommand);
+    ClientCommandRegistrationCallback.EVENT.register(MantleClientCommand::registerCommand);
   }
 
   /** Registers a sub command for the root Mantle client command */
-  private static void register(LiteralArgumentBuilder<CommandSourceStack> root, String name, Consumer<LiteralArgumentBuilder<CommandSourceStack>> consumer) {
-    LiteralArgumentBuilder<CommandSourceStack> subCommand = Commands.literal(name);
+  private static void register(LiteralArgumentBuilder<FabricClientCommandSource> root, String name, Consumer<LiteralArgumentBuilder<FabricClientCommandSource>> consumer) {
+    LiteralArgumentBuilder<FabricClientCommandSource> subCommand = ClientCommandManager.literal(name);
     consumer.accept(subCommand);
     root.then(subCommand);
   }
 
-  /** Event listener to register the Mantle client command */
-  private static void registerCommand(RegisterClientCommandsEvent event) {
-    LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal("mantle");
+  /** Registers the Mantle client command */
+  private static void registerCommand(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext buildContext) {
+    LiteralArgumentBuilder<FabricClientCommandSource> builder = ClientCommandManager.literal(ROOT);
 
     // sub commands
     register(builder, "book", BookCommand::register);
     register(builder, "clear_book_cache", ClearBookCacheCommand::register);
-    // sources assets is registered as a client command
-    register(builder, "sources", b -> {
-      register(b, "assets", ClientSourcesCommand::register);
-    });
+    register(builder, "sources", ClientSourcesCommand::register);
 
     // register final command
-    event.getDispatcher().register(builder);
+    dispatcher.register(builder);
   }
 }

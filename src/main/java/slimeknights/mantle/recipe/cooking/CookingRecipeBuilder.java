@@ -78,7 +78,7 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
 
 
   /**
-   * Sets the type of {@link #save(RecipeOutput, ResourceLocation)} for the sake of {@link net.neoforged.neoforge.common.crafting.ConditionalRecipe}.
+   * Sets the type of {@link #save(RecipeOutput, ResourceLocation)} for conditional recipe wrappers.
    * Note you can also just directly use {@link #saveSmelting(RecipeOutput, ResourceLocation)}, {@link #saveBlasting(RecipeOutput, ResourceLocation)},
    * {@link #saveSmoking(RecipeOutput, ResourceLocation)}, and {@link #saveCampfire(RecipeOutput, ResourceLocation)} directly.
    */
@@ -167,7 +167,7 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
     save(output, id, type);
   }
 
-  /** Helper to change the cooking type in {@link #save(RecipeOutput, ResourceLocation)} for the sake of {@link net.neoforged.neoforge.common.crafting.ConditionalRecipe} */
+  /** Helper to change the cooking type in {@link #save(RecipeOutput, ResourceLocation)} for conditional recipe wrappers */
   @RequiredArgsConstructor
   public enum CookingType {
     SMELTING(SmeltingRecipe::new, SmeltingResultRecipe::new),

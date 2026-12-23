@@ -2,11 +2,10 @@ package slimeknights.mantle.data.loadable.mapping;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.ICondition.IContext;
-import slimeknights.mantle.data.loadable.field.ContextKey;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry;
 import slimeknights.mantle.data.registry.GenericLoaderRegistry.IHaveLoader;
@@ -24,11 +23,8 @@ import java.util.List;
 public record ConditionalLoadable<T extends IHaveLoader>(GenericLoaderRegistry<T> registry, @Nullable T defaultIfFalse) implements RecordLoadable<T> {
   @Override
   public T deserialize(JsonObject json, TypedMap context) {
-    // allow passing in the condition context via the loadable context
-    // if missing, assume tags are invalid
-    IContext conditionContext = context.getOrDefault(ContextKey.CONDITION_CONTEXT, IContext.TAGS_INVALID);
     // if the condition matches, use the true value
-    if (conditionsMatch(json, conditionContext)) {
+    if (conditionsMatch(json)) {
       return registry.getIfPresent(json, "if_true");
     }
     // loader can define a default instance for false if they have one. Otherwise false is required.
@@ -42,8 +38,8 @@ public record ConditionalLoadable<T extends IHaveLoader>(GenericLoaderRegistry<T
   @Override
   public void serialize(T object, JsonObject json) {
     ConditionalObject<T> conditional = (ConditionalObject<T>) object;
-    json.add("conditions", ICondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditional.conditions()))
-                                                .getOrThrow(msg -> new IllegalStateException("Failed to serialize conditions: " + msg)));
+    json.add("conditions", ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditional.conditions()))
+                                                       .getOrThrow(msg -> new IllegalStateException("Failed to serialize conditions: " + msg)));
     json.add("if_true", registry.serialize(conditional.ifTrue()));
     T ifFalse = conditional.ifFalse();
     if (ifFalse != defaultIfFalse) {
@@ -61,16 +57,16 @@ public record ConditionalLoadable<T extends IHaveLoader>(GenericLoaderRegistry<T
     throw new UnsupportedOperationException("Conditional loadable should always resolve to a specific instance. This should never happen.");
   }
 
-  /** Checks if all conditions under the {@code conditions} key match the given context. Returns true if the key is absent. */
-  private static boolean conditionsMatch(JsonObject json, IContext conditionContext) {
+  /** Checks if all conditions under the {@code conditions} key match. Returns true if the key is absent. */
+  private static boolean conditionsMatch(JsonObject json) {
     JsonElement element = json.get("conditions");
     if (element == null) {
       return true;
     }
-    List<ICondition> conditions = ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, element)
-                                                       .getOrThrow(msg -> new com.google.gson.JsonSyntaxException("Failed to parse conditions: " + msg));
-    for (ICondition condition : conditions) {
-      if (!condition.test(conditionContext)) {
+    List<ResourceCondition> conditions = ResourceCondition.LIST_CODEC.parse(JsonOps.INSTANCE, element)
+                                                                     .getOrThrow(msg -> new JsonSyntaxException("Failed to parse conditions: " + msg));
+    for (ResourceCondition condition : conditions) {
+      if (!condition.test(null)) {
         return false;
       }
     }
@@ -80,7 +76,7 @@ public record ConditionalLoadable<T extends IHaveLoader>(GenericLoaderRegistry<T
   /** Interface for the serializable version of {@link ConditionalLoadable} */
   public interface ConditionalObject<T> extends IHaveLoader {
     /** Conditions on the object */
-    ICondition[] conditions();
+    ResourceCondition[] conditions();
 
     /** Object to use when conditions are true */
     T ifTrue();

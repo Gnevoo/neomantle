@@ -3,6 +3,7 @@ package slimeknights.mantle.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -16,8 +17,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import slimeknights.mantle.block.entity.INameableMenuProvider;
 import slimeknights.mantle.block.entity.InventoryBlockEntity;
 import slimeknights.mantle.inventory.BaseContainerMenu;
@@ -45,7 +44,7 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
     if (!world.isClientSide()) {
       MenuProvider container = this.getMenuProvider(world.getBlockState(pos), world, pos);
       if (container != null && player instanceof ServerPlayer serverPlayer) {
-        serverPlayer.openMenu(container, pos);
+        serverPlayer.openMenu(container);
         if (player.containerMenu instanceof BaseContainerMenu<?> menu) {
           menu.syncOnOpen(serverPlayer);
         }
@@ -94,15 +93,7 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
     if (state.getBlock() != newState.getBlock()) {
       BlockEntity te = worldIn.getBlockEntity(pos);
       if (te != null) {
-        // NeoForge 1.21.1: by the time onRemove runs, the chunk already stores newState (air) at pos, so
-        // worldIn.getCapability(ItemHandler.BLOCK, pos, null) looks up providers for newState.getBlock()
-        // (= air, no provider) and returns null -> the inventory never dropped. The block entity itself is
-        // still present here, so read its handler directly. Block entities that are not an InventoryBlockEntity
-        // only expose their items through the capability, so query it with the old state and block entity passed
-        // explicitly, which skips the (now-air) world lookup.
-        IItemHandler inventory = te instanceof InventoryBlockEntity inv
-                                 ? inv.getItemHandler()
-                                 : worldIn.getCapability(Capabilities.ItemHandler.BLOCK, pos, state, te, null);
+        Container inventory = getDroppedInventory(te);
         if (inventory != null) {
           dropInventoryItems(state, worldIn, pos, inventory);
         }
@@ -113,31 +104,22 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
     super.onRemove(state, worldIn, pos, newState, isMoving);
   }
 
+  /** Gets the inventory to drop when the block is removed, null for none */
+  @Nullable
+  protected Container getDroppedInventory(BlockEntity be) {
+    return be instanceof Container container ? container : null;
+  }
+
   /**
    * Called when the block is replaced to drop contained items.
    * @param state       Block state
    * @param worldIn     Tile world
    * @param pos         Tile position
-   * @param inventory   Item handler
+   * @param inventory   Inventory to drop
    */
   @SuppressWarnings("unused") // API
-  protected void dropInventoryItems(BlockState state, Level worldIn, BlockPos pos, IItemHandler inventory) {
-    dropInventoryItems(worldIn, pos, inventory);
-  }
-
-  /**
-   * Drops all items from the given inventory in world
-   * @param world      World instance
-   * @param pos        Position to drop
-   * @param inventory  Inventory instance
-   */
-  public static void dropInventoryItems(Level world, BlockPos pos, IItemHandler inventory) {
-    double x = pos.getX();
-    double y = pos.getY();
-    double z = pos.getZ();
-    for(int i = 0; i < inventory.getSlots(); ++i) {
-      Containers.dropItemStack(world, x, y, z, inventory.getStackInSlot(i));
-    }
+  protected void dropInventoryItems(BlockState state, Level worldIn, BlockPos pos, Container inventory) {
+    Containers.dropContents(worldIn, pos, inventory);
   }
 
   @SuppressWarnings("deprecation")

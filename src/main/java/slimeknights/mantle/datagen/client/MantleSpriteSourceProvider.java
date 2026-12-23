@@ -1,24 +1,36 @@
 package slimeknights.mantle.datagen.client;
 
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricCodecDataProvider;
+import net.minecraft.client.renderer.texture.atlas.SpriteSource;
+import net.minecraft.client.renderer.texture.atlas.SpriteSources;
 import net.minecraft.client.renderer.texture.atlas.sources.DirectoryLister;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.common.data.SpriteSourceProvider;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.ApiStatus.Internal;
-import slimeknights.mantle.Mantle;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 
 /** Adds sprite sources from Mantle */
 @Internal
-public class MantleSpriteSourceProvider extends SpriteSourceProvider {
-  public MantleSpriteSourceProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, ExistingFileHelper existingFileHelper) {
-    super(output, lookupProvider, Mantle.modId, existingFileHelper);
+public class MantleSpriteSourceProvider extends FabricCodecDataProvider<List<SpriteSource>> {
+  /** Atlas generated, the vanilla blocks atlas */
+  private static final ResourceLocation BLOCKS_ATLAS = ResourceLocation.withDefaultNamespace("blocks");
+
+  public MantleSpriteSourceProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+    super(output, lookupProvider, PackOutput.Target.RESOURCE_PACK, "atlases", SpriteSources.FILE_CODEC);
   }
 
   @Override
-  protected void gather() {
-    atlas(BLOCKS_ATLAS).addSource(new DirectoryLister("fluid", "fluid" + '/'));
+  protected void configure(BiConsumer<ResourceLocation, List<SpriteSource>> provider, HolderLookup.Provider lookup) {
+    provider.accept(BLOCKS_ATLAS, List.of(new DirectoryLister("fluid", "fluid/")));
+  }
+
+  @Override
+  public String getName() {
+    return "Mantle Sprite Source Provider";
   }
 }

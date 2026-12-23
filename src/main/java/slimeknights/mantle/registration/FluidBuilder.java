@@ -6,8 +6,8 @@ import lombok.RequiredArgsConstructor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidAttributes;
+import slimeknights.mantle.fluid.MantleFlowingFluid;
 
 import javax.annotation.Nullable;
 import java.util.function.Supplier;
@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class FluidBuilder<T extends FluidBuilder<T>> {
-  protected Supplier<? extends FluidType> type;
+  protected FluidAttributes attributes;
   @Nullable
   protected Supplier<? extends Item> bucket;
   @Nullable
@@ -29,9 +29,9 @@ public class FluidBuilder<T extends FluidBuilder<T>> {
   private int tickRate = 5;
 
   /** Creates a new builder instance */
-  public static FluidBuilder<?> create(Supplier<? extends FluidType> type) {
+  public static FluidBuilder<?> create(FluidAttributes attributes) {
     FluidBuilder<?> builder = new FluidBuilder<>();
-    builder.type = type;
+    builder.attributes = attributes;
     return builder;
   }
 
@@ -86,13 +86,7 @@ public class FluidBuilder<T extends FluidBuilder<T>> {
    * @param flowing  Flowing supplier
    * @return  Forge fluid properties
    */
-  public BaseFlowingFluid.Properties build(Supplier<? extends FluidType> type, Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing) {
-    return new BaseFlowingFluid.Properties(type, still, flowing)
-        .slopeFindDistance(this.slopeFindDistance)
-        .levelDecreasePerBlock(this.levelDecreasePerBlock)
-        .explosionResistance(this.explosionResistance)
-        .tickRate(this.tickRate)
-        .block(this.block)
-        .bucket(this.bucket);
+  public MantleFlowingFluid.Properties build(FluidAttributes attributes, Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing) {
+    return new MantleFlowingFluid.Properties(attributes, still, flowing, bucket, block, slopeFindDistance, levelDecreasePerBlock, explosionResistance, tickRate);
   }
 }

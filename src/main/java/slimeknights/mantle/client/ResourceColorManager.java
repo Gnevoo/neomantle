@@ -7,8 +7,9 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import slimeknights.mantle.Mantle;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.util.JsonHelper;
 
 import javax.annotation.Nullable;
@@ -23,7 +24,7 @@ import java.util.Map.Entry;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Log4j2
-public class ResourceColorManager implements ISafeManagerReloadListener {
+public class ResourceColorManager implements ResourceManagerReloadListener {
   /** Modifier file to load, has merging behavior but forge prevents multiple mods from loading the same file */
   private static final String COLORS_PATH = "mantle/colors.json";
   /** Default color so the getter can be nonnull */
@@ -36,10 +37,9 @@ public class ResourceColorManager implements ISafeManagerReloadListener {
 
   /**
    * Initializes this manager, registering it with the resource manager
-   * @param manager  Manager
    */
-  public static void init(RegisterClientReloadListenersEvent manager) {
-    manager.registerReloadListener(INSTANCE);
+  public static void init() {
+    ReloadListeners.resources(Mantle.getResource("colors"), INSTANCE);
   }
 
   /** Recursively parses the given objects */
@@ -71,7 +71,7 @@ public class ResourceColorManager implements ISafeManagerReloadListener {
   }
 
   @Override
-  public void onReloadSafe(ResourceManager manager) {
+  public void onResourceManagerReload(ResourceManager manager) {
     // start building the model map
     Map<String,TextColor> colors = new HashMap<>();
 

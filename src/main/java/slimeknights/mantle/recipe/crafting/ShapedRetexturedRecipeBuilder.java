@@ -11,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.neoforged.neoforge.common.conditions.ICondition;
 
 import javax.annotation.Nullable;
 
@@ -89,16 +88,21 @@ public class ShapedRetexturedRecipeBuilder {
     }
 
     @Override
-    public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+    public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
       // ShapedRecipe.getResultItem ignores the provider and returns the stored result, so null is safe here
       ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.getResultItem(null), shaped.showNotification(), texture, matchAll);
-      wrapped.accept(id, retextured, advancement, conditions);
+      wrapped.accept(id, retextured, advancement);
     }
 
     @Override
     public Advancement.Builder advancement() {
       return wrapped.advancement();
+    }
+
+    @Override
+    public ResourceLocation getRecipeIdentifier(ResourceLocation recipeId) {
+      return wrapped.getRecipeIdentifier(recipeId);
     }
   }
 }

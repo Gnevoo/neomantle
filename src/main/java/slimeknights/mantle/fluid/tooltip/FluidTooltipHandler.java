@@ -16,17 +16,15 @@ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.mantle.data.gson.TagKeySerializer;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
 import slimeknights.mantle.util.JsonHelper;
 
@@ -62,7 +60,7 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
   public static final ResourceLocation DEFAULT_ID = Mantle.getResource("fallback");
 
   /* Base units */
-  private static final FluidUnit BUCKET = new FluidUnit(Mantle.makeDescriptionId("gui", "fluid.bucket"), 1000);
+  private static final FluidUnit BUCKET = new FluidUnit(Mantle.makeDescriptionId("gui", "fluid.bucket"), FluidStack.BUCKET);
   private static final FluidUnit MILLIBUCKET = new FluidUnit(Mantle.makeDescriptionId("gui", "fluid.millibucket"), 1);
   /** Default fallback in case resource pack has none */
   private static final FluidUnitList DEFAULT_LIST = new FluidUnitList(null, Collections.singletonList(BUCKET));
@@ -82,12 +80,11 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
 
   /**
    * Initializes this manager, registering it with the resource manager
-   * @param manager  Manager
    */
-  public static void init(RegisterClientReloadListenersEvent manager) {
-    manager.registerReloadListener(INSTANCE);
+  public static void init() {
+    ReloadListeners.resources(Mantle.getResource("fluid_tooltips"), INSTANCE);
     // clear the cache on tag reload, if the tags changed it might be wrong
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TagsUpdatedEvent.class, event -> INSTANCE.listCache.clear());
+    CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> INSTANCE.listCache.clear());
   }
 
   private FluidTooltipHandler() {
@@ -191,9 +188,9 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
   /** Gets the mod name for display in the tooltip */
   public static <T> Component formatModName(ResourceLocation key) {
     String name = key.getNamespace();
-    Optional<? extends ModContainer> mod = ModList.get().getModContainerById(name);
+    Optional<? extends ModContainer> mod = FabricLoader.getInstance().getModContainer(name);
     if (mod.isPresent()) {
-      name = mod.get().getModInfo().getDisplayName();
+      name = mod.get().getMetadata().getName();
     }
     return Component.literal(name).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC);
   }
@@ -204,12 +201,11 @@ public class FluidTooltipHandler extends SimpleJsonResourceReloadListener {
    * @param amount Amount override
    * @return  Fluid tooltip
    */
-  @SuppressWarnings("deprecation")
   public static List<Component> getFluidTooltip(FluidStack fluid, int amount) {
     List<Component> tooltip = new ArrayList<>();
     ResourceLocation key = BuiltInRegistries.FLUID.getKey(fluid.getFluid());
     // fluid name, not sure if there is a cleaner way to do this
-    tooltip.add(fluid.getDisplayName());
+    tooltip.add(fluid.getHoverName());
     // add ID if advanced
     appendAdvanced(key, tooltip);
     // material

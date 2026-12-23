@@ -6,14 +6,14 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.book.BookLoader;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.command.client.BookCommand;
 
 @AllArgsConstructor
-public class OpenNamedBookPacket implements IThreadsafePacket {
+public class OpenNamedBookPacket implements ISimplePacket {
   public static final Type<OpenNamedBookPacket> TYPE = new Type<>(Mantle.getResource("open_named_book"));
   public static final StreamCodec<RegistryFriendlyByteBuf,OpenNamedBookPacket> STREAM_CODEC = ISimplePacket.codec(OpenNamedBookPacket::new);
 
@@ -34,7 +34,7 @@ public class OpenNamedBookPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     BookData bookData = BookLoader.getBook(book);
     if(bookData != null) {
       bookData.openGui(Component.literal("Book"), "", null, null);

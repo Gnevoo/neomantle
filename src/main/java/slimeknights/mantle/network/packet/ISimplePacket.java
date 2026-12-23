@@ -4,38 +4,22 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.function.Function;
 
-/**
- * Packet interface to add common methods for registration.
- * <p>
- * In NeoForge 1.21.1 every packet is a {@link CustomPacketPayload}; the {@link #encode(FriendlyByteBuf)} method and
- * {@link #handle(IPayloadContext)} method below mirror the old Forge {@code encode}/{@code handle} pair so packet
- * implementations stay nearly identical. Implementors additionally declare a {@code Type<X> TYPE}, a {@code StreamCodec},
- * and the {@link #type()} method required by {@link CustomPacketPayload}.
- */
+/** Packet that knows how to write and handle itself, used by {@link slimeknights.mantle.network.NetworkWrapper} */
 public interface ISimplePacket extends CustomPacketPayload {
-  /**
-   * Encodes a packet for the buffer
-   * @param buf  Buffer instance
-   */
+  /** Writes the packet to the buffer */
   void encode(FriendlyByteBuf buf);
 
   /**
-   * Handles receiving the packet
-   * @param context  Packet context
+   * Handles the packet once received. Runs on the main thread of the receiving side.
+   * @param player  The sender when received by the server, the local player when received by the client
    */
-  void handle(IPayloadContext context);
+  void handle(Player player);
 
-  /**
-   * Helper to build a {@link StreamCodec} for a simple packet from its {@link #encode(FriendlyByteBuf)} method and a
-   * buffer constructor. Use to populate the {@code STREAM_CODEC} field on each packet.
-   * @param decoder  Packet decoder, typically the buffer constructor
-   * @param <MSG>    Packet type
-   * @return  Stream codec for the packet
-   */
+  /** Creates a codec from the packet's encode method and a decoder, typically the buffer constructor */
   static <MSG extends ISimplePacket> StreamCodec<RegistryFriendlyByteBuf,MSG> codec(Function<FriendlyByteBuf,MSG> decoder) {
     return CustomPacketPayload.codec(ISimplePacket::encode, decoder::apply);
   }

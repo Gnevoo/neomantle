@@ -2,7 +2,6 @@ package slimeknights.mantle.inventory;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -311,24 +310,20 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends AbstractContain
   }
 
   /**
-   * Gets a tile entity from a packet buffer for the client menu.
-   * @param buf     Packet buffer instance
+   * Gets the block entity of a menu on the client.
+   * @param pos     Position received from the server
    * @param type    Tile entity class
    * @param <TILE>  Tile entity type
    * @return Tile entity, or null if unable to find
    */
   @Nullable
-  public static <TILE extends BlockEntity> TILE getTileEntityFromBuf(@Nullable FriendlyByteBuf buf, Class<TILE> type) {
-    if (buf == null) {
-      return null;
-    }
+  public static <TILE extends BlockEntity> TILE getClientBlockEntity(BlockPos pos, Class<TILE> type) {
     // must have a level, this will fail on the server
     Level level = SafeClientAccess.getLevel();
     if (level == null) {
       return null;
     }
     // world must be loaded there
-    BlockPos pos = buf.readBlockPos();
     if (!BlockEntityHelper.isBlockLoaded(level, pos)) {
       Mantle.logger.error("Menu attempted to load BlockEntity of type {} from unloaded position {}.", type, pos);
       return null;

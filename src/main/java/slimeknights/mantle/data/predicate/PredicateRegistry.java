@@ -3,13 +3,12 @@ package slimeknights.mantle.data.predicate;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Accessors;
-import net.neoforged.neoforge.common.conditions.ICondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.mapping.ConditionalLoadable.ConditionalObject;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.registry.DefaultingLoaderRegistry;
-import slimeknights.mantle.util.DataLoadedConditionContext;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -90,7 +89,7 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
    * @param conditions List of conditions that must match. to use {@code ifTrue}
    * @return  Predicate for datagen.
    */
-  public IJsonPredicate<T> conditional(IJsonPredicate<T> ifTrue, IJsonPredicate<T> ifFalse, ICondition... conditions) {
+  public IJsonPredicate<T> conditional(IJsonPredicate<T> ifTrue, IJsonPredicate<T> ifFalse, ResourceCondition... conditions) {
     return new ConditionalPredicate(conditions, ifTrue, ifFalse);
   }
 
@@ -101,7 +100,7 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
    * @return  Predicate for datagen.
    */
   @SuppressWarnings("unused") // API
-  public IJsonPredicate<T> conditional(IJsonPredicate<T> ifTrue, ICondition... conditions) {
+  public IJsonPredicate<T> conditional(IJsonPredicate<T> ifTrue, ResourceCondition... conditions) {
     if (noneInstance == null) {
       throw new UnsupportedOperationException(getName() + " does not support unset ifFalse");
     }
@@ -187,15 +186,15 @@ public class PredicateRegistry<T> extends DefaultingLoaderRegistry<IJsonPredicat
   @Getter
   @RequiredArgsConstructor
   public class ConditionalPredicate implements IJsonPredicate<T>, ConditionalObject<IJsonPredicate<T>> {
-    private final ICondition[] conditions;
+    private final ResourceCondition[] conditions;
     private final IJsonPredicate<T> ifTrue;
     private final IJsonPredicate<T> ifFalse;
 
     @Override
     public boolean matches(T input) {
       // should be unused, but just in case
-      for (ICondition condition : conditions) {
-        if (!condition.test(DataLoadedConditionContext.INSTANCE)) {
+      for (ResourceCondition condition : conditions) {
+        if (!condition.test(null)) {
           return ifFalse.matches(input);
         }
       }

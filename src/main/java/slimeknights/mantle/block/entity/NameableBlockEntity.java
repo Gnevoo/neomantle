@@ -2,18 +2,20 @@ package slimeknights.mantle.block.entity;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Extension of tile entity to make it namable
  */
-public abstract class NameableBlockEntity extends MantleBlockEntity implements INameableMenuProvider {
+public abstract class NameableBlockEntity extends MantleBlockEntity implements INameableMenuProvider, ExtendedScreenHandlerFactory<BlockPos> {
 	private static final String TAG_CUSTOM_NAME = "CustomName";
 
 	/** Default title for this tile entity */
@@ -26,6 +28,12 @@ public abstract class NameableBlockEntity extends MantleBlockEntity implements I
 	public NameableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, Component defaultTitle) {
 		super(type, pos, state);
 		this.defaultName = defaultTitle;
+	}
+
+	/** The client finds the block entity of the menu using its position */
+	@Override
+	public BlockPos getScreenOpeningData(ServerPlayer player) {
+		return getBlockPos();
 	}
 
 	@Override

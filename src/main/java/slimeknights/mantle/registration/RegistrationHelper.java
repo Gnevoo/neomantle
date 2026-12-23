@@ -54,11 +54,6 @@ public class RegistrationHelper {
     }
   }
 
-  /** Runs the given consumer for each wood type registered */
-  public static void forEachWoodType(Consumer<WoodType> consumer) {
-    WOOD_TYPES.forEach(consumer);
-  }
-
   /** Casts the class type to make it a valid argument type */
   @SuppressWarnings("unchecked")
   public static <T extends ArgumentType<?>> Class<T> genericArgumentType(Class<? super T> type) {

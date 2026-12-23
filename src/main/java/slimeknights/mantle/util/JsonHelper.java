@@ -18,7 +18,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import org.jetbrains.annotations.Contract;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.Loadable;
@@ -300,35 +299,6 @@ public class JsonHelper {
             return getJson(resource, location);
           } : resource -> JsonHelper.getJson(resource, location));
       }).filter(Objects::nonNull).toList();
-  }
-
-  /** Sends the packet to the given player */
-  private static void sendPackets(NetworkWrapper network, ServerPlayer player, ISimplePacket[] packets) {
-    // on an integrated server, the modifier registries have a single instance on both the client and the server thread
-    // this means syncing is unneeded, and has the side-effect of recreating all the modifier instances (which can lead to unexpected behavior)
-    // as a result, integrated servers just mark fullyLoaded as true without syncing anything, side-effect is listeners may run twice on single player
-
-    // on a dedicated server, the client is running a separate game instance, this is where we send packets, plus fully loaded should already be true
-    // this event is not fired when connecting to a server
-    if (!player.connection.getConnection().isMemoryConnection()) {
-      for (ISimplePacket packet : packets) {
-        network.sendTo(packet, player);
-      }
-    }
-  }
-
-  /** Called when the player logs in to send packets */
-  public static void syncPackets(OnDatapackSyncEvent event, NetworkWrapper network, ISimplePacket... packets) {
-    // send to single player
-    ServerPlayer targetedPlayer = event.getPlayer();
-    if (targetedPlayer != null) {
-      sendPackets(network, targetedPlayer, packets);
-    } else {
-      // send to all players
-      for (ServerPlayer player : event.getPlayerList().getPlayers()) {
-        sendPackets(network, player, packets);
-      }
-    }
   }
 
   /**

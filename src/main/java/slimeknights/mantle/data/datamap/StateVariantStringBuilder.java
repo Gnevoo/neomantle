@@ -42,7 +42,7 @@ public class StateVariantStringBuilder {
     return this;
   }
 
-  /** Builds the final string. Based on {@link net.neoforged.neoforge.client.model.generators.VariantBlockStateBuilder#toString()}*/
+  /** Builds the final variant string, in {@code prop1=value1,prop2=value2} form, properties sorted by name */
   @Override
   @SuppressWarnings({"unchecked", "rawtypes"})  // not another good way to handle it
   public String toString() {

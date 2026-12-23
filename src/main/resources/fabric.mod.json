@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "mantle",
+  "version": "${version}",
+  "name": "Neo Mantle (Fabric)",
+  "description": "Shared code library for Neo Tinkers'. Unofficial Fabric port, not affiliated with SlimeKnights or Neo Mantle.",
+  "authors": [
+    "SlimeKnights",
+    "vancevoj",
+    "lxgnzlz05"
+  ],
+  "contact": {
+    "sources": "https://github.com/lxgnzlz05/neomantle",
+    "issues": "https://github.com/lxgnzlz05/neomantle/issues"
+  },
+  "license": "MIT",
+  "icon": "Mantle.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "slimeknights.mantle.Mantle"
+    ],
+    "client": [
+      "slimeknights.mantle.client.MantleClient"
+    ],
+    "fabric-datagen": [
+      "slimeknights.mantle.datagen.MantleDataGenerator"
+    ]
+  },
+  "mixins": [
+    "mantle.mixins.json"
+  ],
+  "accessWidener": "mantle.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

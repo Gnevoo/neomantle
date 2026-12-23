@@ -1,25 +1,26 @@
 package slimeknights.mantle.client.model.util;
 
-import com.mojang.math.Transformation;
+import com.mojang.datafixers.util.Either;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.RenderTypeGroup;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import org.jetbrains.annotations.Nullable;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.ModelRenderType;
+
+import javax.annotation.Nullable;
+import java.util.Map;
 
 /**
- * Wrapper around a {@link IGeometryBakingContext} instance to allow easier extending, mostly for dynamic textures
+ * Wrapper around a {@link GeometryContext} instance to allow easier extending, mostly for dynamic textures
  */
 @SuppressWarnings("WeakerAccess")
-public class GeometryContextWrapper implements IGeometryBakingContext {
-  private final IGeometryBakingContext base;
+public class GeometryContextWrapper implements GeometryContext {
+  private final GeometryContext base;
 
   /**
    * Creates a new configuration wrapper
    * @param base  Base model configuration
    */
-  public GeometryContextWrapper(IGeometryBakingContext base) {
+  public GeometryContextWrapper(GeometryContext base) {
     this.base = base;
   }
 
@@ -58,23 +59,14 @@ public class GeometryContextWrapper implements IGeometryBakingContext {
     return base.getTransforms();
   }
 
+  @Nullable
   @Override
-  public Transformation getRootTransform() {
-    return base.getRootTransform();
+  public ModelRenderType getRenderType() {
+    return base.getRenderType();
   }
 
   @Override
-  public @Nullable ResourceLocation getRenderTypeHint() {
-    return base.getRenderTypeHint();
-  }
-
-  @Override
-  public boolean isComponentVisible(String component, boolean fallback) {
-    return base.isComponentVisible(component, fallback);
-  }
-
-  @Override
-  public RenderTypeGroup getRenderType(ResourceLocation name) {
-    return base.getRenderType(name);
+  public Iterable<Map<String,Either<Material,String>>> getTextureMaps() {
+    return base.getTextureMaps();
   }
 }

@@ -5,12 +5,11 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import slimeknights.mantle.registration.RegistrationHelper;
+import slimeknights.mantle.registration.RegistryEntry;
 
 import java.util.function.Supplier;
 
-/** Register for argument types that automatically handles registering with {@link ArgumentTypeInfos#registerByClass(Class, ArgumentTypeInfo)} */
+/** Register for argument types that automatically handles registering with the class of the argument */
 @SuppressWarnings("UnusedReturnValue")
 public class ArgumentTypeDeferredRegister extends DeferredRegisterWrapper<ArgumentTypeInfo<?,?>> {
   public ArgumentTypeDeferredRegister(String modID) {
@@ -27,10 +26,10 @@ public class ArgumentTypeDeferredRegister extends DeferredRegisterWrapper<Argume
    * @param <I>  Argument info type
    * @return  Registry object
    */
-  public <A extends ArgumentType<?>,T extends ArgumentTypeInfo.Template<A>,I extends ArgumentTypeInfo<A,T>> DeferredHolder<? super I, I> register(String name, Class<? super A> argumentClass, Supplier<I> supplier) {
+  public <A extends ArgumentType<?>,T extends ArgumentTypeInfo.Template<A>,I extends ArgumentTypeInfo<A,T>> RegistryEntry<ArgumentTypeInfo<?,?>, I> register(String name, Class<? super A> argumentClass, Supplier<I> supplier) {
     return register.register(name, () -> {
       I info = supplier.get();
-      ArgumentTypeInfos.registerByClass(RegistrationHelper.genericArgumentType(argumentClass), info);
+      ArgumentTypeInfos.BY_CLASS.put(argumentClass, info);
       return info;
     });
   }
@@ -43,7 +42,7 @@ public class ArgumentTypeDeferredRegister extends DeferredRegisterWrapper<Argume
    * @param <A>  Argument type
    * @return  Registry object
    */
-  public <A extends ArgumentType<?>> DeferredHolder<? super SingletonArgumentInfo<A>, SingletonArgumentInfo<A>> registerSingleton(String name, Class<A> argumentClass, Supplier<A> supplier) {
+  public <A extends ArgumentType<?>> RegistryEntry<ArgumentTypeInfo<?,?>, SingletonArgumentInfo<A>> registerSingleton(String name, Class<A> argumentClass, Supplier<A> supplier) {
     return register(name, argumentClass, () -> SingletonArgumentInfo.contextFree(supplier));
   }
 }

@@ -14,9 +14,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import org.apache.commons.lang3.math.NumberUtils;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.client.model.util.ModelHelper;
 
 import java.awt.Color;
 import java.util.function.ToIntFunction;
@@ -27,9 +27,9 @@ public class TextureColorHelper {
 
   /** Cache of the color of various textures */
   private static final Object2IntMap<ResourceLocation> SPRITE_CACHE = new Object2IntOpenHashMap<>();
-  /** Cache of the color of various textures */
+  /** Cache of the color of various items */
   private static final Object2IntMap<Item> ITEM_CACHE = new Object2IntOpenHashMap<>();
-  /** Cache of the color of various textures */
+  /** Cache of the color of various blocks */
   private static final Object2IntMap<Block> BLOCK_CACHE = new Object2IntOpenHashMap<>();
   /** Reload listener for client utils */
   public static final ResourceManagerReloadListener RELOAD_LISTENER = manager -> {
@@ -46,12 +46,12 @@ public class TextureColorHelper {
       SpriteContents contents = sprite.contents();
       for (int x = 0; x < contents.width(); x++) {
         for (int y = 0; y < contents.height(); y++) {
-          int argb = sprite.getPixelRGBA(0, x, y);
+          int abgr = ModelHelper.getPixelRGBA(sprite, 0, x, y);
           // integer is in format of 0xAABBGGRR
-          int cr = argb & 0xFF;
-          int cg = argb >> 8 & 0xFF;
-          int cb = argb >> 16 & 0xFF;
-          int ca = argb >> 24 & 0xFF;
+          int cr = abgr & 0xFF;
+          int cg = abgr >> 8 & 0xFF;
+          int cb = abgr >> 16 & 0xFF;
+          int ca = abgr >> 24 & 0xFF;
           if (ca > 0x7F && NumberUtils.max(cr, cg, cb) > 0x1F) {
             Color.RGBtoHSB(ca, cr, cg, hsb);
             float weight = hsb[1];
@@ -81,7 +81,7 @@ public class TextureColorHelper {
     Minecraft mc = Minecraft.getInstance();
     TextureAtlasSprite sprite = mc.getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(key);
     //noinspection ConstantValue  eh, its better to be safe
-    if (sprite == null || sprite.contents().name() == MissingTextureAtlasSprite.getLocation()) {
+    if (sprite == null || MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
       return -1;
     }
     return getAverageColor(sprite);
@@ -96,7 +96,7 @@ public class TextureColorHelper {
   public static int getAverageColor(TextureAtlasSprite sprite) {
     ResourceLocation name = sprite.contents().name();
     if (SPRITE_CACHE.containsKey(name)) {
-      return SPRITE_CACHE.get(name);
+      return SPRITE_CACHE.getInt(name);
     }
     int color = computeAverageColor(sprite);
     SPRITE_CACHE.put(name, color);
@@ -113,7 +113,7 @@ public class TextureColorHelper {
     if (model == mc.getModelManager().getMissingModel()) {
       return -1;
     }
-    return getAverageColor(model.getParticleIcon(ModelData.EMPTY));
+    return getAverageColor(model.getParticleIcon());
   };
 
   /** Gets the average color of an item's default particle icon */
@@ -121,17 +121,17 @@ public class TextureColorHelper {
     return ITEM_CACHE.computeIfAbsent(item.asItem(), COMPUTE_ITEM_COLOR);
   }
 
-  /** Computes the color for an item based on the particle icon */
+  /** Computes the color for a block based on the particle icon */
   private static final ToIntFunction<Block> COMPUTE_BLOCK_COLOR = block -> {
     Minecraft mc = Minecraft.getInstance();
     BakedModel model = mc.getBlockRenderer().getBlockModel(block.defaultBlockState());
     if (model == mc.getModelManager().getMissingModel()) {
       return -1;
     }
-    return getAverageColor(model.getParticleIcon(ModelData.EMPTY));
+    return getAverageColor(model.getParticleIcon());
   };
 
-  /** Gets the average color of an blocks default particle icon */
+  /** Gets the average color of a block's default particle icon */
   public static int getBlockColor(Block block) {
     return BLOCK_CACHE.computeIfAbsent(block, COMPUTE_BLOCK_COLOR);
   }

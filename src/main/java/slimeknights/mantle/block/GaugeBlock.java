@@ -1,5 +1,9 @@
 package slimeknights.mantle.block;
 
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -21,14 +25,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.templates.EmptyFluidHandler;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.util.TranslationHelper;
 
 import javax.annotation.Nullable;
+import java.util.Iterator;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 import static slimeknights.mantle.util.TranslationHelper.COMMA_FORMAT;
@@ -72,18 +74,21 @@ public class GaugeBlock extends Block {
       BlockPos neighbor = pos.relative(side.getOpposite());
       BlockEntity te = world.getBlockEntity(neighbor);
       if (te != null) {
-        IFluidHandler handler = world.getCapability(Capabilities.FluidHandler.BLOCK, neighbor, side);
-        if (handler == null) {
-          handler = EmptyFluidHandler.INSTANCE;
-        }
-        if (handler.getTanks() > 0) {
-          FluidStack fluid = handler.getFluidInTank(0);
-          if (fluid.isEmpty()) {
-            // show simple empty message if gauge amount is hidden
-            player.displayClientMessage(formatCapacity(handler.getTankCapacity(0)), true);
-          } else {
-            Component contents = Component.translatable(CONTENTS_FORMAT, COMMA_FORMAT.format(fluid.getAmount()), COMMA_FORMAT.format(handler.getTankCapacity(0)), fluid.getDisplayName());
-            player.displayClientMessage(Component.translatable(CONTENTS_KEY, contents), true);
+        Storage<FluidVariant> storage = FluidStorage.SIDED.find(world, neighbor, side);
+        if (storage != null) {
+          // only the first tank
+          Iterator<StorageView<FluidVariant>> tanks = storage.iterator();
+          if (tanks.hasNext()) {
+            StorageView<FluidVariant> tank = tanks.next();
+            int capacity = FluidStack.fromDroplets(tank.getCapacity());
+            FluidStack fluid = FluidStack.of(tank.getResource(), FluidStack.fromDroplets(tank.getAmount()));
+            if (fluid.isEmpty()) {
+              // show simple empty message if gauge amount is hidden
+              player.displayClientMessage(formatCapacity(capacity), true);
+            } else {
+              Component contents = Component.translatable(CONTENTS_FORMAT, COMMA_FORMAT.format(fluid.getAmount()), COMMA_FORMAT.format(capacity), fluid.getHoverName());
+              player.displayClientMessage(Component.translatable(CONTENTS_KEY, contents), true);
+            }
           }
         }
       }
@@ -109,7 +114,7 @@ public class GaugeBlock extends Block {
     if (!(world instanceof Level level)) {
       return world.getBlockEntity(neighbor) != null;
     }
-    return level.getCapability(Capabilities.FluidHandler.BLOCK, neighbor, direction) != null;
+    return FluidStorage.SIDED.find(level, neighbor, direction) != null;
   }
 
   @Override

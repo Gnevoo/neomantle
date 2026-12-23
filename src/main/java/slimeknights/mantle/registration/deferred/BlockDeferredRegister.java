@@ -28,15 +28,12 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.block.MantleCeilingHangingSignBlock;
 import slimeknights.mantle.block.MantleStandingSignBlock;
 import slimeknights.mantle.block.MantleWallHangingSignBlock;
 import slimeknights.mantle.block.MantleWallSignBlock;
 import slimeknights.mantle.block.StrippableLogBlock;
-import slimeknights.mantle.block.entity.MantleHangingSignBlockEntity;
-import slimeknights.mantle.block.entity.MantleSignBlockEntity;
 import slimeknights.mantle.item.BurnableBlockItem;
 import slimeknights.mantle.item.BurnableHangingSignItem;
 import slimeknights.mantle.item.BurnableSignItem;
@@ -71,11 +68,6 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
     this.itemRegister = SynchronizedDeferredRegister.create(Registries.ITEM, modID);
   }
 
-  @Override
-  public void register(IEventBus bus) {
-    super.register(bus);
-    itemRegister.register(bus);
-  }
 
 
   /* Blocks with no items */
@@ -87,7 +79,7 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    * @param <B>    Block class
    * @return  Block registry object
    */
-  public <B extends Block> DeferredHolder<? super B, B> registerNoItem(String name, Supplier<? extends B> block) {
+  public <B extends Block> RegistryEntry<Block, B> registerNoItem(String name, Supplier<? extends B> block) {
     return register.register(name, block);
   }
 
@@ -97,7 +89,7 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    * @param props  Block properties
    * @return  Block registry object
    */
-  public DeferredHolder<? super Block, Block> registerNoItem(String name, BlockBehaviour.Properties props) {
+  public RegistryEntry<Block, Block> registerNoItem(String name, BlockBehaviour.Properties props) {
     return registerNoItem(name, () -> new Block(props));
   }
 
@@ -113,7 +105,7 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    * @return  Block item registry object pair
    */
   public <B extends Block> ItemObject<B> register(String name, Supplier<? extends B> block, final Function<? super B, ? extends BlockItem> item) {
-    DeferredHolder<? super B, B> blockObj = registerNoItem(name, block);
+    RegistryEntry<Block, B> blockObj = registerNoItem(name, block);
     itemRegister.register(name, () -> item.apply(blockObj.get()));
     return new ItemObject<>(blockObj);
   }
@@ -268,15 +260,10 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
     ItemObject<PressurePlateBlock> pressurePlate = register(name + "_pressure_plate", () -> new PressurePlateBlock(setType, redstoneProps), burnable300);
     ItemObject<ButtonBlock> button = register(name + "_button", () -> new ButtonBlock(setType, 30, redstoneProps), burnableItem.apply(100));
     // signs
-    DeferredHolder<? super StandingSignBlock, StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new MantleStandingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    DeferredHolder<? super WallSignBlock, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).lootFrom(standingSign), woodType));
-    DeferredHolder<? super MantleCeilingHangingSignBlock, MantleCeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new MantleCeilingHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    DeferredHolder<? super MantleWallHangingSignBlock, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).lootFrom(hangingSign), woodType));
-    // tell mantle to inject these into the TE
-    MantleSignBlockEntity.registerSignBlock(standingSign);
-    MantleSignBlockEntity.registerSignBlock(wallSign);
-    MantleHangingSignBlockEntity.registerSignBlock(hangingSign);
-    MantleHangingSignBlockEntity.registerSignBlock(wallHangingSign);
+    RegistryEntry<Block, StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new MantleStandingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
+    RegistryEntry<Block, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).dropsLike(standingSign.get()), woodType));
+    RegistryEntry<Block, MantleCeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new MantleCeilingHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
+    RegistryEntry<Block, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).dropsLike(hangingSign.get()), woodType));
     // sign is included automatically in asItem of the standing sign
     this.itemRegister.register(name + "_sign", () -> burnableSignItem.apply(standingSign.get(), wallSign.get()));
     this.itemRegister.register(name + "_hanging_sign", () -> burnableHangingSignItem.apply(hangingSign.get(), wallHangingSign.get()));
@@ -296,19 +283,18 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    * @param block Block to put in the block
    * @return  Potted block instance
    */
-  public DeferredHolder<? super FlowerPotBlock, FlowerPotBlock> registerPotted(String name, Supplier<? extends Block> block) {
-    DeferredHolder<? super FlowerPotBlock, FlowerPotBlock> potted = registerNoItem("potted_" + name, () -> new FlowerPotBlock(() -> (FlowerPotBlock)Blocks.FLOWER_POT, block, POTTED_PROPS));
-    ((FlowerPotBlock)Blocks.FLOWER_POT).addPlant(resource(name), potted);
-    return potted;
+  public RegistryEntry<Block, FlowerPotBlock> registerPotted(String name, Supplier<? extends Block> block) {
+    // the constructor adds the plant to the empty pot
+    return registerNoItem("potted_" + name, () -> new FlowerPotBlock(block.get(), POTTED_PROPS));
   }
 
   /** Registers a potted form of the given block using the vanilla pot */
-  public DeferredHolder<? super FlowerPotBlock, FlowerPotBlock> registerPotted(DeferredHolder<? super Block, ? extends Block> block) {
+  public RegistryEntry<Block, FlowerPotBlock> registerPotted(RegistryEntry<Block, ? extends Block> block) {
     return registerPotted(block.getId().getPath(), block);
   }
 
   /** Registers a potted form of the given block using the vanilla pot */
-  public DeferredHolder<? super FlowerPotBlock, FlowerPotBlock> registerPotted(ItemObject<? extends Block> block) {
+  public RegistryEntry<Block, FlowerPotBlock> registerPotted(ItemObject<? extends Block> block) {
     return registerPotted(block.getId().getPath(), block);
   }
 
@@ -392,8 +378,8 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
   public MetalItemObject registerMetal(String name, String tagName, Supplier<Block> blockSupplier, Function<Block,? extends BlockItem> blockItem, Item.Properties itemProps) {
     ItemObject<Block> block = register(name + "_block", blockSupplier, blockItem);
     Supplier<Item> itemSupplier = () -> new Item(itemProps);
-    DeferredHolder<? super Item, Item> ingot = itemRegister.register(name + "_ingot", itemSupplier);
-    DeferredHolder<? super Item, Item> nugget = itemRegister.register(name + "_nugget", itemSupplier);
+    RegistryEntry<Item, Item> ingot = itemRegister.register(name + "_ingot", itemSupplier);
+    RegistryEntry<Item, Item> nugget = itemRegister.register(name + "_nugget", itemSupplier);
     return new MetalItemObject(tagName, block, ingot, nugget);
   }
 

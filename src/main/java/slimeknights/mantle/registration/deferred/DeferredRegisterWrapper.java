@@ -4,8 +4,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
 import slimeknights.mantle.registration.object.EnumObject;
 
 import java.util.Locale;
@@ -23,21 +21,11 @@ public abstract class DeferredRegisterWrapper<T> {
   /** Mod ID for registration */
   protected final String modID;
 
-  protected DeferredRegisterWrapper(ResourceKey<Registry<T>> reg, String modID) {
-    this(DeferredRegister.create(reg, modID), modID);
-  }
-
-  protected DeferredRegisterWrapper(DeferredRegister<T> register, String modID) {
-    this.register = SynchronizedDeferredRegister.create(register);
+  protected DeferredRegisterWrapper(ResourceKey<Registry<T>> registry, String modID) {
+    this.register = SynchronizedDeferredRegister.create(registry, modID);
     this.modID = modID;
   }
 
-  /**
-   * Initializes this registry wrapper. Needs to be called during mod construction
-   */
-  public void register(IEventBus bus) {
-    register.register(bus);
-  }
 
   /* Utilities */
 

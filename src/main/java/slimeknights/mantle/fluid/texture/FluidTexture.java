@@ -8,10 +8,10 @@ import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraft.world.level.material.Fluid;
 import slimeknights.mantle.client.model.TextureColorHelper;
 import slimeknights.mantle.data.loadable.common.ColorLoadable;
 import slimeknights.mantle.data.loadable.primitive.EnumLoadable;
@@ -42,12 +42,6 @@ public final class FluidTexture {
   private final FogShape fogShape;
   private final float fogStart;
   private final float fogEnd;
-
-  /** @deprecated use {@link #FluidTexture(ResourceLocation, ResourceLocation, ResourceLocation, ResourceLocation, float, int, int, boolean, FogShape, float, float)} */
-  @Deprecated(forRemoval = true)
-  public FluidTexture(ResourceLocation still, ResourceLocation flowing, @Nullable ResourceLocation overlay, @Nullable ResourceLocation camera, int color) {
-    this(still, flowing, overlay, camera, 0.1f, color, -1, false, null, 0.25f, 1);
-  }
 
   /** Gets the fog color for this fluid */
   public int fogColor() {
@@ -138,7 +132,7 @@ public final class FluidTexture {
   @RequiredArgsConstructor
   public static class Builder {
 
-    private final FluidType fluid;
+    private final Fluid fluid;
     /**
      * Base path, make sure to include the trailing "_" or "/"
      */
@@ -168,7 +162,7 @@ public final class FluidTexture {
      * @return Builder instance
      */
     public Builder wrapId(String prefix, String suffix, boolean overlay, boolean camera) {
-      return textures(JsonHelper.wrap(Objects.requireNonNull(NeoForgeRegistries.FLUID_TYPES.getKey(fluid)), prefix, suffix), overlay, camera);
+      return textures(JsonHelper.wrap(Objects.requireNonNull(BuiltInRegistries.FLUID.getKey(fluid)), prefix, suffix), overlay, camera);
     }
 
     /**

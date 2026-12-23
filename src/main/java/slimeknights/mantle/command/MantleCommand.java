@@ -1,15 +1,15 @@
 package slimeknights.mantle.command;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.GameRules;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import slimeknights.mantle.command.argument.TagSourceArgument;
 import slimeknights.mantle.command.tags.ModifyTagCommand;
 
@@ -54,7 +54,7 @@ public class MantleCommand {
       -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder));
 
     // add command listener
-    NeoForge.EVENT_BUS.addListener(MantleCommand::registerCommand);
+    CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> registerCommand(dispatcher, buildContext));
   }
 
   /** Registers a sub command for the root Mantle command */
@@ -64,10 +64,9 @@ public class MantleCommand {
     root.then(subCommand);
   }
 
-  /** Event listener to register the Mantle command */
-  private static void registerCommand(RegisterCommandsEvent event) {
+  /** Registers the Mantle command */
+  private static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
     LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal("mantle");
-    CommandBuildContext context = event.getBuildContext();
 
     // sub commands
     register(builder, "tags", b -> {
@@ -92,7 +91,7 @@ public class MantleCommand {
     register(builder, "hunger", HungerCommand::register);
 
     // register final command
-    event.getDispatcher().register(builder);
+    dispatcher.register(builder);
   }
 
   /* Helpers */

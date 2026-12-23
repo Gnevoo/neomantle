@@ -12,18 +12,12 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
-import com.mojang.serialization.JsonOps;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.neoforge.fluids.FluidStack;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.data.gson.GenericRegisteredSerializer;
+import slimeknights.mantle.Mantle;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.network.MantleNetwork;
 import slimeknights.mantle.util.JsonHelper;
 
@@ -60,9 +54,6 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
   @Setter @Nullable
   private Set<Item> containerItems = Collections.emptySet();
 
-  /** Registry ops used to evaluate conditions during load. Null until the first reload provides a registry access. */
-  @Nullable
-  private RegistryOps<JsonElement> conditionOps = null;
 
   private FluidContainerTransferManager() {
     super(GSON, FOLDER);
@@ -83,12 +74,13 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
 
   /** For internal use only */
   public void init() {
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AddReloadListenerEvent.class, e -> {
-      e.addListener(this);
-      RegistryAccess registryAccess = e.getRegistryAccess();
-      this.conditionOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
-    });
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, OnDatapackSyncEvent.class, e -> JsonHelper.syncPackets(e, MantleNetwork.INSTANCE, new FluidContainerTransferPacket(this.getContainerItems())));
+    TRANSFER_LOADERS.registerDeserializer(EmptyFluidContainerTransfer.ID, EmptyFluidContainerTransfer.DESERIALIZER);
+    TRANSFER_LOADERS.registerDeserializer(FillFluidContainerTransfer.ID, FillFluidContainerTransfer.DESERIALIZER);
+    TRANSFER_LOADERS.registerDeserializer(EmptyFluidWithNBTTransfer.ID, EmptyFluidWithNBTTransfer.DESERIALIZER);
+    TRANSFER_LOADERS.registerDeserializer(FillFluidWithNBTTransfer.ID, FillFluidWithNBTTransfer.DESERIALIZER);
+    TRANSFER_LOADERS.registerDeserializer(EmptyPotionTransfer.ID, EmptyPotionTransfer.DESERIALIZER);
+    ReloadListeners.data(Mantle.getResource("fluid_transfer"), this);
+    ReloadListeners.sync(MantleNetwork.INSTANCE, () -> new FluidContainerTransferPacket(this.getContainerItems()));
   }
 
   /** Loads transfer from JSON */
@@ -96,9 +88,7 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
   private IFluidContainerTransfer loadFluidTransfer(ResourceLocation key, JsonObject json) {
     try {
       // conditions are now embedded in the object under the "neoforge:conditions" key and evaluated via the codec system
-      if (conditionOps == null || ICondition.conditionsMatched(conditionOps, json)) {
-        return GSON.fromJson(json, IFluidContainerTransfer.class);
-      }
+      return GSON.fromJson(json, IFluidContainerTransfer.class);
     } catch (JsonSyntaxException e) {
       log.error("Failed to load fluid container transfer info from {}", key, e);
     }
@@ -113,7 +103,7 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
                                .filter(Objects::nonNull)
                                .toList();
     this.containerItems = null;
-    log.info("Loaded {} dynamic modifiers in {} ms", transfers.size(), (System.nanoTime() - time) / 1000000f);
+    log.info("Loaded {} fluid container transfers in {} ms", transfers.size(), (System.nanoTime() - time) / 1000000f);
   }
 
   /**

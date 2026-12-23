@@ -1,8 +1,10 @@
 package slimeknights.mantle.recipe.ingredient;
 
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -10,8 +12,8 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.crafting.IngredientType;
 import org.jetbrains.annotations.Nullable;
+import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.recipe.helper.LoadableIngredientSerializer;
@@ -19,17 +21,17 @@ import slimeknights.mantle.recipe.helper.LoadableIngredientSerializer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /** Simple ingredient checking for an item with a specific potion */
 public class PotionIngredient extends ItemIngredient {
+  public static final ResourceLocation ID = Mantle.getResource("potion");
   /** Loadable for parsing and serializing this ingredient */
   public static final RecordLoadable<PotionIngredient> LOADABLE = RecordLoadable.create(
     ItemsField.INSTANCE, TAG_FIELD,
     Loadables.POTION.defaultField("potion", Potions.WATER.value(), false, i -> i.potion.value()),
     (items, tag, potion) -> new PotionIngredient(items, tag, BuiltInRegistries.POTION.wrapAsHolder(potion)));
-  /** Ingredient type instance, registered by {@link MantleIngredients} */
-  public static final IngredientType<PotionIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  /** Ingredient serializer instance, registered by {@link MantleIngredients} */
+  public static final CustomIngredientSerializer<PotionIngredient> SERIALIZER = new LoadableIngredientSerializer<>(ID, LOADABLE);
 
   private final Holder<Potion> potion;
   protected PotionIngredient(List<Item> items, @Nullable TagKey<Item> itemTag, Holder<Potion> potion) {
@@ -64,21 +66,18 @@ public class PotionIngredient extends ItemIngredient {
   }
 
   @Override
-  public Stream<ItemStack> getItems() {
+  public List<ItemStack> getMatchingStacks() {
     // set the potion on each matched item
-    return super.getItems().map(stack -> {
-      stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
-      return stack;
-    });
+    return super.getMatchingStacks().stream().peek(stack -> stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion))).toList();
   }
 
   @Override
-  public boolean isSimple() {
-    return false;
+  public boolean requiresTesting() {
+    return true;
   }
 
   @Override
-  public IngredientType<?> getType() {
-    return TYPE;
+  public CustomIngredientSerializer<?> getSerializer() {
+    return SERIALIZER;
   }
 }

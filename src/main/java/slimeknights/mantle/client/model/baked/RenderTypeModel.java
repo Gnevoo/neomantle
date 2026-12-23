@@ -1,0 +1,76 @@
+package slimeknights.mantle.client.model.baked;
+
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
+import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
+import net.fabricmc.fabric.api.renderer.v1.model.ModelHelper;
+import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
+import net.fabricmc.fabric.api.util.TriState;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import slimeknights.mantle.client.model.geometry.ModelRenderType;
+
+import javax.annotation.Nullable;
+import java.util.Objects;
+import java.util.function.Supplier;
+
+/**
+ * Draws the quads of another model with a render type, whatever the block or the item uses.
+ * Also keeps the color and the light that the quads have in their vertices, which the item renderer of the game ignores.
+ */
+public class RenderTypeModel extends ForwardingBakedModel {
+  private final RenderMaterial material;
+
+  /**
+   * @param model       Model with the quads
+   * @param renderType  Render type to draw with, null for that of the block or the item
+   */
+  public RenderTypeModel(BakedModel model, @Nullable ModelRenderType renderType) {
+    this.wrapped = model;
+    this.material = Objects.requireNonNull(RendererAccess.INSTANCE.getRenderer(), "No renderer available").materialFinder()
+      .blendMode(renderType == null ? BlendMode.DEFAULT : renderType.getBlendMode())
+      .ambientOcclusion(TriState.of(model.useAmbientOcclusion()))
+      .find();
+  }
+
+  /** Wraps the model if there is a render type. Only for models without color or light in their vertices. */
+  public static BakedModel wrap(BakedModel model, @Nullable ModelRenderType renderType) {
+    return renderType == null ? model : new RenderTypeModel(model, renderType);
+  }
+
+  @Override
+  public boolean isVanillaAdapter() {
+    return false;
+  }
+
+  @Override
+  public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
+    emitQuads(state, randomSupplier, context);
+  }
+
+  @Override
+  public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
+    emitQuads(null, randomSupplier, context);
+  }
+
+  private void emitQuads(@Nullable BlockState state, Supplier<RandomSource> randomSupplier, RenderContext context) {
+    QuadEmitter emitter = context.getEmitter();
+    for (int i = 0; i <= ModelHelper.NULL_FACE_ID; i++) {
+      Direction face = ModelHelper.faceFromIndex(i);
+      if (context.hasTransform() || !context.isFaceCulled(face)) {
+        for (BakedQuad quad : wrapped.getQuads(state, face, randomSupplier.get())) {
+          emitter.fromVanilla(quad, material, face);
+          emitter.emit();
+        }
+      }
+    }
+  }
+}

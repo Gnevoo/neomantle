@@ -20,12 +20,10 @@ import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.client.resources.model.SimpleBakedModel.Builder;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
-import net.neoforged.neoforge.client.model.QuadTransformers;
-import net.neoforged.neoforge.client.model.SimpleModelState;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import org.joml.Vector3f;
+import slimeknights.mantle.client.model.baked.RenderTypeModel;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.common.ColorLoadable;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
@@ -45,7 +43,7 @@ import java.util.function.Function;
 @SuppressWarnings("unused")  // API
 public class ColoredBlockModel extends SimpleBlockModel {
   /** Model loader to allow doing basic coloring outside of other models */
-  public static final IGeometryLoader<SimpleBlockModel> LOADER = ColoredBlockModel::deserialize;
+  public static final GeometryLoader<SimpleBlockModel> LOADER = ColoredBlockModel::deserialize;
 
   /** Colors to use for each piece */
   @Getter
@@ -53,10 +51,10 @@ public class ColoredBlockModel extends SimpleBlockModel {
 
   /**
    * Creates a new colored block model
-   * @param parentLocation Location of the parent model, if unset has no parent
-   * @param textures       List of textures for iteration, in case the owner is not BlockModel
-   * @param parts          List of parts in the model
-   * @param colorData      Additional information about colors in the model
+   * @param parentLocation  Location of the parent model, if unset has no parent
+   * @param textures        List of textures for iteration, in case the owner does not provide texture maps
+   * @param parts           List of parts in the model
+   * @param colorData       Additional information about colors in the model
    */
   public ColoredBlockModel(@Nullable ResourceLocation parentLocation, Map<String,Either<Material,String>> textures, List<BlockElement> parts, List<ColorData> colorData) {
     super(parentLocation, textures, parts);
@@ -70,18 +68,16 @@ public class ColoredBlockModel extends SimpleBlockModel {
 
   /**
    * Bakes a single part of the model into the builder
-   * @param builder          Baked model builder
-   * @param owner            Model owner
-   * @param part             Part to bake
-   * @param emissivity       Emissivity for fullbright, -1 will leave forge in charge, 0-15 will override the forge value
-   * @param spriteGetter     Sprite getter
-   * @param transform        Transform for the face
-   * @param quadTransformer  Forge transformations for the face, this is notably where you should handle color transformations
-   * @param uvlock           UV lock for the face, separated to allow overriding the model state
-   * @param location         Model location
+   * @param builder       Baked model builder
+   * @param owner         Model owner
+   * @param part          Part to bake
+   * @param color         Color tint in AARRGGBB format, {@code -1} for no color
+   * @param luminosity    Luminosity in 0..15, {@code <= 0} for none
+   * @param spriteGetter  Sprite getter
+   * @param transform     Model state with rotation and UV lock for the face
    */
-  public static void bakePart(Builder builder, IGeometryBakingContext owner, BlockElement part, int emissivity, Function<Material,TextureAtlasSprite> spriteGetter, Transformation transform, IQuadTransformer quadTransformer, boolean uvlock, ResourceLocation location) {
-    for (Entry<Direction, BlockElementFace> entry : part.faces.entrySet()) {
+  public static void bakePart(Builder builder, GeometryContext owner, BlockElement part, int color, int luminosity, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform) {
+    for (Entry<Direction,BlockElementFace> entry : part.faces.entrySet()) {
       BlockElementFace face = entry.getValue();
       // ensure the name is not prefixed (it always is)
       String texture = face.texture();
@@ -90,14 +86,13 @@ public class ColoredBlockModel extends SimpleBlockModel {
       }
       // bake the face with the extra colors
       TextureAtlasSprite sprite = spriteGetter.apply(owner.getMaterial(texture));
-      BakedQuad quad = bakeFace(part, face, sprite, entry.getKey(), transform, uvlock, emissivity, location);
-      quadTransformer.processInPlace(quad);
+      BakedQuad quad = bakeFace(part, face, sprite, entry.getKey(), transform, color, luminosity);
       // apply cull face
-      //noinspection ConstantConditions  the annotation is a liar
+      //noinspection ConstantConditions  cullForDirection is nullable
       if (face.cullForDirection() == null) {
         builder.addUnculledFace(quad);
       } else {
-        builder.addCulledFace(Direction.rotate(transform.getMatrix(), face.cullForDirection()), quad);
+        builder.addCulledFace(Direction.rotate(transform.getRotation().getMatrix(), face.cullForDirection()), quad);
       }
     }
   }
@@ -106,37 +101,36 @@ public class ColoredBlockModel extends SimpleBlockModel {
    * Bakes a list of block part elements into a model
    * @param owner         Model configuration
    * @param elements      Model elements
+   * @param colorData     Per-element color, luminosity, and UV lock overrides
    * @param spriteGetter  Sprite getter instance
    * @param transform     Model transform
    * @param overrides     Model overrides
-   * @param location      Model bake location
    * @return  Baked model
    */
-  public static BakedModel bakeModel(IGeometryBakingContext owner, List<BlockElement> elements, List<ColorData> colorData, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides, ResourceLocation location) {
-    // iterate parts, adding to the builder
+  public static BakedModel bakeModel(GeometryContext owner, List<BlockElement> elements, List<ColorData> colorData, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform, ItemOverrides overrides) {
     TextureAtlasSprite particle = spriteGetter.apply(owner.getMaterial("particle"));
     SimpleBakedModel.Builder builder = bakedBuilder(owner, overrides).particle(particle);
     int size = elements.size();
-    IQuadTransformer quadTransformer = applyTransform(transform, owner.getRootTransform());
     Transformation transformation = transform.getRotation();
     boolean uvlock = transform.isUvLocked();
     for (int i = 0; i < size; i++) {
       BlockElement part = elements.get(i);
       ColorData colors = LogicHelper.getOrDefault(colorData, i, ColorData.DEFAULT);
-      IQuadTransformer partTransformer = colors.color == -1 ? quadTransformer : quadTransformer.andThen(applyColorQuadTransformer(colors.color));
-      bakePart(builder, owner, part, colors.luminosity, spriteGetter, transformation, partTransformer, colors.isUvLock(uvlock), location);
+      boolean partUvLock = colors.isUvLock(uvlock);
+      ModelState partState = partUvLock == uvlock ? transform : modelState(transformation, partUvLock);
+      bakePart(builder, owner, part, colors.color(), colors.luminosity(), spriteGetter, partState);
     }
-    return builder.build(getRenderTypeGroup(owner));
+    return new RenderTypeModel(builder.build(), owner.getRenderType());
   }
 
   @Override
-  public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
-    return bakeModel(owner, getElements(), colorData, spriteGetter, modelTransform, overrides, BAKE_LOCATION);
+  public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
+    return bakeModel(owner, getElements(), colorData, spriteGetter, modelTransform, overrides);
   }
 
   @Override
-  public BakedModel bakeWithElements(IGeometryBakingContext owner, List<BlockElement> elements, ModelState transform) {
-    return bakeModel(owner, elements, colorData, Material::sprite, transform, ItemOverrides.EMPTY, BAKE_LOCATION);
+  public BakedModel bakeWithElements(GeometryContext owner, List<BlockElement> elements, ModelState transform) {
+    return bakeModel(owner, elements, colorData, Material::sprite, transform, ItemOverrides.EMPTY);
   }
 
   /**
@@ -153,24 +147,7 @@ public class ColoredBlockModel extends SimpleBlockModel {
 
     /** Gets the UV lock for the given part */
     public boolean isUvLock(boolean defaultLock) {
-      if (uvlock == null) {
-        return defaultLock;
-      }
-      return uvlock;
-    }
-
-    /** @deprecated use {@link #LOADABLE} */
-    @Deprecated(forRemoval = true)
-    public static ColorData fromJson(JsonObject json) {
-      return LOADABLE.deserialize(json);
-    }
-
-    /** @deprecated use {@link #LOADABLE} */
-    @Deprecated(forRemoval = true)
-    public JsonObject toJson() {
-      JsonObject json = new JsonObject();
-      LOADABLE.serialize(this, json);
-      return json;
+      return uvlock == null ? defaultLock : uvlock;
     }
   }
 
@@ -188,75 +165,82 @@ public class ColoredBlockModel extends SimpleBlockModel {
   /* Face bakery */
 
   /**
-   * Converts an ARGB color to an ABGR color, as the commonly used color format is not the format colors end up packed into.
-   * This function doubles as its own inverse, not that its needed.
+   * Converts an ARGB color to an ABGR color (or vice versa).
    * @param color  ARGB color
    * @return  ABGR color
    */
   public static int swapColorRedBlue(int color) {
-    return (color & 0xFF00FF00) // alpha and green same spot
-           | ((color >> 16) & 0x000000FF) // red moves to blue
-           | ((color << 16) & 0x00FF0000); // blue moves to red
+    return QuadTransforms.argbToAbgr(color);
   }
 
-  /** Quad transformer applying a static color */
-  public static IQuadTransformer applyColorQuadTransformer(int color) {
-    int abgr = swapColorRedBlue(color);
-    return quad -> {
-      int[] vertices = quad.getVertices();
-      for (int i = 0; i < 4; i++) {
-        vertices[i * IQuadTransformer.STRIDE + IQuadTransformer.COLOR] = abgr;
+  /** Creates a {@link ModelState} with the given transform and UV lock */
+  private static ModelState modelState(Transformation transform, boolean uvlock) {
+    return new ModelState() {
+      @Override
+      public Transformation getRotation() {
+        return transform;
+      }
+
+      @Override
+      public boolean isUvLocked() {
+        return uvlock;
       }
     };
   }
 
   /**
-   * Extension of {@link BlockModel#bakeFace(BlockElement, BlockElementFace, TextureAtlasSprite, Direction, ModelState)} with emissivity and UV lock arguments
+   * Extension of {@link BlockModel#bakeFace(BlockElement, BlockElementFace, TextureAtlasSprite, Direction, ModelState)} with color and luminosity arguments.
+   * @param part        Part containing the face
+   * @param face        Face data
+   * @param sprite      Sprite for the face
+   * @param facing      Direction of the face
+   * @param state       Model state for the face
+   * @param color       Color tint in AARRGGBB format, {@code -1} for none
+   * @param luminosity  Luminosity in 0..15, {@code <= 0} for none
+   */
+  public static BakedQuad bakeFace(BlockElement part, BlockElementFace face, TextureAtlasSprite sprite, Direction facing, ModelState state, int color, int luminosity) {
+    BakedQuad quad = BlockModel.bakeFace(part, face, sprite, facing, state);
+    QuadTransforms.setColor(quad, color);
+    QuadTransforms.setLuminosity(quad, luminosity);
+    return quad;
+  }
+
+  /**
+   * Extension of {@link BlockModel#bakeFace(BlockElement, BlockElementFace, TextureAtlasSprite, Direction, ModelState)} with UV lock, color, and luminosity arguments.
    * @param part        Part containing the face
    * @param face        Face data
    * @param sprite      Sprite for the face
    * @param facing      Direction of the face
    * @param transform   Transform for the face
    * @param uvlock      UV lock for the face, separated to allow overriding the model state
-   * @param emissivity  Emissivity for fullbright, -1 will leave the face data in charge, 0-15 will override it
-   * @param location    Model location for errors (unused in 1.21, kept for API compatibility)
+   * @param color       Color tint in AARRGGBB format, {@code -1} for none
+   * @param luminosity  Luminosity in 0..15, {@code <= 0} for none
    */
-  public static BakedQuad bakeFace(BlockElement part, BlockElementFace face, TextureAtlasSprite sprite, Direction facing, Transformation transform, boolean uvlock, int emissivity, ResourceLocation location) {
-    // 1.21: vanilla's FaceBakery no longer exposes makeVertices/setupShape, and bakeFace takes the element plus a model state.
-    // We encode the per-element transform and UV lock into a ModelState and let vanilla handle shape, UVs, winding and normals.
-    // Color is applied separately by the caller via a quad transformer; emissivity is applied below.
-    ModelState faceState = new SimpleModelState(transform, uvlock);
-    BakedQuad quad = BlockModel.bakeFace(part, face, sprite, facing, faceState);
-    // use our override if specified, otherwise fall back to the face data block light
-    if (emissivity == -1) {
-      emissivity = face.faceData().blockLight();
-    }
-    if (emissivity > 0) {
-      QuadTransformers.settingEmissivity(emissivity).processInPlace(quad);
-    }
-    return quad;
+  public static BakedQuad bakeFace(BlockElement part, BlockElementFace face, TextureAtlasSprite sprite, Direction facing, Transformation transform, boolean uvlock, int color, int luminosity) {
+    return bakeFace(part, face, sprite, facing, modelState(transform, uvlock), color, luminosity);
   }
 
   /**
-   * Bakes a single quad with emissivity and UV lock overrides. Builds a temporary {@link BlockElement} so vanilla's face bakery can run.
-   * @param posFrom        Face start position
-   * @param posTo          Face end position
-   * @param face           Face data
-   * @param sprite         Sprite for the face
-   * @param facing         Direction of the face
-   * @param transform      Transform for the face
-   * @param uvlock         UV lock for the face, separated to allow overriding the model state
-   * @param partRotation   Rotation for the part
-   * @param shade          If true, shades the part
-   * @param emissivity     Emissivity for fullbright, -1 will leave the face data in charge, 0-15 will override it
-   * @param location       Model location for errors (unused in 1.21, kept for API compatibility)
+   * Bakes a single quad with UV lock, color, and luminosity overrides.
+   * @param posFrom       Face start position
+   * @param posTo         Face end position
+   * @param face          Face data
+   * @param sprite        Sprite for the face
+   * @param facing        Direction of the face
+   * @param transform     Transform for the face
+   * @param uvlock        UV lock for the face, separated to allow overriding the model state
+   * @param partRotation  Rotation for the part
+   * @param shade         If true, shades the part
+   * @param color         Color tint in AARRGGBB format, {@code -1} for none
+   * @param luminosity    Luminosity in 0..15, {@code <= 0} for none
    * @return  Baked quad
    */
   public static BakedQuad bakeQuad(Vector3f posFrom, Vector3f posTo, BlockElementFace face, TextureAtlasSprite sprite,
                                    Direction facing, Transformation transform, boolean uvlock, @Nullable BlockElementRotation partRotation,
-                                   boolean shade, int emissivity, ResourceLocation location) {
-    // wrap the loose position/rotation/shade data into a BlockElement so vanilla's bakeFace can consume it
-    BlockElement element = new BlockElement(posFrom, posTo, Map.of(facing, face), partRotation, shade);
-    return bakeFace(element, face, sprite, facing, transform, uvlock, emissivity, location);
+                                   boolean shade, int color, int luminosity) {
+    BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade);
+    QuadTransforms.setColor(quad, color);
+    QuadTransforms.setLuminosity(quad, luminosity);
+    return quad;
   }
 }

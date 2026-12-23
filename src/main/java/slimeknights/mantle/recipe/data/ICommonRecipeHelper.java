@@ -1,5 +1,6 @@
 package slimeknights.mantle.recipe.data;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
@@ -15,13 +16,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.Tags;
 import slimeknights.mantle.registration.object.BuildingBlockObject;
 import slimeknights.mantle.registration.object.MetalItemObject;
 import slimeknights.mantle.registration.object.WallBuildingBlockObject;
 import slimeknights.mantle.registration.object.WoodBlockObject;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -246,7 +245,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
                        .save(consumer, location(folder + "stripped_log_to_wood"));
     // doors
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, wood.getFence(), 3)
-                       .define('#', Tags.Items.RODS_WOODEN).define('W', wood)
+                       .define('#', ConventionalItemTags.WOODEN_RODS).define('W', wood)
                        .pattern("W#W").pattern("W#W")
                        .group("wooden_fence")
                        .unlockedBy("has_planks", hasPlanks)
@@ -284,7 +283,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
     // signs
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, wood.getSign(), 3)
                        .group("sign")
-                       .define('#', wood).define('X', Tags.Items.RODS_WOODEN)
+                       .define('#', wood).define('X', ConventionalItemTags.WOODEN_RODS)
                        .pattern("###").pattern("###").pattern(" X ")
                        .unlockedBy("has_planks", hasItem(wood))
                        .save(consumer, location(folder + "sign"));

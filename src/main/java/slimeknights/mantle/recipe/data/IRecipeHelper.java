@@ -1,17 +1,16 @@
 package slimeknights.mantle.recipe.data;
 
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.condition.TagFilledCondition;
 import slimeknights.mantle.registration.object.IdAwareObject;
@@ -94,7 +93,7 @@ public interface IRecipeHelper {
    * @param suffix    Path suffix
    * @return  Location with the given prefix and suffix
    */
-  default ResourceLocation wrap(DeferredHolder<?, ?> location, String prefix, String suffix) {
+  default ResourceLocation wrap(RegistryEntry<?, ?> location, String prefix, String suffix) {
     return wrap(location.getId(), prefix, suffix);
   }
 
@@ -104,7 +103,7 @@ public interface IRecipeHelper {
    * @param prefix    Path prefix
    * @return  Location with the given prefix
    */
-  default ResourceLocation prefix(DeferredHolder<?, ?> location, String prefix) {
+  default ResourceLocation prefix(RegistryEntry<?, ?> location, String prefix) {
     return prefix(location.getId(), prefix);
   }
 
@@ -114,7 +113,7 @@ public interface IRecipeHelper {
    * @param suffix    Path suffix
    * @return  Location with the given suffix
    */
-  default ResourceLocation suffix(DeferredHolder<?, ?> location, String suffix) {
+  default ResourceLocation suffix(RegistryEntry<?, ?> location, String suffix) {
     return suffix(location.getId(), suffix);
   }
 
@@ -177,11 +176,11 @@ public interface IRecipeHelper {
 
   /**
    * Creates a condition for a tag existing
-   * @param name  Forge tag name
+   * @param name  Common tag name
    * @return  Condition for tag existing
    */
-  default ICondition tagCondition(String name) {
-    return new TagFilledCondition<>(ItemTags.create(Mantle.commonResource(name)));
+  default ResourceCondition tagCondition(String name) {
+    return new TagFilledCondition<>(TagKey.create(Registries.ITEM, Mantle.commonResource(name)));
   }
 
   /**
@@ -190,7 +189,7 @@ public interface IRecipeHelper {
    * @param conditions  Extra conditions
    * @return  Wrapped recipe output
    */
-  default RecipeOutput withCondition(RecipeOutput output, ICondition... conditions) {
-    return output.withConditions(conditions);
+  default RecipeOutput withCondition(RecipeOutput output, ResourceCondition... conditions) {
+    return ConsumerWrapperBuilder.withConditions(output, conditions);
   }
 }

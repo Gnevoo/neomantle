@@ -6,7 +6,7 @@ import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.util.RegistryHelper;
 
 import javax.annotation.Nullable;
@@ -39,7 +39,7 @@ public class ItemObject<I extends ItemLike> implements Supplier<I>, ItemLike, Id
    * Creates a new item object using the given registry object. This variant can resolve its name before the registry object entry resolves
    * @param object  Object base
    */
-  public ItemObject(DeferredHolder<? super I, ? extends I> object) {
+  public <T extends I> ItemObject(RegistryEntry<? super T, T> object) {
     this.entry = object;
     this.id = object.getId();
   }

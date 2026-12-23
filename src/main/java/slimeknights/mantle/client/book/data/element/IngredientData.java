@@ -18,6 +18,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -25,7 +26,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringUtil;
-import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import slimeknights.mantle.client.book.repository.BookRepository;
 import slimeknights.mantle.recipe.ingredient.SizedIngredient;
 
@@ -231,7 +231,7 @@ public class IngredientData implements IDataElement {
       if (!handled) {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
       }
-      return SizedIngredient.of(DataComponentIngredient.of(false, stack), amount);
+      return SizedIngredient.of(DefaultCustomIngredients.components(stack), amount);
     }
 
     /** Parses legacy ingredient NBT, which is either an SNBT string or a JSON object read as SNBT, the same way Forge read it */

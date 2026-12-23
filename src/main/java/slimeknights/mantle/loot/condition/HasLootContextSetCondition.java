@@ -24,7 +24,7 @@ public record HasLootContextSetCondition(LootContextParamSet set) implements Loo
 
   @Override
   public LootItemConditionType getType() {
-    return MantleLoot.HAS_CONTEXT_SET;
+    return MantleLoot.HAS_CONTEXT_SET.get();
   }
 
   @Override

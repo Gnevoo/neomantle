@@ -6,6 +6,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -13,12 +14,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 public class RegistryHelper {
+  /** Sorts by namespace, then by path. The natural order of the locations starts with the path. */
+  public static final Comparator<ResourceLocation> NAMESPACE_ORDER = Comparator.comparing(ResourceLocation::getNamespace).thenComparing(ResourceLocation::getPath);
+
   private RegistryHelper() {}
 
   /** Gets the registry for the given key, dealing with tags */

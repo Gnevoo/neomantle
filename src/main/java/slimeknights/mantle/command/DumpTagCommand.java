@@ -79,7 +79,6 @@ public class DumpTagCommand {
           list.clear();
         }
         tagfile.entries().forEach(tag -> list.add(new TagLoader.EntryWithSource(tag, packId)));
-        tagfile.remove().forEach(tag -> list.add(new TagLoader.EntryWithSource(tag, packId, true)));
       } catch (RuntimeException | IOException ex) {
         // failed to parse
         Mantle.logger.error("Couldn't read {} tag list {} from {} in data pack {}", regName, tagName, path, packId, ex);
@@ -89,12 +88,7 @@ public class DumpTagCommand {
 
   /** Converts the given entry list to a string tag file */
   public static String tagToJson(List<TagLoader.EntryWithSource> entries) {
-    return GSON.toJson(JsonHelper.serialize(TagFile.CODEC, new TagFile(
-      // TODO: cancel out matching entries?
-      entries.stream().filter(e -> !e.remove()).map(EntryWithSource::entry).toList(),
-      true,
-      entries.stream().filter(EntryWithSource::remove).map(EntryWithSource::entry).toList()
-    )));
+    return GSON.toJson(JsonHelper.serialize(TagFile.CODEC, new TagFile(entries.stream().map(EntryWithSource::entry).toList(), true)));
   }
 
   /** Saves the tag to the given path */
@@ -157,12 +151,7 @@ public class DumpTagCommand {
         StringBuilder builder = new StringBuilder();
         builder.append("Tag list dump of ").append(regName).append(" tag ").append(name).append(" with sources:");
         for (TagLoader.EntryWithSource entry : list) {
-          if (entry.remove()) {
-            builder.append("\n- '");
-          } else {
-            builder.append("\n+ '");
-          }
-          builder.append(entry.entry()).append("' from '").append(entry.source()).append('\'');
+          builder.append("\n+ '").append(entry.entry()).append("' from '").append(entry.source()).append('\'');
         }
         Mantle.logger.info(builder.toString());
       }

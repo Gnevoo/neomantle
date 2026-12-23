@@ -9,7 +9,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.util.typed.TypedMap;
 
-/** Loadable for ingredients, handling NeoForge ingredients */
+/** Loadable for ingredients, accepting custom ingredients through the vanilla ingredient codec */
 public enum IngredientLoadable implements Loadable<Ingredient> {
   ALLOW_EMPTY,
   DISALLOW_EMPTY;

@@ -1,0 +1,24 @@
+package slimeknights.mantle.client.model;
+
+import slimeknights.mantle.Mantle;
+import slimeknights.mantle.client.model.connected.ConnectedModel;
+import slimeknights.mantle.client.model.geometry.GeometryLoaders;
+import slimeknights.mantle.client.model.util.ColoredBlockModel;
+import slimeknights.mantle.client.model.util.MantleItemLayerModel;
+
+/** Registers the geometry loaders of Mantle */
+public final class MantleModels {
+  private MantleModels() {}
+
+  public static void init() {
+    // standard models - useful in resource packs for any model
+    GeometryLoaders.register(Mantle.getResource("connected"), ConnectedModel.LOADER);
+    GeometryLoaders.register(Mantle.getResource("item_layer"), MantleItemLayerModel.LOADER);
+    GeometryLoaders.register(Mantle.getResource("colored_block"), ColoredBlockModel.LOADER);
+    GeometryLoaders.register(Mantle.getResource("fallback"), FallbackModelLoader.INSTANCE);
+
+    // NBT dynamic models - require specific data defined in the block/item to use
+    GeometryLoaders.register(Mantle.getResource("nbt_key"), NBTKeyModel.LOADER);
+    GeometryLoaders.register(Mantle.getResource("retextured"), RetexturedModel.LOADER);
+  }
+}

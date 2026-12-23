@@ -33,6 +33,7 @@
   "command.mantle.modify_tag.success.add": "Successfully added '%s' to %s tag '%s'. Run /reload to activate pack at %s.",
   "command.mantle.modify_tag.success.remove": "Successfully removed '%s' from %s tag '%s'. Run /reload to activate pack at %s.",
   "command.mantle.modify_tag.success.clear": "Successfully cleared %s tag '%s'. Run /reload to activate pack at %s.",
+  "command.mantle.modify_tag.not_in_pack": "The generated pack does not add '%s' to tag '%s'. Entries from other packs can only be removed by clearing the tag.",
   "command.mantle.modify_tag.read_error": "Error reading %s tag '%s'",
   "command.mantle.modify_tag.write_error": "Error writing %s tag '%s'",
 

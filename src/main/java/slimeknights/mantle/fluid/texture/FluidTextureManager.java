@@ -1,16 +1,16 @@
 package slimeknights.mantle.fluid.texture;
 
 import com.google.gson.JsonElement;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
-import net.neoforged.neoforge.fluids.FluidType;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FlowingFluid;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.listener.IEarlySafeManagerReloadListener;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.util.JsonHelper;
 
 import javax.annotation.Nullable;
@@ -25,8 +25,8 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
 
   /* Instance data */
   private static final FluidTextureManager INSTANCE = new FluidTextureManager();
-  /** Map of fluid type to texture */
-  private Map<FluidType,FluidTexture> textures = Collections.emptyMap();
+  /** Map of still fluid to texture */
+  private Map<Fluid,FluidTexture> textures = Collections.emptyMap();
   /** Fallback texture instance */
   private static final FluidTexture FALLBACK = new FluidTexture(ResourceLocation.parse("block/water_still"), ResourceLocation.parse("block/water_flow"), null, null, 0, -1, -1, false, null, 0, 0);
 
@@ -36,8 +36,8 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
   /**
    * Initializes this manager, registering it with the resource manager
    */
-  public static void init(RegisterClientReloadListenersEvent event) {
-    event.registerReloadListener(INSTANCE);
+  public static void init() {
+    ReloadListeners.resources(Mantle.getResource("fluid_texture"), INSTANCE);
   }
 
   @Override
@@ -47,21 +47,18 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     Map<ResourceLocation,JsonElement> jsons = new HashMap<>();
     SimpleJsonResourceReloadListener.scanDirectory(resourceManager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
 
-    // start building fluid type map
-    Map<FluidType, FluidTexture> map = new HashMap<>();
-    Registry<FluidType> fluidTypeRegistry = NeoForgeRegistries.FLUID_TYPES;
-
+    // start building fluid map
+    Map<Fluid, FluidTexture> map = new HashMap<>();
 
     for (Map.Entry<ResourceLocation,JsonElement> entry : jsons.entrySet()) {
       ResourceLocation id = entry.getKey();
-      // first step is to find the matching fluid type, if there is none ignore the file
-      FluidType type = fluidTypeRegistry.get(id);
-      if (type == null || !id.equals(fluidTypeRegistry.getKey(type))) {
-        Mantle.logger.debug("Ignoring fluid texture {} as no fluid type exists with that name", id);
+      // first step is to find the matching still fluid, if there is none ignore the file
+      if (!BuiltInRegistries.FLUID.containsKey(id)) {
+        Mantle.logger.debug("Ignoring fluid texture {} as no fluid exists with that name", id);
       } else {
         try {
           // parse it if valid
-          map.put(type, FluidTexture.deserialize(GsonHelper.convertToJsonObject(entry.getValue(), "fluid_texture")));
+          map.put(BuiltInRegistries.FLUID.get(id), FluidTexture.deserialize(GsonHelper.convertToJsonObject(entry.getValue(), "fluid_texture")));
         } catch (RuntimeException e) {
           Mantle.logger.error("Failed to deserialize fluid texture {}", id, e);
         }
@@ -71,35 +68,38 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     Mantle.logger.info("Loaded {} fluid textures in {} ms", map.size(), (System.nanoTime() - time) / 1000000f);
   }
 
-  /** Gets the texture for the given fluid */
-  public static FluidTexture getData(FluidType fluid) {
+  /** Gets the texture for the given fluid, using the still fluid's texture for flowing fluids */
+  public static FluidTexture getData(Fluid fluid) {
+    if (fluid instanceof FlowingFluid flowing) {
+      fluid = flowing.getSource();
+    }
     return INSTANCE.textures.getOrDefault(fluid, FALLBACK);
   }
 
   /** Gets the still texture for the given fluid */
-  public static ResourceLocation getStillTexture(FluidType fluid) {
+  public static ResourceLocation getStillTexture(Fluid fluid) {
     return getData(fluid).still();
   }
 
   /** Gets the flowing texture for the given fluid */
-  public static ResourceLocation getFlowingTexture(FluidType fluid) {
+  public static ResourceLocation getFlowingTexture(Fluid fluid) {
     return getData(fluid).flowing();
   }
 
   /** Gets the overlay texture for the given fluid */
   @Nullable
-  public static ResourceLocation getOverlayTexture(FluidType fluid) {
+  public static ResourceLocation getOverlayTexture(Fluid fluid) {
     return getData(fluid).overlay();
   }
 
   /** Gets the camera texture for the given fluid */
   @Nullable
-  public static ResourceLocation getCameraTexture(FluidType fluid) {
+  public static ResourceLocation getCameraTexture(Fluid fluid) {
     return getData(fluid).camera();
   }
 
-  /** Gets the still texture for the given fluid */
-  public static int getColor(FluidType fluid) {
+  /** Gets the tint color for the given fluid */
+  public static int getColor(Fluid fluid) {
     return getData(fluid).color();
   }
 }

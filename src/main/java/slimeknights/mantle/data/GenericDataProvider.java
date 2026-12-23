@@ -10,7 +10,6 @@ import com.mojang.serialization.JsonOps;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.PackOutput.Target;
@@ -41,16 +40,8 @@ public abstract class GenericDataProvider implements DataProvider {
     this(output.createPathProvider(type, folder), gson);
   }
 
-  public GenericDataProvider(DataGenerator generator, Target type, String folder, Gson gson) {
-    this(generator.getPackOutput(), type, folder, gson);
-  }
-
   public GenericDataProvider(PackOutput output, Target type, String folder) {
     this(output, type, folder, JsonHelper.DEFAULT_GSON);
-  }
-
-  public GenericDataProvider(DataGenerator generator, Target type, String folder) {
-    this(generator, type, folder, JsonHelper.DEFAULT_GSON);
   }
 
   /**

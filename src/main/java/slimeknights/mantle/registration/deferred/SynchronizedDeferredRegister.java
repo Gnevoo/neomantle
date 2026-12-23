@@ -1,35 +1,32 @@
 package slimeknights.mantle.registration.deferred;
 
-import lombok.RequiredArgsConstructor;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import slimeknights.mantle.registration.ModRegistrar;
+import slimeknights.mantle.registration.RegistryEntry;
 
 import java.util.function.Supplier;
 
-/** Deferred register instance that synchronizes register calls */
-@RequiredArgsConstructor(staticName = "create")
-public class SynchronizedDeferredRegister<T> {
-  private final DeferredRegister<T> internal;
+/**
+ * Queues objects of a single registry in the {@link ModRegistrar} of a mod
+ * @param <T>  Registry type
+ */
+public final class SynchronizedDeferredRegister<T> {
+  private final ResourceKey<? extends Registry<T>> registry;
+  private final ModRegistrar registrar;
 
-  /** Creates a new instance for the given resource key */
-  public static <T> SynchronizedDeferredRegister<T> create(ResourceKey<? extends Registry<T>> key, String modid) {
-    return create(DeferredRegister.create(key, modid));
+  private SynchronizedDeferredRegister(ResourceKey<? extends Registry<T>> registry, ModRegistrar registrar) {
+    this.registry = registry;
+    this.registrar = registrar;
   }
 
-  /** Registers the given object, synchronized over the internal register */
-  public <I extends T> DeferredHolder<T,I> register(final String name, final Supplier<? extends I> sup) {
-    synchronized (internal) {
-      return internal.register(name, sup);
-    }
+  /** Creates a new register for the given registry and mod */
+  public static <T> SynchronizedDeferredRegister<T> create(ResourceKey<? extends Registry<T>> registry, String modId) {
+    return new SynchronizedDeferredRegister<>(registry, ModRegistrar.of(modId));
   }
 
-  /**
-   * Registers the internal register with the event bus
-   */
-  public void register(IEventBus bus) {
-    internal.register(bus);
+  /** Queues an object, it is registered by {@link ModRegistrar#registerAll()} */
+  public <I extends T> RegistryEntry<T,I> register(String name, Supplier<? extends I> factory) {
+    return registrar.register(registry, name, factory);
   }
 }

@@ -5,9 +5,10 @@ import com.google.gson.JsonParser;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.GsonHelper;
 import slimeknights.mantle.Mantle;
-import slimeknights.mantle.data.listener.ISafeManagerReloadListener;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.primitive.ResourceLocationLoadable;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
@@ -27,7 +28,7 @@ import java.util.Objects;
   }
  * </pre>
  */
-public class TextureMapManager implements ISafeManagerReloadListener {
+public class TextureMapManager implements ResourceManagerReloadListener {
   /** Loadable for the map of textures locations in the file */
   private static final Loadable<Map<String,ResourceLocation>> TEXTURE_MAP = StringLoadable.NON_EMPTY.mapWithValues(ResourceLocationLoadable.DEFAULT);
   /** Singleton instance of this loader */
@@ -40,8 +41,15 @@ public class TextureMapManager implements ISafeManagerReloadListener {
 
   private TextureMapManager() {}
 
+  /**
+   * Initializes this manager, registering it with the resource manager
+   */
+  public static void init() {
+    ReloadListeners.resources(Mantle.getResource("textures"), INSTANCE);
+  }
+
   @Override
-  public void onReloadSafe(ResourceManager manager) {
+  public void onResourceManagerReload(ResourceManager manager) {
     // models bake in the first stage, so clear in the second stage when they are no longer in use
     cache.clear();
   }

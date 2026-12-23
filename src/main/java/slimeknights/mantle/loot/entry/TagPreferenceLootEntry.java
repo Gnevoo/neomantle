@@ -33,7 +33,7 @@ public class TagPreferenceLootEntry extends LootPoolSingletonContainer {
 
   @Override
   public LootPoolEntryType getType() {
-    return MantleLoot.TAG_PREFERENCE;
+    return MantleLoot.TAG_PREFERENCE.get();
   }
 
   @Override

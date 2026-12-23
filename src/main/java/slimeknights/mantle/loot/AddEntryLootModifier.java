@@ -9,12 +9,9 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import net.neoforged.neoforge.common.loot.LootModifier;
 import slimeknights.mantle.data.MantleCodecs;
 import slimeknights.mantle.loot.condition.ILootModifierCondition;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -30,19 +27,19 @@ public class AddEntryLootModifier extends LootModifier {
   /** Additional conditions that can consider the previously generated loot */
   private final List<ILootModifierCondition> modifierConditions;
   /** Entry for generating loot */
-	private final LootPoolEntryContainer entry;
+  private final LootPoolEntryContainer entry;
   /** Functions to apply to the entry, allows adding functions to parented loot entries such as alternatives */
-	private final LootItemFunction[] functions;
+  private final LootItemFunction[] functions;
   /** Functions merged into a single function for ease of use */
-	private final BiFunction<ItemStack, LootContext, ItemStack> combinedFunctions;
+  private final BiFunction<ItemStack, LootContext, ItemStack> combinedFunctions;
 
-	protected AddEntryLootModifier(LootItemCondition[] conditionsIn, List<ILootModifierCondition> modifierConditions, LootPoolEntryContainer entry, LootItemFunction[] functions) {
-		super(conditionsIn);
+  protected AddEntryLootModifier(List<LootItemCondition> conditionsIn, List<ILootModifierCondition> modifierConditions, LootPoolEntryContainer entry, LootItemFunction[] functions) {
+    super(conditionsIn);
     this.modifierConditions = modifierConditions;
     this.entry = entry;
-		this.functions = functions;
-		this.combinedFunctions = LootItemFunctions.compose(List.of(functions));
-	}
+    this.functions = functions;
+    this.combinedFunctions = LootItemFunctions.compose(List.of(functions));
+  }
 
   /** Creates a builder for this loot modifier */
   public static Builder builder(LootPoolEntryContainer entry) {
@@ -54,9 +51,8 @@ public class AddEntryLootModifier extends LootModifier {
     return builder(builder.build());
   }
 
-  @Nonnull
-	@Override
-	protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
+  @Override
+  protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
     // if any condition fails, exit immediately
     for (ILootModifierCondition modifierCondition : modifierConditions) {
       if (!modifierCondition.test(generatedLoot, context)) {
@@ -66,11 +62,11 @@ public class AddEntryLootModifier extends LootModifier {
     // generate the actual entry
     Consumer<ItemStack> consumer = LootItemFunction.decorate(this.combinedFunctions, generatedLoot::add, context);
     entry.expand(context, generator -> generator.createItemStack(consumer, context));
-		return generatedLoot;
-	}
+    return generatedLoot;
+  }
 
   @Override
-  public MapCodec<? extends IGlobalLootModifier> codec() {
+  public MapCodec<? extends LootModifier> codec() {
     return CODEC;
   }
 

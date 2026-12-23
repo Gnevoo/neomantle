@@ -16,8 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import slimeknights.mantle.util.ItemStackList;
 
 // Updated version of InventoryLogic in Mantle. Also contains a few bugfixes DOES NOT OVERRIDE createMenu
@@ -39,14 +37,6 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
   private final boolean saveSizeToNBT;
   protected int stackSizeLimit;
   /**
-   * Item handler exposing this inventory. In NeoForge 1.21.1 the capability is no longer provided via {@code getCapability};
-   * the owning mod registers this handler in {@code RegisterCapabilitiesEvent} via
-   * {@code event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (be, side) -> be.getItemHandler())}.
-   */
-  @Getter
-  protected IItemHandlerModifiable itemHandler;
-
-  /**
    * @param name Localization String for the inventory title. Can be overridden through setCustomName
    */
   public InventoryBlockEntity(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state, Component name, boolean saveSizeToNBT, int inventorySize) {
@@ -61,7 +51,6 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     this.saveSizeToNBT = saveSizeToNBT;
     this.inventory = NonNullList.withSize(inventorySize, ItemStack.EMPTY);
     this.stackSizeLimit = maxStackSize;
-    this.itemHandler = new InvWrapper(this);
   }
 
   /* Inventory management */

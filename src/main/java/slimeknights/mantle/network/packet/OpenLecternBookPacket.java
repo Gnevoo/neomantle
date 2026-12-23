@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.item.ILecternBookItem;
 
@@ -14,7 +14,7 @@ import slimeknights.mantle.item.ILecternBookItem;
  * Packet to open a book on a lectern
  */
 @AllArgsConstructor
-public class OpenLecternBookPacket implements IThreadsafePacket {
+public class OpenLecternBookPacket implements ISimplePacket {
   public static final Type<OpenLecternBookPacket> TYPE = new Type<>(Mantle.getResource("open_lectern_book"));
   public static final StreamCodec<RegistryFriendlyByteBuf,OpenLecternBookPacket> STREAM_CODEC = ISimplePacket.codec(OpenLecternBookPacket::new);
 
@@ -38,7 +38,7 @@ public class OpenLecternBookPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     if (book.getItem() instanceof ILecternBookItem) {
       ((ILecternBookItem)book.getItem()).openLecternScreenClient(pos, book);
     }

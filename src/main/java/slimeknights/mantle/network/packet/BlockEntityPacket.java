@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.client.SafeClientAccess;
 import slimeknights.mantle.util.BlockEntityHelper;
@@ -17,7 +16,7 @@ import javax.annotation.Nullable;
  * 1.21: the block entity class getter is named {@link #blockEntityType()} as {@code type()} is taken by {@link net.minecraft.network.protocol.common.custom.CustomPacketPayload#type()}.
  * @param <T> class type receiving updates.
  */
-public interface BlockEntityPacket<T> extends IThreadsafePacket {
+public interface BlockEntityPacket<T> extends ISimplePacket {
   /** Gets the block position for this packet */
   BlockPos pos();
 
@@ -25,13 +24,13 @@ public interface BlockEntityPacket<T> extends IThreadsafePacket {
   Class<T> blockEntityType();
 
   @Override
-  default void handleThreadsafe(IPayloadContext context) {
+  default void handle(Player player) {
     BlockPos pos = pos();
-    BlockEntity be = getBlockEntity(context, pos, this);
+    BlockEntity be = getBlockEntity(player, pos, this);
     if (be != null) {
       Class<T> type = blockEntityType();
       if (type.isInstance(be)) {
-        handleBlockEntity(context, type.cast(be));
+        handleBlockEntity(player, type.cast(be));
       } else {
         // the block changed before the packet arrived (such as a client predicted break), nothing left to update
         Mantle.logger.debug("Failed to handle packet {}: Block entity type mismatch at {}, expected {}, found {}", this, pos, type, be.getClass());
@@ -41,7 +40,7 @@ public interface BlockEntityPacket<T> extends IThreadsafePacket {
   }
 
   /** Handles the block entity, assuming it's not null and the correct type */
-  void handleBlockEntity(IPayloadContext context, T be);
+  void handleBlockEntity(Player player, T be);
 
 
   /* Helpers */
@@ -77,8 +76,7 @@ public interface BlockEntityPacket<T> extends IThreadsafePacket {
    * @return Block entity instance. Null if: no level, position not loaded, or block entity does not exist.
    */
   @Nullable
-  static BlockEntity getBlockEntity(IPayloadContext context, BlockPos pos, Object packet) {
-    Player player = context.player();
+  static BlockEntity getBlockEntity(@Nullable Player player, BlockPos pos, Object packet) {
     //noinspection ConstantValue  defensive, player should never be null in play packets
     return getBlockEntity(player != null ? player.level() : SafeClientAccess.getLevel(), pos, packet);
   }

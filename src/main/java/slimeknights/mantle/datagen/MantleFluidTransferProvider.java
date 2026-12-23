@@ -1,6 +1,8 @@
 package slimeknights.mantle.datagen;
 
-import net.minecraft.data.PackOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -9,11 +11,9 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.NotCondition;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.fluid.FluidStack;
 import slimeknights.mantle.fluid.transfer.AbstractFluidContainerTransferProvider;
 import slimeknights.mantle.fluid.transfer.EmptyPotionTransfer;
 import slimeknights.mantle.fluid.transfer.FillFluidContainerTransfer;
@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
 /** Adds fluid transfer for base fluid. Use {@link AbstractFluidContainerTransferProvider} for mods. */
 @Internal
 public class MantleFluidTransferProvider extends AbstractFluidContainerTransferProvider {
-  public MantleFluidTransferProvider(PackOutput packOutput) {
+  public MantleFluidTransferProvider(FabricDataOutput packOutput) {
     super(packOutput, Mantle.modId);
   }
 
@@ -39,7 +39,7 @@ public class MantleFluidTransferProvider extends AbstractFluidContainerTransferP
   @Override
   protected void addTransfers() {
     // a wet sponge dries into a full bucket of water in a furnace, so filling it must cost a bucket to avoid a water dupe
-    addTransfer("wet_sponge", new FillFluidContainerTransfer(Ingredient.of(Items.SPONGE), ItemOutput.fromItem(Items.WET_SPONGE), FluidIngredient.of(MantleTags.Fluids.WATER, FluidType.BUCKET_VOLUME)));
+    addTransfer("wet_sponge", new FillFluidContainerTransfer(Ingredient.of(Items.SPONGE), ItemOutput.fromItem(Items.WET_SPONGE), FluidIngredient.of(MantleTags.Fluids.WATER, FluidStack.BUCKET)));
 
     // potions
     addPotion("potion/",           Items.POTION,  null);
@@ -63,22 +63,22 @@ public class MantleFluidTransferProvider extends AbstractFluidContainerTransferP
     // for emptying, if they are absent just use glass bottles
     // for filling, if they are absent then we can't do the fill recipes
     Ingredient container;
-    ICondition potionCondition = new TagFilledCondition<>(MantleTags.Fluids.POTION);
-    ICondition[] potionConditions;
-    ICondition[] waterConditions;
+    ResourceCondition potionCondition = new TagFilledCondition<>(MantleTags.Fluids.POTION);
+    ResourceCondition[] potionConditions;
+    ResourceCondition[] waterConditions;
     if (bottleTag != null) {
       container = Ingredient.of(bottleTag);
-      ICondition containerCondition = new TagFilledCondition<>(bottleTag);
-      waterConditions = new ICondition[]{containerCondition};
-      potionConditions = new ICondition[]{potionCondition, containerCondition};
+      ResourceCondition containerCondition = new TagFilledCondition<>(bottleTag);
+      waterConditions = new ResourceCondition[]{containerCondition};
+      potionConditions = new ResourceCondition[]{potionCondition, containerCondition};
 
       // since the container tag may not be present, add two potion recipes: one when its absent that gives glass bottle, and one when present for unique bottle
-      addTransfer(prefix + "empty_glass_bottle", new EmptyPotionTransfer(Ingredient.of(filled), ItemOutput.fromItem(Items.GLASS_BOTTLE), MantleValues.BOTTLE), new NotCondition(containerCondition));
+      addTransfer(prefix + "empty_glass_bottle", new EmptyPotionTransfer(Ingredient.of(filled), ItemOutput.fromItem(Items.GLASS_BOTTLE), MantleValues.BOTTLE), ResourceConditions.not(containerCondition));
       addTransfer(prefix + "empty_unique_bottle", new EmptyPotionTransfer(Ingredient.of(filled), ItemOutput.fromTag(bottleTag), MantleValues.BOTTLE), containerCondition);
     } else {
       container = Ingredient.of(Items.GLASS_BOTTLE);
-      waterConditions = new ICondition[0];
-      potionConditions = new ICondition[]{potionCondition};
+      waterConditions = new ResourceCondition[0];
+      potionConditions = new ResourceCondition[]{potionCondition};
       addTransfer(prefix + "empty", new EmptyPotionTransfer(Ingredient.of(filled), ItemOutput.fromItem(Items.GLASS_BOTTLE), MantleValues.BOTTLE));
     }
 

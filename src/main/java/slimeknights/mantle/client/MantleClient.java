@@ -1,0 +1,63 @@
+package slimeknights.mantle.client;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
+import net.minecraft.client.renderer.blockentity.SignRenderer;
+import slimeknights.mantle.Mantle;
+import slimeknights.mantle.client.book.BookLoader;
+import slimeknights.mantle.client.book.repository.FileRepository;
+import slimeknights.mantle.client.hud.GaugeTooltip;
+import slimeknights.mantle.client.hud.OffhandCooldownIndicator;
+import slimeknights.mantle.client.model.MantleModels;
+import slimeknights.mantle.client.model.TextureColorHelper;
+import slimeknights.mantle.client.model.TextureMapManager;
+import slimeknights.mantle.client.model.util.ModelHelper;
+import slimeknights.mantle.client.network.ClientNetwork;
+import slimeknights.mantle.client.render.FluidModel;
+import slimeknights.mantle.client.render.MantleFluidRenderHandler;
+import slimeknights.mantle.client.render.MantleShaders;
+import slimeknights.mantle.client.render.RenderItem;
+import slimeknights.mantle.command.client.MantleClientCommand;
+import slimeknights.mantle.config.ConfigSync;
+import slimeknights.mantle.data.listener.ReloadListeners;
+import slimeknights.mantle.fluid.texture.FluidTextureManager;
+import slimeknights.mantle.fluid.tooltip.FluidTooltipHandler;
+import slimeknights.mantle.network.MantleNetwork;
+import slimeknights.mantle.registration.MantleRegistrations;
+
+/** Entry point of Mantle on the client */
+public class MantleClient implements ClientModInitializer {
+  @Override
+  public void onInitializeClient() {
+    ClientNetwork.registerReceivers(MantleNetwork.INSTANCE);
+    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ConfigSync.clear());
+    MantleClientCommand.init();
+
+    // resource packs
+    ReloadListeners.resources(Mantle.getResource("texture_names"), ModelHelper.LISTENER);
+    ReloadListeners.resources(Mantle.getResource("books"), new BookLoader());
+    ReloadListeners.resources(Mantle.getResource("block_fluids"), FluidModel.REGISTRY);
+    ReloadListeners.resources(Mantle.getResource("block_items"), RenderItem.REGISTRY);
+    ReloadListeners.resources(Mantle.getResource("block_state_items"), RenderItem.STATE_REGISTRY);
+    ReloadListeners.resources(Mantle.getResource("texture_colors"), TextureColorHelper.RELOAD_LISTENER);
+    ResourceColorManager.init();
+    TextureMapManager.init();
+    FluidTooltipHandler.init();
+    FluidTextureManager.init();
+    BookLoader.registerBook(Mantle.getResource("test"), new FileRepository(Mantle.getResource("books/test")));
+
+    // rendering
+    MantleModels.init();
+    MantleShaders.init();
+    MantleFluidRenderHandler.registerAll();
+    BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
+    BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
+    HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
+      OffhandCooldownIndicator.render(graphics);
+      GaugeTooltip.render(graphics);
+    });
+  }
+}

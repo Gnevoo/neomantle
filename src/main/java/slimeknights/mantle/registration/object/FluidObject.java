@@ -1,14 +1,14 @@
 package slimeknights.mantle.registration.object;
 
 import lombok.Getter;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidType;
+import slimeknights.mantle.fluid.FluidAttributes;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.ingredient.FluidIngredient;
@@ -32,20 +32,16 @@ public class FluidObject<F extends Fluid> implements Supplier<F>, ItemLike, IdAw
   /** Tag in the forge namespace, crafting equivalence */
   @Getter @Nullable
   protected final TagKey<Fluid> commonTag;
-  private final Supplier<? extends FluidType> type;
+  @Getter
+  private final FluidAttributes attributes;
   private final Supplier<? extends F> still;
 
   /** Main constructor */
-  public FluidObject(ResourceLocation id, @Nullable String tagName, Supplier<? extends FluidType> type, Supplier<? extends F> still) {
+  public FluidObject(ResourceLocation id, @Nullable String tagName, FluidAttributes attributes, Supplier<? extends F> still) {
     this.id = id;
-    this.commonTag = tagName == null ? null : FluidTags.create(Mantle.commonResource(tagName));
-    this.type = type;
+    this.commonTag = tagName == null ? null : TagKey.create(Registries.FLUID, Mantle.commonResource(tagName));
+    this.attributes = attributes;
     this.still = still;
-  }
-
-  /** Gets the fluid type for this object */
-  public FluidType getType() {
-    return type.get();
   }
 
   /**

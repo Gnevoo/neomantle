@@ -1,10 +1,28 @@
 {
-  "required": false,
+  "required": true,
   "minVersion": "0.8.5",
   "package": "slimeknights.mantle.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "StringRepresentableMixin"
+    "AxeItemMixin",
+    "EntityMixin",
+    "InventoryMixin",
+    "ItemEntityMixin",
+    "LivingEntityMixin",
+    "LootContextMixin",
+    "LootTableMixin",
+    "PlayerMixin",
+    "ReloadableServerResourcesMixin"
+  ],
+  "client": [
+    "client.BlockModelDeserializerMixin",
+    "client.BlockModelMixin",
+    "client.FogRendererMixin",
+    "client.GuiMixin",
+    "client.ItemModelGeneratorMixin",
+    "client.LocalPlayerMixin",
+    "client.ScreenEffectRendererMixin",
+    "client.TerrainParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

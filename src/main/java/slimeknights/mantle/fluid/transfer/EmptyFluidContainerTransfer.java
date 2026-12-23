@@ -7,14 +7,15 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import org.apache.commons.lang3.function.TriFunction;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.Mantle;
@@ -27,18 +28,12 @@ import java.util.function.Consumer;
 
 /** Fluid transfer info that empties a fluid from an item */
 @RequiredArgsConstructor
-public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.WithDirection {
+public class EmptyFluidContainerTransfer implements IFluidContainerTransfer {
   public static final ResourceLocation ID = Mantle.getResource("empty_item");
 
   protected final Ingredient input;
   protected final ItemOutput result;
   protected final FluidOutput fluid;
-
-  /** @deprecated use {@link #EmptyFluidContainerTransfer(Ingredient, ItemOutput, FluidOutput)} */
-  @Deprecated(forRemoval = true)
-  public EmptyFluidContainerTransfer(Ingredient input, ItemOutput result, FluidStack fluid) {
-    this(input, result, FluidOutput.fromStack(fluid));
-  }
 
   @Override
   public void addRepresentativeItems(Consumer<Item> consumer) {
@@ -59,22 +54,19 @@ public class EmptyFluidContainerTransfer implements IFluidContainerTransfer.With
 
   @Nullable
   @Override
-  public TransferResult transfer(ItemStack stack, FluidStack fluid, IFluidHandler handler, TransferDirection direction) {
+  public TransferResult transfer(ItemStack stack, FluidStack fluid, Storage<FluidVariant> tank, TransferDirection direction) {
     if (!direction.canEmpty()) {
       return null;
     }
+    // must empty the whole item
     FluidStack contained = getFluid(stack);
-    int simulated = handler.fill(contained.copy(), FluidAction.SIMULATE);
-    if (simulated == contained.getAmount()) {
-      int actual = handler.fill(contained.copy(), FluidAction.EXECUTE);
-      if (actual > 0) {
-        if (actual != this.fluid.getAmount()) {
-          Mantle.logger.error("Wrong amount filled from {}, expected {}, filled {}", BuiltInRegistries.ITEM.getKey(stack.getItem()), this.fluid.getAmount(), actual);
-        }
-        return new TransferResult(result.copy(), contained, false);
+    try (Transaction transaction = Transaction.openOuter()) {
+      if (contained.isEmpty() || FluidTransferHelper.fill(tank, contained, transaction) != contained.getAmount()) {
+        return null;
       }
+      transaction.commit();
     }
-    return null;
+    return new TransferResult(result.copy(), contained, false);
   }
 
   @Override

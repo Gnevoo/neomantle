@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import lombok.RequiredArgsConstructor;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -15,18 +15,16 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
-import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
-import net.neoforged.fml.ModList;
+import slimeknights.mantle.client.model.geometry.GeometryContext;
+import slimeknights.mantle.client.model.geometry.GeometryLoader;
+import slimeknights.mantle.client.model.geometry.UnbakedGeometry;
 
 import java.util.function.Function;
 
 /**
  * Loads the first model from a list of models that has a loaded mod ID, ideal for optional CTM model support
  */
-@RequiredArgsConstructor
-public enum FallbackModelLoader implements IGeometryLoader<FallbackModelLoader.BlockModelWrapper> {
+public enum FallbackModelLoader implements GeometryLoader<FallbackModelLoader.BlockModelWrapper> {
   INSTANCE;
 
   @Override
@@ -51,7 +49,7 @@ public enum FallbackModelLoader implements IGeometryLoader<FallbackModelLoader.B
       }
 
       // if the mod is loaded, try loading the given model
-      if (modId == null || ModList.get().isLoaded(modId)) {
+      if (modId == null || FabricLoader.getInstance().isModLoaded(modId)) {
         try {
           // use a model wrapper to ensure the child model gets the proper context
           // this means its not possible to extend the fallback model, but that is not normally possible with loaders
@@ -63,22 +61,22 @@ public enum FallbackModelLoader implements IGeometryLoader<FallbackModelLoader.B
       }
     }
 
-    // no model was successful, sadness
+    // no model was successful
     throw new JsonSyntaxException("Failed to load fallback model, all " + models.size() + " variants had a failed condition");
   }
 
   /**
-   * Wrapper around a single block model, redirects all standard calls to vanilla logic
-   * Final baked model will still be the original instance, which is what is important
+   * Wrapper around a single block model, redirects all standard calls to vanilla logic.
+   * Final baked model will still be the original instance, which is what is important.
    */
-  record BlockModelWrapper(BlockModel model) implements IUnbakedGeometry<BlockModelWrapper> {
+  public record BlockModelWrapper(BlockModel model) implements UnbakedGeometry {
     @Override
-    public BakedModel bake(IGeometryBakingContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
+    public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
       return model.bake(baker, model, spriteGetter, modelTransform, true);
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, IGeometryBakingContext context) {
+    public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, GeometryContext context) {
       model.resolveParents(modelGetter);
     }
   }

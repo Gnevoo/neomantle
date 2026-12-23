@@ -1,0 +1,71 @@
+package slimeknights.mantle.client.render;
+
+import com.mojang.blaze3d.shaders.FogShape;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
+import org.joml.Vector3f;
+import slimeknights.mantle.fluid.FluidAttributes;
+import slimeknights.mantle.fluid.texture.FluidTexture;
+import slimeknights.mantle.fluid.texture.FluidTextureManager;
+
+import javax.annotation.Nullable;
+
+/** Effects on the screen when the camera is inside one of our fluids */
+public final class FluidCameraEffects {
+  private FluidCameraEffects() {}
+
+  /** Gets the texture data of the fluid the camera is in, null if not in one of our fluids */
+  @Nullable
+  private static FluidTexture getTexture(Camera camera) {
+    if (!camera.isInitialized()) {
+      return null;
+    }
+    Level level = camera.getEntity().level();
+    BlockPos pos = camera.getBlockPosition();
+    FluidState state = level.getFluidState(pos);
+    if (state.isEmpty() || FluidAttributes.get(state.getType()) == null || camera.getPosition().y >= pos.getY() + state.getHeight(level, pos)) {
+      return null;
+    }
+    return FluidTextureManager.getData(state.getType());
+  }
+
+  /** Draws the texture of the fluid over the screen, if it has one */
+  public static void renderOverlay(Minecraft minecraft, PoseStack poseStack) {
+    FluidTexture data = getTexture(minecraft.gameRenderer.getMainCamera());
+    if (data != null) {
+      ResourceLocation overlay = data.camera();
+      if (overlay != null) {
+        FluidRenderer.renderCamera(minecraft, poseStack, overlay, data.cameraOpacity(), data.color());
+      }
+    }
+  }
+
+  /** Tints the color of the fog */
+  public static void modifyFogColor(Camera camera, Vector3f fogColor) {
+    FluidTexture data = getTexture(camera);
+    if (data != null && data.fogColor() != -1) {
+      int color = data.fogColor();
+      fogColor.mul(FastColor.ARGB32.red(color) / 255f, FastColor.ARGB32.green(color) / 255f, FastColor.ARGB32.blue(color) / 255f);
+    }
+  }
+
+  /** Brings the fog closer, never further away than it is */
+  public static void modifyFog(Camera camera) {
+    FluidTexture data = getTexture(camera);
+    if (data != null) {
+      FogShape shape = data.fogShape();
+      if (shape != null) {
+        RenderSystem.setShaderFogShape(shape);
+        RenderSystem.setShaderFogStart(Math.min(RenderSystem.getShaderFogStart(), data.fogStart()));
+        RenderSystem.setShaderFogEnd(Math.min(RenderSystem.getShaderFogEnd(), data.fogEnd()));
+      }
+    }
+  }
+}

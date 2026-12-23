@@ -1,40 +1,42 @@
 package slimeknights.mantle.client.model.builder;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelBuilder;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import slimeknights.mantle.Mantle;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Builder for {@link slimeknights.mantle.client.model.FallbackModelLoader} */
-public class FallbackModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBuilder<T> {
-  private final List<DomainModel<T>> models = new ArrayList<>();
-  public FallbackModelBuilder(T parent, ExistingFileHelper existingFileHelper) {
-    super(Mantle.getResource("fallback"), parent, existingFileHelper, false);
-  }
+public class FallbackModelBuilder extends GeometryBuilder {
+  private final List<DomainModel> models = new ArrayList<>();
 
-  /** @deprecated use {@link #FallbackModelBuilder(T, ExistingFileHelper)} */
-  @SuppressWarnings("unused")
-  @Deprecated(forRemoval = true)
-  public FallbackModelBuilder(ResourceLocation loaderId, T parent, ExistingFileHelper existingFileHelper) {
-    this(parent, existingFileHelper);
+  public FallbackModelBuilder() {
+    super(Mantle.getResource("fallback"));
   }
 
   /** Adds a fallback model with a domain restriction */
-  public FallbackModelBuilder<T> fallback(T builder, @Nullable String modId) {
-    this.models.add(new DomainModel<>(builder, modId));
+  public FallbackModelBuilder fallback(Supplier<JsonElement> model, @Nullable String modId) {
+    this.models.add(new DomainModel(model, modId));
     return this;
   }
 
   /** Adds a fallback model using the loader ID as the domain restriction */
-  public FallbackModelBuilder<T> fallback(T builder) {
-    return fallback(builder, null);
+  public FallbackModelBuilder fallback(Supplier<JsonElement> model) {
+    return fallback(model, null);
+  }
+
+  /** Adds a fallback model with a domain restriction */
+  public FallbackModelBuilder fallback(JsonObject model, @Nullable String modId) {
+    return fallback(() -> model, modId);
+  }
+
+  /** Adds a fallback model using the loader ID as the domain restriction */
+  public FallbackModelBuilder fallback(JsonObject model) {
+    return fallback(model, null);
   }
 
   @Override
@@ -44,18 +46,18 @@ public class FallbackModelBuilder<T extends ModelBuilder<T>> extends CustomLoade
       throw new IllegalStateException("Must have at least two models to use the fallback loader");
     }
     JsonArray fallbacks = new JsonArray();
-    for (DomainModel<T> builder : models) {
-      fallbacks.add(builder.toJson());
+    for (DomainModel model : models) {
+      fallbacks.add(model.toJson());
     }
     json.add("models", fallbacks);
     return json;
   }
 
-  /** Builder with an optional domain restriction */
-  private record DomainModel<T extends ModelBuilder<T>>(T model, @Nullable String domain) {
+  /** Model JSON supplier with an optional domain restriction */
+  private record DomainModel(Supplier<JsonElement> model, @Nullable String domain) {
     /** Converts this to JSON */
     public JsonObject toJson() {
-      JsonObject json = model.toJson();
+      JsonObject json = model.get().getAsJsonObject();
       if (domain != null) {
         json.addProperty("fallback_mod_id", domain);
       }

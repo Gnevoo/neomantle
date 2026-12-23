@@ -12,8 +12,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.FontContext;
 import org.joml.Vector2i;
 import slimeknights.mantle.client.screen.book.BookScreen;
 
@@ -56,12 +54,7 @@ public abstract class BookElement {
   public void renderToolTip(GuiGraphics graphics, Font fontRenderer, ItemStack stack, int x, int y) {
     List<Component> list = stack.getTooltipLines(Item.TooltipContext.of(this.mc.level), this.mc.player, this.mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
 
-    Font font = IClientItemExtensions.of(stack).getFont(stack, FontContext.TOOLTIP);
-    if (font == null) {
-      font = fontRenderer;
-    }
-
-    this.drawTooltip(graphics, list, x, y, font);
+    this.drawTooltip(graphics, list, x, y, fontRenderer);
   }
 
 
@@ -89,10 +82,9 @@ public abstract class BookElement {
 
   /**
    * Renders a tooltip in a book.
-   * Based on {@link net.neoforged.neoforge.client.ForgeHooksClient#gatherTooltipComponents(ItemStack, List, int, int, int, Font)}, but with three notable changes:
+   * Like vanilla tooltip rendering, but with three notable changes:
    * Uses the book page size (since mouseX and mouseY tend to be page relative), actually uses the updated tooltipX position, and drops the unused non-text component code.
    */
-  @SuppressWarnings("UnstableApiUsage")  // this is a javadoc my dude
   public void drawTooltip(GuiGraphics graphics, List<Component> textLines, int mouseX, int mouseY, Font font) {
     // find max width of the tooltip
     int tooltipTextWidth = textLines.stream().mapToInt(font::width).max().orElse(0);

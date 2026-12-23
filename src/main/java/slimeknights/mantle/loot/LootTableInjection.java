@@ -10,6 +10,7 @@ import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.primitive.StringLoadable;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -38,30 +39,43 @@ public record LootTableInjection(ResourceLocation name, List<LootPoolInjection> 
       this(name, entries.toArray(new LootPoolEntryContainer[0]));
     }
 
-    /** Injects this into the given loot pool */
-    public void inject(LootTable table) {
-      LootPool pool = table.getPool(name);
-      // NeoForge names an unnamed pool "main" only in single pool tables, in larger tables the unnamed pools are "pool0", "pool1", ...
-      // keep "main" meaning the first pool there, as it did before
-      if (pool == null && "main".equals(name)) {
-        pool = table.getPool("pool0");
-      }
-      //noinspection ConstantConditions method is annotated wrongly
+    /** Injects this into the given loot table's matching pool */
+    public void inject(LootTable table, ResourceLocation tableId) {
+      LootPool pool = findPool(table, name);
       if (pool != null) {
-        // LootPool.entries is now a List (often immutable); rebuild it as a mutable list with the injected entries appended.
-        // LootPool.entries is made public and non-final via the access transformer.
+        // LootPool.entries may be immutable; rebuild it as a mutable list with the injected entries appended.
         List<LootPoolEntryContainer> merged = new ArrayList<>(pool.entries);
         Collections.addAll(merged, entries);
         pool.entries = merged;
       } else {
-        Mantle.logger.warn("Failed to inject loot into {} pool {}", table.getLootTableId(), name);
+        Mantle.logger.warn("Failed to inject loot into {} pool {}", tableId, name);
       }
+    }
+
+    /** Looks up a pool by positional name ({@code "main"} or {@code "pool<index>"}) */
+    @Nullable
+    private static LootPool findPool(LootTable table, String name) {
+      // pools have no names, so match by index: "main" is the first and "pool<N>" the rest
+      int index;
+      if ("main".equals(name)) {
+        index = 0;
+      } else if (name.startsWith("pool")) {
+        try {
+          index = Integer.parseInt(name.substring(4));
+        } catch (NumberFormatException ignored) {
+          return null;
+        }
+      } else {
+        return null;
+      }
+      List<LootPool> pools = table.pools;
+      return index >= 0 && index < pools.size() ? pools.get(index) : null;
     }
   }
 
   /** Builder instance for a loot table injection */
   public static class Builder {
-    private final Map<String,List<LootPoolEntryContainer>> pools = new LinkedHashMap<>();
+    private final Map<String, List<LootPoolEntryContainer>> pools = new LinkedHashMap<>();
 
     /** Inserts the given entries into the pool */
     @CanIgnoreReturnValue

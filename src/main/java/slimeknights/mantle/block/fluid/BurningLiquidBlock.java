@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.MapColor;
+import slimeknights.mantle.fluid.EntityFluidContact;
 import slimeknights.mantle.registration.deferred.FluidDeferredRegister;
 
 import java.util.function.Function;
@@ -27,7 +28,7 @@ public class BurningLiquidBlock extends LiquidBlock {
 
   @Override
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-    if (!entity.fireImmune() && entity.getFluidTypeHeight(this.fluid.getFluidType()) > 0) {
+    if (!entity.fireImmune() && EntityFluidContact.isInside(entity, level, pos)) {
       entity.igniteForSeconds(burnTime);
       if (entity.hurt(entity.damageSources().lava(), damage)) {
         entity.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + level.random.nextFloat() * 0.4F);

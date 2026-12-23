@@ -2,9 +2,8 @@ package slimeknights.mantle.registration.object;
 
 import lombok.Getter;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -76,8 +75,8 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
     this.hangingSign = hangingSign;
     this.wallHangingSign = wallHangingSign;
     ResourceLocation tagName = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + "_logs");
-    this.logBlockTag = BlockTags.create(tagName);
-    this.logItemTag = ItemTags.create(tagName);
+    this.logBlockTag = TagKey.create(Registries.BLOCK, tagName);
+    this.logItemTag = TagKey.create(Registries.ITEM, tagName);
   }
 
   @SuppressWarnings("deprecation")
@@ -102,8 +101,8 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
     this.hangingSign = getCastedHolder(BuiltInRegistries.BLOCK, hangingSign);
     this.wallHangingSign = getCastedHolder(BuiltInRegistries.BLOCK, wallHangingSign);
     ResourceLocation tagName = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + "_logs");
-    this.logBlockTag = BlockTags.create(tagName);
-    this.logItemTag = ItemTags.create(tagName);
+    this.logBlockTag = TagKey.create(Registries.BLOCK, tagName);
+    this.logItemTag = TagKey.create(Registries.ITEM, tagName);
   }
 
   /** Gets the log for this wood type */

@@ -4,6 +4,11 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -35,19 +40,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import slimeknights.mantle.command.argument.RegistryTagSource;
 import slimeknights.mantle.command.argument.TagSource;
 import slimeknights.mantle.command.argument.TagSourceArgument;
+import slimeknights.mantle.util.RegistryHelper;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -128,7 +129,7 @@ public class TagsForCommand {
       output.append("\n* ").append(NO_TAGS);
     } else {
       tags.stream()
-          .sorted(ResourceLocation::compareNamespaced)
+          .sorted(RegistryHelper.NAMESPACE_ORDER)
           .forEach(tag -> output.append("\n* " + tag));
     }
     context.getSource().sendSuccess(() -> output, true);
@@ -179,13 +180,9 @@ public class TagsForCommand {
   private static int heldFluid(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
-    IFluidHandlerItem handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-    if (handler != null && handler.getTanks() > 0) {
-      FluidStack fluidStack = handler.getFluidInTank(0);
-      if (!fluidStack.isEmpty()) {
-        Fluid fluid = fluidStack.getFluid();
-        return printOwningTags(context, BuiltInRegistries.FLUID, fluid);
-      }
+    Fluid fluid = getStoredFluid(ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM));
+    if (fluid != null) {
+      return printOwningTags(context, BuiltInRegistries.FLUID, fluid);
     }
     source.sendSuccess(() -> NO_HELD_FLUID, true);
     return 0;
@@ -271,25 +268,35 @@ public class TagsForCommand {
     BlockHitResult blockTrace = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
     if (blockTrace.getType() == HitResult.Type.BLOCK) {
       BlockPos pos = blockTrace.getBlockPos();
-      FluidState fluid = level.getFluidState(pos);
-      if (fluid.getType() != Fluids.EMPTY) {
-        return printOwningTags(context, BuiltInRegistries.FLUID, fluid.getType());
+      FluidState state = level.getFluidState(pos);
+      if (!state.isEmpty()) {
+        return printOwningTags(context, BuiltInRegistries.FLUID, state.getType());
       }
-      // next try fluid capability
-      IFluidHandler fluidHandler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, blockTrace.getDirection());
-      if (fluidHandler != null) {
-        if (fluidHandler.getTanks() > 0) {
-          FluidStack fluidStack = fluidHandler.getFluidInTank(0);
-          if (!fluidStack.isEmpty()) {
-            return printOwningTags(context, BuiltInRegistries.FLUID, fluidStack.getFluid());
-          }
-        }
+      // next try the fluid stored in the block
+      Fluid fluid = getStoredFluid(FluidStorage.SIDED.find(level, pos, blockTrace.getDirection()));
+      if (fluid != null) {
+        return printOwningTags(context, BuiltInRegistries.FLUID, fluid);
       }
     }
 
     // failed
     source.sendSuccess(() -> NO_TARGETED_FLUID, true);
     return 0;
+  }
+
+  /**
+   * Gets the fluid of the first non-empty view in the storage
+   * @param storage  Fluid storage to query
+   * @return  Contained fluid, or null if the storage is missing or empty
+   */
+  @Nullable
+  private static Fluid getStoredFluid(@Nullable Storage<FluidVariant> storage) {
+    if (storage != null) {
+      for (StorageView<FluidVariant> view : storage.nonEmptyViews()) {
+        return view.getResource().getFluid();
+      }
+    }
+    return null;
   }
 
   /**

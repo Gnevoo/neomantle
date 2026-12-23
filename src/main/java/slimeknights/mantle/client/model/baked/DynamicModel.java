@@ -1,0 +1,53 @@
+package slimeknights.mantle.client.model.baked;
+
+import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
+import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import slimeknights.mantle.util.typed.TypedMap;
+
+import javax.annotation.Nullable;
+import java.util.function.Supplier;
+
+/**
+ * Block model that changes with the render data of the block entity, which must be a {@link TypedMap}.
+ * Items choose their model through {@link #getOverrides()} instead.
+ */
+public abstract class DynamicModel extends ForwardingBakedModel {
+  protected DynamicModel(BakedModel model) {
+    this.wrapped = model;
+  }
+
+  /**
+   * Gets the model to draw, may be called from several threads
+   * @param state  State of the block, null if not known
+   * @param data   Render data of the block entity, empty if there is none
+   * @return  Model to draw, {@link #getWrappedModel()} for the default
+   */
+  protected abstract BakedModel getModel(@Nullable BlockState state, TypedMap data);
+
+  /** Gets the texture of the particles for the given data */
+  public TextureAtlasSprite getParticleIcon(TypedMap data) {
+    BakedModel model = getModel(null, data);
+    return model == this ? getParticleIcon() : model.getParticleIcon();
+  }
+
+  /** Gets the render data of the block entity at the position */
+  public static TypedMap getRenderData(BlockAndTintGetter level, BlockPos pos) {
+    return level.getBlockEntityRenderData(pos) instanceof TypedMap data ? data : TypedMap.empty();
+  }
+
+  @Override
+  public boolean isVanillaAdapter() {
+    return false;
+  }
+
+  @Override
+  public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
+    getModel(state, getRenderData(blockView, pos)).emitBlockQuads(blockView, state, pos, randomSupplier, context);
+  }
+}

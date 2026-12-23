@@ -2,6 +2,7 @@ package slimeknights.mantle.util;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -19,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -31,13 +33,10 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.event.CriticalHitCallback;
+import slimeknights.mantle.item.action.ToolAction;
+import slimeknights.mantle.item.action.ToolActions;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -55,8 +54,8 @@ public class CombatHelper {
   private static final ResourceLocation ANTI_KNOCKBACK_ID = ResourceLocation.fromNamespaceAndPath(Mantle.modId, "anti_knockback");
   /** Attribute modifier to disable knockback on a target */
   private static final AttributeModifier ANTI_KNOCKBACK_MODIFIER = new AttributeModifier(ANTI_KNOCKBACK_ID, 1f, Operation.ADD_VALUE);
-  /** Item ability to disable the base knockback of the weapon. Requires replacing left click behavior of your weapon. */
-  public static final ItemAbility NO_BASE_KNOCKBACK = ItemAbility.get("no_base_knockback");
+  /** Tool action to disable the base knockback of the weapon. Requires replacing left click behavior of your weapon. */
+  public static final ToolAction NO_BASE_KNOCKBACK = ToolAction.get("no_base_knockback");
 
   private CombatHelper() {}
 
@@ -91,7 +90,7 @@ public class CombatHelper {
     if (stack.isEmpty()) {
       return List.of();
     }
-    ItemAttributeModifiers component = stack.getAttributeModifiers();
+    ItemAttributeModifiers component = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
     if (component.modifiers().isEmpty()) {
       return List.of();
     }
@@ -164,7 +163,7 @@ public class CombatHelper {
   /**
    * Performs an attack, mimicking  {@link Player#attack(Entity)}.
    * For use in {@link net.minecraft.world.item.Item#interactLivingEntity(ItemStack, Player, LivingEntity, InteractionHand)} primarily,
-   * but can also be used to fake an attack similar to {@link net.neoforged.neoforge.common.extensions.IForgeItem#onLeftClickEntity(ItemStack, Player, Entity)}.
+   * but can also be used to implement custom left click attack behavior.
    *
    * @param stack         Stack used for attacking.
    * @param target        Entity target
@@ -178,7 +177,7 @@ public class CombatHelper {
   /**
    * Performs an attack, mimicking {@link Player#attack(Entity)} but allowing the damage source to be swapped.
    * For use in {@link net.minecraft.world.item.Item#interactLivingEntity(ItemStack, Player, LivingEntity, InteractionHand)} primarily,
-   * but can also be used to fake an attack similar to {@link net.neoforged.neoforge.common.extensions.IForgeItem#onLeftClickEntity(ItemStack, Player, Entity)}.
+   * but can also be used to implement custom left click attack behavior.
    *
    * @param stack         Stack used for attacking.
    * @param target        Entity target
@@ -231,22 +230,17 @@ public class CombatHelper {
 
         // find critical
         boolean critical = fullyCharged && player.fallDistance > 0.0F && !player.onGround() && !player.onClimbable() && !player.isSprinting() && !player.isInWater() && !player.hasEffect(MobEffects.BLINDNESS) && !player.isPassenger() && targetLiving != null;
-        CriticalHitEvent hitResult = CommonHooks.fireCriticalHit(player, target, critical, critical ? 1.5f : 1f);
-        critical = hitResult.isCriticalHit();
-        if (critical) {
-          damage *= hitResult.getDamageMultiplier();
-        }
+        float criticalMultiplier = CriticalHitCallback.EVENT.invoker().getMultiplier(player, target, critical ? 1.5f : 1f);
+        critical = criticalMultiplier > 1;
+        damage *= criticalMultiplier;
 
         // finish damage enchantments
         damage += enchantmentDamage;
 
         // check if we can do a sweep attack
-        boolean canSweep = fullyCharged && !critical && !sprinting && player.onGround() && (player.walkDist - player.walkDistO) < player.getSpeed() && stack.canPerformAction(ItemAbilities.SWORD_SWEEP);
+        boolean canSweep = fullyCharged && !critical && !sprinting && player.onGround() && (player.walkDist - player.walkDistO) < player.getSpeed() && ToolActions.SWORD_SWEEP.canPerform(stack);
 
         // fetch health for stat tracking
-        // TODO(neoport): fire aspect no longer has a queryable enchantment level (EnchantmentHelper#getFireAspect is gone);
-        // it is applied as a registry-driven post attack effect via EnchantmentHelper#doPostAttackEffects below, so the
-        // manual pre-hit ignite and the fakeFire/clearFire fallback have been dropped.
         float health = 0.0F;
         if (targetLiving != null) {
           health = targetLiving.getHealth();
@@ -257,7 +251,7 @@ public class CombatHelper {
         boolean hit;
 
         // cancel knockback if requested
-        if (stack.canPerformAction(NO_BASE_KNOCKBACK) && targetLiving != null) {
+        if (NO_BASE_KNOCKBACK.canPerform(stack) && targetLiving != null) {
           AttributeInstance knockbackAttribute = targetLiving.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
           if (knockbackAttribute != null && !knockbackAttribute.hasModifier(ANTI_KNOCKBACK_ID)) {
             knockbackAttribute.addTransientModifier(ANTI_KNOCKBACK_MODIFIER);
@@ -288,7 +282,7 @@ public class CombatHelper {
           if (canSweep) {
             // sweeping ratio is now an attribute rather than a queryable enchantment level
             float sweepDamage = 1 + (float) player.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) * damage;
-            for (LivingEntity living : player.level().getEntitiesOfClass(LivingEntity.class, stack.getSweepHitBox(player, target))) {
+            for (LivingEntity living : player.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(1.0D, 0.25D, 1.0D))) {
               double entityReachSq = Mth.square(player.entityInteractionRange());
               if (living != player && living != targetLiving && !player.isAlliedTo(living) && (!(living instanceof ArmorStand armorStand) || !armorStand.isMarker()) && player.distanceToSqr(living) < entityReachSq) {
                 living.knockback(0.4f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN));
@@ -331,20 +325,15 @@ public class CombatHelper {
           player.setLastHurtMob(target);
 
           // handle multipart
-          Entity parent = target;
-          if (target instanceof PartEntity<?> part) {
-            parent = part.getParent();
-          }
+          Entity parent = target instanceof EnderDragonPart part ? part.parentMob : target;
 
           // damage the tool
           if (!player.level().isClientSide && !stack.isEmpty() && parent instanceof LivingEntity living) {
-            ItemStack copy = stack.copy();
             boolean hurt = stack.hurtEnemy(living, player);
             if (hurt) {
               stack.postHurtEnemy(living, player);
             }
             if (stack.isEmpty()) {
-              EventHooks.onPlayerDestroyItem(player, copy, hand);
               player.setItemInHand(hand, ItemStack.EMPTY);
             }
           }

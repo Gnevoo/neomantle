@@ -6,10 +6,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.world.entity.player.Player;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.network.packet.ISimplePacket;
-import slimeknights.mantle.network.packet.IThreadsafePacket;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +16,7 @@ import java.util.Set;
 
 /** Packet to sync fluid container transfer */
 @RequiredArgsConstructor
-public class FluidContainerTransferPacket implements IThreadsafePacket {
+public class FluidContainerTransferPacket implements ISimplePacket {
   public static final Type<FluidContainerTransferPacket> TYPE = new Type<>(Mantle.getResource("fluid_container_transfer"));
   public static final StreamCodec<RegistryFriendlyByteBuf,FluidContainerTransferPacket> STREAM_CODEC = ISimplePacket.codec(FluidContainerTransferPacket::new);
 
@@ -46,7 +45,7 @@ public class FluidContainerTransferPacket implements IThreadsafePacket {
   }
 
   @Override
-  public void handleThreadsafe(IPayloadContext context) {
+  public void handle(Player player) {
     FluidContainerTransferManager.INSTANCE.setContainerItems(items);
   }
 }

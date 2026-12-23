@@ -1,46 +1,26 @@
 package slimeknights.mantle.util;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.network.MantleNetwork;
 import slimeknights.mantle.network.packet.SwingArmPacket;
 
-import javax.annotation.Nullable;
 
 /**
  * Logic to handle offhand having its own cooldown.
  * <p>
- * In NeoForge 1.21 the per-player data that was previously stored via a Forge capability is stored as a
- * {@link AttachmentType data attachment}. The runtime cooldown state is transient (not serialized).
+ * Stored in the player as an {@link AttachmentType attachment}, which is neither saved nor synced.
  */
 public class OffhandCooldownTracker {
-  /** Deferred register for the attachment type. Must be registered on the mod bus during construction via {@link #register(IEventBus)}. */
-  private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Mantle.modId);
-
-  /** Attachment holding the offhand cooldown for a player. The default value captures the owning player so cooldowns can be timed against its tick count. */
-  public static final DeferredHolder<AttachmentType<?>, AttachmentType<OffhandCooldownTracker>> ATTACHMENT =
-    ATTACHMENTS.register("offhand_cooldown", () -> AttachmentType
-      .builder(holder -> new OffhandCooldownTracker(holder instanceof Player player ? player : null))
-      .build());
-
-  /** Registers the attachment type with the mod event bus. Call during mod construction. */
-  public static void register(IEventBus bus) {
-    ATTACHMENTS.register(bus);
-  }
-
-  /** Retained for compatibility; the attachment requires no additional setup. */
-  public static void init() {}
+  /** Cooldown of each player, not saved nor synced as both sides compute it */
+  private static final AttachmentType<OffhandCooldownTracker> ATTACHMENT = AttachmentRegistry.create(Mantle.getResource("offhand_cooldown"));
 
   /** Player receiving cooldowns */
-  @Nullable
   private final Player player;
   /** Scale of the last cooldown */
   private int lastCooldown = 0;
@@ -50,15 +30,12 @@ public class OffhandCooldownTracker {
   /** Enables the cooldown tracker if above 0. Intended to be set in equipment change events, not serialized */
   private int enabled = 0;
 
-  public OffhandCooldownTracker(@Nullable Player player) {
+  public OffhandCooldownTracker(Player player) {
     this.player = player;
   }
 
   /** Null safe way to get the player's ticks existed */
   private int getTicksExisted() {
-    if (player == null) {
-      return 0;
-    }
     return player.tickCount;
   }
 
@@ -115,9 +92,8 @@ public class OffhandCooldownTracker {
   /* Helpers */
 
   /** Gets the tracker instance for the target entity */
-  @Nullable
   public static OffhandCooldownTracker get(Player player) {
-    return player.getData(ATTACHMENT);
+    return player.getAttachedOrCreate(ATTACHMENT, () -> new OffhandCooldownTracker(player));
   }
 
   /**
@@ -126,8 +102,7 @@ public class OffhandCooldownTracker {
    * @return  Offhand cooldown
    */
   public static float getCooldown(Player player) {
-    OffhandCooldownTracker tracker = get(player);
-    return tracker != null ? tracker.getCooldown() : 1.0f;
+    return get(player).getCooldown();
   }
 
   /**
@@ -136,10 +111,7 @@ public class OffhandCooldownTracker {
    * @param cooldown  Cooldown to apply
    */
   public static void applyCooldown(Player player, int cooldown) {
-    OffhandCooldownTracker tracker = get(player);
-    if (tracker != null) {
-      tracker.applyCooldown(cooldown);
-    }
+    get(player).applyCooldown(cooldown);
   }
 
   /**
@@ -147,8 +119,7 @@ public class OffhandCooldownTracker {
    * @param player  Player
    */
   public static boolean isAttackReady(Player player) {
-    OffhandCooldownTracker tracker = get(player);
-    return tracker == null || tracker.isAttackReady();
+    return get(player).isAttackReady();
   }
 
   /**

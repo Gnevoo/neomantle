@@ -1,5 +1,11 @@
 package slimeknights.mantle.item;
 
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.base.FullItemFluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -14,9 +20,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import slimeknights.mantle.fluid.FluidStack;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -67,7 +73,7 @@ public class ContainerFoodItem extends Item {
 
   @Override
   public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
-    ItemStack container = stack.getCraftingRemainingItem();
+    ItemStack container = stack.getRecipeRemainder();
     ItemStack result = super.finishUsingItem(stack, level, living);
     Player player = living instanceof Player p ? p : null;
     if (!container.isEmpty() && (player == null || !player.getAbilities().instabuild)) {
@@ -97,11 +103,18 @@ public class ContainerFoodItem extends Item {
     public FluidContainerFoodItem(Properties props, Supplier<FluidStack> fluid) {
       super(props);
       this.fluid = fluid;
+      FluidStorage.combinedItemApiProvider(this).register(this::getFluidStorage);
     }
 
-    /** Builds the fluid handler for the given stack, for registration in {@code RegisterCapabilitiesEvent}. */
-    public IFluidHandlerItem getFluidHandler(ItemStack stack) {
-      return new ConstantFluidContainerWrapper(fluid.get(), stack);
+    /** Creates the storage that empties this item at once, leaving its container */
+    @Nullable
+    private Storage<FluidVariant> getFluidStorage(ContainerItemContext context) {
+      FluidStack contents = fluid.get();
+      if (contents.isEmpty()) {
+        return null;
+      }
+      ItemVariant emptied = ItemVariant.of(context.getItemVariant().toStack().getRecipeRemainder());
+      return new FullItemFluidStorage(context, full -> emptied, contents.toVariant(), FluidStack.toDroplets(contents.getAmount()));
     }
   }
 }

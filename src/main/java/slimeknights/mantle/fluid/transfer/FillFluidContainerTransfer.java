@@ -7,14 +7,15 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import slimeknights.mantle.fluid.FluidStack;
+import slimeknights.mantle.fluid.FluidTransferHelper;
 import org.apache.commons.lang3.function.TriFunction;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.Mantle;
@@ -27,7 +28,7 @@ import java.util.function.Consumer;
 
 /** Fluid transfer info that fills a fluid into an item */
 @RequiredArgsConstructor
-public class FillFluidContainerTransfer implements IFluidContainerTransfer.WithDirection {
+public class FillFluidContainerTransfer implements IFluidContainerTransfer {
   public static final ResourceLocation ID = Mantle.getResource("fill_item");
 
   private final Ingredient input;
@@ -53,21 +54,19 @@ public class FillFluidContainerTransfer implements IFluidContainerTransfer.WithD
 
   @Nullable
   @Override
-  public TransferResult transfer(ItemStack stack, FluidStack fluid, IFluidHandler handler, TransferDirection direction) {
+  public TransferResult transfer(ItemStack stack, FluidStack fluid, Storage<FluidVariant> tank, TransferDirection direction) {
     if (!direction.canFill()) {
       return null;
     }
-    int amount = this.fluid.getAmount(fluid.getFluid());
-    FluidStack toDrain = fluid.copyWithAmount(amount);
-    FluidStack simulated = handler.drain(toDrain.copy(), FluidAction.SIMULATE);
-    if (simulated.getAmount() == amount) {
-      FluidStack actual = handler.drain(toDrain.copy(), FluidAction.EXECUTE);
-      if (actual.getAmount() != amount) {
-        Mantle.logger.error("Wrong amount drained from {}, expected {}, filled {}", BuiltInRegistries.ITEM.getKey(stack.getItem()), fluid.getAmount(), actual.getAmount());
+    // must fill the whole item
+    FluidStack toDrain = fluid.copyWithAmount(this.fluid.getAmount(fluid.getFluid()));
+    try (Transaction transaction = Transaction.openOuter()) {
+      if (toDrain.isEmpty() || FluidTransferHelper.drain(tank, toDrain, transaction).getAmount() != toDrain.getAmount()) {
+        return null;
       }
-      return new TransferResult(getFilled(toDrain), toDrain, true);
+      transaction.commit();
     }
-    return null;
+    return new TransferResult(getFilled(toDrain), toDrain, true);
   }
 
   @Override

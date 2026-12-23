@@ -3,8 +3,11 @@ package slimeknights.mantle.command;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.ClickEvent.Action;
 import net.minecraft.network.chat.Component;
@@ -12,9 +15,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.neoforge.common.conditions.FalseCondition;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.fml.ModList;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.util.JsonHelper;
 
@@ -23,6 +23,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 /** Helpers for commands generating packs */
 public class GeneratePackHelper {
@@ -36,7 +37,7 @@ public class GeneratePackHelper {
   /** Gets the path to the datapack */
   public static Path getDatapackPath(MinecraftServer server, String packName) {
     // if we have JSON Things, do a global datapack
-    if (ModList.get().isLoaded("jsonthings")) {
+    if (FabricLoader.getInstance().isModLoaded("jsonthings")) {
       return server.getServerDirectory().resolve("thingpacks/" + packName);
     }
     // TODO: consider option to put in the standard datapacks folder via config property
@@ -70,18 +71,21 @@ public class GeneratePackHelper {
   }
 
   /**
-   * Saves a JSON that removes the given resource using NeoForge conditions.
-   * <p>
-   * In NeoForge 1.21.1 conditions are codec based and always written under the standard {@code neoforge:conditions} key
-   * via {@link ICondition#writeConditions(HolderLookup.Provider, JsonObject, ICondition...)}, so the condition key is no
-   * longer configurable.
-   * @param registries  Registry access used to encode the conditions
+   * Creates the JSON that removes a resource, by failing a load condition.
+   * @return  JSON with a single load condition that is always false
+   */
+  public static JsonObject makeConditionRemoveJson() {
+    JsonObject json = new JsonObject();
+    json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(ResourceConditions.alwaysFalse())).getOrThrow());
+    return json;
+  }
+
+  /**
+   * Saves a JSON that removes the given resource by failing a load condition.
    * @param path        File to save
    */
-  public static boolean saveConditionRemove(HolderLookup.Provider registries, Path path) {
-    JsonObject json = new JsonObject();
-    ICondition.writeConditions(registries, json, FalseCondition.INSTANCE);
-    return saveJson(json, path);
+  public static boolean saveConditionRemove(Path path) {
+    return saveJson(makeConditionRemoveJson(), path);
   }
 
   /** Creates a mcmeta to make a valid pack */

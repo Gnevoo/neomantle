@@ -4,16 +4,19 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
+import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.neoforged.neoforge.common.conditions.ICondition;
+import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.data.LoadedTags;
 
-import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +28,7 @@ import java.util.Optional;
  * @param <T>  Registry type
  */
 @SuppressWarnings("unused")
-public record TagCombinationCondition<T>(List<TagKey<T>> match, @Nullable TagKey<T> ignore) implements ICondition {
+public record TagCombinationCondition<T>(List<TagKey<T>> match, @Nullable TagKey<T> ignore) implements ResourceCondition {
   public static final ResourceLocation ID = Mantle.getResource("tag_combination_filled");
 
   /** Codec for a list of resource locations that accepts either a single string or an array, serializing back to a single string when only one element is present */
@@ -65,6 +68,8 @@ public record TagCombinationCondition<T>(List<TagKey<T>> match, @Nullable TagKey
       ResourceLocation.CODEC.optionalFieldOf("ignore").forGetter(c -> Optional.ofNullable(c.ignore).map(TagKey::location)))
     .apply(builder, TagCombinationCondition::create));
 
+  public static final ResourceConditionType<TagCombinationCondition<?>> TYPE = ResourceConditionType.create(ID, CODEC);
+
   /** Builds a condition from the codec primitives */
   private static TagCombinationCondition<?> create(ResourceLocation registryName, List<ResourceLocation> match, Optional<ResourceLocation> ignore) {
     ResourceKey<Registry<Object>> registry = ResourceKey.createRegistryKey(registryName);
@@ -74,15 +79,15 @@ public record TagCombinationCondition<T>(List<TagKey<T>> match, @Nullable TagKey
   }
 
   @Override
-  public MapCodec<? extends ICondition> codec() {
-    return CODEC;
+  public ResourceConditionType<?> getType() {
+    return TYPE;
   }
 
   @Override
-  public boolean test(IContext context) {
+  public boolean test(@Nullable HolderLookup.Provider registryLookup) {
     // if there is just one tag, just needs to be filled
-    List<Collection<Holder<T>>> tags = match.stream().map(context::getTag).toList();
-    Collection<Holder<T>> ignored = ignore == null ? List.of() : context.getTag(ignore);
+    List<Collection<Holder<T>>> tags = match.stream().map(LoadedTags::get).toList();
+    Collection<Holder<T>> ignored = ignore == null ? List.of() : LoadedTags.get(ignore);
     if (tags.size() == 1 && ignored.isEmpty()) {
       return !tags.get(0).isEmpty();
     }

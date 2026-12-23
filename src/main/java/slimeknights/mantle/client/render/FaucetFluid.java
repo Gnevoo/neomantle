@@ -9,8 +9,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import org.joml.Vector3f;
+import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.Mantle;
 import slimeknights.mantle.data.datamap.BlockStateDataMapLoader;
 import slimeknights.mantle.data.loadable.primitive.BooleanLoadable;
@@ -43,15 +43,13 @@ public record FaucetFluid(List<FluidCuboid> side, List<FluidCuboid> center, bool
   /** Used to prevent being initialized multiple times */
   private static boolean initialized = false;
 
-  /**
-   * Call during the event to register the reload listener
-   */
-  public static void initialize(RegisterClientReloadListenersEvent event) {
+  /** Registers the reload listener, mods that use this must call it from their client initializer */
+  public static void initialize() {
     if (initialized) {
       return;
     }
     initialized = true;
-    event.registerReloadListener(REGISTRY);
+    ReloadListeners.resources(Mantle.getResource("faucet_fluids"), REGISTRY);
   }
 
   /**

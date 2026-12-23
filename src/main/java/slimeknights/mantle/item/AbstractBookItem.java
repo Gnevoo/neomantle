@@ -55,14 +55,11 @@ public abstract class AbstractBookItem extends LecternBookItem {
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     // if the stack is in the player inventory, show the right click to open tooltip
-    Level world = context.level();
-    if (world != null && world.isClientSide) {
-      Player player = SafeClientAccess.getPlayer();
-      if (player != null && isValidContainer(player.containerMenu)) {
-        Inventory inventory = player.getInventory();
-        if (inventory.items.contains(stack) || inventory.offhand.contains(stack)) {
-          tooltip.add(CLICK_TO_OPEN);
-        }
+    Player player = SafeClientAccess.getPlayer();
+    if (player != null && isValidContainer(player.containerMenu)) {
+      Inventory inventory = player.getInventory();
+      if (inventory.items.contains(stack) || inventory.offhand.contains(stack)) {
+        tooltip.add(CLICK_TO_OPEN);
       }
     }
     super.appendHoverText(stack, context, tooltip, flag);
@@ -94,7 +91,7 @@ public abstract class AbstractBookItem extends LecternBookItem {
       if (player.level().isClientSide) {
         player.containerMenu.resumeRemoteUpdates();
         player.closeContainer();
-        openScreen(player, slot.getSlotIndex(), stack);
+        openScreen(player, slot.getContainerSlot(), stack);
       }
       return true;
     }

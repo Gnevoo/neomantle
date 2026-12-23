@@ -1,14 +1,16 @@
 package slimeknights.mantle.registration.deferred;
 
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.network.IContainerFactory;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import slimeknights.mantle.registration.RegistryEntry;
 
 /**
- * Deferred register for menu types, automatically mapping a factory argument in {@link IMenuTypeExtension}
+ * Deferred register for menu types that receive data from the server when they open
  */
 @SuppressWarnings("unused")
 public class MenuTypeDeferredRegister extends DeferredRegisterWrapper<MenuType<?>> {
@@ -18,13 +20,26 @@ public class MenuTypeDeferredRegister extends DeferredRegisterWrapper<MenuType<?
   }
 
   /**
-   * Registers a container type
-   * @param name     Container name
-   * @param factory  Container factory
-   * @param <C>      Container type
-   * @return  Registry object containing the container type
+   * Registers a menu that opens for a block. The block entity must implement {@link net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory} for a block position.
+   * @param name     Menu name
+   * @param factory  Creates the menu on the client from the window ID, the player inventory and the position
+   * @param <C>      Menu type
+   * @return  Handle to the menu type
    */
-  public <C extends AbstractContainerMenu> DeferredHolder<? super MenuType<C>, MenuType<C>> register(String name, IContainerFactory<C> factory) {
-    return register.register(name, () -> IMenuTypeExtension.create(factory));
+  public <C extends AbstractContainerMenu> RegistryEntry<MenuType<?>, MenuType<C>> register(String name, ExtendedScreenHandlerType.ExtendedFactory<C,BlockPos> factory) {
+    return register(name, factory, BlockPos.STREAM_CODEC);
+  }
+
+  /**
+   * Registers a menu that receives custom data when it opens
+   * @param name     Menu name
+   * @param factory  Creates the menu on the client from the window ID, the player inventory and the data
+   * @param codec    Codec for the data
+   * @param <C>      Menu type
+   * @param <D>      Data type
+   * @return  Handle to the menu type
+   */
+  public <C extends AbstractContainerMenu, D> RegistryEntry<MenuType<?>, MenuType<C>> register(String name, ExtendedScreenHandlerType.ExtendedFactory<C,D> factory, StreamCodec<? super RegistryFriendlyByteBuf,D> codec) {
+    return register.register(name, () -> new ExtendedScreenHandlerType<>(factory, codec));
   }
 }
