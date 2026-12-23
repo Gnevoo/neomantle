@@ -4,7 +4,7 @@ Native **Fabric** port of [Neo Mantle](https://github.com/vancevoj/neomantle), t
 
 **This is an unofficial fork.** All original work is by SlimeKnights, and the port to 1.21.1 it is based on is by vancevoj. Neither of them made, endorses or supports this version: please report its problems [here](../../issues), not to them.
 
-It needs Fabric Loader 0.18.4 or newer and [Fabric API](https://modrinth.com/mod/fabric-api).
+**[Download](../../releases).** It needs Fabric Loader 0.18.4 or newer and [Fabric API](https://modrinth.com/mod/fabric-api).
 
 ## Building
 

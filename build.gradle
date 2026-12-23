@@ -5,7 +5,7 @@ plugins {
 
 group = 'slimeknights.mantle'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
-base { archivesName = 'Mantle' }
+base { archivesName = 'NeoMantle' }
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
