@@ -25,6 +25,9 @@
     ],
     "fabric-datagen": [
       "slimeknights.mantle.datagen.MantleDataGenerator"
+    ],
+    "jei_mod_plugin": [
+      "slimeknights.mantle.plugin.jei.JEIPlugin"
     ]
   },
   "mixins": [

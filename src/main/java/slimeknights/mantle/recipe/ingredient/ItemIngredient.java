@@ -92,8 +92,8 @@ public abstract class ItemIngredient implements CustomIngredient {
 
     @Override
     public void encode(FriendlyByteBuf buffer, ItemIngredient parent) {
-      // sync both tag and item values to client
-      ITEM_LIST.encode(buffer, parent.getMatchingStacks().stream().map(ItemStack::getItem).toList());
+      // sync both tag and item values to client, once each as subclasses may show several variants of an item
+      ITEM_LIST.encode(buffer, parent.getMatchingStacks().stream().map(ItemStack::getItem).distinct().toList());
     }
   }
 }

@@ -20,6 +20,7 @@ import slimeknights.mantle.client.model.geometry.ModelRenderType;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -53,19 +54,21 @@ public class RenderTypeModel extends ForwardingBakedModel {
 
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
-    emitQuads(state, randomSupplier, context);
+    // a transform may move the face, so it says nothing about the culling
+    emitQuads(state, randomSupplier, context, context.hasTransform() ? face -> false : context::isFaceCulled);
   }
 
   @Override
   public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
-    emitQuads(null, randomSupplier, context);
+    // faces are only culled in the world, the context throws for items
+    emitQuads(null, randomSupplier, context, face -> false);
   }
 
-  private void emitQuads(@Nullable BlockState state, Supplier<RandomSource> randomSupplier, RenderContext context) {
+  private void emitQuads(@Nullable BlockState state, Supplier<RandomSource> randomSupplier, RenderContext context, Predicate<Direction> isCulled) {
     QuadEmitter emitter = context.getEmitter();
     for (int i = 0; i <= ModelHelper.NULL_FACE_ID; i++) {
       Direction face = ModelHelper.faceFromIndex(i);
-      if (context.hasTransform() || !context.isFaceCulled(face)) {
+      if (!isCulled.test(face)) {
         for (BakedQuad quad : wrapped.getQuads(state, face, randomSupplier.get())) {
           emitter.fromVanilla(quad, material, face);
           emitter.emit();

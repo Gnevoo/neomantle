@@ -40,8 +40,8 @@ public abstract class FluidIngredient implements IAmLoadable {
   private static EitherLoadable.TypedBuilder<FluidIngredient> loadableBuilder() {
     return EitherLoadable.<FluidIngredient>typed().key("fluid", FLUID_MATCH).key("tag", TAG_MATCH).key("name", FLUID_MATCH);
   }
-  /** Loadable for network writing of fluids, we use optional stack here for the sake of empty ingredients; thats the only way empty gets in here */
-  private static final Loadable<FluidIngredient> NETWORK = FluidStackLoadable.OPTIONAL_STACK.list(0).map(fluids -> FluidIngredient.of(fluids.stream().map(FluidIngredient::of).toList()), FluidIngredient::getAllFluids);
+  /** Loadable for network writing of fluids. Leaves out flowing fluids as nothing stores them, and sends an empty list for the empty ingredient */
+  private static final Loadable<FluidIngredient> NETWORK = FluidStackLoadable.OPTIONAL_STACK.list(0).map(fluids -> FluidIngredient.of(fluids.stream().map(FluidIngredient::of).toList()), FluidIngredient::getFluids);
   /** Loadable for fluid matches */
   private static final RecordLoadable<FluidMatch> FLUID_MATCH = RecordLoadable.create(new LegacyField<>(Loadables.FLUID.requiredField("fluid", i -> i.fluid), "name"), IntLoadable.FROM_ONE.requiredField("amount", i -> i.amount), FluidIngredient::of);
   /** Loadable for tag matches */
@@ -101,6 +101,9 @@ public abstract class FluidIngredient implements IAmLoadable {
    * @return  Compound ingredient
    */
   public static FluidIngredient of(List<FluidIngredient> ingredients) {
+    if (ingredients.isEmpty()) {
+      return EMPTY;
+    }
     if (ingredients.size() == 1) {
       return ingredients.get(0);
     }
@@ -150,7 +153,7 @@ public abstract class FluidIngredient implements IAmLoadable {
   }
 
   /**
-   * Gets a list of fluid stacks contained in this ingredient for networking, may include flowing fluids
+   * Gets a list of fluid stacks contained in this ingredient, may include flowing fluids
    * @return  List of fluid stacks for this ingredient
    */
   protected abstract List<FluidStack> getAllFluids();
