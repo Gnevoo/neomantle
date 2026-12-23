@@ -16,8 +16,11 @@ import slimeknights.mantle.data.listener.ReloadListeners;
 import slimeknights.mantle.util.JsonHelper;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Loads {@link LootModifier} definitions from {@code data/<namespace>/loot_modifiers/<name>.json}
@@ -27,7 +30,8 @@ public class LootModifierManager extends SimpleJsonResourceReloadListener {
   /** Datapack folder containing loot modifier JSON files */
   public static final String FOLDER = "loot_modifiers";
 
-  private static volatile List<LootModifier> modifiers = List.of();
+  /** Loaded modifiers, sorted by ID */
+  private static volatile Map<ResourceLocation,LootModifier> modifiers = Map.of();
 
   private final HolderLookup.Provider registries;
 
@@ -46,10 +50,14 @@ public class LootModifierManager extends SimpleJsonResourceReloadListener {
     return !modifiers.isEmpty();
   }
 
+  /** {@return IDs of all loaded loot modifiers, in the order they are applied} */
+  public static Set<ResourceLocation> getIds() {
+    return modifiers.keySet();
+  }
+
   /** Applies all loaded loot modifiers to the given loot list */
   public static ObjectArrayList<ItemStack> modify(ObjectArrayList<ItemStack> loot, LootContext context) {
-    List<LootModifier> active = modifiers;
-    for (LootModifier modifier : active) {
+    for (LootModifier modifier : modifiers.values()) {
       loot = modifier.apply(loot, context);
     }
     return loot;
@@ -61,13 +69,13 @@ public class LootModifierManager extends SimpleJsonResourceReloadListener {
     List<Map.Entry<ResourceLocation, JsonElement>> sorted = new ArrayList<>(objects.entrySet());
     sorted.sort(Map.Entry.comparingByKey());
 
-    List<LootModifier> loaded = new ArrayList<>(sorted.size());
+    Map<ResourceLocation,LootModifier> loaded = new LinkedHashMap<>();
     for (Map.Entry<ResourceLocation, JsonElement> entry : sorted) {
       ResourceLocation id = entry.getKey();
       LootModifier.CODEC.parse(ops, entry.getValue())
-        .ifSuccess(loaded::add)
+        .ifSuccess(modifier -> loaded.put(id, modifier))
         .ifError(error -> Mantle.logger.error("Couldn't parse loot modifier {}: {}", id, error.message()));
     }
-    modifiers = List.copyOf(loaded);
+    modifiers = Collections.unmodifiableMap(loaded);
   }
 }

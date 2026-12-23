@@ -36,7 +36,6 @@
 
   "command.mantle.dump_loot_modifiers.success_log": "Inpresos los modificadores de botín globales en el registro de la consola",
   "command.mantle.dump_loot_modifiers.success_save": "Enviados los modificadores de botín globales a '%s'",
-  "command.mantle.dump_loot_modifiers.read_error": "Error al leer los modificadores de botín globales",
 
   "command.mantle.harvest_tiers.success_log": "Impresas las tiers varias en el registro de la consola",
   "command.mantle.harvest_tiers.success_save": "Enviadas las tiers varias a '%s'",

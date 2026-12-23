@@ -37,9 +37,9 @@
   "command.mantle.modify_tag.read_error": "Error reading %s tag '%s'",
   "command.mantle.modify_tag.write_error": "Error writing %s tag '%s'",
 
-  "command.mantle.dump_loot_modifiers.success_log": "Printed combined global loot modifiers to console log",
-  "command.mantle.dump_loot_modifiers.success_save": "Dumped combined global loot modifiers to '%s'",
-  "command.mantle.dump_loot_modifiers.read_error": "Error reading global loot modifiers",
+  "command.mantle.dump_loot_modifiers.success_log": "Printed loaded loot modifiers to console log",
+  "command.mantle.dump_loot_modifiers.success_save": "Dumped loaded loot modifiers to '%s'",
+  "command.mantle.dump_loot_modifiers.save_error": "Failed to save loot modifiers to '%s', see the log for details",
 
   "command.mantle.harvest_tiers.success_log": "Printed sorted tiers to console log",
   "command.mantle.harvest_tiers.success_save": "Dumped sorted tiers to '%s'",

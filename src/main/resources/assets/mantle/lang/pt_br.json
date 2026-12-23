@@ -27,7 +27,6 @@
 
   "command.mantle.dump_loot_modifiers.success_log": "Modificadores globais de loot registrados no log do console",
   "command.mantle.dump_loot_modifiers.success_save": "Modificadores globais de loot salvos em '%s'",
-  "command.mantle.dump_loot_modifiers.read_error": "Erro ao ler os modificadores globais de loot",
 
   "command.mantle.harvest_tiers.success_log": "Tiers de coleta ordenados registrados no log do console",
   "command.mantle.harvest_tiers.success_save": "Tiers de coleta ordenados salvos em '%s'",

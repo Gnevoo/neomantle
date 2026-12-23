@@ -7,7 +7,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.crafting.Ingredient;
 import slimeknights.mantle.data.loadable.Loadable;
+import slimeknights.mantle.data.loadable.field.DefaultingField;
+import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.util.typed.TypedMap;
+
+import java.util.function.Function;
 
 /** Loadable for ingredients, accepting custom ingredients through the vanilla ingredient codec */
 public enum IngredientLoadable implements Loadable<Ingredient> {
@@ -37,5 +41,14 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
   @Override
   public void encode(FriendlyByteBuf buffer, Ingredient object) {
     Ingredient.CONTENTS_STREAM_CODEC.encode((RegistryFriendlyByteBuf) buffer, object);
+  }
+
+  /**
+   * Custom ingredients have no vanilla values, which makes {@link Ingredient#equals(Object)} consider them equal to {@link Ingredient#EMPTY}.
+   * Compare by identity instead so a custom ingredient is never skipped as if it was the default.
+   */
+  @Override
+  public <P> LoadableField<Ingredient,P> defaultField(String key, Ingredient defaultValue, boolean serializeDefault, Function<P,Ingredient> getter) {
+    return new DefaultingField<>(this, key, defaultValue, serializeDefault ? null : (a, b) -> a == b, getter);
   }
 }

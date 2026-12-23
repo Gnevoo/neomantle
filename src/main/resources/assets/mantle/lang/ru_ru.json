@@ -36,7 +36,6 @@
 
   "command.mantle.dump_loot_modifiers.success_log": "В журнал консоли выведены объединённые глобальные модификаторы добычи",
   "command.mantle.dump_loot_modifiers.success_save": "Объединённые глобальные модификаторы добычи сброшены в '%s'",
-  "command.mantle.dump_loot_modifiers.read_error": "Ошибка чтения глобальных модификаторов добычи",
 
   "command.mantle.harvest_tiers.success_log": "Выведены отсортированные уровни в журнал консоли",
   "command.mantle.harvest_tiers.success_save": "Сброшены отсортированные уровни в '%s'",

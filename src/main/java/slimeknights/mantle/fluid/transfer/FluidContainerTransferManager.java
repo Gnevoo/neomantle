@@ -87,7 +87,6 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
   @Nullable
   private IFluidContainerTransfer loadFluidTransfer(ResourceLocation key, JsonObject json) {
     try {
-      // conditions are now embedded in the object under the "neoforge:conditions" key and evaluated via the codec system
       return GSON.fromJson(json, IFluidContainerTransfer.class);
     } catch (JsonSyntaxException e) {
       log.error("Failed to load fluid container transfer info from {}", key, e);

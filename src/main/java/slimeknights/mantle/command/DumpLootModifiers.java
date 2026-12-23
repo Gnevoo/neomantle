@@ -1,41 +1,28 @@
 package slimeknights.mantle.command;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.GsonHelper;
 import slimeknights.mantle.Mantle;
+import slimeknights.mantle.loot.LootModifierManager;
 
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
-import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
 
-/** Command to dump global loot modifiers */
+/** Command to dump the IDs of the loaded loot modifiers, in the order they are applied */
 public class DumpLootModifiers {
-  /** Resource location of the global loot manager "tag" */
-  protected static final ResourceLocation GLOBAL_LOOT_MODIFIERS = ResourceLocation.fromNamespaceAndPath("neoforge", "loot_modifiers/global_loot_modifiers.json");
   /** Path for saving the loot modifiers */
-  private static final String LOOT_MODIFIER_PATH = GLOBAL_LOOT_MODIFIERS.getNamespace() + "/" + GLOBAL_LOOT_MODIFIERS.getPath();
-
-  // loot modifiers
+  private static final String LOOT_MODIFIER_PATH = Mantle.modId + "/loot_modifiers.json";
+  /** Message when dumping to the log */
   private static final Component LOOT_MODIFIER_SUCCESS_LOG = Component.translatable("command.mantle.dump_loot_modifiers.success_log");
-  // 1.21: TranslatableContents args must be Component/Number/Boolean/String, so pass the location as a string
-  protected static final SimpleCommandExceptionType ERROR_READING_LOOT_MODIFIERS = new SimpleCommandExceptionType(Component.translatable("command.mantle.dump_loot_modifiers.read_error", GLOBAL_LOOT_MODIFIERS.toString()));
 
   /**
    * Registers this sub command with the root command
@@ -48,45 +35,13 @@ public class DumpLootModifiers {
   }
 
 
-  /** Runs the command, dumping the tag */
-  private static int run(CommandContext<CommandSourceStack> context, boolean saveFile) throws CommandSyntaxException {
-    List<ResourceLocation> finalLocations = new ArrayList<>();
-    ResourceManager manager = context.getSource().getServer().getResourceManager();
-    // logic based on forge logic for reading loot managers
-    for (Resource resource : manager.getResourceStack(GLOBAL_LOOT_MODIFIERS)) {
-      try (Reader reader = resource.openAsReader()) {
-        JsonObject json = GsonHelper.fromJson(DumpTagCommand.GSON, reader, JsonObject.class);
-        if (json == null) {
-          // no json
-          Mantle.logger.error("Couldn't load global loot modifiers from {} in data pack {} as it is empty or null", GLOBAL_LOOT_MODIFIERS, resource.sourcePackId());
-        } else {
-          // replace: remove all lower
-          if (GsonHelper.getAsBoolean(json, "replace", false)) {
-            finalLocations.clear();
-          }
-          JsonArray entryList = GsonHelper.getAsJsonArray(json, "entries");
-          for (JsonElement entry : entryList) {
-            ResourceLocation res = ResourceLocation.tryParse(GsonHelper.convertToString(entry, "entry"));
-            if (res != null) {
-              finalLocations.remove(res);
-              finalLocations.add(res);
-            }
-          }
-        }
-      }
-      catch (RuntimeException | IOException ex) {
-        Mantle.logger.error("Couldn't read global loot modifier list {} in data pack {}", GLOBAL_LOOT_MODIFIERS, resource.sourcePackId(), ex);
-      }
+  /** Runs the command, dumping the loot modifiers */
+  private static int run(CommandContext<CommandSourceStack> context, boolean saveFile) {
+    Set<ResourceLocation> ids = LootModifierManager.getIds();
+    JsonArray json = new JsonArray();
+    for (ResourceLocation id : ids) {
+      json.add(id.toString());
     }
-
-    // save the list as JSON
-    JsonArray entries = new JsonArray();
-    for (ResourceLocation location : finalLocations) {
-      entries.add(location.toString());
-    }
-    JsonObject json = new JsonObject();
-    json.addProperty("replace", false);
-    json.add("entries", entries);
 
     // if requested, save
     if (saveFile) {
@@ -99,15 +54,17 @@ public class DumpLootModifiers {
           writer.write(DumpTagCommand.GSON.toJson(json));
         }
       } catch (IOException ex) {
-        Mantle.logger.error("Couldn't save global loot manager to {}", path, ex);
+        Mantle.logger.error("Couldn't save loot modifiers to {}", path, ex);
+        context.getSource().sendFailure(Component.translatable("command.mantle.dump_loot_modifiers.save_error", path.toString()));
+        return 0;
       }
       context.getSource().sendSuccess(() -> Component.translatable("command.mantle.dump_loot_modifiers.success_save", GeneratePackHelper.getOutputComponent(output)), true);
     } else {
       // print to console
       context.getSource().sendSuccess(() -> LOOT_MODIFIER_SUCCESS_LOG, true);
-      Mantle.logger.info("Dump of global loot modifiers:\n{}", DumpTagCommand.GSON.toJson(json));
+      Mantle.logger.info("Dump of loot modifiers:\n{}", DumpTagCommand.GSON.toJson(json));
     }
     // return a number to finish
-    return finalLocations.size();
+    return ids.size();
   }
 }

@@ -35,7 +35,6 @@
 
   "command.mantle.dump_loot_modifiers.success_log": "已将合并后的全局战利品表修饰器打印到控制台日志",
   "command.mantle.dump_loot_modifiers.success_save": "已将合并后的全局战利品表修饰器导出到“%s”",
-  "command.mantle.dump_loot_modifiers.read_error": "读取全局战利品表修饰器失败",
 
   "command.mantle.harvest_tiers.success_log": "已将排序后的挖掘等级打印到控制台日志",
   "command.mantle.harvest_tiers.success_save": "已将排序后的挖掘等级导出到“%s”",

@@ -27,7 +27,6 @@
 
   "command.mantle.dump_loot_modifiers.success_log": "Modificateurs de butin globaux combinés imprimés dans les logs de la console",
   "command.mantle.dump_loot_modifiers.success_save": "Modificateurs de butin globaux combinés exportés vers « %s »",
-  "command.mantle.dump_loot_modifiers.read_error": "Erreur de lecture des modificateurs de butin globaux",
 
   "command.mantle.harvest_tiers.success_log": "Niveaux de récolte triés imprimés dans les logs de la console",
   "command.mantle.harvest_tiers.success_save": "Niveaux de récolte triés exportés vers « %s »",
