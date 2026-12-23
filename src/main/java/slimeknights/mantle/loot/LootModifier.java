@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
- * Base class for loot modifiers loaded from {@code data/<namespace>/loot_modifiers/<name>.json}.
+ * Base class for loot modifiers loaded from {@code data/<namespace>/mantle/loot_modifiers/<name>.json}.
  * Each registered modifier type is dispatched by its {@code type} field.
  */
 public abstract class LootModifier {

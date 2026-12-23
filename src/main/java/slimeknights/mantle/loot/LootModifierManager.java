@@ -23,12 +23,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Loads {@link LootModifier} definitions from {@code data/<namespace>/loot_modifiers/<name>.json}
+ * Loads {@link LootModifier} definitions from {@code data/<namespace>/mantle/loot_modifiers/<name>.json}
  * and applies them in deterministic ID order to loot rolls.
  */
 public class LootModifierManager extends SimpleJsonResourceReloadListener {
-  /** Datapack folder containing loot modifier JSON files */
-  public static final String FOLDER = "loot_modifiers";
+  /** Datapack folder containing loot modifier JSON files. Other mods load their own format from {@code loot_modifiers} */
+  public static final String FOLDER = "mantle/loot_modifiers";
 
   /** Loaded modifiers, sorted by ID */
   private static volatile Map<ResourceLocation,LootModifier> modifiers = Map.of();
