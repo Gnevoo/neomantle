@@ -1,0 +1,69 @@
+package slimeknights.mantle.gametest;
+
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import slimeknights.mantle.event.CriticalHitCallback;
+import slimeknights.mantle.item.Soulbound;
+
+/** Tests of the hooks on players */
+public class PlayerGameTests implements FabricGameTest {
+  /** The hooks are global, so the tests mark the items they apply to with a component that nothing else uses there */
+  private static boolean isMarked(ItemStack stack) {
+    return stack.has(DataComponents.CREATIVE_SLOT_LOCK);
+  }
+
+  private static ItemStack mark(ItemStack stack) {
+    stack.set(DataComponents.CREATIVE_SLOT_LOCK, Unit.INSTANCE);
+    return stack;
+  }
+
+  static {
+    Soulbound.Check.EVENT.register((player, stack) -> isMarked(stack));
+    CriticalHitCallback.EVENT.register((player, target, multiplier) -> isMarked(player.getMainHandItem()) ? 3 : multiplier);
+  }
+
+  @SuppressWarnings("removal")  // the only mock with a real inventory and connection
+  private static ServerPlayer makePlayer(GameTestHelper helper) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+    return player;
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void soulboundItemsStay(GameTestHelper helper) {
+    ServerPlayer player = makePlayer(helper);
+    player.getInventory().setItem(3, mark(new ItemStack(Items.DIAMOND)));
+    player.getInventory().setItem(4, new ItemStack(Items.EMERALD));
+    player.getInventory().offhand.set(0, mark(new ItemStack(Items.SHIELD)));
+    player.getInventory().dropAll();
+    helper.assertTrue(player.getInventory().getItem(3).is(Items.DIAMOND), "The soulbound item dropped");
+    helper.assertTrue(player.getOffhandItem().is(Items.SHIELD), "The soulbound offhand item dropped");
+    helper.assertTrue(player.getInventory().getItem(4).isEmpty(), "The normal item did not drop");
+    player.discard();
+    helper.succeed();
+  }
+
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void criticalHitsUseTheMultiplier(GameTestHelper helper) {
+    ServerPlayer player = makePlayer(helper);
+    Cow normal = helper.spawnWithNoFreeWill(EntityType.COW, 2, 2, 2);
+    Cow critical = helper.spawnWithNoFreeWill(EntityType.COW, 5, 2, 5);
+    player.attack(normal);
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, mark(new ItemStack(Items.STICK)));
+    player.attack(critical);
+    float normalDamage = normal.getMaxHealth() - normal.getHealth();
+    float criticalDamage = critical.getMaxHealth() - critical.getHealth();
+    helper.assertTrue(normalDamage > 0, "The normal attack did no damage");
+    helper.assertTrue(criticalDamage > normalDamage, "The critical attack did " + criticalDamage + " and the normal one " + normalDamage);
+    player.discard();
+    helper.succeed();
+  }
+}

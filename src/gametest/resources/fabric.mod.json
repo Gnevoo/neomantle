@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "mantle-gametest",
+  "version": "1",
+  "name": "Mantle game tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "slimeknights.mantle.gametest.TestContent"
+    ],
+    "fabric-gametest": [
+      "slimeknights.mantle.gametest.FluidGameTests",
+      "slimeknights.mantle.gametest.PlayerGameTests"
+    ]
+  },
+  "depends": {
+    "mantle": "*"
+  }
+}
