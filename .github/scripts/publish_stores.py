@@ -54,6 +54,7 @@ def modrinth(conf, version, jar, notes, dry):
         "loaders": ["fabric"],
         "featured": False,
         "project_id": conf["modrinth"],
+        "environment": conf["environment"],
         "file_parts": ["file"],
         "primary_file": "file",
     }
