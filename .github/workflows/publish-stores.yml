@@ -1,0 +1,72 @@
+# Uploads the jar of an existing GitHub release to Modrinth and CurseForge, exactly as it is there.
+# It never runs on its own: Actions → Publish to stores → Run workflow.
+# With both switches off it only shows what it would send.
+name: Publish to stores
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of an existing GitHub release, e.g. fabric-0.1.0-beta.1"
+        required: true
+        type: string
+      publish_modrinth:
+        description: "Upload to Modrinth"
+        required: true
+        default: false
+        type: boolean
+      publish_curseforge:
+        description: "Upload to CurseForge"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-stores
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the store tokens are set
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          if ${{ inputs.publish_modrinth }} && [ -z "$MODRINTH_TOKEN" ]; then echo "::error::The secret MODRINTH_TOKEN is not set"; exit 1; fi
+          if ${{ inputs.publish_curseforge }} && [ -z "$CURSEFORGE_TOKEN" ]; then echo "::error::The secret CURSEFORGE_TOKEN is not set"; exit 1; fi
+
+      - name: Download the jar of the release
+        run: |
+          gh release download "$TAG" --pattern '*.jar' --dir dist
+          gh release view "$TAG" --json body --jq .body > notes.md
+          [ "$(ls dist/*.jar | wc -l)" = 1 ] || { echo "::error::The release must have exactly one jar"; exit 1; }
+          want=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name | endswith(".jar")) | .digest')
+          got="sha256:$(sha256sum dist/*.jar | cut -d' ' -f1)"
+          echo "$got"
+          [ "$want" = "$got" ] || { echo "::error::The jar does not match the release ($want)"; exit 1; }
+
+      - name: Show what would be sent
+        run: |
+          python3 .github/scripts/publish_stores.py modrinth dist/*.jar notes.md --dry-run
+          python3 .github/scripts/publish_stores.py curseforge dist/*.jar notes.md --dry-run
+
+      - name: Upload to Modrinth
+        if: inputs.publish_modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: python3 .github/scripts/publish_stores.py modrinth dist/*.jar notes.md
+
+      - name: Upload to CurseForge
+        if: inputs.publish_curseforge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: python3 .github/scripts/publish_stores.py curseforge dist/*.jar notes.md
