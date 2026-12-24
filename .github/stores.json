@@ -1,0 +1,11 @@
+{
+  "name": "Neo Mantle for Fabric",
+  "modrinth": "IqiHlIEY",
+  "curseforge": 1900147,
+  "channel": "beta",
+  "minecraft": ["1.21.1"],
+  "java": 21,
+  "dependencies": [
+    { "modrinth": "P7dR8mSH", "curseforge": "fabric-api", "type": "required" }
+  ]
+}
