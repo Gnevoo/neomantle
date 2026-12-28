@@ -186,7 +186,7 @@ public class IngredientData implements IDataElement {
 
       JsonObject object = json.getAsJsonObject();
       try {
-        return SizedIngredient.deserialize(object);
+        return SizedIngredient.LOADABLE.deserialize(object);
       } catch (RuntimeException e) {
         SizedIngredient legacy = readLegacyIngredient(object);
         if (legacy != null) {

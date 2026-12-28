@@ -254,12 +254,6 @@ public class FluidRenderer {
     }
   }
 
-  /** @deprecated use {@link #renderCuboid(PoseStack, VertexConsumer, FluidCuboid, TextureAtlasSprite, TextureAtlasSprite, Vector3f, Vector3f, int, int)} */
-  @Deprecated(forRemoval = true)
-  public static void renderCuboid(PoseStack matrices, VertexConsumer buffer, FluidCuboid cube, TextureAtlasSprite still, TextureAtlasSprite flowing, Vector3f from, Vector3f to, int color, int light, boolean isGas) {
-    renderCuboid(matrices, buffer, cube, still, flowing, from, to, color, light);
-  }
-
   /**
    * Renders a full fluid cuboid for the given data
    * @param matrices  Matrix stack instance

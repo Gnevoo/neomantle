@@ -44,12 +44,6 @@ public class DumpAllTagsCommand {
     return context.getSource().getServer().getFile(TAG_DUMP_PATH).toFile();
   }
 
-  /** @deprecated use {@link GeneratePackHelper#getOutputComponent(File)} */
-  @Deprecated(forRemoval = true)
-  protected static Component getOutputComponent(File file) {
-    return GeneratePackHelper.getOutputComponent(file);
-  }
-
   /** Dumps all tags to the game directory */
   private static int runAll(CommandContext<CommandSourceStack> context) {
     File output = getOutputFile(context);
