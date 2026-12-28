@@ -1,0 +1,111 @@
+package slimeknights.mantle.client.render;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import org.joml.Matrix4f;
+import slimeknights.mantle.Mantle;
+
+import javax.annotation.Nullable;
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/** Draws entity types as icons, used in the recipe viewers */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class EntityIconRenderer {
+  private static final ResourceLocation MISSING = Mantle.getResource("textures/item/missingno.png");
+  /** Entity types that will not render, as they either errored or are not living */
+  private static final Set<EntityType<?>> IGNORED_ENTITIES = new HashSet<>();
+  /** Cache of entities for each entity type, only valid for {@link #cachedLevel} */
+  private static final Map<EntityType<?>,Entity> ENTITY_CACHE = new HashMap<>();
+  /** Level that the cached entities belong to */
+  private static WeakReference<ClientLevel> cachedLevel = new WeakReference<>(null);
+
+  /** Gets the entity to draw for the given type, or null if it can't be drawn */
+  @Nullable
+  private static LivingEntity getEntity(EntityType<?> type) {
+    Minecraft minecraft = Minecraft.getInstance();
+    ClientLevel level = minecraft.level;
+    if (level == null || IGNORED_ENTITIES.contains(type)) {
+      return null;
+    }
+    // players cannot be created from the type, use the client player instead. Side effect is it renders armor and items
+    if (type == EntityType.PLAYER) {
+      return minecraft.player;
+    }
+    // entities keep their level loaded, so discard them when it changes
+    if (cachedLevel.get() != level) {
+      ENTITY_CACHE.clear();
+      cachedLevel = new WeakReference<>(level);
+    }
+    if (ENTITY_CACHE.computeIfAbsent(type, t -> t.create(level)) instanceof LivingEntity living) {
+      return living;
+    }
+    // not living, so might as well skip next time
+    ignore(type);
+    return null;
+  }
+
+  /** Skips the type from now on */
+  private static void ignore(EntityType<?> type) {
+    IGNORED_ENTITIES.add(type);
+    ENTITY_CACHE.remove(type);
+  }
+
+  /** Draws the entity in a square of the given size, or a pink and black "spawn egg" if that is not possible */
+  public static void render(GuiGraphics graphics, EntityType<?> type, int size) {
+    LivingEntity entity = getEntity(type);
+    if (entity != null) {
+      // catch exceptions drawing the entity to be safe, any caught exceptions blacklist the entity
+      try {
+        renderEntity(graphics, entity, size);
+        return;
+      } catch (Exception e) {
+        Mantle.logger.error("Error drawing entity {}", BuiltInRegistries.ENTITY_TYPE.getKey(type), e);
+        ignore(type);
+      }
+    }
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
+    RenderSystem.setShaderColor(1, 1, 1, 1);
+    int offset = (size - 16) / 2;
+    graphics.blit(MISSING, offset, offset, 0, 0, 16, 16, 16, 16);
+  }
+
+  /** Draws the entity in a square of the given size */
+  private static void renderEntity(GuiGraphics graphics, LivingEntity entity, int size) {
+    // scale down large mobs, but don't scale up small ones
+    int scale = size / 2;
+    float largest = Math.max(entity.getBbHeight(), entity.getBbWidth());
+    if (largest > 2) {
+      scale = (int)(size / largest);
+    }
+    // the entity renderer clips to a screen rectangle, which ignores the translation that recipe viewers apply,
+    // so draw at the absolute position with the translation removed
+    PoseStack pose = graphics.pose();
+    Matrix4f matrix = pose.last().pose();
+    int x = Math.round(matrix.m30());
+    int y = Math.round(matrix.m31());
+    pose.pushPose();
+    pose.translate(-x, -y, 0);
+    try {
+      // mouse at the anchor (bottom center) makes the entity face forward
+      InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0.0F, x + size / 2f, y + size, entity);
+    } finally {
+      pose.popPose();
+    }
+  }
+}
