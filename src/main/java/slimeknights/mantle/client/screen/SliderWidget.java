@@ -204,6 +204,11 @@ public class SliderWidget extends Widget {
     }
   }
 
+  /** Checks if the given position is inside the slider or its bar */
+  public boolean isMouseOver(double mouseX, double mouseY) {
+    return mouseX >= this.xPos && mouseY >= this.yPos && mouseX <= this.xPos + this.width && mouseY <= this.yPos + this.height;
+  }
+
   @Override
   public void handleMouseClicked(int mouseX, int mouseY, int mouseButton) {
     if (mouseButton == 0) {
