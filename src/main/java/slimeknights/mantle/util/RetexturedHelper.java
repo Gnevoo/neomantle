@@ -63,11 +63,7 @@ public final class RetexturedHelper {
    * @return  Texture, or empty string if none
    */
   public static String getTextureName(ItemStack stack) {
-    CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-    if (data == null) {
-      return "";
-    }
-    return getTextureName(data.copyTag());
+    return getTextureName(CustomDataHelper.read(stack));
   }
 
   /**
