@@ -243,29 +243,4 @@ public interface Loadable<T> extends JsonDeserializer<T>, JsonSerializer<T>, Str
   default Loadable<T> validate(BiFunction<T,ErrorFactory,T> validator) {
     return mapChecked(validator, validator);
   }
-
-
-  /** @deprecated use {@link #mapChecked(BiFunction, BiFunction)} */
-  @Deprecated(forRemoval = true)
-  default <M> Loadable<M> xmap(BiFunction<T,ErrorFactory,M> constructor, BiFunction<M,ErrorFactory,T> getter) {
-    return MappedLoadable.of(this, constructor, getter);
-  }
-
-  /** @deprecated use {@link #mapChecked(BiFunction, BiFunction)} */
-  @Deprecated(forRemoval = true)
-  default <M> Loadable<M> comapFlatMap(BiFunction<T,ErrorFactory,M> constructor, Function<M,T> getter) {
-    return mapChecked(constructor, noErrors(getter));
-  }
-
-  /** @deprecated use {@link #mapChecked(BiFunction, BiFunction)} */
-  @Deprecated(forRemoval = true)
-  default <M> Loadable<M> flatComap(Function<T,M> constructor, BiFunction<M,ErrorFactory,T> getter) {
-    return mapChecked(noErrors(constructor), getter);
-  }
-
-  /** @deprecated use {@link #map(Function, Function)} */
-  @Deprecated(forRemoval = true)
-  default <M> Loadable<M> flatXmap(Function<T,M> constructor, Function<M,T> getter) {
-    return mapChecked(noErrors(constructor), noErrors(getter));
-  }
 }
