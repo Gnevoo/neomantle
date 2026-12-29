@@ -1,4 +1,4 @@
-# Neo Mantle for Fabric (beta)
+# Neo Mantle for Fabric
 
 Native **Fabric** port of [Neo Mantle](https://github.com/vancevoj/neomantle), the NeoForge version of **Mantle** by SlimeKnights, for **Minecraft 1.21.1**. It is a library **required by [Neo Tinkers' for Fabric](https://github.com/Gnevoo/neotinkers/tree/fabric/1.21.1)**; on its own it adds no blocks or items.
 

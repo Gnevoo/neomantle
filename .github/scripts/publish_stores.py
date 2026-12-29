@@ -103,6 +103,8 @@ def main():
     with open(changelog, encoding="utf-8") as f:
         notes = f.read().strip()
     version = re.search(r"fabric\.(.+)\.jar$", os.path.basename(jar)).group(1)
+    # 0.1.0-beta.1 is a beta, 0.1.0 is a release
+    conf["channel"] = next((c for c in ("alpha", "beta") if f"-{c}" in version), "release")
     {"modrinth": modrinth, "curseforge": curseforge}[store](conf, version, jar, notes, "--dry-run" in sys.argv)
 
 
