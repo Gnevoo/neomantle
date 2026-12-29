@@ -1,10 +1,12 @@
 # Pushing a tag fabric-X builds the mod, runs its tests, publishes the release on GitHub and uploads the same jar
-# to CurseForge. X has to be the fabric_revision of gradle.properties.
+# to Modrinth and CurseForge. X has to be the fabric_revision of gradle.properties.
 # Push this tag before the one of Neo Tinkers', which builds against it.
 # The notes are .github/release-notes/<tag>.md or, without that file, the list of commits since the previous tag.
 # If the release already has a jar, for example one made by hand, that jar is used and nothing is built.
 #
-# Actions → Release → Run workflow uploads an existing release to the stores chosen there, Modrinth included.
+# A store whose token is not set (secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN) is skipped with a warning.
+#
+# Actions → Release → Run workflow uploads an existing release to the stores chosen there.
 # With both switches off it only shows what it would send.
 name: Release
 
@@ -106,25 +108,36 @@ jobs:
           fi
 
   stores:
-    name: Stores
+    # one job per store: if one fails, the other still uploads and only the failed one has to run again
+    name: ${{ matrix.store }}
     needs: github
     # the job above is skipped when this is run by hand
     if: ${{ !cancelled() && needs.github.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [modrinth, curseforge]
     env:
-      TO_MODRINTH: ${{ inputs.publish_modrinth || false }}
-      TO_CURSEFORGE: ${{ github.event_name == 'push' || inputs.publish_curseforge }}
+      STORE: ${{ matrix.store }}
+      WANTED: ${{ github.event_name == 'push' || (matrix.store == 'modrinth' && inputs.publish_modrinth) || (matrix.store == 'curseforge' && inputs.publish_curseforge) }}
     steps:
       - uses: actions/checkout@v5
 
-      - name: Check the store tokens are set
+      - name: Check the token of the store
+        id: token
         env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          TOKEN: ${{ matrix.store == 'modrinth' && secrets.MODRINTH_TOKEN || matrix.store == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
         run: |
-          if $TO_MODRINTH && [ -z "$MODRINTH_TOKEN" ]; then echo "::error::The secret MODRINTH_TOKEN is not set"; exit 1; fi
-          if $TO_CURSEFORGE && [ -z "$CURSEFORGE_TOKEN" ]; then echo "::error::The secret CURSEFORGE_TOKEN is not set"; exit 1; fi
+          upload=$WANTED
+          if [ "$WANTED" = true ] && [ -z "$TOKEN" ]; then
+            message="The secret ${STORE^^}_TOKEN is not set"
+            [ "$GITHUB_EVENT_NAME" = push ] || { echo "::error::$message"; exit 1; }
+            echo "::warning::$message: nothing is uploaded to $STORE"
+            upload=false
+          fi
+          echo "upload=$upload" >> "$GITHUB_OUTPUT"
 
       - name: Download the jar of the release
         run: |
@@ -137,18 +150,11 @@ jobs:
           [ "$want" = "$got" ] || { echo "::error::The jar does not match the release ($want)"; exit 1; }
 
       - name: Show what would be sent
-        run: |
-          python3 .github/scripts/publish_stores.py modrinth dist/*.jar notes.md --dry-run
-          python3 .github/scripts/publish_stores.py curseforge dist/*.jar notes.md --dry-run
+        run: python3 .github/scripts/publish_stores.py "$STORE" dist/*.jar notes.md --dry-run
 
-      - name: Upload to Modrinth
-        if: env.TO_MODRINTH == 'true'
+      - name: Upload
+        if: steps.token.outputs.upload == 'true'
         env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: python3 .github/scripts/publish_stores.py modrinth dist/*.jar notes.md
-
-      - name: Upload to CurseForge
-        if: env.TO_CURSEFORGE == 'true'
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: python3 .github/scripts/publish_stores.py curseforge dist/*.jar notes.md
+          MODRINTH_TOKEN: ${{ matrix.store == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
+          CURSEFORGE_TOKEN: ${{ matrix.store == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
+        run: python3 .github/scripts/publish_stores.py "$STORE" dist/*.jar notes.md
