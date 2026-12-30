@@ -134,7 +134,6 @@ accessible field net/minecraft/server/network/ServerCommonPacketListenerImpl con
 #?}
 #? if >=1.21.5 {
 #accessible class net/minecraft/client/resources/model/ModelDiscovery$ModelWrapper
-#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState quads Ljava/util/List;
 #accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState usesBlockLight Z
 #?} elif >=1.21.4 {
 #accessible method net/minecraft/client/renderer/block/model/BlockModel getElements ()Ljava/util/List;
@@ -240,4 +239,10 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible field net/minecraft/world/item/Item$Properties craftingRemainingItem Lnet/minecraft/world/item/ItemStackTemplate;
 #mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
 #mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+#?}
+#? if >=1.21.5 <26.3 {
+#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState quads Ljava/util/List;
+#?} elif >=26.3 {
+#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState quads Lnet/minecraft/client/resources/model/geometry/ItemQuads;
+#accessible method net/minecraft/world/item/crafting/RecipeMap <init> (Lcom/google/common/collect/Multimap;Ljava/util/Map;)V
 #?}

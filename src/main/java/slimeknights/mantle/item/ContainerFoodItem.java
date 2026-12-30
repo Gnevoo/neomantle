@@ -182,7 +182,7 @@ public class ContainerFoodItem extends Item {
       }
       if (player != null) {
         if (!player.getInventory().add(container)) {
-          player.drop(container, false);
+          player.drop(container, false/*? if >=26.3 {*//*, net.minecraft.util.Prediction.PREDICTED*//*?}*/);
         }
       }
     }

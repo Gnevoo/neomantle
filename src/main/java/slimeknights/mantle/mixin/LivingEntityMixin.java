@@ -9,10 +9,17 @@ import slimeknights.mantle.fluid.EntityFluidContact;
 /** Moves living entities in our fluids as in water, see {@link EntityFluidContact} */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-  @ModifyExpressionValue(method = /*? if >=26.1 {*//*{"shouldTravelInFluid", "travelInFluid", "aiStep"}*//*?} else {*/{"travel", "aiStep"}/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
+  @ModifyExpressionValue(method = /*? if >=26.1 {*//*{/^? if <26.3 {^/"shouldTravelInFluid", /^?}^/"travelInFluid", "aiStep"}*//*?} else {*/{"travel", "aiStep"}/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
   private boolean mantle$moveInFluid(boolean inWater) {
     return inWater || EntityFluidContact.get((LivingEntity) (Object) this).isInFluid();
   }
+
+  //? if >=26.3 {
+  /*@ModifyExpressionValue(method = "shouldTravelInFluid", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInLiquid()Z"))
+  private boolean mantle$travelInFluid(boolean inLiquid) {
+    return inLiquid || EntityFluidContact.get((LivingEntity) (Object) this).isInFluid();
+  }
+  *///?}
 
   /** Height to tell if the jump key makes the entity jump or float */
   @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getFluidHeight(Lnet/minecraft/tags/TagKey;)D"))

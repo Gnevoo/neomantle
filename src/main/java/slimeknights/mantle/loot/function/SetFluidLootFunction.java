@@ -31,7 +31,7 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
   /** Fluid to add to the item */
   private final FluidStack fluid;
 
-  protected SetFluidLootFunction(List<LootItemCondition> conditionsIn, FluidStack fluid) {
+  protected SetFluidLootFunction(/*? if >=26.3 {*//*java.util.Optional<net.minecraft.core.Holder<LootItemCondition>>*//*?} else {*/List<LootItemCondition>/*?}*/ conditionsIn, FluidStack fluid) {
     super(conditionsIn);
     this.fluid = fluid;
   }

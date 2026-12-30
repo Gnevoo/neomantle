@@ -14,6 +14,7 @@ import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
+//? if >=1.20.5 <26.3
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
@@ -81,7 +82,31 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
 
   @Override
   public net.minecraft.world.clock.ClockManager clockManager() {
+    /^? if >=26.3 {^/
+    /^return clock -> new net.minecraft.world.clock.ClockInstance() {
+      @Override
+      public long totalTicks() {
+        return 0;
+      }
+
+      @Override
+      public float partialTick() {
+        return 0;
+      }
+
+      @Override
+      public float rate() {
+        return 0;
+      }
+
+      @Override
+      public boolean isPaused() {
+        return true;
+      }
+    };
+    ^//^?} else {^/
     return clock -> 0;
+    /^?}^/
   }
 
   @Override
@@ -196,11 +221,13 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
     return 63;
   }
 
+  /^? if <26.3 {^/
   @Nonnull
   @Override
   public net.minecraft.world.level.block.entity.FuelValues fuelValues() {
     return Objects.requireNonNull(Minecraft.getInstance().level).fuelValues();
   }
+  /^?}^/
 
   @Override
   public void explode(@Nullable Entity source, @Nullable net.minecraft.world.damagesource.DamageSource damage, @Nullable net.minecraft.world.level.ExplosionDamageCalculator calculator, double x, double y, double z, float radius, boolean fire, ExplosionInteraction interaction, net.minecraft.core.particles.ParticleOptions smallParticles, net.minecraft.core.particles.ParticleOptions largeParticles, /^? if >=1.21.9 {^//^net.minecraft.util.random.WeightedList<net.minecraft.core.particles.ExplosionParticleInfo> blockParticles, ^//^?}^/Holder<SoundEvent> sound) {}
@@ -210,7 +237,7 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   }
   //?}
 
-  //? if >=1.20.5 {
+  //? if >=1.20.5 <26.3 {
   @Nonnull
   @Override
   public PotionBrewing potionBrewing() {

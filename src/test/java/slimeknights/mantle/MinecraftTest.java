@@ -12,7 +12,7 @@ public abstract class MinecraftTest {
     Bootstrap.bootStrap();
     // item components are part of the data pack since 26.1, so nothing binds them without a world
     //? if >=26.1 {
-    /*net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(net.minecraft.data.registries.VanillaRegistries.createLookup())
+    /*net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(net.minecraft.data.registries.VanillaRegistries./^? if >=26.3 {^//^createWorldLookup^//^?} else {^/createLookup/^?}^/())
       .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
     *///?}
   }

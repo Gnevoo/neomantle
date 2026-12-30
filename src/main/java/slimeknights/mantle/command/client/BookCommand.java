@@ -240,7 +240,7 @@ public class BookCommand {
       Lighting.setupFor3DItems();
       //?}
 
-      RenderTarget target = new TextureTarget(/*? if >=1.21.5 {*//*"mantle_book_export", *//*?}*/width, height, true/*? if >=26.2 {*//*, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM*//*?} elif <1.21.2 {*/, Minecraft.ON_OSX/*?}*/);
+      RenderTarget target = new TextureTarget(/*? if >=1.21.5 {*//*"mantle_book_export", *//*?}*/width, height, /*? if >=26.3 {*//*com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, com.mojang.blaze3d.GpuFormat.D32_FLOAT*//*?} else {*/true/*?}*//*? if >=26.2 <26.3 {*//*, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM*//*?} elif <1.21.2 {*/, Minecraft.ON_OSX/*?}*/);
       //? if >=1.21.5
       /*RenderTarget previousTarget = Minecraft.getInstance().getMainRenderTarget();*/
 

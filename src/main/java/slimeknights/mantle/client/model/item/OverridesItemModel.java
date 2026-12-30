@@ -124,7 +124,7 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
         }
       }
       ^///?}
-      layer.prepareQuadList().addAll(quads);
+      /^? if >=26.3 {^//^layer.setQuads(net.minecraft.client.resources.model.geometry.ItemQuads.split(quads));^//^?} else {^/layer.prepareQuadList().addAll(quads);/^?}^/
     } else {
       resolved.emitItemQuads(layer.emitter(), () -> RandomSource.create(42L));
     }

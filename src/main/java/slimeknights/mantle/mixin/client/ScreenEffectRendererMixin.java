@@ -13,11 +13,18 @@ import slimeknights.mantle.client.render.FluidCameraEffects;
 @Mixin(ScreenEffectRenderer.class)
 abstract class ScreenEffectRendererMixin {
   //? if >=1.21.6 {
-  /*@org.spongepowered.asm.mixin.Shadow
+  /*//? if <26.3 {
+  @org.spongepowered.asm.mixin.Shadow
   @org.spongepowered.asm.mixin.Final
   private Minecraft minecraft;
+  //?}
 
-  //? if >=26.1 {
+  //? if >=26.3 {
+  /^@Inject(method = "submit", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;waterOverlay:Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;", ordinal = 0))
+  private void mantle$fluidOverlay(float partialTicks, net.minecraft.client.renderer.SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.PlayerRenderState player, net.minecraft.client.renderer.state.level.CameraRenderState camera, boolean hideGui, CallbackInfo ci, @com.llamalad7.mixinextras.sugar.Local PoseStack poseStack) {
+    FluidCameraEffects.renderOverlay(Minecraft.getInstance(), poseStack, collector);
+  }
+  ^///?} elif >=26.1 {
   /^@Inject(method = /^¹? if >=26.2 {¹^//^¹"submit"¹^//^¹?} else {¹^/"renderScreenEffect"/^¹?}¹^/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderItemActivationAnimation(Lcom/mojang/blaze3d/vertex/PoseStack;FLnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
   private void mantle$fluidOverlay(boolean firstPerson, boolean sleeping, float partialTicks, net.minecraft.client.renderer.SubmitNodeCollector collector, boolean hideGui, CallbackInfo ci, @com.llamalad7.mixinextras.sugar.Local PoseStack poseStack) {
     if (firstPerson && !sleeping && minecraft.player != null && !minecraft.player.isSpectator()) {

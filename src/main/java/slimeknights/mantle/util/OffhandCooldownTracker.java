@@ -121,6 +121,9 @@ public class OffhandCooldownTracker {
 
   /** Swings the entities hand without resetting cooldown */
   public static void swingHand(LivingEntity entity, InteractionHand hand, boolean updateSelf) {
+    //? if >=26.3 {
+    /*entity.swing(hand, entity.getItemInHand(hand).getAttackAnimation(), updateSelf);
+    *///?} else {
     if (!entity.swinging || entity.swingTime >= entity.getCurrentSwingDuration() / 2 || entity.swingTime < 0) {
       entity.swingTime = -1;
       entity.swinging = true;
@@ -134,5 +137,6 @@ public class OffhandCooldownTracker {
         }
       }
     }
+    //?}
   }
 }

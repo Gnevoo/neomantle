@@ -39,7 +39,7 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.2
    * render geometry on render types they recognize; the vanilla entity-translucent shader is fully supported.
    */
   //? if >=26.1 {
-  /*public static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCullItemTarget(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+  /*public static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes./^? if >=26.3 {^//^entityTranslucentCull^//^?} else {^/entityTranslucentCullItemTarget/^?}^/(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
   *///?} else
   public static final RenderType FLUID = entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
 

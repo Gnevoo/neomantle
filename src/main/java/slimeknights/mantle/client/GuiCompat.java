@@ -134,7 +134,7 @@ public final class GuiCompat {
     // only screens draw the deferred ones
     if (net.minecraft.client.Minecraft.getInstance().screen == null) {
       gui.nextStratum();
-      gui.renderTooltip(font, components, x, y, positioner, style);
+      gui.renderTooltip(font, components, x, y, positioner, style/^¹? if >=26.3 {¹^//^¹, false¹^//^¹?}¹^/);
       return;
     }
     org.joml.Matrix3x2f pose = new org.joml.Matrix3x2f(gui.pose());
@@ -142,7 +142,7 @@ public final class GuiCompat {
       org.joml.Matrix3x2fStack stack = gui.pose();
       stack.pushMatrix();
       stack.set(pose);
-      gui.renderTooltip(font, components, x, y, positioner, style);
+      gui.renderTooltip(font, components, x, y, positioner, style/^¹? if >=26.3 {¹^//^¹, false¹^//^¹?}¹^/);
       stack.popMatrix();
     };
   }

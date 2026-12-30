@@ -58,7 +58,17 @@ public final class SubmitBufferSource implements MultiBufferSource {
       /^? if >=26.2 {^/
       /^net.minecraft.client.renderer.SubmitNodeStorage storage = new net.minecraft.client.renderer.SubmitNodeStorage();
       state.submit(pose, storage, light, overlay, 0);
+      /^¹? if >=26.3 {¹^/
+      /^¹FeatureRenderDispatcher.PreparedFrame frame = minecraft.gameRenderer.featureRenderDispatcher().prepareFrame(storage);
+      com.mojang.blaze3d.pipeline.RenderTarget target = minecraft.gameRenderer.mainRenderTarget();
+      try (com.mojang.renderpearl.api.commands.RenderPass pass = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+        () -> "Mantle item", target.getColorTextureView(), java.util.Optional.empty(), target.getDepthTextureView(), java.util.OptionalDouble.empty())) {
+        com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);
+        FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+      }
+      ¹^//^¹?} else {¹^/
       minecraft.gameRenderer.featureRenderDispatcher().renderAllFeatures(storage);
+      /^¹?}¹^/
       ^//^?} else {^/
       FeatureRenderDispatcher dispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
       state.submit(pose, dispatcher.getSubmitNodeStorage(), light, overlay, 0);
@@ -103,6 +113,13 @@ public final class SubmitBufferSource implements MultiBufferSource {
       return add(OVERLAY, u, v, 0, 0);
     }
 
+    /^? if >=26.3 {^/
+    /^@Override
+    public VertexConsumer setUv3(float u, float v) {
+      return this;
+    }
+
+    ^//^?}^/
     @Override
     public VertexConsumer setUv2(int u, int v) {
       return add(LIGHT, u, v, 0, 0);

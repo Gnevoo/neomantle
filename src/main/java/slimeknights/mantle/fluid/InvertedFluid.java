@@ -44,7 +44,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
         float sideHeight = sideFluid.getOwnHeight();
         float deltaHeight = 0.0F;
         if (sideHeight == 0.0F) {
-          if (!level.getBlockState(mutable).blocksMotion()) {
+          if (!level.getBlockState(mutable)./*? if >=26.3 {*//*is(net.minecraft.tags.BlockTags.BLOCKS_MOTION)*//*?} else {*/blocksMotion()/*?}*/) {
             BlockPos above = mutable.above();
             FluidState aboveFluid = level.getFluidState(above);
             if (this.affectsFlow(aboveFluid)) {

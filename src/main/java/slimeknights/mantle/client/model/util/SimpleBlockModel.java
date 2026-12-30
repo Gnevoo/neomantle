@@ -253,7 +253,7 @@ public class SimpleBlockModel implements UnbakedGeometry {
   /*/^* Bakes a single face of a block element. ^/
   public static BakedQuad bakeFace(BlockElement part, BlockElementFace face, TextureAtlasSprite sprite, Direction direction, ModelState state) {
     //? if >=26.1 {
-    /^return net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(QuadTransforms.FACE_BAKER, part.from(), part.to(), face, new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), direction, state, part.rotation(), part.shade(), part.lightEmission());
+    /^return net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(QuadTransforms.FACE_BAKER, part.from(), part.to(), face, new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), direction, state, part.rotation(), /^¹? if >=26.3 {¹^//^¹part.shadeDirectionOverride()¹^//^¹?} else {¹^/part.shade()/^¹?}¹^/, part.lightEmission());
     ^///?} else
     return net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(part.from(), part.to(), face, sprite, direction, state, part.rotation(), part.shade(), part.lightEmission());
   }

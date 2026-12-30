@@ -7,7 +7,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import slimeknights.mantle.data.MantleCodecs;
 import slimeknights.mantle.loot.condition.ILootModifierCondition;
@@ -38,7 +37,7 @@ public class AddEntryLootModifier extends LootModifier {
     this.modifierConditions = modifierConditions;
     this.entry = entry;
     this.functions = functions;
-    this.combinedFunctions = LootItemFunctions.compose(List.of(functions));
+    this.combinedFunctions = MantleCodecs.compose(functions);
   }
 
   /** Creates a builder for this loot modifier */
@@ -60,7 +59,7 @@ public class AddEntryLootModifier extends LootModifier {
       }
     }
     // generate the actual entry
-    Consumer<ItemStack> consumer = LootItemFunction.decorate(this.combinedFunctions, generatedLoot::add, context);
+    Consumer<ItemStack> consumer = /*? if >=26.3 {*//*stack -> generatedLoot.add(this.combinedFunctions.apply(stack, context))*//*?} else {*/LootItemFunction.decorate(this.combinedFunctions, generatedLoot::add, context)/*?}*/;
     entry.expand(context, generator -> generator.createItemStack(consumer, context));
     return generatedLoot;
   }

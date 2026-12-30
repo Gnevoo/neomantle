@@ -31,13 +31,13 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
    * Creates a new instance from the given conditions
    * @param conditions Conditions list
    */
-  public RetexturedLootFunction(List<LootItemCondition> conditions) {
+  public RetexturedLootFunction(/*? if >=26.3 {*//*java.util.Optional<net.minecraft.core.Holder<LootItemCondition>>*//*?} else {*/List<LootItemCondition>/*?}*/ conditions) {
     super(conditions);
   }
 
   /** Creates a new instance with no conditions */
   public RetexturedLootFunction() {
-    super(List.of());
+    super(/*? if >=26.3 {*//*java.util.Optional.empty()*//*?} else {*/List.of()/*?}*/);
   }
 
   @Override

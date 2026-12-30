@@ -168,7 +168,7 @@ stonecutter.parameters {
                 replace('FastColor.ARGB32.', 'ARGB.')
                 replace('net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;', 'net.minecraft.util.context.ContextKeySet;')
                 replace('net.minecraft.world.level.storage.loot.parameters.LootContextParam;', 'net.minecraft.util.context.ContextKey;')
-                replace('getParamOrNull(', 'getOptionalParameter(')
+                replace('getParamOrNull(', current.parsed.matches('>=26.3') ? 'getOptional(' : 'getOptionalParameter(')
                 replace('.registryOrThrow(', '.lookupOrThrow(')
                 replace('.getHolderOrThrow(', '.getOrThrow(')
                 replace('.asLookup()', '')
@@ -460,6 +460,29 @@ stonecutter.parameters {
                 replace('\\b(Minecraft\\.getInstance\\(\\)|minecraft|mc|client)\\.setScreen\\(', '$1.gui.setScreen(', '', '')
                 replace('\\b(?:(?:minecraft|mc|client)\\.options|settings)\\.hideGui\\b', 'net.minecraft.client.Minecraft.getInstance().gui.hud.isHidden()', '', '')
                 replace('\\b(Minecraft\\.getInstance\\(\\)|minecraft|mc|client)\\.getMainRenderTarget\\(\\)', '$1.gameRenderer.mainRenderTarget()', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.3')) {
+        replacements {
+            string(true) {
+                replace('com.mojang.blaze3d.pipeline.BlendFunction', 'com.mojang.renderpearl.api.pipeline.BlendFunction')
+                replace('com.mojang.blaze3d.pipeline.RenderPipeline', 'com.mojang.renderpearl.api.pipeline.RenderPipeline')
+                replace('com.mojang.blaze3d.pipeline.ColorTargetState', 'com.mojang.renderpearl.api.pipeline.ColorTargetState')
+                replace('com.mojang.blaze3d.pipeline.DepthStencilState', 'com.mojang.renderpearl.api.pipeline.DepthStencilState')
+                replace('com.mojang.blaze3d.PrimitiveTopology', 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology')
+                replace('com.mojang.blaze3d.vertex.VertexFormat;', 'com.mojang.renderpearl.api.vertex.VertexFormat;')
+                replace('com.mojang.blaze3d.textures.', 'com.mojang.renderpearl.api.textures.')
+                replace('com.mojang.blaze3d.buffers.', 'com.mojang.renderpearl.api.buffers.')
+                replace('com.mojang.blaze3d.systems.CommandEncoder', 'com.mojang.renderpearl.api.commands.CommandEncoder')
+                replace('com.mojang.blaze3d.GpuFormat', 'com.mojang.renderpearl.api.GpuFormat')
+                // keys come from SDL instead of GLFW
+                replace('import org.lwjgl.glfw.GLFW;', 'import com.mojang.blaze3d.platform.InputConstants;')
+                replace('GLFW.GLFW_KEY_', 'InputConstants.KEY_')
+                replace('.mulPose(Axis.', '.rotate(Axis.')
+                replace('PushReaction.DESTROY', 'PushReaction.POPPED')
+                // signs are regular items with a component
+                replace('import net.minecraft.world.item.SignItem;', 'import net.minecraft.world.item.StandingAndWallBlockItem;')
             }
         }
     }

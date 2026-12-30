@@ -144,7 +144,7 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
     if (sprite == null) {
       sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(MissingTextureAtlasSprite.getLocation());
     }
-    return new LayerWrapper(List.copyOf(layer.quads), layer.usesBlockLight, sprite);
+    return new LayerWrapper(List.copyOf(layer.quads/^? if >=26.3 {^//^.all()^//^?}^/), layer.usesBlockLight, sprite);
   }
 
   /^* Part of a block that draws a model ^/

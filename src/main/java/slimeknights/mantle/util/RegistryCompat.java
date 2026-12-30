@@ -3,6 +3,7 @@ package slimeknights.mantle.util;
 //? if >=1.21.2 {
 /*import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
+//? if <26.3
 import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -40,13 +41,13 @@ public final class RegistryCompat {
   public static final RegistryOps<JsonElement> JSON_OPS = RegistryOps.create(JsonOps.INSTANCE, new RegistryOps.RegistryInfoLookup() {
     @SuppressWarnings("unchecked")
     @Override
-    public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+    public <T> Optional</^? if >=26.3 {^//^HolderGetter<T>^//^?} else {^/RegistryOps.RegistryInfo<T>/^?}^/> lookup(ResourceKey<? extends Registry<? extends T>> key) {
       Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(key.location());
       if (registry == null) {
         return Optional.empty();
       }
       HolderGetter<T> getter = key.location().equals(Registries.ITEM.location()) ? (HolderGetter<T>) ITEMS : registry;
-      return Optional.of(new RegistryOps.RegistryInfo<>(registry, getter, registry.registryLifecycle()));
+      /^? if >=26.3 {^//^return Optional.of(getter);^//^?} else {^/return Optional.of(new RegistryOps.RegistryInfo<>(registry, getter, registry.registryLifecycle()));/^?}^/
     }
   });
   /^* Key of the object being created, blocks and items read it in their constructor ^/
@@ -85,8 +86,8 @@ public final class RegistryCompat {
   public static RegistryOps.RegistryInfoLookup lookup(net.minecraft.core.HolderLookup.Provider registries) {
     return new RegistryOps.RegistryInfoLookup() {
       @Override
-      public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
-        return registries.lookup(key).map(RegistryOps.RegistryInfo::fromRegistryLookup);
+      public <T> Optional</^? if >=26.3 {^//^HolderGetter<T>^//^?} else {^/RegistryOps.RegistryInfo<T>/^?}^/> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+        return registries.lookup(key).map(/^? if >=26.3 {^//^lookup -> lookup^//^?} else {^/RegistryOps.RegistryInfo::fromRegistryLookup/^?}^/);
       }
     };
   }
@@ -112,9 +113,27 @@ public final class RegistryCompat {
   }
 
   /^* Sets how long an item burns ^/
+  //? if >=26.3 {
+  /^public static Item.Properties withFuel(Item.Properties properties, int burnTime) {
+    return copy(properties).component(net.minecraft.core.component.DataComponents.COOKING_FUEL, new net.minecraft.world.item.component.CookingFuel(
+      new net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.Constant(burnTime),
+      net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat.fromKey(net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders.COOKING_DEFAULT_SPEED_MULTIPLIER)));
+  }
+
+  /^¹* Gets a reference to a recipe that may not be loaded ¹^/
+  public static net.minecraft.core.Holder<Recipe<?>> recipeHolder(ResourceLocation id) {
+    return net.minecraft.core.Holder.Reference.createStandAlone(new net.minecraft.core.HolderOwner<>() {
+      @Override
+      public boolean canSerialize(net.minecraft.core.HolderOwner<Recipe<?>> context) {
+        return true;
+      }
+    }, recipe(id));
+  }
+  ^///?} else {
   public static void addFuel(ItemLike item, int burnTime) {
     FuelRegistryEvents.BUILD.register((builder, context) -> builder.add(item, burnTime));
   }
+  //?}
 
   public static void setCreating(@Nullable ResourceKey<?> key) {
     creating = key;

@@ -466,7 +466,7 @@ public class FluidTransferHelper {
       return filledStack;
     }
     if (!player.getInventory().add(filledStack)) {
-      player.drop(filledStack, false);
+      player.drop(filledStack, false/*? if >=26.3 {*//*, net.minecraft.util.Prediction.PREDICTED*//*?}*/);
     }
     return emptyStack;
   }

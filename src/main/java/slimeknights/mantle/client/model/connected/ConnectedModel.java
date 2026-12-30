@@ -342,7 +342,7 @@ public class ConnectedModel implements UnbakedGeometry {
           partFaces.put(dir, face);
         }
         // add the updated parts into a new model part
-        elements.add(new BlockElement(part.from, part.to, partFaces, part.rotation, part.shade/*? if >=1.21.2 {*//*, part.lightEmission*//*?} else {*//*?}*/));
+        elements.add(new BlockElement(part.from, part.to, partFaces, part.rotation, /*? if >=26.3 {*//*part.shadeDirectionOverride()*//*?} else {*/part.shade/*?}*//*? if >=1.21.2 {*//*, part.lightEmission*//*?} else {*//*?}*/));
       }
 
       // bake the model

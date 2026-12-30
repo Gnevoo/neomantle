@@ -119,6 +119,8 @@ public class BookScreen extends Screen {
     this.advancementCache = new AdvancementCache();
     if (this.minecraft.player != null) {
       this.minecraft.player.connection.getAdvancements().setListener(this.advancementCache);
+      //? if >=26.3
+      /*this.advancementCache.onAdvancementsUpdated();*/
     }
     this.openPage(book.findPageNumber(page, this.advancementCache));
   }
@@ -511,7 +513,7 @@ public class BookScreen extends Screen {
   //? if >=1.21.9 {
   /*@Override
   public boolean keyPressed(KeyEvent keyEvent) {
-    return this.keyPressed(keyEvent.key(), keyEvent.scancode(), keyEvent.modifiers());
+    return this.keyPressed(keyEvent.key(), /^? if >=26.3 {^//^keyEvent.keycode()^//^?} else {^/keyEvent.scancode()/^?}^/, keyEvent.modifiers());
   }
   *///?}
 
@@ -947,16 +949,29 @@ public class BookScreen extends Screen {
       return this.nameCache.get(ResourceLocation.parse(id));
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public void onAdvancementsUpdated() {
+      onAdvancementsCleared();
+      if (Minecraft.getInstance().player != null) {
+        ClientAdvancements advancements = Minecraft.getInstance().player.connection.getAdvancements();
+        advancements.tree().nodes().forEach(node -> this.nameCache.put(node.holder().id(), node.holder().value()));
+        advancements.progress().forEach((holder, progress) -> this.progress.put(holder.value(), progress));
+      }
+    }
+    *///?} else {
     @Override
     public void onUpdateAdvancementProgress(AdvancementNode advancement, AdvancementProgress advancementProgress) {
       this.progress.put(advancement.holder().value(), advancementProgress);
     }
+    //?}
 
     @Override
     public void onSelectedTabChanged(@Nullable AdvancementHolder advancement) {
       // noop
     }
 
+    //? if <26.3 {
     @Override
     public void onAddAdvancementRoot(AdvancementNode advancement) {
       this.nameCache.put(advancement.holder().id(), advancement.holder().value());
@@ -978,6 +993,7 @@ public class BookScreen extends Screen {
       this.progress.remove(advancement.holder().value());
       this.nameCache.remove(advancement.holder().id());
     }
+    //?}
 
     @Override
     public void onAdvancementsCleared() {

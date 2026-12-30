@@ -361,9 +361,9 @@ public class CombatHelper {
           }
 
           // sync player motion
-          if (target instanceof ServerPlayer serverTarget && target.hurtMarked) {
+          if (target instanceof ServerPlayer serverTarget && target./*? if >=26.3 {*//*syncVelocity*//*?} else {*/hurtMarked/*?}*/) {
             serverTarget.connection.send(new ClientboundSetEntityMotionPacket(target));
-            target.hurtMarked = false;
+            target./*? if >=26.3 {*//*syncVelocity*//*?} else {*/hurtMarked/*?}*/ = false;
             target.setDeltaMovement(movement);
           }
 
