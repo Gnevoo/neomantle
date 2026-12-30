@@ -98,6 +98,13 @@ processResources {
     filesMatching('fabric.mod.json') { expand values }
 }
 
+// fog_distance also needed the model view matrix
+if (stonecutter.eval(stonecutter.current.version, '<1.20.5')) {
+    processResources {
+        filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter { it.replace('fog_distance(', 'fog_distance(ModelViewMat, ') } }
+    }
+}
+
 // the data folders had plural names, generated data already comes with the right ones
 if (stonecutter.eval(stonecutter.current.version, '<1.21')) {
     def folders = [structure: 'structures', loot_table: 'loot_tables', recipe: 'recipes', advancement: 'advancements', function: 'functions']
