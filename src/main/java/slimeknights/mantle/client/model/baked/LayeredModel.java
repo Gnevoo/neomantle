@@ -62,7 +62,7 @@ public class LayeredModel extends ForwardingBakedModel {
 
   //? if >=1.21.5 {
   /*@Override
-  public void emitQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, java.util.function.Predicate<@Nullable Direction> cullTest) {
+  public void emitQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, java.util.function.Predicate<Direction> cullTest) {
     for (BakedModel layer : layers) {
       layer.emitQuads(emitter, cullTest);
     }

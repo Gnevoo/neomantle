@@ -26,7 +26,7 @@ abstract class VariantMixin {
   private void mantle$bake(ModelBaker baker, CallbackInfoReturnable<BlockModelPart> cir) {
     ResolvedModel resolved = baker.getModel(modelLocation);
     if (ModelBaking.hasExtension(resolved)) {
-      cir.setReturnValue(ModelBaking.bake(resolved, baker, modelState.asModelState()));
+      cir.setReturnValue(ModelBaking.bake(resolved, baker, modelState.asModelState()).asPart());
     }
   }
 }

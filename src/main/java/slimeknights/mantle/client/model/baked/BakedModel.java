@@ -1,7 +1,8 @@
 package slimeknights.mantle.client.model.baked;
 
 //? if >=1.21.5 {
-/*import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+/*import net.fabricmc.fabric.api.renderer.v1.Renderer;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
@@ -28,10 +29,9 @@ import java.util.function.Supplier;
  * Compatibility layer over Minecraft 1.21.5's split {@link BlockStateModel} and {@link BlockModelPart},
  * preserving the {@code BakedModel} API for Mantle and addons.
  ^/
-public interface BakedModel extends BlockStateModel, BlockModelPart, BakedOverrides.Holder {
+public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
   List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random);
 
-  @Override
   default List<BakedQuad> getQuads(@Nullable Direction side) {
     return getQuads(null, side, RandomSource.create(42L));
   }
@@ -46,7 +46,6 @@ public interface BakedModel extends BlockStateModel, BlockModelPart, BakedOverri
     return all;
   }
 
-  @Override
   boolean useAmbientOcclusion();
 
   boolean isGui3d();
@@ -71,7 +70,7 @@ public interface BakedModel extends BlockStateModel, BlockModelPart, BakedOverri
     return true;
   }
 
-  default void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, Supplier<RandomSource> randomSupplier, Predicate<Direction> cullTest) {
+  default void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, Predicate<Direction> cullTest) {
     emitQuads(emitter, cullTest::test);
   }
 
@@ -81,25 +80,33 @@ public interface BakedModel extends BlockStateModel, BlockModelPart, BakedOverri
 
   @Override
   default void collectParts(RandomSource random, List<BlockModelPart> parts) {
-    parts.add(this);
+    parts.add(asPart());
   }
 
   @Override
-  default void emitQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cullTest) {
+  default void emitQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cullTest) {
     if (isVanillaAdapter()) {
       BlockStateModel.super.emitQuads(emitter, blockView, pos, state, random, cullTest);
     } else {
-      emitBlockQuads(emitter, blockView, pos, state, () -> random, cullTest::test);
+      emitBlockQuads(emitter, blockView, state, pos, () -> random, cullTest::test);
     }
   }
 
-  @Override
-  default void emitQuads(QuadEmitter emitter, Predicate<@Nullable Direction> cullTest) {
+  /^* Draws the quads of this model, without anything that depends on the position ^/
+  default void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
     if (isVanillaAdapter()) {
-      BlockModelPart.super.emitQuads(emitter, cullTest);
+      Renderer.get().emitBlockModelPartQuads(asPart(), emitter, cullTest);
     } else {
       emitItemQuads(emitter, () -> RandomSource.create(42L));
     }
+  }
+
+  /^*
+   * Gets this model as a part of a block. It cannot be the same object: both interfaces have a method called particleIcon in
+   * Mojang's names, but they are different methods in the names that the game really uses.
+   ^/
+  default BlockModelPart asPart() {
+    return new Part(this);
   }
 
   /^* Wraps any {@link BlockStateModel} as a {@link BakedModel}. ^/
@@ -122,6 +129,29 @@ public interface BakedModel extends BlockStateModel, BlockModelPart, BakedOverri
       sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(MissingTextureAtlasSprite.getLocation());
     }
     return new LayerWrapper(List.copyOf(layer.quads), layer.usesBlockLight, sprite);
+  }
+
+  /^* Part of a block that draws a model ^/
+  record Part(BakedModel model) implements BlockModelPart {
+    @Override
+    public List<BakedQuad> getQuads(@Nullable Direction side) {
+      return model.getQuads(side);
+    }
+
+    @Override
+    public boolean useAmbientOcclusion() {
+      return model.useAmbientOcclusion();
+    }
+
+    @Override
+    public TextureAtlasSprite particleIcon() {
+      return model.getParticleIcon();
+    }
+
+    @Override
+    public void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
+      model.emitQuads(emitter, cullTest);
+    }
   }
 
   record BlockStateWrapper(BlockStateModel delegate) implements BakedModel {
@@ -173,7 +203,7 @@ public interface BakedModel extends BlockStateModel, BlockModelPart, BakedOverri
     }
 
     @Override
-    public void emitQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cullTest) {
+    public void emitQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cullTest) {
       delegate.emitQuads(emitter, blockView, pos, state, random, cullTest);
     }
 

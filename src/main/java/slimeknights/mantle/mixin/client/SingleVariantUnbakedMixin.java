@@ -20,8 +20,8 @@ abstract class SingleVariantUnbakedMixin {
 
   @WrapMethod(method = "bake")
   private BlockStateModel mantle$bake(ModelBaker baker, Operation<BlockStateModel> original) {
-    if (ModelBaking.hasExtension(baker.getModel(variant.modelLocation())) && variant.bake(baker) instanceof BlockStateModel model) {
-      return model;
+    if (ModelBaking.hasExtension(baker.getModel(variant.modelLocation())) && variant.bake(baker) instanceof slimeknights.mantle.client.model.baked.BakedModel.Part part) {
+      return part.model();
     }
     return original.call(baker);
   }

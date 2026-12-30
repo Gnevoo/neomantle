@@ -55,7 +55,7 @@ public class RenderTypeModel extends ForwardingBakedModel {
 
   //? if >=1.21.5 {
   /*@Override
-  public void emitQuads(QuadEmitter emitter, Predicate<@Nullable Direction> cullTest) {
+  public void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
     emitQuads(null, () -> RandomSource.create(42L), emitter, cullTest::test);
   }
   *///?}

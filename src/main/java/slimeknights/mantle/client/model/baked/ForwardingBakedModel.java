@@ -38,8 +38,8 @@ public abstract class ForwardingBakedModel implements BakedModel {
   }
 
   @Override
-  public void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, Supplier<RandomSource> randomSupplier, Predicate<Direction> cullTest) {
-    wrapped.emitBlockQuads(emitter, blockView, pos, state, randomSupplier, cullTest);
+  public void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, Predicate<Direction> cullTest) {
+    wrapped.emitBlockQuads(emitter, blockView, state, pos, randomSupplier, cullTest);
   }
 
   @Override
@@ -48,16 +48,16 @@ public abstract class ForwardingBakedModel implements BakedModel {
   }
 
   @Override
-  public void emitQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cullTest) {
+  public void emitQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cullTest) {
     if (isVanillaAdapter()) {
       wrapped.emitQuads(emitter, blockView, pos, state, random, cullTest);
     } else {
-      emitBlockQuads(emitter, blockView, pos, state, () -> random, cullTest::test);
+      emitBlockQuads(emitter, blockView, state, pos, () -> random, cullTest::test);
     }
   }
 
   @Override
-  public void emitQuads(QuadEmitter emitter, Predicate<@Nullable Direction> cullTest) {
+  public void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
     if (isVanillaAdapter()) {
       wrapped.emitQuads(emitter, cullTest);
     } else {

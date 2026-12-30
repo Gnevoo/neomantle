@@ -51,6 +51,13 @@ stonecutter.parameters {
     if (current.parsed.matches('>=1.21.5')) {
         replacements {
             string(true) {
+                // game tests have their own annotation, and messages are components
+                replace('import net.minecraft.gametest.framework.GameTest;', 'import net.fabricmc.fabric.api.gametest.v1.GameTest;')
+                replace('import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;', '')
+                replace(' implements FabricGameTest {', ' {')
+                replace('@GameTest(template = EMPTY_STRUCTURE)', '@GameTest')
+                replace('@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = ', '@GameTest(maxTicks = ')
+                replace('.getInventory().offhand.set(0, ', '.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ')
                 // Mantle keeps BakedModel as a layer over BlockStateModel / BlockModelPart / QuadCollection
                 replace('net.minecraft.client.resources.model.BakedModel', 'slimeknights.mantle.client.model.baked.BakedModel')
                 replace('net.minecraft.client.resources.model.SimpleBakedModel.Builder', 'slimeknights.mantle.client.model.util.BakedModelBuilder')
@@ -70,6 +77,7 @@ stonecutter.parameters {
                 replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation(ResourceLocation.DEFAULT_NAMESPACE)')
             }
             regex(true) {
+                replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
                 // BlockElement became a record
                 replace('\\bpart\\.(faces|from|to|rotation|shade|lightEmission)\\b(?!\\()', 'part.$1()', '', '')
                 // NBT getters return Optional in 1.21.5; rewrite plain tag getters to *Or / *OrEmpty
