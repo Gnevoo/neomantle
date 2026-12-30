@@ -43,6 +43,8 @@ public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		// 1.21: super.render() already calls renderBackground (dim overlay + renderBg). Manual call here double-dimmed.
+		//? if <1.20.2
+		/*this.renderBackground(graphics);*/
 		super.render(graphics, mouseX, mouseY, partialTicks);
 		this.renderTooltip(graphics, mouseX, mouseY);
 	}
