@@ -32,7 +32,20 @@ public class EntityTypeDeferredRegister extends DeferredRegisterWrapper<EntityTy
    * @return  Entity registry object
    */
   public <T extends Entity> RegistryEntry<EntityType<?>, EntityType<T>> register(String name, Supplier<EntityType.Builder<T>> sup) {
+    //? if >=1.20.5 {
     return register.register(name, () -> sup.get().build(/*? if >=1.21.2 {*//*net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, resource(name))*//*?}*/));
+    //?} else {
+    /*return register.register(name, () -> {
+      // the game reports an error for every entity that is not in its data fixers
+      boolean check = net.minecraft.SharedConstants.CHECK_DATA_FIXER_SCHEMA;
+      net.minecraft.SharedConstants.CHECK_DATA_FIXER_SCHEMA = false;
+      try {
+        return sup.get().build(resource(name).toString());
+      } finally {
+        net.minecraft.SharedConstants.CHECK_DATA_FIXER_SCHEMA = check;
+      }
+    });
+    *///?}
   }
 
   /**
