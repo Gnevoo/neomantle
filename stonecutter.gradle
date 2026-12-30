@@ -1,6 +1,7 @@
 plugins {
     id 'dev.kikugie.stonecutter'
     id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
 }
 
 stonecutter.active '1.21.1'
@@ -242,6 +243,56 @@ stonecutter.parameters {
                 replace('BuiltInRegistries\\.(\\w+)\\.get\\(', 'BuiltInRegistries.$1.getValue(', '', '')
                 replace('\\b(entity|target)\\.hurt\\(', '$1.hurtOrSimulate(', '', '')
                 replace('Ingredient\\.of\\((\\w*[tT]ag)\\)', 'slimeknights.mantle.recipe.helper.IngredientHelper.of($1)', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.1')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.Util', 'net.minecraft.util.Util')
+                replace('net.minecraft.advancements.critereon.', 'net.minecraft.advancements.criterion.')
+                replace('net.minecraft.ResourceLocationException', 'net.minecraft.IdentifierException')
+                replace('net.minecraft.client.renderer.FogRenderer', 'net.minecraft.client.renderer.fog.FogRenderer')
+                replace('net.minecraft.client.renderer.RenderType', 'net.minecraft.client.renderer.rendertype.RenderType')
+                replace('net.minecraft.client.renderer.block.model.BakedQuad', 'net.minecraft.client.resources.model.geometry.BakedQuad')
+                replace('net.minecraft.client.renderer.block.model.BlockElementFace', 'net.minecraft.client.resources.model.cuboid.CuboidFace')
+                replace('net.minecraft.client.renderer.block.model.BlockElementRotation', 'net.minecraft.client.resources.model.cuboid.CuboidRotation')
+                replace('net.minecraft.client.renderer.block.model.BlockElement', 'net.minecraft.client.resources.model.cuboid.CuboidModelElement')
+                replace('net.minecraft.client.renderer.block.model.BlockModelPart', 'net.minecraft.client.renderer.block.dispatch.BlockStateModelPart')
+                replace('net.minecraft.client.renderer.block.model.BlockStateModel', 'net.minecraft.client.renderer.block.dispatch.BlockStateModel')
+                replace('net.minecraft.client.renderer.block.model.FaceBakery', 'net.minecraft.client.resources.model.cuboid.FaceBakery')
+                replace('net.minecraft.client.renderer.block.model.ItemModelGenerator', 'net.minecraft.client.resources.model.cuboid.ItemModelGenerator')
+                replace('net.minecraft.client.renderer.block.model.ItemTransform', 'net.minecraft.client.resources.model.cuboid.ItemTransform')
+                replace('net.minecraft.client.renderer.block.model.SimpleUnbakedGeometry', 'net.minecraft.client.resources.model.cuboid.UnbakedCuboidGeometry')
+                replace('net.minecraft.client.renderer.block.model.SingleVariant', 'net.minecraft.client.renderer.block.dispatch.SingleVariant')
+                replace('net.minecraft.client.renderer.block.model.TextureSlots', 'net.minecraft.client.resources.model.sprite.TextureSlots')
+                replace('net.minecraft.client.renderer.block.model.Variant', 'net.minecraft.client.renderer.block.dispatch.Variant')
+                replace('net.minecraft.client.resources.model.BlockModelRotation', 'net.minecraft.client.renderer.block.dispatch.BlockModelRotation')
+                replace('net.minecraft.client.resources.model.Material', 'net.minecraft.client.resources.model.sprite.SpriteId')
+                replace('net.minecraft.client.resources.model.ModelState', 'net.minecraft.client.renderer.block.dispatch.ModelState')
+                replace('net.minecraft.client.resources.model.QuadCollection', 'net.minecraft.client.resources.model.geometry.QuadCollection')
+                replace('net.minecraft.world.entity.boss.EnderDragonPart', 'net.minecraft.world.entity.boss.enderdragon.EnderDragonPart')
+                replace('net.minecraft.world.level.BlockAndTintGetter', 'net.minecraft.client.renderer.block.BlockAndTintGetter')
+                replace('net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules')
+                replace('import net.minecraft.MethodsReturnNonnullByDefault;\n', '')
+                replace('@MethodsReturnNonnullByDefault\n', '')
+                replace('.readResourceLocation()', '.readIdentifier()')
+                replace('.writeResourceLocation(', '.writeIdentifier(')
+                replace('.noCollission()', '.noCollision()')
+            }
+            regex(true) {
+                replace('\\bResourceLocation\\b', 'Identifier', '', '')
+                replace('\\bResourceLocationArgument\\b', 'IdentifierArgument', '', '')
+                replace('\\bGuiGraphics\\b', 'GuiGraphicsExtractor', '', '')
+                replace('\\bBlockElement\\b', 'CuboidModelElement', '', '')
+                replace('\\bBlockElementFace\\b', 'CuboidFace', '', '')
+                replace('\\bBlockElementRotation\\b', 'CuboidRotation', '', '')
+                replace('\\bBlockModelPart\\b', 'BlockStateModelPart', '', '')
+                replace('\\bSimpleUnbakedGeometry\\b', 'UnbakedCuboidGeometry', '', '')
+                replace('\\bMaterial\\b', 'SpriteId', '', '')
+                replace('\\bClickType\\b', 'ContainerInput', '', '')
+                replace('\\bTextureSheetParticle\\b', 'SingleQuadParticle', '', '')
+                replace('\\bLightTexture\\b', 'LightCoordsUtil', '', '')
             }
         }
     }
