@@ -36,13 +36,13 @@ public final class ShapedRecipePattern {
 //? if >=1.20.2 <1.20.3 {
 /*  public static final Codec<ItemStack> ITEM_WITH_COUNT_CODEC = net.minecraft.world.item.crafting.CraftingRecipeCodecs.ITEMSTACK_OBJECT_CODEC;
 *///?} elif <1.20.2 {
-/*  public static final Codec<ItemStack> ITEM_WITH_COUNT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+/*  public static final Codec<ItemStack> ITEM_WITH_COUNT_CODEC = RecipeResults.withNbt(RecordCodecBuilder.create(instance -> instance.group(
     BuiltInRegistries.ITEM.byNameCodec().comapFlatMap(
       item -> item == Items.AIR ? DataResult.error(() -> "Crafting result must not be minecraft:air") : DataResult.success(item),
       Function.identity()
     ).fieldOf("item").forGetter(ItemStack::getItem),
     ExtraCodecs.POSITIVE_INT.optionalFieldOf("count", 1).forGetter(ItemStack::getCount)
-  ).apply(instance, ItemStack::new));
+  ).apply(instance, ItemStack::new)));
 *///?}
 //? if <1.20.3 {
 /*

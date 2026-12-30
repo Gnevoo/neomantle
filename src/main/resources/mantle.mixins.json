@@ -18,6 +18,7 @@
     "LootTableMixin",
     "MappedRegistryMixin",
     "PlayerMixin",
+    "RecipeResultMixin",
     "ReloadableServerResourcesMixin"
   ],
   "client": [
