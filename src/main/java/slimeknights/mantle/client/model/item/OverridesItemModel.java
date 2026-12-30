@@ -41,6 +41,10 @@ import java.util.function.Supplier;
 public record OverridesItemModel(BakedModel model) implements ItemModel {
   /^* Amount of tints used by each model ^/
   private static final Map<BakedModel,Integer> TINTS = new MapMaker().weakKeys().makeMap();
+  // if each model has an animated texture
+  //? if >=1.21.6 {
+  /^private static final Map<BakedModel,Boolean> ANIMATED = new MapMaker().weakKeys().makeMap();
+  ^///?}
   /^* Cached extents supplier for vanilla-adapter models ^/
   private static final Map<BakedModel,Supplier</^? if >=26.1 {^//^org.joml.Vector3fc^//^?} else {^/Vector3f/^?}^/[]>> EXTENTS = new MapMaker().weakKeys().makeMap();
 
@@ -67,17 +71,31 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     if (stack.hasFoil()) {
       layer.setFoilType(ItemStackRenderState.FoilType.STANDARD);
     }
+    //? if >=1.21.6 {
+    /^// screens keep the drawing of an item until its identity changes
+    state.appendModelIdentityElement(resolved);
+    if (stack.hasFoil()) {
+      state.appendModelIdentityElement(ItemStackRenderState.FoilType.STANDARD);
+      state.setAnimated();
+    } else if (ANIMATED.computeIfAbsent(resolved, OverridesItemModel::isAnimated)) {
+      state.setAnimated();
+    }
+    ^///?}
     ItemColor color = ItemColorRegistry.get(stack.getItem());
     if (color != null) {
       int size = TINTS.computeIfAbsent(resolved, OverridesItemModel::countTints);
       //? if >=26.1 {
       /^for (int i = 0; i < size; i++) {
-        layer.tintLayers().add(color.getColor(stack, i));
+        int tint = color.getColor(stack, i);
+        layer.tintLayers().add(tint);
+        state.appendModelIdentityElement(tint);
       }
       ^///?} else {
       int[] tints = layer.prepareTintLayers(size);
       for (int i = 0; i < size; i++) {
         tints[i] = color.getColor(stack, i);
+        //? if >=1.21.6
+        /^state.appendModelIdentityElement(tints[i]);^/
       }
       //?}
     }
@@ -93,11 +111,49 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     if (resolved.isVanillaAdapter()) {
       List<BakedQuad> quads = resolved.getAllQuads();
       layer.setExtents(EXTENTS.computeIfAbsent(resolved, m -> Suppliers.memoize(() -> /^? if >=26.1 {^//^CuboidItemModelWrapper^//^?} else {^/BlockModelWrapper/^?}^/.computeExtents(m.getAllQuads()))));
+      //? if >=26.1 {
+      /^// quads have no color or light of their own in the item renderer of the game
+      for (BakedQuad quad : quads) {
+        if (slimeknights.mantle.client.model.util.QuadTransforms.hasVertexData(quad)) {
+          net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter emitter = layer.emitter();
+          for (BakedQuad emitted : quads) {
+            slimeknights.mantle.client.model.util.QuadTransforms.copyTo(emitted, emitter);
+            emitter.emit();
+          }
+          return;
+        }
+      }
+      ^///?}
       layer.prepareQuadList().addAll(quads);
     } else {
       resolved.emitItemQuads(layer.emitter(), () -> RandomSource.create(42L));
     }
   }
+
+  // checks if any texture of the model is animated
+  //? if >=26.1 {
+  /^private static boolean isAnimated(BakedModel model) {
+    return (model.materialFlags() & BakedQuad.FLAG_ANIMATED) != 0;
+  }
+  ^///?} elif >=1.21.9 {
+  /^private static boolean isAnimated(BakedModel model) {
+    for (BakedQuad quad : model.getAllQuads()) {
+      if (quad.sprite().contents().isAnimated()) {
+        return true;
+      }
+    }
+    return false;
+  }
+  ^///?} elif >=1.21.6 {
+  /^private static boolean isAnimated(BakedModel model) {
+    for (BakedQuad quad : model.getAllQuads()) {
+      if (quad.sprite().isAnimated()) {
+        return true;
+      }
+    }
+    return false;
+  }
+  ^///?}
 
   /^* Counts the tints used by the quads of a model ^/
   private static int countTints(BakedModel model) {

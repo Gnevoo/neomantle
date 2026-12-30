@@ -77,6 +77,12 @@ public final class QuadTransforms {
     void mantle$setLuminosity(int luminosity);
   }
 
+  /^* Checks if a quad has a color or light of its own ^/
+  public static boolean hasVertexData(BakedQuad quad) {
+    VertexData data = (VertexData)(Object)quad;
+    return data.mantle$getColor() != -1 || data.mantle$getLuminosity() > 0;
+  }
+
   /^* Copies a quad to the emitter with its color and light, without emitting it ^/
   public static void copyTo(BakedQuad quad, net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter emitter) {
     emitter.fromBakedQuad(quad);
