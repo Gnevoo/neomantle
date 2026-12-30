@@ -29,6 +29,9 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
   /*/^* Copy of the result, Minecraft only has a template ^/
   private final ItemStack result;
   *///?}
+  //? if <1.20.3 {
+  /*private final ShapedRecipePattern pattern;
+  *///?}
 
   /**
    * Main constructor, creates a recipe from all parameters
@@ -43,10 +46,30 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     //? if >=26.1 {
     /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(showNotification), new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, group), pattern, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result));
     this.result = result;
-    *///?} else
+    this.alternatives = alternatives;
+    *///?} elif >=1.20.3 {
     super(group, category, pattern, result, showNotification);
     this.alternatives = alternatives;
+    //?} elif >=1.20.2 {
+    /*super(group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.alternatives = alternatives;
+    *///?} else {
+    /*this(new ResourceLocation("mantle", "unknown"), group, category, pattern, result, showNotification, alternatives);
+    *///?}
   }
+
+  //? if <1.20.2 {
+  /*public ShapedFallbackRecipe(ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<ResourceLocation> alternatives) {
+    super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.alternatives = alternatives;
+  }
+
+  private ShapedFallbackRecipe withId(ResourceLocation id) {
+    return new ShapedFallbackRecipe(id, getGroup(), category(), pattern, result, showNotification(), alternatives);
+  }
+  *///?}
 
   @Override
   public boolean matches(CraftingInput inv, Level world) {
@@ -61,7 +84,9 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
       var manager = world.getRecipeManager();
       alternativeCache = alternatives.stream()
                                      /*? if >=1.21.2 {*//*.map(id -> manager.byKey(slimeknights.mantle.util.RegistryCompat.recipe(id))).filter(java.util.Objects::nonNull)*//*?} else {*/.map(manager::byKey).filter(java.util.Optional::isPresent).map(java.util.Optional::get)/*?}*/
+                                     //? if >=1.20.2 {
                                      .map(holder -> holder.value())
+                                     //?}
                                      .filter(recipe -> {
                                        // only allow exact shaped or shapeless match, prevent infinite recursion due to complex recipes
                                        Class<?> clazz = recipe.getClass();
@@ -79,12 +104,12 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     return MantleRecipes.CRAFTING_SHAPED_FALLBACK.get();
   }
 
-  public static class Serializer implements /*? if >=26.1 {*//*slimeknights.mantle.recipe.helper.CodecRecipeSerializer*//*?} else {*/RecipeSerializer/*?}*/<ShapedFallbackRecipe> {
+  public static class Serializer implements /*? if >=26.1 {*//*slimeknights.mantle.recipe.helper.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?} elif >=1.20.2 {*/RecipeSerializer<ShapedFallbackRecipe>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?}*/ {
     private static final MapCodec<ShapedFallbackRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack./*? if >=1.20.5 {*/STRICT_CODEC/*?} else {*//*ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
+      /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
       ResourceLocation.CODEC.listOf().optionalFieldOf("alternatives", List.of()).forGetter(r -> r.alternatives)
     ).apply(inst, ShapedFallbackRecipe::new));
@@ -101,7 +126,7 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     public StreamCodec<RegistryFriendlyByteBuf, ShapedFallbackRecipe> streamCodec() {
       return STREAM_CODEC;
     }
-    //?} else {
+    //?} elif >=1.20.2 {
     /*@Override
     public Codec<ShapedFallbackRecipe> codec() {
       return CODEC.codec();
@@ -110,6 +135,28 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     @Override
     public ShapedFallbackRecipe fromNetwork(net.minecraft.network.FriendlyByteBuf buffer) {
       return fromNetwork(RegistryFriendlyByteBuf.wrap(buffer));
+    }
+
+    @Override
+    public void toNetwork(net.minecraft.network.FriendlyByteBuf buffer, ShapedFallbackRecipe recipe) {
+      toNetwork(RegistryFriendlyByteBuf.wrap(buffer), recipe);
+    }
+    *///?} else {
+    /*@Override
+    public Codec<ShapedFallbackRecipe> codec() {
+      return CODEC.codec();
+    }
+
+    @Override
+    public ShapedFallbackRecipe fromJson(ResourceLocation id, com.google.gson.JsonObject json) {
+      return CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+        .getOrThrow(false, msg -> { throw new com.google.gson.JsonParseException(msg); })
+        .withId(id);
+    }
+
+    @Override
+    public ShapedFallbackRecipe fromNetwork(ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
+      return fromNetwork(RegistryFriendlyByteBuf.wrap(buffer)).withId(id);
     }
 
     @Override

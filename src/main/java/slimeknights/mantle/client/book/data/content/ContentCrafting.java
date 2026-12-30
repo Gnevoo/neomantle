@@ -121,9 +121,11 @@ public class ContentCrafting extends PageContent {
       //? if >=1.21.2 {
       /*RecipeHolder<?> holder = slimeknights.mantle.recipe.helper.RecipeHelper.recipes(level).byKey(slimeknights.mantle.util.RegistryCompat.recipe(ResourceLocation.parse(this.recipe)));
       Recipe<?> recipe = holder == null ? null : holder.value();
-      *///?} else {
+      *///?} elif >=1.20.2 {
       Recipe<?> recipe = level.getRecipeManager().byKey(ResourceLocation.parse(this.recipe)).map(RecipeHolder::value).orElse(null);
-      //?}
+      //?} else {
+      /*Recipe<?> recipe = level.getRecipeManager().byKey(ResourceLocation.parse(this.recipe)).orElse(null);
+      *///?}
       if (recipe instanceof CraftingRecipe) {
         if(grid_size.equalsIgnoreCase("auto")) {
           if(/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.fits(recipe, 2, 2)*//*?} else {*/recipe.canCraftInDimensions(2, 2)/*?}*/) {

@@ -15,8 +15,20 @@ import java.util.function.Consumer;
 // Minimal 1.20.5+ CustomData compatibility class.
 public final class CustomData {
   public static final CustomData EMPTY = new CustomData(new CompoundTag());
-  public static final Codec<CustomData> CODEC = TagParser.AS_CODEC.xmap(CustomData::new, data -> data.tag);
-  public static final StreamCodec<ByteBuf, CustomData> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(CustomData::new, data -> data.tag);
+*///?}
+//? if >=1.20.2 <1.20.5 {
+/*  public static final Codec<CustomData> CODEC = TagParser.AS_CODEC.xmap(CustomData::new, data -> data.tag);
+*///?} elif <1.20.2 {
+/*  public static final Codec<CustomData> CODEC = Codec.STRING.comapFlatMap(str -> {
+    try {
+      return com.mojang.serialization.DataResult.success(TagParser.parseTag(str));
+    } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+      return com.mojang.serialization.DataResult.error(e::getMessage);
+    }
+  }, CompoundTag::toString).xmap(CustomData::new, data -> data.tag);
+*///?}
+//? if <1.20.5 {
+/*  public static final StreamCodec<ByteBuf, CustomData> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(CustomData::new, data -> data.tag);
 
   private final CompoundTag tag;
 

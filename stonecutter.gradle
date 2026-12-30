@@ -44,11 +44,49 @@ stonecutter.parameters {
                 replace('.igniteForSeconds(', '.setSecondsOnFire(')
                 replace('DataResult.Error::message', 'DataResult.PartialResult::message')
                 replace('.getOrThrow()', '.getOrThrow(false, error -> {})')
-                replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.CODEC')
-                replace('LootItemFunctions.ROOT_CODEC', 'LootItemFunctions.CODEC')
+                if (!current.parsed.matches('<1.20.2')) {
+                    replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.CODEC')
+                    replace('LootItemFunctions.ROOT_CODEC', 'LootItemFunctions.CODEC')
+                }
             }
             regex(true) {
                 replace('\\bPathType\\b', 'BlockPathTypes', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('<1.20.3')) {
+        replacements {
+            string(true) {
+                replace('Component.translatableEscape(', 'Component.translatable(')
+                replace('import net.minecraft.network.chat.ComponentSerialization;', 'import net.minecraft.util.ExtraCodecs;')
+                replace('ComponentSerialization.CODEC', 'ExtraCodecs.COMPONENT')
+                replace('Properties.ofFullCopy(', 'Properties.copy(')
+                // block constructors took the properties first
+                replace('new DoorBlock(setType, ', 'slimeknights.mantle.compat.BlockCompat.door(setType, ')
+                replace('new TrapDoorBlock(setType, ', 'slimeknights.mantle.compat.BlockCompat.trapdoor(setType, ')
+                replace('new FenceGateBlock(woodType, ', 'slimeknights.mantle.compat.BlockCompat.fenceGate(woodType, ')
+                replace('new PressurePlateBlock(setType, ', 'slimeknights.mantle.compat.BlockCompat.pressurePlate(setType, ')
+                replace('new ButtonBlock(setType, 30, ', 'slimeknights.mantle.compat.BlockCompat.button(setType, 30, ')
+                replace('super(type, props);', 'super(props, type);')
+                replace('.rewards().recipes()', '.rewards().getRecipes()')
+                replace('TextColor.parseColor(text).result().orElse(null)', 'TextColor.parseColor(text)')
+                replace('net.minecraft.world.item.crafting.ShapedRecipePattern', 'slimeknights.mantle.compat.recipe.ShapedRecipePattern')
+                replace('import net.minecraft.data.recipes.RecipeOutput;', 'import slimeknights.mantle.compat.recipe.RecipeOutput;')
+            }
+        }
+    }
+    if (current.parsed.matches('<1.20.2')) {
+        replacements {
+            string(true) {
+                replace('ArmorTrim.getTrim(registries, stack, true)', 'ArmorTrim.getTrim(registries, stack)')
+                replace('net.minecraft.world.item.crafting.RecipeHolder', 'slimeknights.mantle.compat.recipe.RecipeHolder')
+                replace('net.minecraft.advancements.AdvancementHolder', 'slimeknights.mantle.compat.recipe.AdvancementHolder')
+                replace('net.minecraft.network.protocol.common.custom.CustomPacketPayload', 'slimeknights.mantle.compat.network.CustomPacketPayload')
+                replace('LootItemCondition.DIRECT_CODEC', 'slimeknights.mantle.compat.loot.LootCompat.LOOT_CONDITION_CODEC')
+                replace('LootItemFunctions.ROOT_CODEC', 'slimeknights.mantle.compat.loot.LootCompat.LOOT_FUNCTION_CODEC')
+                replace('LootPoolEntries.CODEC', 'slimeknights.mantle.compat.loot.LootCompat.LOOT_ENTRY_CODEC')
+                replace('StatePropertiesPredicate.CODEC', 'slimeknights.mantle.compat.loot.LootCompat.STATE_PROPERTIES_CODEC')
+                replace('LootContextParamSets.CODEC', 'slimeknights.mantle.compat.loot.LootCompat.PARAM_SET_CODEC')
             }
         }
     }
@@ -517,6 +555,7 @@ stonecutter.parameters {
                 replace('com.mojang.blaze3d.buffers.', 'com.mojang.renderpearl.api.buffers.')
                 replace('com.mojang.blaze3d.systems.CommandEncoder', 'com.mojang.renderpearl.api.commands.CommandEncoder')
                 replace('com.mojang.blaze3d.GpuFormat', 'com.mojang.renderpearl.api.GpuFormat')
+                replace('LootItemFunctions.ROOT_CODEC', 'LootItemFunctions.DIRECT_CODEC')
                 // keys come from SDL instead of GLFW
                 replace('import org.lwjgl.glfw.GLFW;', 'import com.mojang.blaze3d.platform.InputConstants;')
                 replace('GLFW.GLFW_KEY_', 'InputConstants.KEY_')

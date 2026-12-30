@@ -50,6 +50,8 @@ public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends 
 	/*? if <26.4 {*/@Override/*?}*/
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		// 1.21: super.render() already calls renderBackground (dim overlay + renderBg). Manual call here double-dimmed.
+		//? if <1.20.2
+		/*this.renderBackground(graphics);*/
 		//? if >=26.4 {
 		/*super.extractRenderState(graphics);
 		*///?} else

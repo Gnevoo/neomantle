@@ -3,8 +3,10 @@ package slimeknights.mantle.client.screen.book;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.advancements.Advancement;
+//? if >=1.20.2 {
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
+//?}
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -212,8 +214,10 @@ public class BookScreen extends Screen {
     // The old code drew the book first and only called super.render() at the end, so the blur
     // pass smeared the whole book (and held item, and world). Render the backdrop first, then the
     // book content, then the widgets manually so the blur stays behind the book.
-    //? if <1.21.6
+    //? if >=1.20.2 <1.21.6
     this.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    //? if <1.20.2
+    /*this.renderBackground(graphics);*/
 
     renderPages(graphics, mouseX, mouseY, partialTicks);
 
@@ -563,7 +567,7 @@ public class BookScreen extends Screen {
   }
 
   @Override
-  public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollDelta) {
+  public boolean mouseScrolled(double mouseX, double mouseY, /*? if >=1.20.2 {*/double scrollX, /*?}*/double scrollDelta) {
     if (scrollDelta < 0.0D) {
       nextPage();
       return true;
@@ -572,7 +576,7 @@ public class BookScreen extends Screen {
       return true;
     }
 
-    return super.mouseScrolled(mouseX, mouseY, scrollX, scrollDelta);
+    return super.mouseScrolled(mouseX, mouseY, /*? if >=1.20.2 {*/scrollX, /*?}*/scrollDelta);
   }
 
   //? if >=1.21.9 {
@@ -973,19 +977,22 @@ public class BookScreen extends Screen {
         advancements.progress().forEach((holder, progress) -> this.progress.put(holder.value(), progress));
       }
     }
-    *///?} else {
+
+    @Override
+    public void onSelectedTabChanged(@Nullable AdvancementHolder advancement) {
+      // noop
+    }
+    *///?} elif >=1.20.2 {
     @Override
     public void onUpdateAdvancementProgress(AdvancementNode advancement, AdvancementProgress advancementProgress) {
       this.progress.put(advancement.holder().value(), advancementProgress);
     }
-    //?}
 
     @Override
     public void onSelectedTabChanged(@Nullable AdvancementHolder advancement) {
       // noop
     }
 
-    //? if <26.3 {
     @Override
     public void onAddAdvancementRoot(AdvancementNode advancement) {
       this.nameCache.put(advancement.holder().id(), advancement.holder().value());
@@ -1007,7 +1014,39 @@ public class BookScreen extends Screen {
       this.progress.remove(advancement.holder().value());
       this.nameCache.remove(advancement.holder().id());
     }
-    //?}
+    //?} else {
+    /*@Override
+    public void onUpdateAdvancementProgress(Advancement advancement, AdvancementProgress advancementProgress) {
+      this.progress.put(advancement, advancementProgress);
+    }
+
+    @Override
+    public void onSelectedTabChanged(@Nullable Advancement advancement) {
+      // noop
+    }
+
+    @Override
+    public void onAddAdvancementRoot(Advancement advancement) {
+      this.nameCache.put(advancement.getId(), advancement);
+    }
+
+    @Override
+    public void onRemoveAdvancementRoot(Advancement advancement) {
+      this.progress.remove(advancement);
+      this.nameCache.remove(advancement.getId());
+    }
+
+    @Override
+    public void onAddAdvancementTask(Advancement advancement) {
+      this.nameCache.put(advancement.getId(), advancement);
+    }
+
+    @Override
+    public void onRemoveAdvancementTask(Advancement advancement) {
+      this.progress.remove(advancement);
+      this.nameCache.remove(advancement.getId());
+    }
+    *///?}
 
     @Override
     public void onAdvancementsCleared() {

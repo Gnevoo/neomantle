@@ -157,7 +157,7 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
     List<MobEffectInstance> effects = new ArrayList<>();
     allEffects.forEach(effects::add);
     List<Component> lines = new ArrayList<>();
-    PotionUtils.addPotionTooltip(effects, lines, durationFactor, ticksPerSecond);
+    PotionUtils.addPotionTooltip(effects, lines, durationFactor/^? if >=1.20.3 {^/, ticksPerSecond/^?}^/);
     lines.forEach(consumer);
   }
 }

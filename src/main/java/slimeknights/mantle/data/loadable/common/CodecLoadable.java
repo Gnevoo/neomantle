@@ -38,7 +38,11 @@ public record CodecLoadable<T>(DynamicOps<Tag> ops, Codec<T> codec) implements L
 
   @Override
   public T decode(FriendlyByteBuf buffer, TypedMap context) {
+    //? if >=1.20.2 {
     return buffer.readWithCodec(ops, codec, NbtAccounter.unlimitedHeap());
+    //?} else {
+    /*return buffer.readWithCodec(ops, codec);
+    *///?}
   }
 
   @Override

@@ -114,9 +114,11 @@ public class ContentSmelting extends PageContent {
       //? if >=1.21.2 {
       /*RecipeHolder<?> holder = slimeknights.mantle.recipe.helper.RecipeHelper.recipes(level).byKey(slimeknights.mantle.util.RegistryCompat.recipe(ResourceLocation.parse(this.recipe)));
       Recipe<?> recipe = holder == null ? null : holder.value();
-      *///?} else {
+      *///?} elif >=1.20.2 {
       Recipe<?> recipe = level.getRecipeManager().byKey(ResourceLocation.parse(this.recipe)).map(RecipeHolder::value).orElse(null);
-      //?}
+      //?} else {
+      /*Recipe<?> recipe = level.getRecipeManager().byKey(ResourceLocation.parse(this.recipe)).orElse(null);
+      *///?}
 
       if (recipe instanceof AbstractCookingRecipe) {
         this.input = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.getItems(slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe).get(0))*//*?} else {*/recipe.getIngredients().get(0).getItems()/*?}*/));

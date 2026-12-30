@@ -87,12 +87,80 @@ public class ShapedRetexturedRecipeBuilder {
       this.wrapped = wrapped;
     }
 
+    //? if >=1.20.3 {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
       ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result/*? if >=26.1 {*//*.create()*//*?}*/, shaped.showNotification(), texture, matchAll);
       wrapped.accept(id, retextured, advancement);
     }
+    //?} elif >=1.20.2 {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      wrapped.accept(new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          json.add("texture", texture.toJson(true));
+          if (matchAll) {
+            json.addProperty("match_all", true);
+          }
+        }
+
+        @Override
+        public ResourceLocation id() {
+          return finished.id();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> type() {
+          return slimeknights.mantle.recipe.MantleRecipes.CRAFTING_SHAPED_RETEXTURED.get();
+        }
+
+        @Nullable
+        @Override
+        public AdvancementHolder advancement() {
+          return finished.advancement();
+        }
+      });
+    }
+    *///?} else {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      wrapped.accept(new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          json.add("texture", texture.toJson());
+          if (matchAll) {
+            json.addProperty("match_all", true);
+          }
+        }
+
+        @Override
+        public ResourceLocation getId() {
+          return finished.getId();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> getType() {
+          return slimeknights.mantle.recipe.MantleRecipes.CRAFTING_SHAPED_RETEXTURED.get();
+        }
+
+        @Nullable
+        @Override
+        public com.google.gson.JsonObject serializeAdvancement() {
+          return finished.serializeAdvancement();
+        }
+
+        @Nullable
+        @Override
+        public ResourceLocation getAdvancementId() {
+          return finished.getAdvancementId();
+        }
+      });
+    }
+    *///?}
 
     @Override
     public Advancement.Builder advancement() {

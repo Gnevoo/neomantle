@@ -32,17 +32,43 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   /*/^* Copy of the result, Minecraft only has a template ^/
   private final ItemStack result;
   *///?}
+  //? if <1.20.3 {
+  /*private final ShapedRecipePattern pattern;
+  *///?}
 
   /** Creates a new recipe using the passed parameters */
   protected ShapedRetexturedRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Ingredient texture, boolean matchAll) {
     //? if >=26.1 {
     /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(showNotification), new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, group), pattern, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result));
     this.result = result;
-    *///?} else
+    this.texture = texture;
+    this.matchAll = matchAll;
+    *///?} elif >=1.20.3 {
     super(group, category, pattern, result, showNotification);
     this.texture = texture;
     this.matchAll = matchAll;
+    //?} elif >=1.20.2 {
+    /*super(group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.texture = texture;
+    this.matchAll = matchAll;
+    *///?} else {
+    /*this(new net.minecraft.resources.ResourceLocation("mantle", "unknown"), group, category, pattern, result, showNotification, texture, matchAll);
+    *///?}
   }
+
+  //? if <1.20.2 {
+  /*protected ShapedRetexturedRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Ingredient texture, boolean matchAll) {
+    super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
+    this.pattern = pattern;
+    this.texture = texture;
+    this.matchAll = matchAll;
+  }
+
+  private ShapedRetexturedRecipe withId(net.minecraft.resources.ResourceLocation id) {
+    return new ShapedRetexturedRecipe(id, getGroup(), category(), pattern, result, showNotification(), texture, matchAll);
+  }
+  *///?}
 
   /**
    * Gets the output using the given texture
@@ -116,9 +142,9 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack./*? if >=1.20.5 {*/STRICT_CODEC/*?} else {*//*ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
+      /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
-      Ingredient.CODEC.fieldOf("texture").forGetter(r -> r.texture),
+      /*? if >=1.20.2 {*/Ingredient.CODEC/*?} else {*//*slimeknights.mantle.data.MantleCodecs.INGREDIENT*//*?}*/.fieldOf("texture").forGetter(r -> r.texture),
       Codec.BOOL.optionalFieldOf("match_all", false).forGetter(r -> r.matchAll)
     ).apply(inst, ShapedRetexturedRecipe::new));
 
@@ -127,10 +153,27 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
     public MapCodec<ShapedRetexturedRecipe> codec() {
       return CODEC;
     }
-    //?} else {
+    //?} elif >=1.20.2 {
     /*@Override
     public Codec<ShapedRetexturedRecipe> codec() {
       return CODEC.codec();
+    }
+    *///?} else {
+    /*@Override
+    public Codec<ShapedRetexturedRecipe> codec() {
+      return CODEC.codec();
+    }
+
+    @Override
+    public ShapedRetexturedRecipe fromJson(net.minecraft.resources.ResourceLocation id, com.google.gson.JsonObject json) {
+      return CODEC.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+        .getOrThrow(false, msg -> { throw new com.google.gson.JsonParseException(msg); })
+        .withId(id);
+    }
+
+    @Override
+    public ShapedRetexturedRecipe fromNetwork(net.minecraft.resources.ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
+      return fromNetworkSafe(RegistryFriendlyByteBuf.wrap(buffer)).withId(id);
     }
     *///?}
 

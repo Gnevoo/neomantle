@@ -62,11 +62,19 @@ public class ConsumerWrapperBuilder {
     Preconditions.checkArgument(conditions.length > 0, "Must add at least one condition.");
     ResourceCondition[] copy = conditions.clone();
     return new RecipeOutput() {
+      //? if >=1.20.3 {
       @Override
       public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
         FabricDataGenHelper.addConditions(recipe, copy);
         output.accept(id, recipe, advancement);
       }
+      //?} else {
+      /*@Override
+      public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+        FabricDataGenHelper.addConditions(finished, copy);
+        output.accept(finished);
+      }
+      *///?}
 
       @Override
       public Advancement.Builder advancement() {

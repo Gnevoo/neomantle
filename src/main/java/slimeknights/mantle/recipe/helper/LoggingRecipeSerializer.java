@@ -15,7 +15,7 @@ import slimeknights.mantle.Mantle;
  * directions in logging.
  * @param <T>  Recipe class
  */
-public interface LoggingRecipeSerializer<T extends Recipe<?>> extends /*? if >=26.1 {*//*CodecRecipeSerializer*//*?} else {*/RecipeSerializer/*?}*/<T> {
+public interface LoggingRecipeSerializer<T extends Recipe<?>> extends /*? if >=26.1 {*//*CodecRecipeSerializer<T>*//*?} elif >=1.20.2 {*/RecipeSerializer<T>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<T>*//*?}*/ {
   /**
    * Read the recipe from the packet
    * @param buffer  Buffer instance
@@ -61,9 +61,19 @@ public interface LoggingRecipeSerializer<T extends Recipe<?>> extends /*? if >=2
   default StreamCodec<RegistryFriendlyByteBuf,T> streamCodec() {
     return StreamCodec.of(this::toNetwork, this::fromNetwork);
   }
-  //?} else {
+  //?} elif >=1.20.2 {
   /*@Override
   default T fromNetwork(net.minecraft.network.FriendlyByteBuf buffer) {
+    return fromNetwork(RegistryFriendlyByteBuf.wrap(buffer));
+  }
+
+  @Override
+  default void toNetwork(net.minecraft.network.FriendlyByteBuf buffer, T recipe) {
+    toNetwork(RegistryFriendlyByteBuf.wrap(buffer), recipe);
+  }
+  *///?} else {
+  /*@Override
+  default T fromNetwork(net.minecraft.resources.ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
     return fromNetwork(RegistryFriendlyByteBuf.wrap(buffer));
   }
 

@@ -14,7 +14,7 @@ public class MantleCodecs {
   /** Codec for loot pool entries */
   public static final Codec<LootPoolEntryContainer> LOOT_ENTRY = LootPoolEntries.CODEC;
   /** Codec for loot functions */
-  public static final Codec<LootItemFunction[]> LOOT_FUNCTIONS = LootItemFunctions./*? if >=26.3 {*//*DIRECT_CODEC*//*?} else {*/ROOT_CODEC/*?}*/.listOf()
+  public static final Codec<LootItemFunction[]> LOOT_FUNCTIONS = LootItemFunctions.ROOT_CODEC.listOf()
     .xmap(list -> list.toArray(new LootItemFunction[0]), List::of);
   /** Merges several loot functions into one */
   public static java.util.function.BiFunction<net.minecraft.world.item.ItemStack, net.minecraft.world.level.storage.loot.LootContext, net.minecraft.world.item.ItemStack> compose(LootItemFunction[] functions) {
@@ -25,10 +25,28 @@ public class MantleCodecs {
       }
       return stack;
     };
-    *///?} else
+    *///?}
+    //? if >=1.20.2 <26.3
     return LootItemFunctions.compose(List.of(functions));
+    //? if <1.20.2
+    /*return LootItemFunctions.compose(functions);*/
   }
 
   /** Codec for ingredients, including custom ingredient types */
+  //? if >=1.20.2 {
   public static final Codec<Ingredient> INGREDIENT = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.CODEC*//*?} else {*/Ingredient.CODEC/*?}*/;
+  //?} else {
+  /*public static final Codec<Ingredient> INGREDIENT = ingredientCodec(true);
+  public static final Codec<Ingredient> INGREDIENT_NONEMPTY = ingredientCodec(false);
+
+  private static Codec<Ingredient> ingredientCodec(boolean allowEmpty) {
+    return net.minecraft.util.ExtraCodecs.JSON.comapFlatMap(json -> {
+      try {
+        return com.mojang.serialization.DataResult.success(Ingredient.fromJson(json, allowEmpty));
+      } catch (RuntimeException e) {
+        return com.mojang.serialization.DataResult.error(e::getMessage);
+      }
+    }, Ingredient::toJson);
+  }
+  *///?}
 }

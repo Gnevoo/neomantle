@@ -216,6 +216,8 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     this.topPos = this.cornerY;
     this.imageWidth = this.realWidth;
     this.imageHeight = this.realHeight;
+    //? if <1.20.2
+    /*this.renderBackground(graphics);*/
     //? if >=26.4 {
     /*super.extractRenderState(graphics);
     this.renderTooltip(graphics, mouseX, mouseY);
@@ -421,7 +423,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
 
   @Override
-  public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+  public boolean mouseScrolled(double mouseX, double mouseY, /*? if >=1.20.2 {*/double scrollX, /*?}*/double scrollY) {
     ModuleScreen<?,?> module = this.getModuleForPoint(mouseX, mouseY);
 
     if (module != null) {
@@ -430,7 +432,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       }
     }
 
-    return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    return super.mouseScrolled(mouseX, mouseY, /*? if >=1.20.2 {*/scrollX, /*?}*/scrollY);
   }
 
   //? if >=1.21.9 {

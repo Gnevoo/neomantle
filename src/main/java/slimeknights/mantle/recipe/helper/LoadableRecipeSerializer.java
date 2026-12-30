@@ -103,13 +103,37 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
     }
     return codec;
   }
-  //?} else {
+  //?} elif >=1.20.2 {
   /*@Override
   public com.mojang.serialization.Codec<T> codec() {
     if (codec == null) {
       codec = new LoadableMapCodec<>(loadable, json -> buildContext(syntheticId(json.toString().hashCode())).build());
     }
     return codec.codec();
+  }
+  *///?} else {
+  /*@Override
+  public com.mojang.serialization.Codec<T> codec() {
+    if (codec == null) {
+      codec = new LoadableMapCodec<>(loadable, json -> buildContext(syntheticId(json.toString().hashCode())).build());
+    }
+    return codec.codec();
+  }
+
+  @Override
+  public T fromJson(ResourceLocation id, JsonObject json) {
+    return loadable.deserialize(json, buildContext(id).build());
+  }
+
+  @Override
+  public T fromNetwork(ResourceLocation id, net.minecraft.network.FriendlyByteBuf buffer) {
+    try {
+      return RecipeHelper.decodeFromNetwork(() -> loadable.decode(RegistryFriendlyByteBuf.wrap(buffer), buildContext(id).build()));
+    } catch (RuntimeException e) {
+      String error = this.getClass().getSimpleName() + ": Error reading recipe " + id + " from packet";
+      slimeknights.mantle.Mantle.logger.error("{}", error, e);
+      throw new io.netty.handler.codec.DecoderException(error + " - " + e.getMessage(), e);
+    }
   }
   *///?}
 

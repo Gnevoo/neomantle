@@ -121,9 +121,11 @@ public class RecipeHelper {
   public static <C extends Recipe<?>> Optional<C> getRecipe(RecipeManager manager, ResourceLocation name, Class<C> clazz) {
     //? if >=1.21.2 {
     /*return Optional.ofNullable(manager.byKey(slimeknights.mantle.util.RegistryCompat.recipe(name))).map(RecipeHolder::value).filter(clazz::isInstance).map(clazz::cast);
-    *///?} else {
+    *///?} elif >=1.20.2 {
     return manager.byKey(name).map(RecipeHolder::value).filter(clazz::isInstance).map(clazz::cast);
-    //?}
+    //?} else {
+    /*return manager.byKey(name).filter(clazz::isInstance).map(clazz::cast);
+    *///?}
   }
 
   /**
@@ -137,7 +139,9 @@ public class RecipeHelper {
    */
   public static <I extends RecipeInput, T extends Recipe<I>, C extends T> List<C> getRecipes(RecipeManager manager, RecipeType<T> type, Class<C> clazz) {
     return manager.getAllRecipesFor(type).stream()
+                  //? if >=1.20.2 {
                   .map(RecipeHolder::value)
+                  //?}
                   .filter(clazz::isInstance)
                   .map(clazz::cast)
                   .collect(Collectors.toList());
@@ -155,8 +159,12 @@ public class RecipeHelper {
    */
   public static <I extends RecipeInput, T extends Recipe<I>, C extends T> List<C> getUIRecipes(RecipeManager manager, RecipeType<T> type, Class<C> clazz, Predicate<? super C> filter) {
     return manager.getAllRecipesFor(type).stream()
+                  //? if >=1.20.2 {
                   .sorted(Comparator.comparing(/*? if >=1.21.2 {*//*holder -> holder.id().location()*//*?} else {*/RecipeHolder::id/*?}*/))
                   .map(RecipeHolder::value)
+                  //?} else {
+                  /*.sorted(Comparator.comparing(Recipe::getId))
+                  *///?}
                   .filter(clazz::isInstance)
                   .map(clazz::cast)
                   .filter(filter)
@@ -212,6 +220,10 @@ public class RecipeHelper {
    * @return  List of flattened recipes from the manager
    */
   public static <I extends RecipeInput, T extends Recipe<I>, C> List<C> getJEIRecipes(RegistryAccess access, RecipeManager manager, RecipeType<T> type, Class<C> clazz) {
+    //? if >=1.20.2 {
     return getJEIRecipes(access, manager.getAllRecipesFor(type).stream(), clazz);
+    //?} else {
+    /*return getJEIRecipes(access, manager.getAllRecipesFor(type).stream().map(RecipeHolder::of), clazz);
+    *///?}
   }
 }
