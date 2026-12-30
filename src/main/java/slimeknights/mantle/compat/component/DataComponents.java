@@ -273,14 +273,15 @@ public final class DataComponents {
 
         @Override
         public boolean isPresent(ItemStack stack) {
+          // new stacks store no damage as a zero, which is the default and not a change
           CompoundTag tag = stack.getTag();
-          return tag != null && tag.contains(ItemStack.TAG_DAMAGE, Tag.TAG_ANY_NUMERIC);
+          return tag != null && tag.getInt(ItemStack.TAG_DAMAGE) != 0;
         }
 
         @Nullable
         @Override
         public Integer itemDefault(Item item) {
-          return item.getMaxDamage() > 0 ? 0 : null;
+          return item.getMaxDamage() != 0 ? 0 : null;
         }
       })
       .build());
@@ -289,7 +290,7 @@ public final class DataComponents {
     DataComponentType.<Integer>builder()
       .persistent(ExtraCodecs.POSITIVE_INT)
       .networkSynchronized(ByteBufCodecs.VAR_INT)
-      .nbtBridge(customOrDefault("minecraft:max_damage", ExtraCodecs.POSITIVE_INT, item -> item.getMaxDamage() > 0 ? item.getMaxDamage() : null))
+      .nbtBridge(customOrDefault("minecraft:max_damage", ExtraCodecs.POSITIVE_INT, item -> item.getMaxDamage() != 0 ? item.getMaxDamage() : null))
       .build());
 
   public static final DataComponentType<Integer> MAX_STACK_SIZE = register("max_stack_size",
