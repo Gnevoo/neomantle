@@ -1,7 +1,9 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.19.7'
+    id 'net.fabricmc.fabric-loom-remap'
     id 'maven-publish'
 }
+
+def minecraft_version = stonecutter.current.version
 
 group = 'slimeknights.mantle'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
@@ -18,13 +20,18 @@ repositories {
 }
 
 loom {
-    accessWidenerPath = file('src/main/resources/mantle.accesswidener')
+    accessWidenerPath = stonecutter.process(rootProject.file('src/main/resources/mantle.accesswidener'), 'build/processed.accesswidener')
 }
+
+// The data of the version in version control is kept there, the others generate their own when building
+def generatedResources = stonecutter.current.project == '1.21.1'
+    ? rootProject.file('src/generated/resources')
+    : layout.buildDirectory.dir('generated/data').get().asFile
 
 fabricApi {
     configureDataGeneration {
         client = true
-        outputDirectory = file('src/generated/resources')
+        outputDirectory = generatedResources
     }
     configureTests {
         createSourceSet = true
@@ -37,7 +44,9 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
         officialMojangMappings()
-        parchment "org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip"
+        if (project.hasProperty('parchment_version')) {
+            parchment "org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip"
+        }
     }
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
@@ -54,8 +63,9 @@ dependencies {
 }
 
 processResources {
-    inputs.property 'version', version
-    filesMatching('fabric.mod.json') { expand version: version }
+    def values = [version: version, minecraft: minecraft_range, fabric_api: fabric_api_minimum]
+    inputs.properties values
+    filesMatching('fabric.mod.json') { expand values }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -66,7 +76,7 @@ tasks.withType(JavaCompile).configureEach {
 
 test { useJUnitPlatform() }
 
-jar { from('LICENSE') }
+jar { from(rootProject.file('LICENSE')) }
 
 publishing {
     publications { register('mavenJava', MavenPublication) { from components.java } }

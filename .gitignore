@@ -30,3 +30,5 @@ version.properties
 /*.launch
 /out#test logs
 /logs/
+/versions/*/build/
+/versions/*/run/
