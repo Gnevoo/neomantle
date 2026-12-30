@@ -21,7 +21,21 @@ import slimeknights.mantle.item.action.ToolActions;
 
 /** Fires {@link CriticalHitCallback} and lets any tool with {@link ToolActions#SWORD_SWEEP} sweep */
 @Mixin(Player.class)
+//? if >=1.20.3 {
 abstract class PlayerMixin {
+//?} else {
+/*abstract class PlayerMixin implements slimeknights.mantle.util.OffhandCooldownHolder {
+  @Unique
+  private slimeknights.mantle.util.OffhandCooldownTracker mantle$offhandCooldown;
+
+  @Override
+  public slimeknights.mantle.util.OffhandCooldownTracker mantle$getOffhandCooldown() {
+    if (this.mantle$offhandCooldown == null) {
+      this.mantle$offhandCooldown = new slimeknights.mantle.util.OffhandCooldownTracker((Player)(Object)this);
+    }
+    return this.mantle$offhandCooldown;
+  }
+*///?}
   @Unique
   private static final float VANILLA_MULTIPLIER = 1.5f;
 

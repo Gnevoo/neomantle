@@ -16,10 +16,19 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.Utf8String;
+*///?}
+//? if >=1.20.2 <1.20.5 {
+/*import net.minecraft.network.Utf8String;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.VarLong;
-import net.minecraft.resources.RegistryOps;
+*///?} elif <1.20.2 {
+/*import net.minecraft.nbt.TagTypes;
+import net.minecraft.network.FriendlyByteBuf;
+import java.io.DataInput;
+import java.io.DataOutput;
+*///?}
+//? if <1.20.5 {
+/*import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -40,9 +49,9 @@ public final class ByteBufCodecs {
   public static final StreamCodec<ByteBuf, Byte> BYTE = StreamCodec.of((buf, v) -> buf.writeByte(v), ByteBuf::readByte);
   public static final StreamCodec<ByteBuf, Short> SHORT = StreamCodec.of((buf, v) -> buf.writeShort(v), ByteBuf::readShort);
   public static final StreamCodec<ByteBuf, Integer> INT = StreamCodec.of(ByteBuf::writeInt, ByteBuf::readInt);
-  public static final StreamCodec<ByteBuf, Integer> VAR_INT = StreamCodec.of(VarInt::write, VarInt::read);
+  public static final StreamCodec<ByteBuf, Integer> VAR_INT = StreamCodec.of(ByteBufCodecs::writeVarInt, ByteBufCodecs::readVarInt);
   public static final StreamCodec<ByteBuf, Long> LONG = StreamCodec.of(ByteBuf::writeLong, ByteBuf::readLong);
-  public static final StreamCodec<ByteBuf, Long> VAR_LONG = StreamCodec.of(VarLong::write, VarLong::read);
+  public static final StreamCodec<ByteBuf, Long> VAR_LONG = StreamCodec.of(ByteBufCodecs::writeVarLong, ByteBufCodecs::readVarLong);
   public static final StreamCodec<ByteBuf, Float> FLOAT = StreamCodec.of(ByteBuf::writeFloat, ByteBuf::readFloat);
   public static final StreamCodec<ByteBuf, Double> DOUBLE = StreamCodec.of(ByteBuf::writeDouble, ByteBuf::readDouble);
   public static final StreamCodec<ByteBuf, String> STRING_UTF8 = stringUtf8(32767);
@@ -50,7 +59,7 @@ public final class ByteBufCodecs {
   public static final StreamCodec<ByteBuf, byte[]> BYTE_ARRAY = new StreamCodec<>() {
     @Override
     public byte[] decode(ByteBuf buffer) {
-      int len = VarInt.read(buffer);
+      int len = readVarInt(buffer);
       if (len > buffer.readableBytes()) {
         throw new DecoderException("ByteArray with size " + len + " is bigger than allowed " + buffer.readableBytes());
       }
@@ -61,26 +70,94 @@ public final class ByteBufCodecs {
 
     @Override
     public void encode(ByteBuf buffer, byte[] value) {
-      VarInt.write(buffer, value.length);
+      writeVarInt(buffer, value.length);
       buffer.writeBytes(value);
     }
   };
 
-  public static final StreamCodec<ByteBuf, Tag> TAG = tagCodec(() -> NbtAccounter.create(2097152L));
-  public static final StreamCodec<ByteBuf, Tag> TRUSTED_TAG = tagCodec(NbtAccounter::unlimitedHeap);
-  public static final StreamCodec<ByteBuf, CompoundTag> COMPOUND_TAG = compoundTagCodec(() -> NbtAccounter.create(2097152L));
-  public static final StreamCodec<ByteBuf, CompoundTag> TRUSTED_COMPOUND_TAG = compoundTagCodec(NbtAccounter::unlimitedHeap);
+*///?}
+//? if >=1.20.2 <1.20.5 {
+/*  private static int readVarInt(ByteBuf buffer) {
+    return VarInt.read(buffer);
+  }
+
+  private static void writeVarInt(ByteBuf buffer, int value) {
+    VarInt.write(buffer, value);
+  }
+
+  private static long readVarLong(ByteBuf buffer) {
+    return VarLong.read(buffer);
+  }
+
+  private static void writeVarLong(ByteBuf buffer, long value) {
+    VarLong.write(buffer, value);
+  }
+
+  private static String readUtf8(ByteBuf buffer, int maxLength) {
+    return Utf8String.read(buffer, maxLength);
+  }
+
+  private static void writeUtf8(ByteBuf buffer, String value, int maxLength) {
+    Utf8String.write(buffer, value, maxLength);
+  }
+
+  private static NbtAccounter defaultAccounter() {
+    return NbtAccounter.create(2097152L);
+  }
+
+  private static NbtAccounter unlimitedAccounter() {
+    return NbtAccounter.unlimitedHeap();
+  }
+*///?} elif <1.20.2 {
+/*  private static int readVarInt(ByteBuf buffer) {
+    return new FriendlyByteBuf(buffer).readVarInt();
+  }
+
+  private static void writeVarInt(ByteBuf buffer, int value) {
+    new FriendlyByteBuf(buffer).writeVarInt(value);
+  }
+
+  private static long readVarLong(ByteBuf buffer) {
+    return new FriendlyByteBuf(buffer).readVarLong();
+  }
+
+  private static void writeVarLong(ByteBuf buffer, long value) {
+    new FriendlyByteBuf(buffer).writeVarLong(value);
+  }
+
+  private static String readUtf8(ByteBuf buffer, int maxLength) {
+    return new FriendlyByteBuf(buffer).readUtf(maxLength);
+  }
+
+  private static void writeUtf8(ByteBuf buffer, String value, int maxLength) {
+    new FriendlyByteBuf(buffer).writeUtf(value, maxLength);
+  }
+
+  private static NbtAccounter defaultAccounter() {
+    return new NbtAccounter(2097152L);
+  }
+
+  private static NbtAccounter unlimitedAccounter() {
+    return NbtAccounter.UNLIMITED;
+  }
+*///?}
+//? if <1.20.5 {
+/*
+  public static final StreamCodec<ByteBuf, Tag> TAG = tagCodec(ByteBufCodecs::defaultAccounter);
+  public static final StreamCodec<ByteBuf, Tag> TRUSTED_TAG = tagCodec(ByteBufCodecs::unlimitedAccounter);
+  public static final StreamCodec<ByteBuf, CompoundTag> COMPOUND_TAG = compoundTagCodec(ByteBufCodecs::defaultAccounter);
+  public static final StreamCodec<ByteBuf, CompoundTag> TRUSTED_COMPOUND_TAG = compoundTagCodec(ByteBufCodecs::unlimitedAccounter);
 
   public static StreamCodec<ByteBuf, String> stringUtf8(int maxLength) {
     return new StreamCodec<>() {
       @Override
       public String decode(ByteBuf buffer) {
-        return Utf8String.read(buffer, maxLength);
+        return readUtf8(buffer, maxLength);
       }
 
       @Override
       public void encode(ByteBuf buffer, String value) {
-        Utf8String.write(buffer, value, maxLength);
+        writeUtf8(buffer, value, maxLength);
       }
     };
   }
@@ -118,17 +195,36 @@ public final class ByteBufCodecs {
   @Nullable
   private static Tag readTag(ByteBuf buffer, NbtAccounter accounter) {
     try {
-      Tag tag = NbtIo.readAnyTag(new ByteBufInputStream(buffer), accounter);
+*///?}
+//? if >=1.20.2 <1.20.5 {
+/*      Tag tag = NbtIo.readAnyTag(new ByteBufInputStream(buffer), accounter);
       return tag.getId() == 0 ? null : tag;
-    } catch (IOException e) {
+*///?} elif <1.20.2 {
+/*      DataInput input = new ByteBufInputStream(buffer);
+      byte id = input.readByte();
+      return id == 0 ? null : TagTypes.getType(id).load(input, 0, accounter);
+*///?}
+//? if <1.20.5 {
+/*    } catch (IOException e) {
       throw new DecoderException(e);
     }
   }
 
   private static void writeTag(ByteBuf buffer, @Nullable Tag tag) {
     try {
-      NbtIo.writeAnyTag(tag == null ? EndTag.INSTANCE : tag, new ByteBufOutputStream(buffer));
-    } catch (IOException e) {
+*///?}
+//? if >=1.20.2 <1.20.5 {
+/*      NbtIo.writeAnyTag(tag == null ? EndTag.INSTANCE : tag, new ByteBufOutputStream(buffer));
+*///?} elif <1.20.2 {
+/*      DataOutput output = new ByteBufOutputStream(buffer);
+      Tag toWrite = tag == null ? EndTag.INSTANCE : tag;
+      output.writeByte(toWrite.getId());
+      if (toWrite.getId() != 0) {
+        toWrite.write(output);
+      }
+*///?}
+//? if <1.20.5 {
+/*    } catch (IOException e) {
       throw new EncoderException(e);
     }
   }
@@ -200,7 +296,7 @@ public final class ByteBufCodecs {
     return new StreamCodec<>() {
       @Override
       public C decode(B buffer) {
-        int size = VarInt.read(buffer);
+        int size = readVarInt(buffer);
         if (size > maxSize) {
           throw new DecoderException("Collection size " + size + " exceeds max " + maxSize);
         }
@@ -216,7 +312,7 @@ public final class ByteBufCodecs {
         if (value.size() > maxSize) {
           throw new EncoderException("Collection size " + value.size() + " exceeds max " + maxSize);
         }
-        VarInt.write(buffer, value.size());
+        writeVarInt(buffer, value.size());
         for (V element : value) {
           elementCodec.encode(buffer, element);
         }
@@ -228,7 +324,7 @@ public final class ByteBufCodecs {
     return new StreamCodec<>() {
       @Override
       public T decode(ByteBuf buffer) {
-        return byId.apply(VarInt.read(buffer));
+        return byId.apply(readVarInt(buffer));
       }
 
       @Override
@@ -237,7 +333,7 @@ public final class ByteBufCodecs {
         if (id == -1) {
           throw new EncoderException("Can't find id for '" + value + "'");
         }
-        VarInt.write(buffer, id);
+        writeVarInt(buffer, id);
       }
     };
   }
@@ -251,7 +347,7 @@ public final class ByteBufCodecs {
       @Override
       public T decode(RegistryFriendlyByteBuf buffer) {
         Registry<T> reg = buffer.registryAccess().registryOrThrow(registryKey);
-        return reg.byIdOrThrow(VarInt.read(buffer));
+        return reg.byIdOrThrow(readVarInt(buffer));
       }
 
       @Override
@@ -261,7 +357,7 @@ public final class ByteBufCodecs {
         if (id == -1) {
           throw new EncoderException("Can't find id for '" + value + "' in registry " + registryKey.location());
         }
-        VarInt.write(buffer, id);
+        writeVarInt(buffer, id);
       }
     };
   }
@@ -271,7 +367,7 @@ public final class ByteBufCodecs {
       @Override
       public Holder<T> decode(RegistryFriendlyByteBuf buffer) {
         Registry<T> reg = buffer.registryAccess().registryOrThrow(registryKey);
-        return reg.asHolderIdMap().byIdOrThrow(VarInt.read(buffer));
+        return reg.asHolderIdMap().byIdOrThrow(readVarInt(buffer));
       }
 
       @Override
@@ -281,7 +377,7 @@ public final class ByteBufCodecs {
         if (id == -1) {
           throw new EncoderException("Can't find id for holder '" + value + "' in registry " + registryKey.location());
         }
-        VarInt.write(buffer, id);
+        writeVarInt(buffer, id);
       }
     };
   }
@@ -293,7 +389,7 @@ public final class ByteBufCodecs {
     return new StreamCodec<>() {
       @Override
       public Holder<T> decode(RegistryFriendlyByteBuf buffer) {
-        int id = VarInt.read(buffer);
+        int id = readVarInt(buffer);
         if (id == 0) {
           return Holder.direct(directCodec.decode(buffer));
         }
@@ -307,9 +403,9 @@ public final class ByteBufCodecs {
           if (id == -1) {
             throw new EncoderException("Can't find id for holder '" + value + "' in registry " + registryKey.location());
           }
-          VarInt.write(buffer, id + 1);
+          writeVarInt(buffer, id + 1);
         } else {
-          VarInt.write(buffer, 0);
+          writeVarInt(buffer, 0);
           directCodec.encode(buffer, value.value());
         }
       }

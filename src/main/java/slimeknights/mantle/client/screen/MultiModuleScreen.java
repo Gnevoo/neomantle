@@ -268,7 +268,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
 
   @Override
-  public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+  public boolean mouseScrolled(double mouseX, double mouseY, /*? if >=1.20.2 {*/double scrollX, /*?}*/double scrollY) {
     ModuleScreen<?,?> module = this.getModuleForPoint(mouseX, mouseY);
 
     if (module != null) {
@@ -277,7 +277,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       }
     }
 
-    return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    return super.mouseScrolled(mouseX, mouseY, /*? if >=1.20.2 {*/scrollX, /*?}*/scrollY);
   }
 
   @Override

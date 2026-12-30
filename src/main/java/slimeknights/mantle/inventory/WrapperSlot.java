@@ -50,10 +50,12 @@ public class WrapperSlot extends Slot {
     this.parent.setByPlayer(stack);
   }
 
+  //? if >=1.20.2 {
   @Override
   public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
     this.parent.setByPlayer(newStack, oldStack);
   }
+  //?}
 
   @Override
   public void set(ItemStack stack) {
@@ -120,8 +122,10 @@ public class WrapperSlot extends Slot {
     return this.parent.isHighlightable();
   }
 
+  //? if >=1.20.3 {
   @Override
   public boolean isFake() {
     return this.parent.isFake();
   }
+  //?}
 }

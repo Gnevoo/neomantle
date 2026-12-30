@@ -34,7 +34,11 @@ public abstract class RetexturedBlock extends Block implements EntityBlock {
   }
 
   @Override
+  //? if >=1.20.3 {
   public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state/*? if >=1.21.4 {*//*, boolean includeData*//*?} else {*//*?}*/) {
+  //?} else {
+  /*public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter world, BlockPos pos, BlockState state) {
+  *///?}
     return getPickBlock(world, pos, state);
   }
 

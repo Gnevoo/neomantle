@@ -21,13 +21,24 @@ public class MantleSpriteSourceProvider extends FabricCodecDataProvider<List<Spr
   private static final ResourceLocation BLOCKS_ATLAS = ResourceLocation.withDefaultNamespace("blocks");
 
   public MantleSpriteSourceProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+    //? if >=1.20.3 {
     super(output, lookupProvider, PackOutput.Target.RESOURCE_PACK, "atlases", SpriteSources.FILE_CODEC);
+    //?} else {
+    /*super(output, PackOutput.Target.RESOURCE_PACK, "atlases", SpriteSources.FILE_CODEC);
+    *///?}
   }
 
+  //? if >=1.20.3 {
   @Override
   protected void configure(BiConsumer<ResourceLocation, List<SpriteSource>> provider, HolderLookup.Provider lookup) {
     provider.accept(BLOCKS_ATLAS, List.of(new DirectoryLister("fluid", "fluid/")));
   }
+  //?} else {
+  /*@Override
+  protected void configure(BiConsumer<ResourceLocation, List<SpriteSource>> provider) {
+    provider.accept(BLOCKS_ATLAS, List.of(new DirectoryLister("fluid", "fluid/")));
+  }
+  *///?}
 
   @Override
   public String getName() {

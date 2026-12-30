@@ -38,7 +38,7 @@ public class AddEntryLootModifier extends LootModifier {
     this.modifierConditions = modifierConditions;
     this.entry = entry;
     this.functions = functions;
-    this.combinedFunctions = LootItemFunctions.compose(List.of(functions));
+    this.combinedFunctions = LootItemFunctions.compose(/*? if >=1.20.2 {*/List.of(functions)/*?} else {*//*functions*//*?}*/);
   }
 
   /** Creates a builder for this loot modifier */

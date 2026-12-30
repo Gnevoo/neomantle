@@ -10,7 +10,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.profiling.InactiveProfiler;
+//? if >=1.20.3 {
 import net.minecraft.world.TickRateManager;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -55,7 +57,9 @@ public class TemplateLevel extends Level {
   /*private final Map<String, MapItemSavedData> maps = new HashMap<>();
   *///?}
   private final Scoreboard scoreboard = new Scoreboard();
+  //? if >=1.20.3 {
   private final TickRateManager tickRateManager = new TickRateManager();
+  //?}
   //? if >=1.21.4 {
   /*@Override
   public java.util.Collection<net.minecraft.world.entity.boss.EnderDragonPart> dragonParts() {
@@ -179,11 +183,13 @@ public class TemplateLevel extends Level {
   }
   //?}
 
+  //? if >=1.20.3 {
   @Nonnull
   @Override
   public TickRateManager tickRateManager() {
     return this.tickRateManager;
   }
+  //?}
 
   @Override
   protected LevelEntityGetter<Entity> getEntities() {

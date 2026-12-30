@@ -43,9 +43,38 @@ public record ItemAttributeModifiers(List<Entry> modifiers, boolean showInToolti
   }
 
   public record Entry(Holder<Attribute> attribute, AttributeModifier modifier, EquipmentSlotGroup slot) {
-    public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+*///?}
+//? if >=1.20.3 <1.20.5 {
+/*    private static final Codec<AttributeModifier> MODIFIER_CODEC = AttributeModifier.CODEC;
+*///?} elif >=1.20.2 <1.20.3 {
+/*    private static final Codec<AttributeModifier> MODIFIER_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+      net.minecraft.core.UUIDUtil.CODEC.fieldOf("UUID").forGetter(AttributeModifier::getId),
+      Codec.STRING.fieldOf("Name").forGetter(AttributeModifier::getName),
+      Codec.DOUBLE.fieldOf("Amount").forGetter(AttributeModifier::getAmount),
+      AttributeModifier.Operation.CODEC.fieldOf("Operation").forGetter(AttributeModifier::getOperation)
+    ).apply(instance, AttributeModifier::new));
+*///?} elif <1.20.2 {
+/*    private static final Codec<AttributeModifier.Operation> OPERATION_CODEC = Codec.STRING.comapFlatMap(name -> switch (name) {
+      case "addition" -> com.mojang.serialization.DataResult.success(AttributeModifier.Operation.ADDITION);
+      case "multiply_base" -> com.mojang.serialization.DataResult.success(AttributeModifier.Operation.MULTIPLY_BASE);
+      case "multiply_total" -> com.mojang.serialization.DataResult.success(AttributeModifier.Operation.MULTIPLY_TOTAL);
+      default -> com.mojang.serialization.DataResult.error(() -> "Unknown attribute operation: " + name);
+    }, op -> switch (op) {
+      case ADDITION -> "addition";
+      case MULTIPLY_BASE -> "multiply_base";
+      case MULTIPLY_TOTAL -> "multiply_total";
+    });
+    private static final Codec<AttributeModifier> MODIFIER_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+      net.minecraft.core.UUIDUtil.CODEC.fieldOf("UUID").forGetter(AttributeModifier::getId),
+      Codec.STRING.fieldOf("Name").forGetter(AttributeModifier::getName),
+      Codec.DOUBLE.fieldOf("Amount").forGetter(AttributeModifier::getAmount),
+      OPERATION_CODEC.fieldOf("Operation").forGetter(AttributeModifier::getOperation)
+    ).apply(instance, AttributeModifier::new));
+*///?}
+//? if <1.20.5 {
+/*    public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
       BuiltInRegistries.ATTRIBUTE.holderByNameCodec().fieldOf("type").forGetter(Entry::attribute),
-      AttributeModifier.CODEC.fieldOf("modifier").forGetter(Entry::modifier),
+      MODIFIER_CODEC.fieldOf("modifier").forGetter(Entry::modifier),
       EquipmentSlotGroup.CODEC.optionalFieldOf("slot", EquipmentSlotGroup.ANY).forGetter(Entry::slot)
     ).apply(instance, Entry::new));
   }

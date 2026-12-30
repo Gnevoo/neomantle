@@ -1,7 +1,9 @@
 package slimeknights.mantle.util;
 
+//? if >=1.20.3 {
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+//?}
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,8 +19,10 @@ import slimeknights.mantle.network.packet.SwingArmPacket;
  * Stored in the player as an {@link AttachmentType attachment}, which is neither saved nor synced.
  */
 public class OffhandCooldownTracker {
+  //? if >=1.20.3 {
   /** Cooldown of each player, not saved nor synced as both sides compute it */
   private static final AttachmentType<OffhandCooldownTracker> ATTACHMENT = AttachmentRegistry.create(Mantle.getResource("offhand_cooldown"));
+  //?}
 
   /** Player receiving cooldowns */
   private final Player player;
@@ -73,7 +77,11 @@ public class OffhandCooldownTracker {
 
   /** Gets the tracker instance for the target entity */
   public static OffhandCooldownTracker get(Player player) {
+    //? if >=1.20.3 {
     return player.getAttachedOrCreate(ATTACHMENT, () -> new OffhandCooldownTracker(player));
+    //?} else {
+    /*return ((OffhandCooldownHolder) player).mantle$getOffhandCooldown();
+    *///?}
   }
 
   /**

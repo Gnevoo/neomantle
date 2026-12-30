@@ -24,9 +24,11 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
     return /*? if >=1.21.2 {*//*Ingredient.CODEC*//*?} else {*/(this == ALLOW_EMPTY ? Ingredient.CODEC : Ingredient.CODEC_NONEMPTY)/*?}*/
       .parse(JsonOps.INSTANCE, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.fixJson(element)*//*?} else {*/element/*?}*/)
       .getOrThrow(JsonSyntaxException::new);
-    //?} else {
+    //?} elif >=1.20.2 {
     /*return net.minecraft.Util.getOrThrow((this == ALLOW_EMPTY ? Ingredient.CODEC : Ingredient.CODEC_NONEMPTY)
       .parse(JsonOps.INSTANCE, element), JsonSyntaxException::new);
+    *///?} else {
+    /*return Ingredient.fromJson(element, this == ALLOW_EMPTY);
     *///?}
   }
 
@@ -37,8 +39,10 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
     }
     //? if >=1.20.5 {
     return Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, object).getOrThrow(JsonSyntaxException::new);
-    //?} else {
+    //?} elif >=1.20.2 {
     /*return net.minecraft.Util.getOrThrow(Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, object), JsonSyntaxException::new);
+    *///?} else {
+    /*return object.toJson();
     *///?}
   }
 

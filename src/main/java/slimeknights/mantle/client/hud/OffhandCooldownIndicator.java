@@ -15,10 +15,14 @@ public final class OffhandCooldownIndicator {
   private OffhandCooldownIndicator() {}
 
   /** Vanilla attack indicator sprites */
+  //? if >=1.20.2 {
   private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND = ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_background");
   private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS = ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_progress");
   private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND = ResourceLocation.withDefaultNamespace("hud/hotbar_attack_indicator_background");
   private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS = ResourceLocation.withDefaultNamespace("hud/hotbar_attack_indicator_progress");
+  //?} else {
+  /*private static final ResourceLocation GUI_ICONS_LOCATION = new ResourceLocation("textures/gui/icons.png");
+  *///?}
 
   /** Draws the cooldown next to the crosshair or the hotbar, based on the vanilla attack indicator setting */
   public static void render(GuiGraphics graphics) {
@@ -39,7 +43,7 @@ public final class OffhandCooldownIndicator {
 
   private static void renderCrosshair(GuiGraphics graphics, Minecraft minecraft, float cooldown) {
     // the crosshair is not visible in these cases
-    if (!minecraft.options.getCameraType().isFirstPerson() || minecraft.getDebugOverlay().showDebugScreen() && !minecraft.player.isReducedDebugInfo() && !minecraft.options.reducedDebugInfo().get()) {
+    if (!minecraft.options.getCameraType().isFirstPerson() || /*? if >=1.20.2 {*/minecraft.getDebugOverlay().showDebugScreen()/*?} else {*//*minecraft.options.renderDebug*//*?}*/ && !minecraft.player.isReducedDebugInfo() && !minecraft.options.reducedDebugInfo().get()) {
       return;
     }
     RenderSystem.enableBlend();
@@ -49,10 +53,17 @@ public final class OffhandCooldownIndicator {
     int y = (scaledHeight / 2) - 14 + (2 * (scaledHeight % 2));
     int x = graphics.guiWidth() / 2 - 8;
     int width = (int)(cooldown * 17.0F);
+    //? if >=1.20.2 {
     graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_BACKGROUND, x, y, 16, 4);
     if (width > 0) {
       graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_PROGRESS, 16, 4, 0, 0, x, y, width, 4);
     }
+    //?} else {
+    /*graphics.blit(GUI_ICONS_LOCATION, x, y, 36, 94, 16, 4);
+    if (width > 0) {
+      graphics.blit(GUI_ICONS_LOCATION, x, y, 52, 94, width, 4);
+    }
+    *///?}
     RenderSystem.defaultBlendFunc();
     RenderSystem.disableBlend();
   }
@@ -67,9 +78,16 @@ public final class OffhandCooldownIndicator {
     int x = minecraft.player.getMainArm() == HumanoidArm.RIGHT ? centerWidth - 91 - 22 - 32 : centerWidth + 91 + 6 + 32;
     // progress grows from the bottom
     int height = (int)(cooldown * 19.0F);
+    //? if >=1.20.2 {
     graphics.blitSprite(HOTBAR_ATTACK_INDICATOR_BACKGROUND, x, y, 18, 18);
     if (height > 0) {
       graphics.blitSprite(HOTBAR_ATTACK_INDICATOR_PROGRESS, 18, 18, 0, 18 - height, x, y + 18 - height, 18, height);
     }
+    //?} else {
+    /*graphics.blit(GUI_ICONS_LOCATION, x, y, 0, 94, 18, 18);
+    if (height > 0) {
+      graphics.blit(GUI_ICONS_LOCATION, x, y + 18 - height, 18, 112 - height, 18, height);
+    }
+    *///?}
   }
 }

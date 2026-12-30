@@ -3,8 +3,10 @@ package slimeknights.mantle.client.screen.book;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.advancements.Advancement;
+//? if >=1.20.2 {
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
+//?}
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -177,7 +179,7 @@ public class BookScreen extends Screen {
     // The old code drew the book first and only called super.render() at the end, so the blur
     // pass smeared the whole book (and held item, and world). Render the backdrop first, then the
     // book content, then the widgets manually so the blur stays behind the book.
-    this.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    this.renderBackground(graphics/*? if >=1.20.2 {*/, mouseX, mouseY, partialTicks/*?}*/);
 
     renderPages(graphics, mouseX, mouseY, partialTicks);
 
@@ -501,7 +503,7 @@ public class BookScreen extends Screen {
   }
 
   @Override
-  public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollDelta) {
+  public boolean mouseScrolled(double mouseX, double mouseY, /*? if >=1.20.2 {*/double scrollX, /*?}*/double scrollDelta) {
     if (scrollDelta < 0.0D) {
       nextPage();
       return true;
@@ -510,7 +512,7 @@ public class BookScreen extends Screen {
       return true;
     }
 
-    return super.mouseScrolled(mouseX, mouseY, scrollX, scrollDelta);
+    return super.mouseScrolled(mouseX, mouseY, /*? if >=1.20.2 {*/scrollX, /*?}*/scrollDelta);
   }
 
   @Override
@@ -869,6 +871,7 @@ public class BookScreen extends Screen {
       return this.nameCache.get(ResourceLocation.parse(id));
     }
 
+    //? if >=1.20.2 {
     @Override
     public void onUpdateAdvancementProgress(AdvancementNode advancement, AdvancementProgress advancementProgress) {
       this.progress.put(advancement.holder().value(), advancementProgress);
@@ -900,6 +903,39 @@ public class BookScreen extends Screen {
       this.progress.remove(advancement.holder().value());
       this.nameCache.remove(advancement.holder().id());
     }
+    //?} else {
+    /*@Override
+    public void onUpdateAdvancementProgress(Advancement advancement, AdvancementProgress advancementProgress) {
+      this.progress.put(advancement, advancementProgress);
+    }
+
+    @Override
+    public void onSelectedTabChanged(@Nullable Advancement advancement) {
+      // noop
+    }
+
+    @Override
+    public void onAddAdvancementRoot(Advancement advancement) {
+      this.nameCache.put(advancement.getId(), advancement);
+    }
+
+    @Override
+    public void onRemoveAdvancementRoot(Advancement advancement) {
+      this.progress.remove(advancement);
+      this.nameCache.remove(advancement.getId());
+    }
+
+    @Override
+    public void onAddAdvancementTask(Advancement advancement) {
+      this.nameCache.put(advancement.getId(), advancement);
+    }
+
+    @Override
+    public void onRemoveAdvancementTask(Advancement advancement) {
+      this.progress.remove(advancement);
+      this.nameCache.remove(advancement.getId());
+    }
+    *///?}
 
     @Override
     public void onAdvancementsCleared() {

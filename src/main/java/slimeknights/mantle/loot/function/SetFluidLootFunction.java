@@ -24,15 +24,26 @@ import java.util.List;
  */
 public class SetFluidLootFunction extends LootItemConditionalFunction {
   /** Codec for this function */
+  //? if >=1.20.2 {
   public static final MapCodec<SetFluidLootFunction> CODEC = RecordCodecBuilder.mapCodec(inst -> commonFields(inst).and(
     FluidStack.CODEC.fieldOf("fluid").forGetter(f -> f.fluid)
   ).apply(inst, SetFluidLootFunction::new));
+  //?} else {
+  /*public static final MapCodec<SetFluidLootFunction> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+    slimeknights.mantle.compat.loot.LootCompat.LOOT_CONDITION_CODEC.listOf().optionalFieldOf("conditions", List.of()).forGetter(f -> List.of(f.predicates)),
+    FluidStack.CODEC.fieldOf("fluid").forGetter(f -> f.fluid)
+  ).apply(inst, SetFluidLootFunction::new));
+  *///?}
 
   /** Fluid to add to the item */
   private final FluidStack fluid;
 
   protected SetFluidLootFunction(List<LootItemCondition> conditionsIn, FluidStack fluid) {
+    //? if >=1.20.2 {
     super(conditionsIn);
+    //?} else {
+    /*super(conditionsIn.toArray(new LootItemCondition[0]));
+    *///?}
     this.fluid = fluid;
   }
 
@@ -58,6 +69,10 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
    * @return  Builder instance
    */
   public static Builder<?> builder(FluidStack fluid) {
+    //? if >=1.20.2 {
     return simpleBuilder(conditions -> new SetFluidLootFunction(conditions, fluid));
+    //?} else {
+    /*return simpleBuilder(conditions -> new SetFluidLootFunction(List.of(conditions), fluid));
+    *///?}
   }
 }

@@ -35,6 +35,7 @@ public interface IMultiRecipe<T> {
    */
   @SuppressWarnings("SameParameterValue") // might want it later for other recipe types
   static <I extends RecipeInput, T extends Recipe<I>, C extends Recipe<?>> Stream<RecipeHolder<C>> getMultiRecipes(RegistryAccess access, RecipeManager manager, RecipeType<T> type, Class<C> clazz) {
+    //? if >=1.20.2 {
     return manager.getAllRecipesFor(type).stream().filter(holder -> holder.value().isSpecial()).flatMap(holder -> {
       if (holder.value() instanceof IMultiRecipe<?> multi) {
         List<?> recipes = multi.getRecipes(access);
@@ -44,5 +45,16 @@ public interface IMultiRecipe<T> {
       }
       return Stream.empty();
     });
+    //?} else {
+    /*return manager.getAllRecipesFor(type).stream().filter(Recipe::isSpecial).flatMap(recipe -> {
+      if (recipe instanceof IMultiRecipe<?> multi) {
+        List<?> recipes = multi.getRecipes(access);
+        return IntStream.range(0, recipes.size())
+          .filter(i -> clazz.isInstance(recipes.get(i)))
+          .mapToObj(i -> new RecipeHolder<>(recipe.getId().withSuffix("/" + i), clazz.cast(recipes.get(i))));
+      }
+      return Stream.empty();
+    });
+    *///?}
   }
 }

@@ -55,10 +55,37 @@ public class NBTNameIngredient implements /*? if >=1.21.2 {*//*slimeknights.mant
     public StreamCodec<RegistryFriendlyByteBuf,NBTNameIngredient> getPacketCodec() {
       return packetCodec;
     }
-    //?} else {
+    //?} elif >=1.20.2 {
     /*@Override
     public com.mojang.serialization.Codec<NBTNameIngredient> getCodec(boolean allowEmpty) {
       return codec.codec();
+    }
+
+    @Override
+    public NBTNameIngredient read(net.minecraft.network.FriendlyByteBuf buf) {
+      return packetCodec.decode(RegistryFriendlyByteBuf.wrap(buf));
+    }
+
+    @Override
+    public void write(net.minecraft.network.FriendlyByteBuf buf, NBTNameIngredient ingredient) {
+      packetCodec.encode(RegistryFriendlyByteBuf.wrap(buf), ingredient);
+    }
+    *///?} else {
+    /*@Override
+    public NBTNameIngredient read(com.google.gson.JsonObject json) {
+      return codec.codec().parse(com.mojang.serialization.JsonOps.INSTANCE, json)
+        .getOrThrow(false, msg -> { throw new com.google.gson.JsonSyntaxException(msg); });
+    }
+
+    @Override
+    public void write(com.google.gson.JsonObject json, NBTNameIngredient ingredient) {
+      com.google.gson.JsonElement encoded = codec.codec().encodeStart(com.mojang.serialization.JsonOps.INSTANCE, ingredient)
+        .getOrThrow(false, IllegalStateException::new);
+      if (encoded.isJsonObject()) {
+        for (var entry : encoded.getAsJsonObject().entrySet()) {
+          json.add(entry.getKey(), entry.getValue());
+        }
+      }
     }
 
     @Override

@@ -1,5 +1,9 @@
 accessWidener v2 named
+#? if >=1.20.2 {
 accessible field net/minecraft/advancements/Advancement$Builder criteria Lcom/google/common/collect/ImmutableMap$Builder;
+#?} else {
+#accessible field net/minecraft/advancements/Advancement$Builder criteria Ljava/util/Map;
+#?}
 accessible field net/minecraft/client/Minecraft fontManager Lnet/minecraft/client/gui/font/FontManager;
 accessible field net/minecraft/client/gui/font/FontManager fontSets Ljava/util/Map;
 accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
@@ -20,7 +24,11 @@ accessible field net/minecraft/world/inventory/Slot x I
 accessible field net/minecraft/world/inventory/Slot y I
 accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/ItemStack;
 accessible field net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate palettes Ljava/util/List;
+#? if >=1.20.2 {
 accessible field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
+#?} else {
+#accessible field net/minecraft/world/level/storage/loot/LootPool entries [Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;
+#?}
 accessible method net/minecraft/client/gui/Font getFontSet (Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/gui/font/FontSet;
 #? if >=1.21.2 {
 #accessible method net/minecraft/client/gui/GuiGraphics renderTooltipInternal (Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/ResourceLocation;)V
@@ -85,11 +93,20 @@ extendable method net/minecraft/world/level/material/FlowingFluid spreadToSides 
 #?}
 mutable field net/minecraft/world/inventory/Slot x I
 mutable field net/minecraft/world/inventory/Slot y I
+#? if >=1.20.2 {
 mutable field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
+#?} else {
+#mutable field net/minecraft/world/level/storage/loot/LootPool entries [Lnet/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer;
+#?}
 # fluids
 accessible field net/minecraft/world/item/BucketItem content Lnet/minecraft/world/level/material/Fluid;
+#? if >=1.20.2 {
 accessible field net/minecraft/world/level/storage/loot/LootTable pools Ljava/util/List;
 accessible field net/minecraft/server/network/ServerCommonPacketListenerImpl connection Lnet/minecraft/network/Connection;
+#?} else {
+#accessible field net/minecraft/world/level/storage/loot/LootTable pools [Lnet/minecraft/world/level/storage/loot/LootPool;
+#accessible field net/minecraft/server/network/ServerGamePacketListenerImpl connection Lnet/minecraft/network/Connection;
+#?}
 # models
 #? if >=1.21.4 {
 #accessible method net/minecraft/client/renderer/block/model/BlockModel getElements ()Ljava/util/List;
@@ -145,7 +162,9 @@ accessible method net/minecraft/world/level/block/state/properties/WoodType regi
 #accessible field net/minecraft/world/item/crafting/ShapelessRecipe result Lnet/minecraft/world/item/ItemStack;
 #accessible field net/minecraft/world/item/crafting/SingleItemRecipe result Lnet/minecraft/world/item/ItemStack;
 #?}
+#? if >=1.20.3 {
 accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
+#?}
 # players and screens
 accessible method net/minecraft/world/entity/LivingEntity getCurrentSwingDuration ()I
 accessible method net/minecraft/world/entity/player/Player closeContainer ()V
