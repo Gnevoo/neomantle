@@ -61,8 +61,19 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     BakedModel resolved = DisplayModel.resolve(override == null ? model : override, display);
     LayerRenderState layer = state.newLayer();
     ((LayerModelHolder) layer).mantle$setModel(resolved);
+    /^? if >=1.21.6 {^/
+    /^// the screens keep a picture of each item, and draw the same one if these are equal
+    state.appendModelIdentityElement(resolved);
+    if (ANIMATED.computeIfAbsent(resolved, OverridesItemModel::isAnimated)) {
+      state.setAnimated();
+    }
+    ^//^?}^/
     if (stack.hasFoil()) {
       layer.setFoilType(ItemStackRenderState.FoilType.STANDARD);
+      /^? if >=1.21.6 {^/
+      /^state.appendModelIdentityElement(ItemStackRenderState.FoilType.STANDARD);
+      state.setAnimated();
+      ^//^?}^/
     }
     ItemColor color = ItemColorRegistry.get(stack.getItem());
     if (color != null) {
@@ -70,6 +81,9 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
       int[] tints = layer.prepareTintLayers(size);
       for (int i = 0; i < size; i++) {
         tints[i] = color.getColor(stack, i);
+        /^? if >=1.21.6 {^/
+        /^state.appendModelIdentityElement(tints[i]);
+        ^//^?}^/
       }
     }
     layer.setUsesBlockLight(resolved.usesBlockLight());
@@ -84,6 +98,15 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
       resolved.emitItemQuads(layer.emitter(), () -> RandomSource.create(42L));
     }
   }
+
+  /^? if >=1.21.6 {^/
+  /^// models with a texture that moves, whose picture is not kept
+  private static final Map<BakedModel,Boolean> ANIMATED = new MapMaker().weakKeys().makeMap();
+
+  private static boolean isAnimated(BakedModel model) {
+    return model.getAllQuads().stream().anyMatch(quad -> quad.sprite().isAnimated());
+  }
+  ^//^?}^/
 
   /^* Counts the tints used by the quads of a model ^/
   private static int countTints(BakedModel model) {
