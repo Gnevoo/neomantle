@@ -9,7 +9,7 @@ import slimeknights.mantle.fluid.EntityFluidContact;
 /** Moves living entities in our fluids as in water, see {@link EntityFluidContact} */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-  @ModifyExpressionValue(method = {"travel", "aiStep"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
+  @ModifyExpressionValue(method = /*? if >=26.1 {*//*{"shouldTravelInFluid", "travelInFluid", "aiStep"}*//*?} else {*/{"travel", "aiStep"}/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
   private boolean mantle$moveInFluid(boolean inWater) {
     return inWater || EntityFluidContact.get((LivingEntity) (Object) this).isInFluid();
   }

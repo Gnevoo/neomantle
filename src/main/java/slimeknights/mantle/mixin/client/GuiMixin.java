@@ -21,7 +21,7 @@ abstract class GuiMixin {
   private int screenHeight;
   *///?}
 
-  @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHearts(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIIIFIIIZ)V"))
+  @WrapOperation(method = /*? if >=26.1 {*//*"extractPlayerHealth"*//*?} else {*/"renderPlayerHealth"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;" + /*? if >=26.1 {*//*"extractHearts"*//*?} else {*/"renderHearts"/*?}*/ + "(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIIIFIIIZ)V"))
   private void mantle$renderHearts(Gui gui, GuiGraphics graphics, Player player, int x, int y, int rowHeight, int regenHeart, float maxHealth, int health, int displayHealth, int absorption, boolean highlight, Operation<Void> original) {
     if (ExtraHeartRenderer.INSTANCE.isEnabled()) {
       ExtraHeartRenderer.INSTANCE.render(graphics, player, x, y, Mth.ceil(maxHealth), health, displayHealth, absorption, highlight, tickCount);
@@ -31,7 +31,7 @@ abstract class GuiMixin {
   }
 
   //? if >=1.20.5 {
-  @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderArmor(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIII)V"))
+  @WrapOperation(method = /*? if >=26.1 {*//*"extractPlayerHealth"*//*?} else {*/"renderPlayerHealth"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;" + /*? if >=26.1 {*//*"extractArmor"*//*?} else {*/"renderArmor"/*?}*/ + "(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIII)V"))
   private void mantle$moveArmor(GuiGraphics graphics, Player player, int y, int heartRows, int rowHeight, int x, Operation<Void> original) {
     if (ExtraHeartRenderer.INSTANCE.isEnabled()) {
       // our hearts use at most two rows, the second one for the absorption

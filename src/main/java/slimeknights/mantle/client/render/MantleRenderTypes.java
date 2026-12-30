@@ -38,7 +38,10 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.2
    * {@link #FLUID_SHADER} / {@code POSITION_COLOR_TEX_LIGHTMAP} render type was invisible under Iris/Oculus, which only
    * render geometry on render types they recognize; the vanilla entity-translucent shader is fully supported.
    */
-  public static final RenderType FLUID = /*? if >=26.1 {*//*net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCullItemTarget*//*?} else {*/entityTranslucentCull/*?}*/(InventoryMenu.BLOCK_ATLAS);
+  //? if >=26.1 {
+  /*public static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCullItemTarget(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+  *///?} else
+  public static final RenderType FLUID = entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
 
   /**
    * Render type used for the structure renderer

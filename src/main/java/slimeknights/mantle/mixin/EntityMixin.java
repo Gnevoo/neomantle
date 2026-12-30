@@ -19,7 +19,7 @@ public abstract class EntityMixin implements EntityFluidContact.Holder {
     return mantle$fluidContact;
   }
 
-  @ModifyReturnValue(method = "updateInWaterStateAndDoFluidPushing", at = @At("RETURN"))
+  @ModifyReturnValue(method = /*? if >=26.1 {*//*"updateFluidInteraction"*//*?} else {*/"updateInWaterStateAndDoFluidPushing"/*?}*/, at = @At("RETURN"))
   private boolean mantle$updateFluidContact(boolean inFluid) {
     return mantle$fluidContact.update((Entity) (Object) this) || inFluid;
   }

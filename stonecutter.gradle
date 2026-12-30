@@ -349,6 +349,7 @@ stonecutter.parameters {
                 replace('getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)', 'getGameRules().get(GameRules.KEEP_INVENTORY)')
                 replace('net.fabricmc.fabric.api.registry.FuelRegistryEvents', 'net.fabricmc.fabric.api.registry.FuelValueEvents')
                 replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'net.fabricmc.fabric.api.registry.LandPathTypeRegistry')
+                replace('net.minecraft.world.entity.animal.Cow', 'net.minecraft.world.entity.animal.cow.Cow')
                 replace('net.minecraft.world.entity.vehicle.Boat', 'net.minecraft.world.entity.vehicle.boat.Boat')
                 replace('ResourceKey::location', 'ResourceKey::identifier')
                 replace('net.minecraft.client.resources.model.AtlasManager', 'net.minecraft.client.resources.model.sprite.AtlasManager')

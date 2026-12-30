@@ -146,6 +146,11 @@ processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
     doLast {
+        if (isUnobfuscated) {
+            // there are no other names since Minecraft 26.1
+            def widener = new File(destinationDir, 'mantle.accesswidener')
+            widener.text = widener.text.replaceFirst('named', 'official')
+        }
         def file = new File(destinationDir, 'mantle.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
         if (isLegacy) {
