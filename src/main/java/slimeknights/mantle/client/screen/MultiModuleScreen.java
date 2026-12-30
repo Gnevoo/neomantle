@@ -5,6 +5,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+//? if >=1.21.9 {
+/*import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+*///?}
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -241,6 +245,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     return super.isHovering(slotIn, mouseX, mouseY);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    return this.mouseClicked(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
     ModuleScreen<?,?> module = this.getModuleForPoint(mouseX, mouseY);
@@ -251,9 +263,21 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       }
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false);
+    *///?} else {
     return super.mouseClicked(mouseX, mouseY, mouseButton);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    return this.mouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseDragged(double mouseX, double mouseY, int clickedMouseButton, double timeSinceLastClick, double unkowwn) {
     ModuleScreen<?,?> module = this.getModuleForPoint(mouseX, mouseY);
@@ -264,7 +288,11 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       }
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseDragged(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(clickedMouseButton, 0)), timeSinceLastClick, unkowwn);
+    *///?} else {
     return super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick, unkowwn);
+    //?}
   }
 
   @Override
@@ -280,6 +308,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseReleased(MouseButtonEvent event) {
+    return this.mouseReleased(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseReleased(double mouseX, double mouseY, int state) {
     // every module gets the release, even ones the cursor has left; a module tracking a drag needs the button up to stop tracking
@@ -295,7 +331,11 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       return false;
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(state, 0)));
+    *///?} else {
     return super.mouseReleased(mouseX, mouseY, state);
+    //?}
   }
 
   @Nullable

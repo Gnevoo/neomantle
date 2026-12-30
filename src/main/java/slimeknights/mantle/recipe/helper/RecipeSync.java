@@ -60,7 +60,7 @@ public final class RecipeSync {
         return;
       }
       List<RecipeHolder<?>> recipes = new ArrayList<>();
-      for (RecipeHolder<?> holder : player.server.getRecipeManager().getRecipes()) {
+      for (RecipeHolder<?> holder : player.level().getServer().getRecipeManager().getRecipes()) {
         if (TYPES.contains(holder.value().getType())) {
           recipes.add(holder);
         }

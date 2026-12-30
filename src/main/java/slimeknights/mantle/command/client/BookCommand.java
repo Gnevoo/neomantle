@@ -212,7 +212,7 @@ public class BookCommand {
       int windowHeight = window.getHeight();
       int windowScale = window.getGuiScale();
       net.minecraft.client.gui.render.state.GuiRenderState renderState = new net.minecraft.client.gui.render.state.GuiRenderState();
-      net.minecraft.client.gui.render.GuiRenderer renderer = new net.minecraft.client.gui.render.GuiRenderer(renderState, Minecraft.getInstance().renderBuffers().bufferSource(), java.util.List.of(
+      net.minecraft.client.gui.render.GuiRenderer renderer = new net.minecraft.client.gui.render.GuiRenderer(renderState, Minecraft.getInstance().renderBuffers().bufferSource(), /^? if >=1.21.9 {^//^Minecraft.getInstance().gameRenderer.getSubmitNodeStorage(), Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher(), ^//^?}^/java.util.List.of(
         new net.minecraft.client.gui.render.pip.GuiEntityRenderer(Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().getEntityRenderDispatcher())));
       *///?} else {
       Matrix4f matrix = (new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar);

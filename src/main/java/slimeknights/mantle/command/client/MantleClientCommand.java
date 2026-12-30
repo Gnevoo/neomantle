@@ -42,9 +42,14 @@ public class MantleClientCommand {
       SharedSuggestionProvider.suggest(BookLoader.getAllBooks().stream().map(ResourceLocation::getNamespace).distinct(), builder));
 
     // source command suggestions
+    //? if >=1.21.9 {
+    /*ClientSourcesCommand.registerMinecraft("atlases", (context, builder)
+      -> SharedSuggestionProvider.suggestResource(slimeknights.mantle.client.AtlasCompat.atlasIds(), builder));
+    *///?} else {
     FileToIdConverter atlases = new FileToIdConverter("textures/atlas", ".png");
     ClientSourcesCommand.registerMinecraft("atlases", (context, builder)
       -> SharedSuggestionProvider.suggestResource(Minecraft.getInstance().getModelManager().atlases.atlases.keySet().stream().map(atlases::fileToId), builder));
+    //?}
     ClientSourcesCommand.registerMinecraft("blockstates", (context, builder)
       -> SharedSuggestionProvider.suggestResource(BuiltInRegistries.BLOCK.keySet(), builder));
     ClientSourcesCommand.register("item_models", "models/item", ".json", (context, builder)

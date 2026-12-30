@@ -53,7 +53,10 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
   }
 
   @Override
-  public void update(ItemStackRenderState state, ItemStack stack, ItemModelResolver resolver, ItemDisplayContext display, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
+  public void update(ItemStackRenderState state, ItemStack stack, ItemModelResolver resolver, ItemDisplayContext display, @Nullable ClientLevel level, @Nullable /^? if >=1.21.9 {^//^net.minecraft.world.entity.ItemOwner owner^//^?} else {^/LivingEntity entity/^?}^/, int seed) {
+    /^? if >=1.21.9 {^/
+    /^LivingEntity entity = owner == null ? null : owner.asLivingEntity();
+    ^//^?}^/
     if (level == null && entity != null && entity.level() instanceof ClientLevel clientLevel) {
       level = clientLevel;
     }
@@ -130,9 +133,13 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
    ^/
   @Nullable
   public static BakedModel render(ItemStack stack, ItemDisplayContext display, @Nullable Level level, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
+    /^? if >=1.21.9 {^/
+    /^ItemStackRenderState state = slimeknights.mantle.client.render.SubmitBufferSource.renderItem(stack, display, light, overlay, pose, buffer, level, 0);
+    ^//^?} else {^/
     ItemStackRenderState state = new ItemStackRenderState();
     Minecraft.getInstance().getItemModelResolver().updateForTopItem(state, stack, display, level, null, 0);
     state.render(pose, buffer, light, overlay);
+    /^?}^/
     return state.isEmpty() || state.layers[0].specialRenderer != null ? null : extractModel(state);
   }
 

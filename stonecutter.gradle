@@ -273,4 +273,25 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.21.9')) {
+        replacements {
+            string(true) {
+                // the block properties renamed a typo
+                replace('noCollission(', 'noCollision(')
+                // CustomData no longer shares its tag, copy it instead
+                replace('.getUnsafe()', '.copyTag()')
+                // Material lost its sprite getter, the atlas manager holds the sprites now
+                replace('Material::sprite', 'slimeknights.mantle.client.AtlasCompat::sprite')
+            }
+            regex(true) {
+                // the field became private, the method was there all along
+                replace('\\.isClientSide\\b(?!\\()', '.isClientSide()', '', '')
+                // the chain item is the iron chain now
+                replace('\\bItems\\.CHAIN\\b', 'Items.IRON_CHAIN', '', '')
+                // the model manager hides its atlases, sprites are fetched through our helper
+                replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getModelManager\\(\\)\\.getAtlas\\((?:(?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS|InventoryMenu\\.BLOCK_ATLAS)\\)\\.getSprite\\(', 'slimeknights.mantle.client.AtlasCompat.blockAtlasSprite(', '', '')
+                replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getTextureAtlas\\((?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS\\)', 'slimeknights.mantle.client.AtlasCompat.blockAtlasGetter()', '', '')
+            }
+        }
+    }
 }

@@ -21,7 +21,11 @@ public class AnimationToggleElement extends ArrowElement {
   @Override
   public void mouseClicked(double mouseX, double mouseY, int mouseButton) {
     if (this.button != null && this.isHovered(mouseX, mouseY)) {
+      //? if >=1.21.9 {
+      /*this.button.onPress(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(mouseButton, 0)));
+      *///?} else {
       this.button.onPress();
+      //?}
       this.toggled = !this.toggled;
       this.updateColor();
     }

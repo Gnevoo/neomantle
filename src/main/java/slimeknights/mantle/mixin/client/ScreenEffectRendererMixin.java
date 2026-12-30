@@ -18,7 +18,7 @@ abstract class ScreenEffectRendererMixin {
   private Minecraft minecraft;
 
   @Inject(method = "renderScreenEffect", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;hideGui:Z"))
-  private void mantle$fluidOverlay(boolean sleeping, float partialTicks, CallbackInfo ci, @com.llamalad7.mixinextras.sugar.Local PoseStack poseStack) {
+  private void mantle$fluidOverlay(boolean sleeping, float partialTicks, /^? if >=1.21.9 {^//^net.minecraft.client.renderer.SubmitNodeCollector collector, ^//^?}^/CallbackInfo ci, @com.llamalad7.mixinextras.sugar.Local PoseStack poseStack) {
     if (!sleeping && minecraft.options.getCameraType().isFirstPerson() && minecraft.player != null && !minecraft.player.isSpectator()) {
       FluidCameraEffects.renderOverlay(minecraft, poseStack);
     }

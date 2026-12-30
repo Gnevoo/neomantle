@@ -1,0 +1,126 @@
+package slimeknights.mantle.client.render;
+
+//? if >=1.21.9 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+import javax.annotation.Nullable;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/^*
+ * Since 1.21.9 the game sorts everything before drawing it. This keeps the vertices of the renderers
+ * that write them directly, and hands them over in {@link #submit()}
+ ^/
+public final class SubmitBufferSource implements MultiBufferSource {
+  private final SubmitNodeCollector collector;
+  private final Map<RenderType,Recorder> buffers = new LinkedHashMap<>();
+
+  public SubmitBufferSource(SubmitNodeCollector collector) {
+    this.collector = collector;
+  }
+
+  @Override
+  public VertexConsumer getBuffer(RenderType type) {
+    return buffers.computeIfAbsent(type, t -> new Recorder());
+  }
+
+  /^* Hands over all vertices, call it once after drawing ^/
+  public void submit() {
+    // the position is already in the vertices
+    PoseStack pose = new PoseStack();
+    buffers.forEach((type, recorder) -> {
+      if (!recorder.data.isEmpty()) {
+        collector.submitCustomGeometry(pose, type, (last, consumer) -> recorder.replay(consumer));
+      }
+    });
+    buffers.clear();
+  }
+
+  /^* Draws an item, right away if the buffer is not one of these ^/
+  public static ItemStackRenderState renderItem(ItemStack stack, ItemDisplayContext display, int light, int overlay, PoseStack pose, MultiBufferSource buffer, @Nullable Level level, int seed) {
+    ItemStackRenderState state = new ItemStackRenderState();
+    Minecraft minecraft = Minecraft.getInstance();
+    minecraft.getItemModelResolver().updateForTopItem(state, stack, display, level, null, seed);
+    if (buffer instanceof SubmitBufferSource source) {
+      state.submit(pose, source.collector, light, overlay, 0);
+    } else {
+      FeatureRenderDispatcher dispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
+      state.submit(pose, dispatcher.getSubmitNodeStorage(), light, overlay, 0);
+      dispatcher.renderAllFeatures();
+    }
+    return state;
+  }
+
+  /^* List of the calls to a vertex consumer ^/
+  private static final class Recorder implements VertexConsumer {
+    private static final int POSITION = 0, COLOR = 1, UV = 2, OVERLAY = 3, LIGHT = 4, NORMAL = 5;
+
+    private final FloatArrayList data = new FloatArrayList();
+
+    private Recorder add(int call, float a, float b, float c, float d) {
+      data.add(call);
+      data.add(a);
+      data.add(b);
+      data.add(c);
+      data.add(d);
+      return this;
+    }
+
+    @Override
+    public VertexConsumer addVertex(float x, float y, float z) {
+      return add(POSITION, x, y, z, 0);
+    }
+
+    @Override
+    public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+      return add(COLOR, red, green, blue, alpha);
+    }
+
+    @Override
+    public VertexConsumer setUv(float u, float v) {
+      return add(UV, u, v, 0, 0);
+    }
+
+    @Override
+    public VertexConsumer setUv1(int u, int v) {
+      return add(OVERLAY, u, v, 0, 0);
+    }
+
+    @Override
+    public VertexConsumer setUv2(int u, int v) {
+      return add(LIGHT, u, v, 0, 0);
+    }
+
+    @Override
+    public VertexConsumer setNormal(float x, float y, float z) {
+      return add(NORMAL, x, y, z, 0);
+    }
+
+    private void replay(VertexConsumer consumer) {
+      float[] values = data.elements();
+      for (int i = 0; i < data.size(); i += 5) {
+        float a = values[i + 1], b = values[i + 2], c = values[i + 3], d = values[i + 4];
+        switch ((int) values[i]) {
+          case POSITION -> consumer.addVertex(a, b, c);
+          case COLOR -> consumer.setColor((int) a, (int) b, (int) c, (int) d);
+          case UV -> consumer.setUv(a, b);
+          case OVERLAY -> consumer.setUv1((int) a, (int) b);
+          case LIGHT -> consumer.setUv2((int) a, (int) b);
+          default -> consumer.setNormal(a, b, c);
+        }
+      }
+    }
+  }
+}
+*///?}

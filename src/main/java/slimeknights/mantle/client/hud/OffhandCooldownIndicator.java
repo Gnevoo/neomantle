@@ -67,7 +67,7 @@ public final class OffhandCooldownIndicator {
   }
 
   private static void renderHotbar(GuiGraphics graphics, Minecraft minecraft, float cooldown) {
-    if (minecraft.cameraEntity != minecraft.player) {
+    if (minecraft.getCameraEntity() != minecraft.player) {
       return;
     }
     int centerWidth = graphics.guiWidth() / 2;
