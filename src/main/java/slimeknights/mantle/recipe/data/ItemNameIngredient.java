@@ -40,6 +40,7 @@ public class ItemNameIngredient implements /*? if >=1.21.2 {*//*slimeknights.man
       return ID;
     }
 
+    //? if >=1.20.5 {
     @Override
     public MapCodec<ItemNameIngredient> getCodec(/*? if <1.21.2 {*/boolean allowEmpty/*?}*/) {
       return codec;
@@ -49,6 +50,22 @@ public class ItemNameIngredient implements /*? if >=1.21.2 {*//*slimeknights.man
     public StreamCodec<RegistryFriendlyByteBuf,ItemNameIngredient> getPacketCodec() {
       return packetCodec;
     }
+    //?} else {
+    /*@Override
+    public com.mojang.serialization.Codec<ItemNameIngredient> getCodec(boolean allowEmpty) {
+      return codec.codec();
+    }
+
+    @Override
+    public ItemNameIngredient read(net.minecraft.network.FriendlyByteBuf buf) {
+      return packetCodec.decode(RegistryFriendlyByteBuf.wrap(buf));
+    }
+
+    @Override
+    public void write(net.minecraft.network.FriendlyByteBuf buf, ItemNameIngredient ingredient) {
+      packetCodec.encode(RegistryFriendlyByteBuf.wrap(buf), ingredient);
+    }
+    *///?}
   };
 
   private final List<ResourceLocation> names;

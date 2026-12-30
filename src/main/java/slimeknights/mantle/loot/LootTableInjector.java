@@ -45,7 +45,11 @@ public enum LootTableInjector {
   /** Map of injections from the last reload */
   private Map<ResourceLocation, LootTableInjection> injections = Collections.emptyMap();
 
+  //? if >=1.20.5 {
   private void onLootTablesLoaded(ResourceManager manager, Registry<LootTable> lootRegistry) {
+  //?} else {
+  /*private void onLootTablesLoaded(ResourceManager manager, net.minecraft.world.level.storage.loot.LootDataManager lootRegistry) {
+  *///?}
     long time = System.nanoTime();
     Map<ResourceLocation, LootTableInjection.Builder> builders = new HashMap<>();
     int loaded = 0;
@@ -73,7 +77,11 @@ public enum LootTableInjector {
 
     int injected = 0;
     for (LootTableInjection injection : injections.values()) {
+      //? if >=1.20.5 {
       LootTable table = lootRegistry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(injection.name());
+      //?} else {
+      /*LootTable table = lootRegistry.getLootTable(injection.name());
+      *///?}
       if (table == null || table == LootTable.EMPTY) {
         Mantle.logger.debug("Skipping loot injection into missing table {}", injection.name());
         continue;
@@ -93,8 +101,13 @@ public enum LootTableInjector {
     if (!json.has(ResourceConditions.CONDITIONS_KEY)) {
       return true;
     }
+    //? if >=1.20.5 {
     List<ResourceCondition> conditions = ResourceCondition.LIST_CODEC.parse(JsonOps.INSTANCE, json.get(ResourceConditions.CONDITIONS_KEY))
       .getOrThrow(JsonParseException::new);
+    //?} else {
+    /*List<ResourceCondition> conditions = net.minecraft.Util.getOrThrow(ResourceCondition.LIST_CODEC.parse(JsonOps.INSTANCE, json.get(ResourceConditions.CONDITIONS_KEY)),
+      JsonParseException::new);
+    *///?}
     return conditions.stream().allMatch(condition -> condition.test(null));
   }
 

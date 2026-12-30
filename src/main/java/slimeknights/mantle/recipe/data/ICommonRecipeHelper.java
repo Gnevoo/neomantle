@@ -1,5 +1,6 @@
 package slimeknights.mantle.recipe.data;
 
+//? if >=1.20.5
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
@@ -245,7 +246,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
                        .save(consumer, location(folder + "stripped_log_to_wood"));
     // doors
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, wood.getFence(), 3)
-                       .define('#', ConventionalItemTags.WOODEN_RODS).define('W', wood)
+                       .define('#', /*? if >=1.20.5 {*/ConventionalItemTags.WOODEN_RODS/*?} else {*//*TagKey.create(net.minecraft.core.registries.Registries.ITEM, new ResourceLocation("c", "rods/wooden"))*//*?}*/).define('W', wood)
                        .pattern("W#W").pattern("W#W")
                        .group("wooden_fence")
                        .unlockedBy("has_planks", hasPlanks)
@@ -283,7 +284,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
     // signs
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, wood.getSign(), 3)
                        .group("sign")
-                       .define('#', wood).define('X', ConventionalItemTags.WOODEN_RODS)
+                       .define('#', wood).define('X', /*? if >=1.20.5 {*/ConventionalItemTags.WOODEN_RODS/*?} else {*//*TagKey.create(net.minecraft.core.registries.Registries.ITEM, new ResourceLocation("c", "rods/wooden"))*//*?}*/)
                        .pattern("###").pattern("###").pattern(" X ")
                        .unlockedBy("has_planks", hasItem(wood))
                        .save(consumer, location(folder + "sign"));

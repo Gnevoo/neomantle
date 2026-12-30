@@ -8,6 +8,49 @@ stonecutter.active '1.21.1'
 stonecutter.parameters {
     // The sources are written for the version in version control. Renames without a change of behavior go here,
     // anything else goes in the code between //? comments.
+    if (current.parsed.matches('<1.20.5')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.core.component.', 'slimeknights.mantle.compat.component.')
+                replace('net.minecraft.world.item.component.CustomData', 'slimeknights.mantle.compat.component.CustomData')
+                replace('net.minecraft.world.item.component.ItemLore', 'slimeknights.mantle.compat.component.ItemLore')
+                replace('net.minecraft.world.item.component.DyedItemColor', 'slimeknights.mantle.compat.component.DyedItemColor')
+                replace('net.minecraft.world.item.component.ItemAttributeModifiers', 'slimeknights.mantle.compat.component.ItemAttributeModifiers')
+                replace('net.minecraft.world.item.component.Unbreakable', 'slimeknights.mantle.compat.component.Unbreakable')
+                replace('net.minecraft.world.item.component.ResolvableProfile', 'slimeknights.mantle.compat.component.ResolvableProfile')
+                replace('net.minecraft.world.item.alchemy.PotionContents', 'slimeknights.mantle.compat.component.PotionContents')
+                replace('net.minecraft.world.item.enchantment.ItemEnchantments', 'slimeknights.mantle.compat.component.ItemEnchantments')
+                replace('net.minecraft.network.codec.', 'slimeknights.mantle.compat.network.')
+                replace('net.minecraft.network.RegistryFriendlyByteBuf', 'slimeknights.mantle.compat.network.RegistryFriendlyByteBuf')
+                replace('net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type', 'slimeknights.mantle.network.packet.ISimplePacket.Type')
+                replace('import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;', 'import slimeknights.mantle.compat.resource.ResourceCondition;')
+                replace('import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;', 'import slimeknights.mantle.compat.resource.ResourceConditionType;')
+                replace('import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;', 'import slimeknights.mantle.compat.resource.ResourceConditions;')
+                replace('net.minecraft.world.level.chunk.status.ChunkStatus', 'net.minecraft.world.level.chunk.ChunkStatus')
+                replace('net.minecraft.world.level.pathfinder.PathType', 'net.minecraft.world.level.pathfinder.BlockPathTypes')
+                replace('ItemStack.isSameItemSameComponents(', 'ItemStack.isSameItemSameTags(')
+                replace('ItemStack.OPTIONAL_STREAM_CODEC', 'slimeknights.mantle.compat.network.CompatStreamCodecs.OPTIONAL_ITEM_STACK')
+                replace('ItemStack.STREAM_CODEC', 'slimeknights.mantle.compat.network.CompatStreamCodecs.ITEM_STACK')
+                replace('Ingredient.CONTENTS_STREAM_CODEC', 'slimeknights.mantle.compat.network.CompatStreamCodecs.INGREDIENT')
+                replace('BlockPos.STREAM_CODEC', 'slimeknights.mantle.compat.network.CompatStreamCodecs.BLOCK_POS')
+                replace('ResourceLocation.STREAM_CODEC', 'slimeknights.mantle.compat.network.CompatStreamCodecs.RESOURCE_LOCATION')
+                replace('ShapedRecipePattern.STREAM_CODEC', 'slimeknights.mantle.compat.network.CompatStreamCodecs.SHAPED_RECIPE_PATTERN')
+                replace('Registries.DATA_COMPONENT_TYPE', 'slimeknights.mantle.compat.component.DataComponentRegistry.KEY')
+                replace('BuiltInRegistries.DATA_COMPONENT_TYPE', 'slimeknights.mantle.compat.component.DataComponentRegistry.REGISTRY')
+                replace('Operation.ADD_VALUE', 'Operation.ADDITION')
+                replace('Operation.ADD_MULTIPLIED_BASE', 'Operation.MULTIPLY_BASE')
+                replace('Operation.ADD_MULTIPLIED_TOTAL', 'Operation.MULTIPLY_TOTAL')
+                replace('.igniteForSeconds(', '.setSecondsOnFire(')
+                replace('DataResult.Error::message', 'DataResult.PartialResult::message')
+                replace('.getOrThrow()', '.getOrThrow(false, error -> {})')
+                replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.CODEC')
+                replace('LootItemFunctions.ROOT_CODEC', 'LootItemFunctions.CODEC')
+            }
+            regex(true) {
+                replace('\\bPathType\\b', 'BlockPathTypes', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('<1.21')) {
         replacements {
             string(true) {
@@ -23,7 +66,9 @@ stonecutter.parameters {
                 replace('net.minecraft.world.item.crafting.SingleRecipeInput', 'net.minecraft.world.Container')
                 replace('(SingleRecipeInput ', '(Container ')
                 replace('net.fabricmc.fabric.api.loot.v3', 'net.fabricmc.fabric.api.loot.v2')
-                replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.DIRECT_CODEC')
+                if (!current.parsed.matches('<1.20.5')) {
+                    replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.DIRECT_CODEC')
+                }
             }
             // fields that became records
             regex(true) {

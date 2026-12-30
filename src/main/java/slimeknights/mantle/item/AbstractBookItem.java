@@ -66,7 +66,11 @@ public abstract class AbstractBookItem extends LecternBookItem {
   }
   *///?} else {
   @Override
+  //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  //?} else {
+  /*public void appendHoverText(ItemStack stack, @javax.annotation.Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
+  *///?}
     // if the stack is in the player inventory, show the right click to open tooltip
     Player player = SafeClientAccess.getPlayer();
     if (player != null && isValidContainer(player.containerMenu)) {

@@ -218,11 +218,19 @@ public class BookCommand {
       Matrix4f matrix = (new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar);
       RenderSystem.setProjectionMatrix(matrix, /*? if >=1.21.2 {*//*com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC*//*?} else {*/VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
 
+      //? if >=1.20.5 {
       Matrix4fStack stack = RenderSystem.getModelViewStack();
       stack.pushMatrix();
       stack.identity();
       stack.translate(0, 0, 1000F - zFar);
       stack.scale(scale, scale, 1);
+      //?} else {
+      /*com.mojang.blaze3d.vertex.PoseStack stack = RenderSystem.getModelViewStack();
+      stack.pushPose();
+      stack.setIdentity();
+      stack.translate(0, 0, 1000F - zFar);
+      stack.scale(scale, scale, 1);
+      *///?}
       RenderSystem.applyModelViewMatrix();
       Lighting.setupFor3DItems();
       //?}
@@ -340,7 +348,11 @@ public class BookCommand {
         window.setHeight(windowHeight);
         window.setGuiScale(windowScale);
         *///?} else {
+        //? if >=1.20.5 {
         stack.popMatrix();
+        //?} else {
+        /*stack.popPose();
+        *///?}
         RenderSystem.applyModelViewMatrix();
         //?}
         //? if >=1.21.5 {

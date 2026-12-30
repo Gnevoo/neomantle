@@ -98,7 +98,11 @@ public class StructureElement extends SizedBookElement {
       transform.translate(this.transX, this.transY, Math.max(structureHeight, Math.max(structureWidth, structureLength)));
       transform.scale(this.scale, -this.scale, 1);
       transform.pushPose();
+      //? if >=1.20.5 {
       transform.mulPose(this.additionalTransform.getMatrix());
+      //?} else {
+      /*transform.mulPoseMatrix(this.additionalTransform.getMatrix());
+      *///?}
 
       transform.translate(structureLength / -2f, structureHeight / -2f, structureWidth / -2f);
 

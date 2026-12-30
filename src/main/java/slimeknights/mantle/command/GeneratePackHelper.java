@@ -80,7 +80,11 @@ public class GeneratePackHelper {
    */
   public static JsonObject makeConditionRemoveJson() {
     JsonObject json = new JsonObject();
+    //? if >=1.20.5 {
     json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(ResourceConditions.not(ResourceConditions.alwaysTrue()))).getOrThrow());
+    //?} else {
+    /*json.add(ResourceConditions.CONDITIONS_KEY, net.minecraft.Util.getOrThrow(ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(ResourceConditions.not(ResourceConditions.alwaysTrue()))), IllegalStateException::new));
+    *///?}
     return json;
   }
 

@@ -15,7 +15,11 @@ public record HasMobEffectPredicate(MobEffect effect) implements LivingEntityPre
 
   @Override
   public boolean matches(LivingEntity living) {
+    //? if >=1.20.5 {
     return living.hasEffect(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect));
+    //?} else {
+    /*return living.hasEffect(effect);
+    *///?}
   }
 
   @Override

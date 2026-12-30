@@ -90,8 +90,13 @@ public abstract class AbstractFluidContainerTransferProvider extends GenericData
       assert element.isJsonObject();
       if (conditions.length != 0) {
         // conditions are written under the load conditions key
+        //? if >=1.20.5 {
         element.getAsJsonObject().add(ResourceConditions.CONDITIONS_KEY,
           ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditions)).getOrThrow());
+        //?} else {
+        /*element.getAsJsonObject().add(ResourceConditions.CONDITIONS_KEY,
+          net.minecraft.Util.getOrThrow(ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditions)), IllegalStateException::new));
+        *///?}
       }
       return element;
     }

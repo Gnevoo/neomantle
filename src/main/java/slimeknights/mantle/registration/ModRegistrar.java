@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 public final class ModRegistrar {
   private static final Map<String, ModRegistrar> REGISTRARS = new ConcurrentHashMap<>();
   /** Registries whose objects are read by the constructors of blocks, items and effects, so they go before the vanilla order */
-  private static final List<ResourceKey<? extends Registry<?>>> FIRST = List.of(Registries.ATTRIBUTE, Registries.DATA_COMPONENT_TYPE/*? if <1.21.2 {*/, Registries.ARMOR_MATERIAL/*?}*/);
+  private static final List<ResourceKey<? extends Registry<?>>> FIRST = List.of(Registries.ATTRIBUTE, Registries.DATA_COMPONENT_TYPE/*? if >=1.20.5 <1.21.2 {*/, Registries.ARMOR_MATERIAL/*?}*/);
 
   private final String modId;
   private final Map<ResourceKey<? extends Registry<?>>, List<Runnable>> queue = new LinkedHashMap<>();
@@ -97,6 +97,11 @@ public final class ModRegistrar {
 
   @SuppressWarnings("unchecked")
   private static <R> Registry<R> getRegistry(ResourceKey<? extends Registry<R>> key) {
+    //? if <1.20.5 {
+    /*if (key.equals(slimeknights.mantle.compat.component.DataComponentRegistry.KEY)) {
+      return (Registry<R>) slimeknights.mantle.compat.component.DataComponentRegistry.REGISTRY;
+    }
+    *///?}
     Registry<?> registry = BuiltInRegistries.REGISTRY.get(key.location());
     if (registry == null) {
       throw new IllegalStateException("Registry " + key.location() + " does not exist");

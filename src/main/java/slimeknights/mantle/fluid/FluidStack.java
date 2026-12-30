@@ -44,6 +44,7 @@ public final class FluidStack implements DataComponentHolder {
   /** Stack with no fluid */
   public static final FluidStack EMPTY = new FluidStack(Fluids.EMPTY, 0, new PatchedDataComponentMap(DataComponentMap.EMPTY));
 
+  //? if >=1.20.5 {
   private static final Codec<Fluid> NON_EMPTY_FLUID = BuiltInRegistries.FLUID.byNameCodec().validate(
     fluid -> fluid == Fluids.EMPTY ? DataResult.error(() -> "Fluid must not be minecraft:empty") : DataResult.success(fluid));
   /** Codec for a fluid that is not empty */
@@ -55,6 +56,28 @@ public final class FluidStack implements DataComponentHolder {
   /** Codec that maps the empty stack to an empty object */
   public static final Codec<FluidStack> OPTIONAL_CODEC = ExtraCodecs.optionalEmptyMap(CODEC).xmap(
     stack -> stack.orElse(EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
+  //?} else {
+  /*private static final Codec<Fluid> NON_EMPTY_FLUID = ExtraCodecs.validate(BuiltInRegistries.FLUID.byNameCodec(),
+    fluid -> fluid == Fluids.EMPTY ? DataResult.error(() -> "Fluid must not be minecraft:empty") : DataResult.success(fluid));
+  public static final Codec<FluidStack> CODEC = ExtraCodecs.lazyInitializedCodec(() -> RecordCodecBuilder.create(instance -> instance.group(
+    NON_EMPTY_FLUID.fieldOf("id").forGetter(FluidStack::getFluid),
+    ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(FluidStack::getAmount),
+    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(FluidStack::getComponentsPatch)
+  ).apply(instance, FluidStack::new)));
+  public static final Codec<FluidStack> OPTIONAL_CODEC = new Codec<>() {
+    @Override
+    public <T> DataResult<com.mojang.datafixers.util.Pair<FluidStack, T>> decode(com.mojang.serialization.DynamicOps<T> ops, T input) {
+      return ops.getMap(input).flatMap(map -> map.entries().findAny().isEmpty()
+        ? DataResult.success(com.mojang.datafixers.util.Pair.of(FluidStack.EMPTY, input))
+        : CODEC.decode(ops, input));
+    }
+
+    @Override
+    public <T> DataResult<T> encode(FluidStack input, com.mojang.serialization.DynamicOps<T> ops, T prefix) {
+      return input.isEmpty() ? DataResult.success(ops.emptyMap()) : CODEC.encode(input, ops, prefix);
+    }
+  };
+  *///?}
   /** Network codec that accepts the empty stack */
   public static final StreamCodec<RegistryFriendlyByteBuf,FluidStack> OPTIONAL_STREAM_CODEC = new StreamCodec<>() {
     private static final StreamCodec<RegistryFriendlyByteBuf,Fluid> FLUID = ByteBufCodecs.registry(Registries.FLUID);
@@ -115,12 +138,41 @@ public final class FluidStack implements DataComponentHolder {
 
   /** Creates a stack from a transfer API resource and an amount in millibuckets */
   public static FluidStack of(FluidVariant variant, int amount) {
+    //? if >=1.20.5 {
     return variant.isBlank() || amount <= 0 ? EMPTY : new FluidStack(variant.getFluid(), amount, variant.getComponents());
+    //?} else {
+    /*if (variant.isBlank() || amount <= 0) {
+      return EMPTY;
+    }
+    CompoundTag nbt = variant.getNbt();
+    DataComponentPatch patch = DataComponentPatch.EMPTY;
+    if (nbt != null && !nbt.isEmpty()) {
+      patch = DataComponentPatch.CODEC.parse(slimeknights.mantle.compat.component.DataComponentRegistry.nbtOps(), nbt)
+        .result().orElse(DataComponentPatch.EMPTY);
+    }
+    return new FluidStack(variant.getFluid(), amount, patch);
+    *///?}
   }
 
   /** Gets the transfer API resource for this stack, blank if empty */
   public FluidVariant toVariant() {
+    //? if >=1.20.5 {
     return isEmpty() ? FluidVariant.blank() : FluidVariant.of(fluid, getComponentsPatch());
+    //?} else {
+    /*if (isEmpty()) {
+      return FluidVariant.blank();
+    }
+    DataComponentPatch patch = getComponentsPatch();
+    CompoundTag nbt = null;
+    if (!patch.isEmpty()) {
+      Tag encoded = DataComponentPatch.CODEC.encodeStart(slimeknights.mantle.compat.component.DataComponentRegistry.nbtOps(), patch)
+        .result().orElse(null);
+      if (encoded instanceof CompoundTag compound && !compound.isEmpty()) {
+        nbt = compound;
+      }
+    }
+    return FluidVariant.of(fluid, nbt);
+    *///?}
   }
 
   /** Converts millibuckets to droplets */
@@ -283,7 +335,11 @@ public final class FluidStack implements DataComponentHolder {
 
   /** Writes the stack, throws if empty */
   public Tag save(HolderLookup.Provider registries) {
+    //? if >=1.20.5 {
     return CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), requireNonEmpty(this)).getOrThrow();
+    //?} else {
+    /*return net.minecraft.Util.getOrThrow(CODEC.encodeStart(net.minecraft.resources.RegistryOps.create(NbtOps.INSTANCE, registries), requireNonEmpty(this)), IllegalStateException::new);
+    *///?}
   }
 
   /** Writes the stack, an empty compound if empty */
@@ -293,8 +349,13 @@ public final class FluidStack implements DataComponentHolder {
 
   /** Reads a stack, logging and returning nothing if it is not valid */
   public static Optional<FluidStack> parse(HolderLookup.Provider registries, Tag tag) {
+    //? if >=1.20.5 {
     return CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
                 .resultOrPartial(error -> Mantle.logger.error("Tried to load invalid fluid: '{}'", error));
+    //?} else {
+    /*return CODEC.parse(net.minecraft.resources.RegistryOps.create(NbtOps.INSTANCE, registries), tag)
+                .resultOrPartial(error -> Mantle.logger.error("Tried to load invalid fluid: '{}'", error));
+    *///?}
   }
 
   /** Reads a stack, empty if the compound is empty or not valid */

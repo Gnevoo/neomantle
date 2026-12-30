@@ -36,9 +36,11 @@ public final class NbtCompat {
       .resultOrPartial(error -> slimeknights.mantle.Mantle.logger.error("Tried to load invalid item: '{}'", error)).orElse(ItemStack.EMPTY);
     *///?} elif >=1.21.5 {
     /*return tag.isEmpty() ? ItemStack.EMPTY : ItemStack.parse(registries, tag).orElse(ItemStack.EMPTY);
-    *///?} else {
+    *///?} elif >=1.20.5 {
     return ItemStack.parseOptional(registries, tag);
-    //?}
+    //?} else {
+    /*return slimeknights.mantle.compat.CompatUtil.parseOptionalItem(registries, tag);
+    *///?}
   }
 
   //? if >=1.21.6 {

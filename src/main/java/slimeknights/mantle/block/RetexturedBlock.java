@@ -40,7 +40,11 @@ public abstract class RetexturedBlock extends Block implements EntityBlock {
 
   //? if <1.21.5
   @Override
+  //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+  //?} else {
+  /*public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
+  *///?}
     RetexturedHelper.addTooltip(stack, tooltip, flag);
   }
 

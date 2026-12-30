@@ -28,7 +28,7 @@ public class PotionIngredient extends ItemIngredient {
   /** Loadable for parsing and serializing this ingredient */
   public static final RecordLoadable<PotionIngredient> LOADABLE = RecordLoadable.create(
     ItemsField.INSTANCE, TAG_FIELD,
-    Loadables.POTION.defaultField("potion", Potions.WATER.value(), false, i -> i.potion.value()),
+    Loadables.POTION.defaultField("potion", Potions.WATER/*? if >=1.20.5 {*/.value()/*?}*/, false, i -> i.potion.value()),
     (items, tag, potion) -> new PotionIngredient(items, tag, BuiltInRegistries.POTION.wrapAsHolder(potion)));
   /** Ingredient serializer instance, registered by {@link MantleIngredients} */
   public static final CustomIngredientSerializer<PotionIngredient> SERIALIZER = new LoadableIngredientSerializer<>(ID, LOADABLE);

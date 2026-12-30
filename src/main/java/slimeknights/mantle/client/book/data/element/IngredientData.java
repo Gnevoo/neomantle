@@ -231,7 +231,11 @@ public class IngredientData implements IDataElement {
       if (!handled) {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
       }
+      //? if >=1.20.5 {
       return SizedIngredient.of(DefaultCustomIngredients.components(stack), amount);
+      //?} else {
+      /*return SizedIngredient.of(DefaultCustomIngredients.nbt(stack, false), amount);
+      *///?}
     }
 
     /** Parses legacy ingredient NBT, which is either an SNBT string or a JSON object read as SNBT, the same way Forge read it */

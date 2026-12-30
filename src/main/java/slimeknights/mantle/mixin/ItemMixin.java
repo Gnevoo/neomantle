@@ -29,4 +29,12 @@ public class ItemMixin {
     return key != null && (Object)this instanceof BlockItem ? key.location().toLanguageKey("block") : original;
   }
 }
+*///?} elif <1.20.5 {
+/*import net.minecraft.world.item.Item;
+import org.spongepowered.asm.mixin.Mixin;
+import slimeknights.mantle.compat.component.ItemComponentHolder;
+
+@Mixin(Item.class)
+public abstract class ItemMixin implements ItemComponentHolder {
+}
 *///?}

@@ -39,7 +39,7 @@ public abstract class LootModifier {
   );
 
   /** Codec dispatching on the {@code type} field across all registered loot modifier types */
-  public static final Codec<LootModifier> CODEC = TYPE_CODEC.dispatch("type", LootModifier::codec, Function.identity());
+  public static final Codec<LootModifier> CODEC = TYPE_CODEC.dispatch("type", LootModifier::codec, /*? if >=1.20.5 {*/Function.identity()/*?} else {*//*MapCodec::codec*//*?}*/);
 
   protected final List<LootItemCondition> conditions;
 

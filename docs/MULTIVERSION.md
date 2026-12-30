@@ -5,11 +5,13 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 
 | Proyecto | Minecraft | Notas |
 |---|---|---|
+| `1.20.4` | 1.20.3 y 1.20.4 | Java 17. Minecraft aún no tenía componentes en los objetos ni `StreamCodec`: `slimeknights.mantle.compat` los imita sobre el NBT. |
 | `1.20.6` | 1.20.5 y 1.20.6 | Sin JEI, porque su API para 1.20.6 es anterior a la que usa el mod. |
 | `1.21.1` | 1.21 y 1.21.1 | La versión en la que está escrito el código. |
 | `1.21.3` | 1.21.2 y 1.21.3 | El servidor ya no envía las recetas al cliente, lo hace `RecipeSync`. |
 | `1.21.4` | 1.21.4 | Minecraft ya no admite `overrides` ni tintes por código en los objetos: `mantle:item` (`OverridesItemModel`) dibuja los modelos de siempre, y `convert-resources.gradle` crea los `assets/*/items`. |
 | `1.21.5` | 1.21.5 | Los modelos de bloque son `BlockStateModel` y partes: Mantle conserva su propio `BakedModel` como capa encima. El dibujado usa `RenderPipeline`, y los getters de NBT devuelven `Optional` (`NbtCompat`). |
+| `1.21.8` | 1.21.6, 1.21.7 y 1.21.8 | Las pantallas se dibujan en 2D y por orden de llamada (`GuiPose`, `GuiCompat`), y las estructuras de los libros usan su propio dibujo (`StructureRenderer`). Los bloques guardan en `ValueOutput`: `MantleBlockEntity` lo pasa a las etiquetas de siempre. Los shaders van en `src/compat/uniform_blocks`. |
 
 ## Uso
 
@@ -21,7 +23,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 
 El jar queda en `versions/<proyecto>/build/libs`. Los datos generados de 1.21.1 están en `src/generated/resources`; los de
 1.20.6 cambian de formato y no se guardan en el repositorio, van a `versions/1.20.6/build/generated/data`. Desde 1.21.2 no hay
-que generar nada: `gradle/convert-resources.gradle`, igual en los dos repositorios, pasa los de 1.21.1 al formato nuevo al
+que generar nada, y tampoco en 1.20.4 y anteriores: `gradle/convert-resources.gradle`, igual en los dos repositorios, pasa los de 1.21.1 al formato de esa versión al
 compilar. Las etiquetas `c:` que le falten a la Fabric API de una versión van en `src/compat/<proyecto>/data`.
 
 ## Dónde va cada diferencia

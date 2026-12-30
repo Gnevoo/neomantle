@@ -46,7 +46,7 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   }
 
   @Override
-  public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+  public ItemStack assemble(CraftingInput input, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ registries) {
     ItemStack result = super.assemble(input, registries);
     Block currentTexture = null;
     //? if >=1.21 {
@@ -100,16 +100,23 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
+      ItemStack./*? if >=1.20.5 {*/STRICT_CODEC/*?} else {*//*ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
       Ingredient.CODEC.fieldOf("texture").forGetter(r -> r.texture),
       Codec.BOOL.optionalFieldOf("match_all", false).forGetter(r -> r.matchAll)
     ).apply(inst, ShapedRetexturedRecipe::new));
 
+    //? if >=1.20.5 {
     @Override
     public MapCodec<ShapedRetexturedRecipe> codec() {
       return CODEC;
     }
+    //?} else {
+    /*@Override
+    public Codec<ShapedRetexturedRecipe> codec() {
+      return CODEC.codec();
+    }
+    *///?}
 
     @Override
     public ShapedRetexturedRecipe fromNetworkSafe(RegistryFriendlyByteBuf buffer) {

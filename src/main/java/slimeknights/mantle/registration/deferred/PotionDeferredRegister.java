@@ -68,8 +68,12 @@ public class PotionDeferredRegister extends DeferredRegisterWrapper<Potion> {
       // TODO 1.21: normal should have no prefix, not just an underscore. Move the underscore addition to line below
       String prefix = type == PotionType.NORMAL ? "" : type.toString().toLowerCase(Locale.ROOT);
       builder.put(type, register(prefix + '_' + name, () -> {
+        //? if >=1.20.5 {
         Holder<MobEffect> holder = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect.get());
         return new Potion(modID + "." + name, new MobEffectInstance(holder, duration, amplifier));
+        //?} else {
+        /*return new Potion(modID + "." + name, new MobEffectInstance(effect.get(), duration, amplifier));
+        *///?}
       }));
       return this;
     }

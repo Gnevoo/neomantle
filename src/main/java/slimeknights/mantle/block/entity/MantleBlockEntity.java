@@ -60,6 +60,7 @@ public class MantleBlockEntity extends BlockEntity {
    */
   protected void saveSynced(CompoundTag nbt, HolderLookup.Provider registries) {}
 
+  //? if >=1.20.5 {
   @Override
   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
     CompoundTag nbt = new CompoundTag();
@@ -67,13 +68,9 @@ public class MantleBlockEntity extends BlockEntity {
     return nbt;
   }
 
-  //? if <1.21.6 {
-  @Override
-  public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-    super.saveAdditional(nbt, registries);
-    saveSynced(nbt, registries);
-  }
-  //?} else {
+  //?}
+
+  //? if >=1.21.6 {
   /*// block entities no longer save to a tag, but ours do
   private static final com.mojang.serialization.MapCodec<CompoundTag> TAG_CODEC = com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
 
@@ -97,6 +94,42 @@ public class MantleBlockEntity extends BlockEntity {
   protected final void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
     super.loadAdditional(input);
     loadAdditional(input.read(TAG_CODEC).orElseGet(CompoundTag::new), input.lookup());
+  }
+  *///?} elif >=1.20.5 {
+  @Override
+  public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+    super.saveAdditional(nbt, registries);
+    saveSynced(nbt, registries);
+  }
+  //?} else {
+  /*private HolderLookup.Provider mantle$registries() {
+    return level != null ? level.registryAccess() : slimeknights.mantle.compat.network.RegistryFriendlyByteBuf.defaultRegistryAccess();
+  }
+
+  @Override
+  public CompoundTag getUpdateTag() {
+    CompoundTag nbt = new CompoundTag();
+    saveSynced(nbt, mantle$registries());
+    return nbt;
+  }
+
+  @Override
+  protected void saveAdditional(CompoundTag nbt) {
+    saveAdditional(nbt, mantle$registries());
+  }
+
+  public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+    super.saveAdditional(nbt);
+    saveSynced(nbt, registries);
+  }
+
+  @Override
+  public void load(CompoundTag nbt) {
+    loadAdditional(nbt, mantle$registries());
+  }
+
+  public void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+    super.load(nbt);
   }
   *///?}
 

@@ -21,7 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Tests the amount conversions, components, comparison and codecs of {@link FluidStack}. */
 public class FluidStackTest extends MinecraftTest {
   private static RegistryOps<JsonElement> jsonOpsWithRegistries() {
+    //? if >=1.20.5 {
     return RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY).createSerializationContext(JsonOps.INSTANCE);
+    //?} else {
+    /*return RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+    *///?}
   }
 
   @Test
