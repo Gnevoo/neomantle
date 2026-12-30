@@ -21,5 +21,9 @@ public interface ItemComponentHolder {
       builder.set(type, val);
     }
   }
+
+  default int getDefaultMaxStackSize() {
+    return ((Item) (Object) this).getMaxStackSize();
+  }
 }
 *///?}

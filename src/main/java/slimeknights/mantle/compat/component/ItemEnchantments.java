@@ -137,10 +137,18 @@ public final class ItemEnchantments {
       }
     }
 
+    public void set(Enchantment enchantment, int level) {
+      set(BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment), level);
+    }
+
     public void upgrade(Holder<Enchantment> enchantment, int level) {
       if (level > 0) {
         enchantments.merge(enchantment, Math.min(level, 255), Math::max);
       }
+    }
+
+    public void upgrade(Enchantment enchantment, int level) {
+      upgrade(BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment), level);
     }
 
     public void removeIf(Predicate<Holder<Enchantment>> predicate) {
@@ -149,6 +157,10 @@ public final class ItemEnchantments {
 
     public int getLevel(Holder<Enchantment> enchantment) {
       return enchantments.getOrDefault(enchantment, 0);
+    }
+
+    public int getLevel(Enchantment enchantment) {
+      return getLevel(BuiltInRegistries.ENCHANTMENT.wrapAsHolder(enchantment));
     }
 
     public Set<Holder<Enchantment>> keySet() {

@@ -26,8 +26,10 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlayerHeadItem;
@@ -37,6 +39,10 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import slimeknights.mantle.compat.network.ByteBufCodecs;
 import slimeknights.mantle.compat.network.StreamCodec;
 
@@ -56,6 +62,8 @@ public final class DataComponents {
   private static final String TAG_MAP = "map";
   private static final String TAG_REPAIR_COST = "RepairCost";
   private static final String TAG_CUSTOM_MODEL_DATA = "CustomModelData";
+  private static final String TAG_INSTRUMENT = "instrument";
+  private static final String TAG_ITEMS = "Items";
 
   // Root ItemStack NBT keys owned by specific vanilla components or custom registered components.
   private static final Set<String> RESERVED_KEYS = Set.of(
@@ -75,6 +83,8 @@ public final class DataComponents {
     PlayerHeadItem.TAG_SKULL_OWNER,
     TAG_REPAIR_COST,
     TAG_CUSTOM_MODEL_DATA,
+    TAG_INSTRUMENT,
+    TAG_ITEMS,
     DataComponentType.CUSTOM_COMPONENTS_KEY
   );
 
@@ -691,6 +701,204 @@ public final class DataComponents {
       .persistent(Codec.INT)
       .networkSynchronized(ByteBufCodecs.VAR_INT)
       .nbtBridge(intTagBridge(TAG_CUSTOM_MODEL_DATA))
+      .build());
+
+  public static final DataComponentType<Holder<Instrument>> INSTRUMENT = register("instrument",
+    DataComponentType.<Holder<Instrument>>builder()
+      .persistent(BuiltInRegistries.INSTRUMENT.holderByNameCodec())
+      .networkSynchronized(ByteBufCodecs.holderRegistry(Registries.INSTRUMENT))
+      .nbtBridge(new DataComponentType.NbtBridge<>() {
+        @Nullable
+        @Override
+        public Holder<Instrument> read(ItemStack stack) {
+          CompoundTag tag = stack.getTag();
+          if (tag != null && tag.contains(TAG_INSTRUMENT, Tag.TAG_STRING)) {
+            ResourceLocation id = ResourceLocation.tryParse(tag.getString(TAG_INSTRUMENT));
+            if (id != null) {
+              return BuiltInRegistries.INSTRUMENT.getHolder(ResourceKey.create(Registries.INSTRUMENT, id)).orElse(null);
+            }
+          }
+          return null;
+        }
+
+        @Override
+        public void write(ItemStack stack, @Nullable Holder<Instrument> value) {
+          if (value == null) {
+            stack.removeTagKey(TAG_INSTRUMENT);
+            cleanEmptyTag(stack);
+            return;
+          }
+          value.unwrapKey().ifPresent(key -> stack.getOrCreateTag().putString(TAG_INSTRUMENT, key.location().toString()));
+        }
+
+        @Override
+        public boolean isPresent(ItemStack stack) {
+          CompoundTag tag = stack.getTag();
+          return tag != null && tag.contains(TAG_INSTRUMENT, Tag.TAG_STRING);
+        }
+      })
+      .build());
+
+  public static final DataComponentType<BannerPatternLayers> BANNER_PATTERNS = register("banner_patterns",
+    DataComponentType.<BannerPatternLayers>builder()
+      .persistent(BannerPatternLayers.CODEC)
+      .networkSynchronized(BannerPatternLayers.STREAM_CODEC)
+      .nbtBridge(new DataComponentType.NbtBridge<>() {
+        @Nullable
+        @Override
+        public BannerPatternLayers read(ItemStack stack) {
+          CompoundTag beTag = stack.getTagElement(BlockItem.BLOCK_ENTITY_TAG);
+          if (beTag == null || !beTag.contains(BannerBlockEntity.TAG_PATTERNS, Tag.TAG_LIST)) {
+            return null;
+          }
+          ListTag list = beTag.getList(BannerBlockEntity.TAG_PATTERNS, Tag.TAG_COMPOUND);
+          BannerPatternLayers.Builder builder = new BannerPatternLayers.Builder();
+          for (int i = 0; i < list.size(); i++) {
+            CompoundTag entry = list.getCompound(i);
+            Holder<BannerPattern> pattern = BannerPattern.byHash(entry.getString(BannerBlockEntity.TAG_PATTERN));
+            if (pattern != null) {
+              builder.add(pattern, DyeColor.byId(entry.getInt(BannerBlockEntity.TAG_COLOR)));
+            }
+          }
+          return builder.build();
+        }
+
+        @Override
+        public void write(ItemStack stack, @Nullable BannerPatternLayers value) {
+          if (value == null || value.layers().isEmpty()) {
+            CompoundTag beTag = stack.getTagElement(BlockItem.BLOCK_ENTITY_TAG);
+            if (beTag != null) {
+              beTag.remove(BannerBlockEntity.TAG_PATTERNS);
+              if (beTag.isEmpty()) {
+                stack.removeTagKey(BlockItem.BLOCK_ENTITY_TAG);
+              }
+              cleanEmptyTag(stack);
+            }
+            return;
+          }
+          ListTag list = new ListTag();
+          for (BannerPatternLayers.Layer layer : value.layers()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString(BannerBlockEntity.TAG_PATTERN, layer.pattern().value().getHashname());
+            entry.putInt(BannerBlockEntity.TAG_COLOR, layer.color().getId());
+            list.add(entry);
+          }
+          stack.getOrCreateTagElement(BlockItem.BLOCK_ENTITY_TAG).put(BannerBlockEntity.TAG_PATTERNS, list);
+        }
+
+        @Override
+        public boolean isPresent(ItemStack stack) {
+          CompoundTag beTag = stack.getTagElement(BlockItem.BLOCK_ENTITY_TAG);
+          return beTag != null && beTag.contains(BannerBlockEntity.TAG_PATTERNS, Tag.TAG_LIST);
+        }
+      })
+      .build());
+
+  public static final DataComponentType<ItemContainerContents> CONTAINER = register("container",
+    DataComponentType.<ItemContainerContents>builder()
+      .persistent(ItemContainerContents.CODEC)
+      .networkSynchronized(ItemContainerContents.STREAM_CODEC)
+      .nbtBridge(new DataComponentType.NbtBridge<>() {
+        @Nullable
+        @Override
+        public ItemContainerContents read(ItemStack stack) {
+          CompoundTag beTag = stack.getTagElement(BlockItem.BLOCK_ENTITY_TAG);
+          if (beTag == null || !beTag.contains(TAG_ITEMS, Tag.TAG_LIST)) {
+            return null;
+          }
+          ListTag list = beTag.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
+          List<ItemStack> items = new ArrayList<>(list.size());
+          for (int i = 0; i < list.size(); i++) {
+            CompoundTag entry = list.getCompound(i);
+            int slot = entry.contains("Slot", Tag.TAG_ANY_NUMERIC) ? entry.getByte("Slot") & 255 : items.size();
+            while (items.size() <= slot) {
+              items.add(ItemStack.EMPTY);
+            }
+            items.set(slot, ItemStack.of(entry));
+          }
+          return ItemContainerContents.fromItems(items);
+        }
+
+        @Override
+        public void write(ItemStack stack, @Nullable ItemContainerContents value) {
+          if (value == null || value.items().isEmpty()) {
+            CompoundTag beTag = stack.getTagElement(BlockItem.BLOCK_ENTITY_TAG);
+            if (beTag != null) {
+              beTag.remove(TAG_ITEMS);
+              if (beTag.isEmpty()) {
+                stack.removeTagKey(BlockItem.BLOCK_ENTITY_TAG);
+              }
+              cleanEmptyTag(stack);
+            }
+            return;
+          }
+          ListTag list = new ListTag();
+          List<ItemStack> items = value.items();
+          for (int i = 0; i < items.size(); i++) {
+            ItemStack item = items.get(i);
+            if (!item.isEmpty()) {
+              CompoundTag entry = new CompoundTag();
+              entry.putByte("Slot", (byte) i);
+              item.save(entry);
+              list.add(entry);
+            }
+          }
+          stack.getOrCreateTagElement(BlockItem.BLOCK_ENTITY_TAG).put(TAG_ITEMS, list);
+        }
+
+        @Override
+        public boolean isPresent(ItemStack stack) {
+          CompoundTag beTag = stack.getTagElement(BlockItem.BLOCK_ENTITY_TAG);
+          return beTag != null && beTag.contains(TAG_ITEMS, Tag.TAG_LIST);
+        }
+      })
+      .build());
+
+  public static final DataComponentType<BundleContents> BUNDLE_CONTENTS = register("bundle_contents",
+    DataComponentType.<BundleContents>builder()
+      .persistent(BundleContents.CODEC)
+      .networkSynchronized(BundleContents.STREAM_CODEC)
+      .nbtBridge(new DataComponentType.NbtBridge<>() {
+        @Nullable
+        @Override
+        public BundleContents read(ItemStack stack) {
+          CompoundTag tag = stack.getTag();
+          if (tag == null || !tag.contains(TAG_ITEMS, Tag.TAG_LIST)) {
+            return null;
+          }
+          ListTag list = tag.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
+          List<ItemStack> items = new ArrayList<>(list.size());
+          for (int i = 0; i < list.size(); i++) {
+            ItemStack item = ItemStack.of(list.getCompound(i));
+            if (!item.isEmpty()) {
+              items.add(item);
+            }
+          }
+          return items.isEmpty() ? BundleContents.EMPTY : new BundleContents(items);
+        }
+
+        @Override
+        public void write(ItemStack stack, @Nullable BundleContents value) {
+          if (value == null || value.isEmpty()) {
+            stack.removeTagKey(TAG_ITEMS);
+            cleanEmptyTag(stack);
+            return;
+          }
+          ListTag list = new ListTag();
+          for (ItemStack item : value.items()) {
+            if (!item.isEmpty()) {
+              list.add(item.save(new CompoundTag()));
+            }
+          }
+          stack.getOrCreateTag().put(TAG_ITEMS, list);
+        }
+
+        @Override
+        public boolean isPresent(ItemStack stack) {
+          CompoundTag tag = stack.getTag();
+          return tag != null && tag.contains(TAG_ITEMS, Tag.TAG_LIST);
+        }
+      })
       .build());
 
   public static void init() {
