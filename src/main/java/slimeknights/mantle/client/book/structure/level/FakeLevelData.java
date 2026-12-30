@@ -88,22 +88,22 @@ public class FakeLevelData implements WritableLevelData {
     return 0;
   }
 
-  @Override
+  /*? if <26.1 {*/@Override/*?}*/
   public long getDayTime() {
     return 0;
   }
 
-  @Override
+  /*? if <26.1 {*/@Override/*?}*/
   public boolean isThundering() {
     return false;
   }
 
-  @Override
+  /*? if <26.1 {*/@Override/*?}*/
   public boolean isRaining() {
     return false;
   }
 
-  @Override
+  /*? if <26.1 {*/@Override/*?}*/
   public void setRaining(boolean isRaining) {
 
   }

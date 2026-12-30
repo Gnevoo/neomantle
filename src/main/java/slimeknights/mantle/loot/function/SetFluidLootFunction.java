@@ -48,9 +48,15 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemFunctionType/*? if >=1.20.5 {*/<SetFluidLootFunction>/*?}*/ getType() {
     return MantleLoot.SET_FLUID_FUNCTION.get();
   }
+  //?}
 
   /**
    * Creates a new builder with the given fluid

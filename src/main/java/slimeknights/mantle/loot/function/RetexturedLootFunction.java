@@ -58,7 +58,13 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemFunctionType/*? if >=1.20.5 {*/<RetexturedLootFunction>/*?}*/ getType() {
     return MantleLoot.RETEXTURED_FUNCTION.get();
   }
+  //?}
 }

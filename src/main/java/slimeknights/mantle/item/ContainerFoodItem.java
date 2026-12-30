@@ -141,9 +141,18 @@ public class ContainerFoodItem extends Item {
   }
   //?}
 
+  /** Gets the container left by the given stack, empty if there is none */
+  private static ItemStack getRemainder(ItemStack stack) {
+    //? if >=26.1 {
+    /*net.minecraft.world.item.ItemStackTemplate remainder = stack.getCraftingRemainder();
+    return remainder == null ? ItemStack.EMPTY : remainder.create();
+    *///?} else
+    return stack.getRecipeRemainder();
+  }
+
   @Override
   public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
-    ItemStack container = stack.getRecipeRemainder();
+    ItemStack container = getRemainder(stack);
     ItemStack result = super.finishUsingItem(stack, level, living);
     Player player = living instanceof Player p ? p : null;
     if (!container.isEmpty() && (player == null || !player.getAbilities().instabuild)) {
@@ -183,7 +192,7 @@ public class ContainerFoodItem extends Item {
       if (contents.isEmpty()) {
         return null;
       }
-      ItemVariant emptied = ItemVariant.of(context.getItemVariant().toStack().getRecipeRemainder());
+      ItemVariant emptied = ItemVariant.of(getRemainder(context.getItemVariant().toStack()));
       return new FullItemFluidStorage(context, full -> emptied, contents.toVariant(), FluidStack.toDroplets(contents.getAmount()));
     }
   }

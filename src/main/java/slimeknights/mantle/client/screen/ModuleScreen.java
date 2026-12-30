@@ -81,6 +81,11 @@ public abstract class ModuleScreen<P extends MultiModuleScreen<?>, C extends Abs
     return false;
   }
 
+  //? if >=26.1 {
+  /*/^* Draws the background of the module ^/
+  protected abstract void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY);
+  *///?}
+
   /**
    * Callback to draw background elements
    */

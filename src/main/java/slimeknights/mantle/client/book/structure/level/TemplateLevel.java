@@ -64,6 +64,22 @@ public class TemplateLevel extends Level {
     return this.worldBorder;
   }
   *///?}
+  //? if >=26.1 {
+  /*private net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes;
+
+  @Override
+  public net.minecraft.world.clock.ClockManager clockManager() {
+    return clock -> 0;
+  }
+
+  @Override
+  public net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes() {
+    if (this.environmentAttributes == null) {
+      this.environmentAttributes = net.minecraft.world.attribute.EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
+    }
+    return this.environmentAttributes;
+  }
+  *///?}
   //? if >=1.21.4 {
   /*@Override
   public java.util.Collection<net.minecraft.world.entity.boss.EnderDragonPart> dragonParts() {
@@ -234,7 +250,7 @@ public class TemplateLevel extends Level {
     return FeatureFlagSet.of();
   }
 
-  @Override
+  /*? if <26.1 {*/@Override/*?}*/
   public float getShade(@Nonnull Direction p_230487_1_, boolean p_230487_2_) {
     return 1;
   }

@@ -30,6 +30,32 @@ import static slimeknights.mantle.loot.condition.ILootModifierCondition.MODIFIER
 public class MantleLoot {
   private static final ModRegistrar REGISTRAR = ModRegistrar.of(Mantle.modId);
 
+  //? if >=26.1 {
+  /*/^* Matches if the passed tag is empty ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> TAG_EMPTY =
+    REGISTRAR.register(Registries.LOOT_CONDITION_TYPE, "tag_empty", () -> TagEmptyLootCondition.CODEC);
+  /^* Matches if the passed tag is filled ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> TAG_FILLED =
+    REGISTRAR.register(Registries.LOOT_CONDITION_TYPE, "tag_filled", () -> TagFilledLootCondition.CODEC);
+  /^* Condition to match a block tag and property predicate ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> BLOCK_TAG_CONDITION =
+    REGISTRAR.register(Registries.LOOT_CONDITION_TYPE, "block_tag", () -> BlockTagLootCondition.CODEC);
+  /^* Condition that ensures all required parameters of a loot context set are present ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> HAS_CONTEXT_SET =
+    REGISTRAR.register(Registries.LOOT_CONDITION_TYPE, "has_context_set", () -> HasLootContextSetCondition.CODEC);
+  /^* Condition matching the root loot table ID ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> LOOT_TABLE_ID =
+    REGISTRAR.register(Registries.LOOT_CONDITION_TYPE, "loot_table_id", () -> LootTableIdCondition.CODEC);
+  /^* Function to add block entity texture to a dropped item ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>> RETEXTURED_FUNCTION =
+    REGISTRAR.register(Registries.LOOT_FUNCTION_TYPE, "fill_retextured_block", () -> RetexturedLootFunction.CODEC);
+  /^* Function to add a fluid to a fluid container item ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemFunction>> SET_FLUID_FUNCTION =
+    REGISTRAR.register(Registries.LOOT_FUNCTION_TYPE, "set_fluid", () -> SetFluidLootFunction.CODEC);
+  /^* Entry to pull a value from a tag preference ^/
+  public static final RegistryEntry<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer>, com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer>> TAG_PREFERENCE =
+    REGISTRAR.register(Registries.LOOT_POOL_ENTRY_TYPE, "tag_preference", () -> TagPreferenceLootEntry.CODEC);
+  *///?} else {
   /** Matches if the passed tag is empty */
   public static final RegistryEntry<LootItemConditionType, LootItemConditionType> TAG_EMPTY =
     REGISTRAR.register(Registries.LOOT_CONDITION_TYPE, "tag_empty", () -> new LootItemConditionType(TagEmptyLootCondition.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
@@ -45,24 +71,27 @@ public class MantleLoot {
   /** Condition matching the root loot table ID */
   public static final RegistryEntry<LootItemConditionType, LootItemConditionType> LOOT_TABLE_ID =
     REGISTRAR.register(Registries.LOOT_CONDITION_TYPE, "loot_table_id", () -> new LootItemConditionType(LootTableIdCondition.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  //?}
 
-  //? if >=1.20.5 {
+  //? if >=1.20.5 <26.1 {
   /** Function to add block entity texture to a dropped item */
   public static final RegistryEntry<LootItemFunctionType<?>, LootItemFunctionType<RetexturedLootFunction>> RETEXTURED_FUNCTION =
     REGISTRAR.register(Registries.LOOT_FUNCTION_TYPE, "fill_retextured_block", () -> new LootItemFunctionType<>(RetexturedLootFunction.CODEC));
   /** Function to add a fluid to a fluid container item */
   public static final RegistryEntry<LootItemFunctionType<?>, LootItemFunctionType<SetFluidLootFunction>> SET_FLUID_FUNCTION =
     REGISTRAR.register(Registries.LOOT_FUNCTION_TYPE, "set_fluid", () -> new LootItemFunctionType<>(SetFluidLootFunction.CODEC));
-  //?} else {
+  //?} else if <1.20.5 {
   /*public static final RegistryEntry<LootItemFunctionType, LootItemFunctionType> RETEXTURED_FUNCTION =
     REGISTRAR.register(Registries.LOOT_FUNCTION_TYPE, "fill_retextured_block", () -> new LootItemFunctionType(RetexturedLootFunction.CODEC.codec()));
   public static final RegistryEntry<LootItemFunctionType, LootItemFunctionType> SET_FLUID_FUNCTION =
     REGISTRAR.register(Registries.LOOT_FUNCTION_TYPE, "set_fluid", () -> new LootItemFunctionType(SetFluidLootFunction.CODEC.codec()));
   *///?}
 
+  //? if <26.1 {
   /** Entry to pull a value from a tag preference */
   public static final RegistryEntry<LootPoolEntryType, LootPoolEntryType> TAG_PREFERENCE =
     REGISTRAR.register(Registries.LOOT_POOL_ENTRY_TYPE, "tag_preference", () -> new LootPoolEntryType(TagPreferenceLootEntry.CODEC/*? if <1.20.5 {*//*.codec()*//*?}*/));
+  //?}
 
   /** Registers loot modifier types, modifier condition deserializers, and the loot modifier reload listener */
   public static void init() {

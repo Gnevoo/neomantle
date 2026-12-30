@@ -32,9 +32,15 @@ public class TagPreferenceLootEntry extends LootPoolSingletonContainer {
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootPoolEntryType getType() {
     return MantleLoot.TAG_PREFERENCE.get();
   }
+  //?}
 
   @Override
   protected void createItemStack(Consumer<ItemStack> consumer, LootContext context) {

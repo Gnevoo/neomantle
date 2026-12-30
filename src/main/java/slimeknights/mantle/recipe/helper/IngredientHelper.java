@@ -148,7 +148,7 @@ public final class IngredientHelper {
 
     @Override
     default SlotDisplay toDisplay() {
-      return new SlotDisplay.Composite(getMatchingStacks().stream().<SlotDisplay>map(SlotDisplay.ItemStackSlotDisplay::new).toList());
+      return new SlotDisplay.Composite(getMatchingStacks().stream().<SlotDisplay>map(/^? if >=26.1 {^//^stack -> new SlotDisplay.ItemStackSlotDisplay(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack))^//^?} else {^/SlotDisplay.ItemStackSlotDisplay::new/^?}^/).toList());
     }
   }
 

@@ -86,9 +86,9 @@ public class RecipeHelper {
     return switch (recipe) {
       case slimeknights.mantle.recipe.ICommonRecipe<?> common -> common.getResultItem(access);
       case slimeknights.mantle.recipe.cooking.CookingResultRecipe cooking -> cooking.getResult().get();
-      case net.minecraft.world.item.crafting.ShapedRecipe shaped -> shaped.result;
-      case net.minecraft.world.item.crafting.ShapelessRecipe shapeless -> shapeless.result;
-      case net.minecraft.world.item.crafting.SingleItemRecipe single -> single.result;
+      case net.minecraft.world.item.crafting.ShapedRecipe shaped -> shaped.result/^? if >=26.1 {^//^.create()^//^?}^/;
+      case net.minecraft.world.item.crafting.ShapelessRecipe shapeless -> shapeless.result/^? if >=26.1 {^//^.create()^//^?}^/;
+      case net.minecraft.world.item.crafting.SingleItemRecipe single -> single.result/^? if >=26.1 {^//^.create()^//^?}^/;
       default -> net.minecraft.world.item.ItemStack.EMPTY;
     };
   }

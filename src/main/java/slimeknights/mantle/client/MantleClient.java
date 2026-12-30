@@ -2,7 +2,7 @@ package slimeknights.mantle.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+/*? if <26.1 {*/import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;/*?}*/
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
@@ -55,7 +55,9 @@ public class MantleClient implements ClientModInitializer {
 
     // rendering
     MantleModels.init();
-    //? if >=1.21.6
+    //? if >=26.1
+    /*net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(context.bufferSource()));*/
+    //? if >=1.21.6 <26.1
     /*net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(context.vertexConsumers()));*/
     //? if >=1.21.5 {
     /*// register Mantle render pipelines before the first shader reload
@@ -72,6 +74,9 @@ public class MantleClient implements ClientModInitializer {
     MantleFluidRenderHandler.registerAll();
     BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
+    //? if >=26.1 {
+    /*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Mantle.getResource("overlay"), (graphics, tickCounter) -> {
+    *///?} else
     HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
       OffhandCooldownIndicator.render(graphics);
       GaugeTooltip.render(graphics);

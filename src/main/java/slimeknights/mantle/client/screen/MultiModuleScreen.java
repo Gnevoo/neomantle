@@ -87,7 +87,28 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 //    }
 //  }
 
-  @Override
+  //? if >=26.1 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    // called before the screen itself, so it has to set the bounds on its own
+    int oldX = this.leftPos;
+    int oldY = this.topPos;
+    int oldW = this.imageWidth;
+    int oldH = this.imageHeight;
+    this.leftPos = this.cornerX;
+    this.topPos = this.cornerY;
+    this.imageWidth = this.realWidth;
+    this.imageHeight = this.realHeight;
+    this.renderBg(graphics, partialTicks, mouseX, mouseY);
+    this.leftPos = oldX;
+    this.topPos = oldY;
+    this.imageWidth = oldW;
+    this.imageHeight = oldH;
+  }
+  *///?}
+
+  /*? if <26.1 {*/@Override/*?}*/
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     for (ModuleScreen<?,?> module : this.modules) {
       module.handleDrawGuiContainerBackgroundLayer(graphics, partialTicks, mouseX, mouseY);
@@ -160,7 +181,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     this.imageWidth = this.realWidth;
     this.imageHeight = this.realHeight;
     super.render(graphics, mouseX, mouseY, partialTicks);
-    this.renderTooltip(graphics, mouseX, mouseY);
+    /*? if <26.1 {*/this.renderTooltip(graphics, mouseX, mouseY);/*?}*/
     this.leftPos = oldX;
     this.topPos = oldY;
     this.imageWidth = oldW;
@@ -198,7 +219,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
 
   @Override
-  public void renderSlot(GuiGraphics graphics, Slot slotIn) {
+  public void /*? if >=26.1 {*//*extractSlot*//*?} else {*/renderSlot/*?}*/(GuiGraphics graphics, Slot slotIn/*? if >=26.1 {*//*, int mouseX, int mouseY*//*?}*/) {
     ModuleScreen<?,?> module = this.getModuleForSlot(slotIn.index);
 
     if (module != null) {

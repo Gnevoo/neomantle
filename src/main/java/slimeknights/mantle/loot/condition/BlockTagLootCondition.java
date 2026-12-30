@@ -45,7 +45,13 @@ public record BlockTagLootCondition(TagKey<Block> tag, Optional<StatePropertiesP
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemConditionType getType() {
     return MantleLoot.BLOCK_TAG_CONDITION.get();
   }
+  //?}
 }

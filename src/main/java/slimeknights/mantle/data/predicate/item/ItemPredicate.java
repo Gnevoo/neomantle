@@ -45,7 +45,7 @@ public interface ItemPredicate extends IJsonPredicate<Item> {
 
   /** Predicate matching any items with a remainder after crafting. */
   @SuppressWarnings("deprecation")
-  ItemPredicate HAS_CONTAINER = simple(/*? if >=1.21.2 {*//*item -> !item.getCraftingRemainder().isEmpty()*//*?} else {*/Item::hasCraftingRemainingItem/*?}*/);
+  ItemPredicate HAS_CONTAINER = simple(/*? if >=1.21.2 {*//*item -> item.getCraftingRemainder() != null/*? if <26.1 {*/ && !item.getCraftingRemainder().isEmpty()/*?}*/*//*?} else {*/Item::hasCraftingRemainingItem/*?}*/);
   /** Predicate matching any items with fluid transfer registered with {@link FluidContainerTransferManager} */
   ItemPredicate MAY_HAVE_TRANSFER = simple(FluidContainerTransferManager.INSTANCE::mayHaveTransfer);
 

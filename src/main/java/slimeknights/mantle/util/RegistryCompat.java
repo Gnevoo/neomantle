@@ -102,6 +102,9 @@ public final class RegistryCompat {
   /^* Copies the properties of an item, to add components for a single item to properties that many of them share ^/
   public static Item.Properties copy(Item.Properties properties) {
     Item.Properties copy = new Item.Properties();
+    //? if >=26.1 {
+    /^copy.componentInitializer = properties.componentInitializer;
+    ^///?} else
     copy.components.map.putAll(properties.components.map);
     copy.craftingRemainingItem = properties.craftingRemainingItem;
     copy.requiredFeatures = properties.requiredFeatures;

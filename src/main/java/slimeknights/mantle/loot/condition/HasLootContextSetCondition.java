@@ -23,9 +23,15 @@ public record HasLootContextSetCondition(LootContextParamSet set) implements Loo
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemConditionType getType() {
     return MantleLoot.HAS_CONTEXT_SET.get();
   }
+  //?}
 
   @Override
   public boolean test(LootContext context) {
