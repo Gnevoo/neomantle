@@ -9,7 +9,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import java.util.function.Supplier;
 
 /** Simple implementation of a recipe serializer with no properties. */
-public record SimpleRecipeSerializer<T extends Recipe<?>>(Supplier<T> constructor) implements RecipeSerializer<T> {
+public record SimpleRecipeSerializer<T extends Recipe<?>>(Supplier<T> constructor) implements /*? if >=26.1 {*//*CodecRecipeSerializer*//*?} else {*/RecipeSerializer/*?}*/<T> {
   //? if >=1.20.5 {
   @Override
   public MapCodec<T> codec() {

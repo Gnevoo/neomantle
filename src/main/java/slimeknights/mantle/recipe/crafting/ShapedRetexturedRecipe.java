@@ -28,9 +28,17 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   @Getter
   private final Ingredient texture;
   private final boolean matchAll;
+  //? if >=26.1 {
+  /*/^* Copy of the result, Minecraft only has a template ^/
+  private final ItemStack result;
+  *///?}
 
   /** Creates a new recipe using the passed parameters */
   protected ShapedRetexturedRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Ingredient texture, boolean matchAll) {
+    //? if >=26.1 {
+    /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(showNotification), new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, group), pattern, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result));
+    this.result = result;
+    *///?} else
     super(group, category, pattern, result, showNotification);
     this.texture = texture;
     this.matchAll = matchAll;
@@ -46,8 +54,16 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   }
 
   @Override
-  public ItemStack assemble(CraftingInput input, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ registries) {
+  //? if >=26.1 {
+  /*public ItemStack assemble(CraftingInput input) {
+    ItemStack result = super.assemble(input);
+  *///?} else if >=1.20.5 {
+  public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
     ItemStack result = super.assemble(input, registries);
+  //?} else {
+  /*public ItemStack assemble(CraftingInput input, net.minecraft.core.RegistryAccess registries) {
+    ItemStack result = super.assemble(input, registries);
+  *///?}
     Block currentTexture = null;
     //? if >=1.21 {
     for (int i = 0; i < input.size(); i++) {

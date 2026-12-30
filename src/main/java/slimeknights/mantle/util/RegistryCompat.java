@@ -55,6 +55,32 @@ public final class RegistryCompat {
 
   private RegistryCompat() {}
 
+  //? if >=26.1 {
+  /^* Server running in this process, null if there is none ^/
+  @Nullable
+  private static net.minecraft.server.MinecraftServer server;
+
+  /^* Remembers the running server ^/
+  public static void trackServer() {
+    net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(started -> server = started);
+    net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> server = null);
+  }
+
+  /^* Gets the registries of this side, as recipes no longer receive them to create their result ^/
+  public static net.minecraft.core.HolderLookup.Provider registryAccess() {
+    if (server != null) {
+      return server.registryAccess();
+    }
+    if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+      net.minecraft.world.level.Level level = slimeknights.mantle.client.SafeClientAccess.getLevel();
+      if (level != null) {
+        return level.registryAccess();
+      }
+    }
+    return net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+  }
+  //?}
+
   /^* Gets the lookup used to test load conditions ^/
   public static RegistryOps.RegistryInfoLookup lookup(net.minecraft.core.HolderLookup.Provider registries) {
     return new RegistryOps.RegistryInfoLookup() {

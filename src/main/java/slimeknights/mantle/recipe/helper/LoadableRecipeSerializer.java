@@ -61,7 +61,7 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
 
   /** Creates a standard serializer from a loadable */
   public static <T extends Recipe<?>> RecipeSerializer<T> of(RecordLoadable<T> loadable) {
-    return new LoadableRecipeSerializer<>(loadable);
+    return new LoadableRecipeSerializer<>(loadable)/*? if >=26.1 {*//*.toSerializer()*//*?}*/;
   }
 
   /** Creates a type aware serializer from a loadable */
@@ -75,12 +75,12 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
    * @param id  Recipe id. In 1.21 this is a synthetic stable id, as the real id is not available during decode.
    */
   protected TypedMapBuilder buildContext(ResourceLocation id) {
-    return TypedMapBuilder.builder().put(ContextKey.ID, id).put(ContextKey.DEBUG, "Recipe " + id).put(SERIALIZER, this);
+    return TypedMapBuilder.builder().put(ContextKey.ID, id).put(ContextKey.DEBUG, "Recipe " + id).put(SERIALIZER, this/*? if >=26.1 {*//*.toSerializer()*//*?}*/);
   }
 
   /** Namespace for synthetic recipe ids, the registry name of this serializer if available */
   private String syntheticNamespace() {
-    ResourceLocation key = BuiltInRegistries.RECIPE_SERIALIZER.getKey(this);
+    ResourceLocation key = BuiltInRegistries.RECIPE_SERIALIZER.getKey(this/*? if >=26.1 {*//*.toSerializer()*//*?}*/);
     return key != null ? key.getNamespace() : FALLBACK_NAMESPACE;
   }
 
