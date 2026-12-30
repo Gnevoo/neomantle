@@ -16,6 +16,10 @@ import slimeknights.mantle.client.hud.ExtraHeartRenderer;
 abstract class GuiMixin {
   @Shadow
   private int tickCount;
+  //? if <1.20.5 {
+  /*@Shadow
+  private int screenHeight;
+  *///?}
 
   @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHearts(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIIIFIIIZ)V"))
   private void mantle$renderHearts(Gui gui, GuiGraphics graphics, Player player, int x, int y, int rowHeight, int regenHeart, float maxHealth, int health, int displayHealth, int absorption, boolean highlight, Operation<Void> original) {
@@ -26,6 +30,7 @@ abstract class GuiMixin {
     }
   }
 
+  //? if >=1.20.5 {
   @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderArmor(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIII)V"))
   private void mantle$moveArmor(GuiGraphics graphics, Player player, int y, int heartRows, int rowHeight, int x, Operation<Void> original) {
     if (ExtraHeartRenderer.INSTANCE.isEnabled()) {
@@ -36,4 +41,14 @@ abstract class GuiMixin {
     }
     original.call(graphics, player, y, heartRows, rowHeight, x);
   }
+  //?} else {
+  /*@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V", ordinal = 0), index = 17)
+  private int mantle$moveArmor(int armorY, @com.llamalad7.mixinextras.sugar.Local Player player) {
+    if (ExtraHeartRenderer.INSTANCE.isEnabled()) {
+      int maxHealth = Mth.ceil(Math.max(player.getMaxHealth(), player.getHealth()));
+      return (this.screenHeight - 39) - ExtraHeartRenderer.INSTANCE.getExtraHeight(maxHealth, Mth.ceil(player.getAbsorptionAmount())) - 10;
+    }
+    return armorY;
+  }
+  *///?}
 }

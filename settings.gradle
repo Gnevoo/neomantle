@@ -12,7 +12,7 @@ plugins {
 // One project per group of Minecraft versions that can share a jar, see docs/MULTIVERSION.md
 stonecutter {
     create(rootProject) {
-        versions('1.20.6', '1.21.1', '1.21.3', '1.21.4', '1.21.5')
+        versions('1.20.4', '1.20.6', '1.21.1', '1.21.3', '1.21.4', '1.21.5')
         vcsVersion = '1.21.1'
     }
 }

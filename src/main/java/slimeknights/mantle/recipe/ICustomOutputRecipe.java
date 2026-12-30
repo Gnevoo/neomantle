@@ -12,14 +12,14 @@ public interface ICustomOutputRecipe<C extends RecipeInput> extends ICommonRecip
   /** @deprecated Item stack output not supported */
   @Override
   @Deprecated
-  default ItemStack getResultItem(HolderLookup.Provider access) {
+  default ItemStack getResultItem(/*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ access) {
     return ItemStack.EMPTY;
   }
 
   /** @deprecated Item stack output not supported */
   @Override
   @Deprecated
-  default ItemStack assemble(C inv, HolderLookup.Provider access) {
+  default ItemStack assemble(C inv, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ access) {
     return ItemStack.EMPTY;
   }
 }

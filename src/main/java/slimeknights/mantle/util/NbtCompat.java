@@ -33,8 +33,10 @@ public final class NbtCompat {
   public static ItemStack parseOptional(HolderLookup.Provider registries, CompoundTag tag) {
     //? if >=1.21.5 {
     /*return tag.isEmpty() ? ItemStack.EMPTY : ItemStack.parse(registries, tag).orElse(ItemStack.EMPTY);
-    *///?} else {
+    *///?} elif >=1.20.5 {
     return ItemStack.parseOptional(registries, tag);
-    //?}
+    //?} else {
+    /*return slimeknights.mantle.compat.CompatUtil.parseOptionalItem(registries, tag);
+    *///?}
   }
 }

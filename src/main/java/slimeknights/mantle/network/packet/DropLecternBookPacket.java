@@ -41,7 +41,11 @@ public class DropLecternBookPacket implements ISimplePacket {
   @Override
   public void handle(Player player) {
     Level world = player.level();
+    //? if >=1.20.5 {
     if (world.isClientSide || !world.isLoaded(pos) || !player.canInteractWithBlock(pos, 1)) {
+    //?} else {
+    /*if (world.isClientSide || !world.isLoaded(pos) || player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64.0) {
+    *///?}
       return;
     }
 

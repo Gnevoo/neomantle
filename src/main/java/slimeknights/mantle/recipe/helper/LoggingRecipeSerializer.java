@@ -56,8 +56,20 @@ public interface LoggingRecipeSerializer<T extends Recipe<?>> extends RecipeSeri
     }
   }
 
+  //? if >=1.20.5 {
   @Override
   default StreamCodec<RegistryFriendlyByteBuf,T> streamCodec() {
     return StreamCodec.of(this::toNetwork, this::fromNetwork);
   }
+  //?} else {
+  /*@Override
+  default T fromNetwork(net.minecraft.network.FriendlyByteBuf buffer) {
+    return fromNetwork(RegistryFriendlyByteBuf.wrap(buffer));
+  }
+
+  @Override
+  default void toNetwork(net.minecraft.network.FriendlyByteBuf buffer, T recipe) {
+    toNetwork(RegistryFriendlyByteBuf.wrap(buffer), recipe);
+  }
+  *///?}
 }

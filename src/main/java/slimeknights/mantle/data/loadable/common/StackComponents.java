@@ -83,13 +83,21 @@ public final class StackComponents {
 
   /** Gets ops for the given format with registry access if available */
   private static <T> DynamicOps<T> ops(DynamicOps<T> base, @Nullable RegistryOps<?> registries) {
+    //? if >=1.20.5 {
     return registries != null ? registries.withParent(base) : base;
+    //?} else {
+    /*return registries != null ? RegistryOps.create(base, registries.lookupProvider) : base;
+    *///?}
   }
 
   /** Gets NBT ops for a packet, with the registry access of the connection if it has one */
   private static DynamicOps<Tag> packetOps(FriendlyByteBuf buffer) {
     if (buffer instanceof RegistryFriendlyByteBuf registryBuffer) {
+      //? if >=1.20.5 {
       return registryBuffer.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+      //?} else {
+      /*return RegistryOps.create(NbtOps.INSTANCE, registryBuffer.registryAccess());
+      *///?}
     }
     return ops(NbtOps.INSTANCE, currentRegistries());
   }
@@ -110,6 +118,10 @@ public final class StackComponents {
     if (nbt == null || nbt.isEmpty()) {
       return stack;
     }
+    //? if <1.20.5 {
+    /*stack.setTag(nbt.copy());
+    return stack;
+    *///?} else {
     CompoundTag old = new CompoundTag();
     old.putString("id", BuiltInRegistries.ITEM.getKey(item).toString());
     old.putByte("Count", (byte)1);
@@ -148,6 +160,7 @@ public final class StackComponents {
       stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
     }
     return stack;
+    //?}
   }
 
   /** Gets the components of a patch other than custom data */

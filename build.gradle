@@ -4,6 +4,8 @@ plugins {
 }
 
 def minecraft_version = stonecutter.current.version
+def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
+def java_version = isLegacy ? 17 : 21
 
 group = 'slimeknights.mantle'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
@@ -28,7 +30,7 @@ loom {
 
 // The data of the version in version control is kept there. Older versions generate their own when building,
 // newer ones convert it because vanilla changed how data is generated.
-def convertsResources = stonecutter.eval(minecraft_version, '>=1.21.2')
+def convertsResources = stonecutter.eval(minecraft_version, '>=1.21.2') || isLegacy
 def generatedResources = stonecutter.current.project == '1.21.1' || convertsResources
     ? rootProject.file('src/generated/resources')
     : layout.buildDirectory.dir('generated/data').get().asFile
@@ -72,16 +74,61 @@ dependencies {
     testCompileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }
 
+if (isLegacy) {
+    def injectedInterfaces = [
+        'net/minecraft/class_1799': ['slimeknights/mantle/compat/component/ItemStackComponentHolder'],
+        'net/minecraft/class_1792': ['slimeknights/mantle/compat/component/ItemComponentHolder']
+    ]
+    def fmj = layout.buildDirectory.file('generated/stonecutter/main/resources/fabric.mod.json').get().asFile
+    fmj.parentFile.mkdirs()
+    def mod = new groovy.json.JsonSlurper().parse(rootProject.file('src/main/resources/fabric.mod.json'))
+    mod.custom = (mod.custom ?: [:]) + ['loom:injected_interfaces': injectedInterfaces]
+    fmj.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+    processResources.doLast {
+        def file = new File(destinationDir, 'fabric.mod.json')
+        def processed = new groovy.json.JsonSlurper().parse(file)
+        processed.custom = (processed.custom ?: [:]) + ['loom:injected_interfaces': injectedInterfaces]
+        file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(processed))
+    }
+}
+
 processResources {
-    def values = [version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, fabric_api: fabric_api_minimum]
+    def values = [version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
 
+// fog_distance also needed the model view matrix
+if (stonecutter.eval(stonecutter.current.version, '<1.20.5')) {
+    processResources {
+        filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter { it.replace('fog_distance(', 'fog_distance(ModelViewMat, ') } }
+    }
+}
+
+// the data folders had plural names, generated data already comes with the right ones
+if (stonecutter.eval(stonecutter.current.version, '<1.21')) {
+    def folders = [structure: 'structures', loot_table: 'loot_tables', recipe: 'recipes', advancement: 'advancements', function: 'functions']
+    def tags = [item: 'items', block: 'blocks', fluid: 'fluids', entity_type: 'entity_types']
+    tasks.withType(ProcessResources).configureEach {
+        filesMatching('data/**') { file ->
+            def path = file.path.split('/').toList()
+            if (path.size() > 3) {
+                path[2] = folders[path[2]] ?: path[2]
+                if (path[2] == 'tags') {
+                    path[3] = tags[path[3]] ?: path[3]
+                }
+                file.path = path.join('/')
+            }
+        }
+    }
+}
+
 if (convertsResources) {
     sourceSets.main.resources.srcDir generatedResources
-    // the shader for the old render types of fluids
-    sourceSets.main.resources.exclude 'assets/mantle/shaders/core/fluid.*'
+    if (stonecutter.eval(minecraft_version, '>=1.21.2')) {
+        // the shader for the old render types of fluids
+        sourceSets.main.resources.exclude 'assets/mantle/shaders/core/fluid.*'
+    }
     apply from: rootProject.file('gradle/convert-resources.gradle')
 }
 
@@ -92,6 +139,9 @@ processResources {
     doLast {
         def file = new File(destinationDir, 'mantle.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
+        if (isLegacy) {
+            config.compatibilityLevel = 'JAVA_17'
+        }
         def folder = config.package.replace('.', '/')
         ['mixins', 'client'].each { side ->
             config[side] = config[side].findAll { classes.file("$folder/${it.replace('.', '/')}.class").get().asFile.exists() }
@@ -112,7 +162,7 @@ if (!project.hasProperty('jei_version')) {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = java_version
     options.compilerArgs += ['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW', '-Xmaxwarns', '1']
 }
 

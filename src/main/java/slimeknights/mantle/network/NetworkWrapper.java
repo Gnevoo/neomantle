@@ -1,6 +1,14 @@
 package slimeknights.mantle.network;
 
+//? if >=1.20.5 {
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+//?} else {
+/*import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.resources.ResourceLocation;
+import slimeknights.mantle.compat.network.RegistryFriendlyByteBuf;
+import java.util.LinkedHashMap;
+import java.util.Map;
+*///?}
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -28,6 +36,13 @@ import java.util.function.Function;
 public class NetworkWrapper {
   /** Types of the packets the server sends to the client */
   private final List<Type<? extends ISimplePacket>> clientboundTypes = new ArrayList<>();
+  //? if <1.20.5 {
+  /*private final Map<ResourceLocation, Function<FriendlyByteBuf, ? extends ISimplePacket>> clientboundDecoders = new LinkedHashMap<>();
+
+  public Map<ResourceLocation, Function<FriendlyByteBuf, ? extends ISimplePacket>> getClientboundDecoders() {
+    return Collections.unmodifiableMap(clientboundDecoders);
+  }
+  *///?}
 
   /** Gets the types of the packets the server sends to the client */
   public List<Type<? extends ISimplePacket>> getClientboundTypes() {
@@ -36,14 +51,25 @@ public class NetworkWrapper {
 
   /** Registers a packet sent from the server to the client */
   public <MSG extends ISimplePacket> void registerToClient(Type<MSG> type, Function<FriendlyByteBuf,MSG> decoder) {
+    //? if >=1.20.5 {
     PayloadTypeRegistry.playS2C().register(type, ISimplePacket.codec(decoder));
+    //?} else {
+    /*clientboundDecoders.put(type.id(), decoder);
+    *///?}
     clientboundTypes.add(type);
   }
 
   /** Registers a packet sent from the client to the server */
   public <MSG extends ISimplePacket> void registerToServer(Type<MSG> type, Function<FriendlyByteBuf,MSG> decoder) {
+    //? if >=1.20.5 {
     PayloadTypeRegistry.playC2S().register(type, ISimplePacket.codec(decoder));
     ServerPlayNetworking.registerGlobalReceiver(type, (packet, context) -> packet.handle(context.player()));
+    //?} else {
+    /*ServerPlayNetworking.registerGlobalReceiver(type.id(), (server, player, handler, buf, responseSender) -> {
+      MSG packet = decoder.apply(RegistryFriendlyByteBuf.wrap(buf, server.registryAccess()));
+      server.execute(() -> packet.handle(player));
+    });
+    *///?}
   }
 
 
@@ -70,9 +96,17 @@ public class NetworkWrapper {
 
   /** Sends a packet to a player, skipping players that cannot receive it such as fake players */
   public void sendTo(CustomPacketPayload payload, ServerPlayer player) {
+    //? if >=1.20.5 {
     if (ServerPlayNetworking.canSend(player, payload.type())) {
       ServerPlayNetworking.send(player, payload);
     }
+    //?} else {
+    /*if (ServerPlayNetworking.canSend(player, payload.id())) {
+      FriendlyByteBuf buf = new RegistryFriendlyByteBuf(PacketByteBufs.create(), player.server.registryAccess());
+      payload.write(buf);
+      ServerPlayNetworking.send(player, payload.id(), buf);
+    }
+    *///?}
   }
 
   /** Sends a packet to all players that have the chunk of the position loaded */

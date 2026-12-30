@@ -61,9 +61,15 @@ public final class MantlePredicates {
     LivingEntityPredicate.LOADER.register(Mantle.getResource("block_at_entity"), BlockAtEntityPredicate.LOADER);
     // register mob types (former MobType values are now entity type tags)
     MobTypePredicate.MOB_TYPES.register(ResourceLocation.parse("undead"), EntityTypeTags.UNDEAD);
+    //? if >=1.20.5 {
     MobTypePredicate.MOB_TYPES.register(ResourceLocation.parse("arthropod"), EntityTypeTags.ARTHROPOD);
     MobTypePredicate.MOB_TYPES.register(ResourceLocation.parse("illager"), EntityTypeTags.ILLAGER);
     MobTypePredicate.MOB_TYPES.register(ResourceLocation.parse("water"), EntityTypeTags.AQUATIC);
+    //?} else {
+    /*MobTypePredicate.MOB_TYPES.register(ResourceLocation.parse("arthropod"), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ResourceLocation.parse("arthropod")));
+    MobTypePredicate.MOB_TYPES.register(ResourceLocation.parse("illager"), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ResourceLocation.parse("illager")));
+    MobTypePredicate.MOB_TYPES.register(ResourceLocation.parse("water"), net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ResourceLocation.parse("aquatic")));
+    *///?}
 
     // damage predicates
     // simple

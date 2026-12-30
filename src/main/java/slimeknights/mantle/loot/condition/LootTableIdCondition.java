@@ -36,9 +36,11 @@ public record LootTableIdCondition(ResourceLocation targetLootTableId) implement
     }
     //? if >=1.21.2 {
     /*return context.getLevel().getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE, targetLootTableId)) == table;
-    *///?} else {
+    *///?} elif >=1.20.5 {
     ResourceLocation id = context.getLevel().getServer().reloadableRegistries().get().registryOrThrow(Registries.LOOT_TABLE).getKey(table);
     return targetLootTableId.equals(id);
-    //?}
+    //?} else {
+    /*return context.getLevel().getServer().getLootData().getLootTable(targetLootTableId) == table;
+    *///?}
   }
 }

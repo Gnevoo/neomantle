@@ -20,19 +20,26 @@ abstract class ReloadableServerResourcesMixin {
   *///?} else
   private TagManager tagManager;
 
-  //? if <1.21 {
+  //? if >=1.20.5 <1.21 {
   /*@Shadow @Final
   private ReloadableServerResources.ConfigurableRegistryLookup registryLookup;
   *///?}
 
   @Inject(method = "<init>", at = @At("RETURN"))
+  //? if <1.20.5 {
+  /*private void mantle$startReload(net.minecraft.core.RegistryAccess.Frozen registries, net.minecraft.world.flag.FeatureFlagSet features, net.minecraft.commands.Commands.CommandSelection selection, int permissionLevel, CallbackInfo ci) {
+    LoadedTags.startReload(tagManager);
+    slimeknights.mantle.data.listener.ReloadListeners.startReload(registries);
+  }
+  *///?} else {
   private void mantle$startReload(CallbackInfo ci) {
     LoadedTags.startReload(/*? if >=1.21.2 {*//*postponedTags*//*?} else {*/tagManager/*?}*/);
     //? if <1.21
     /*slimeknights.mantle.data.listener.ReloadListeners.startReload(registryLookup);*/
   }
+  //?}
 
-  @Inject(method = /*? if >=1.21.2 {*//*"updateStaticRegistryTags()V"*//*?} else {*/"updateRegistryTags()V"/*?}*/, at = @At("RETURN"))
+  @Inject(method = /*? if >=1.21.2 {*//*"updateStaticRegistryTags()V"*//*?} elif >=1.20.5 {*/"updateRegistryTags()V"/*?} else {*//*"updateRegistryTags(Lnet/minecraft/core/RegistryAccess;)V"*//*?}*/, at = @At("RETURN"))
   private void mantle$finishReload(CallbackInfo ci) {
     LoadedTags.finishReload(/*? if >=1.21.2 {*//*postponedTags*//*?} else {*/tagManager/*?}*/);
   }

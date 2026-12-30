@@ -58,7 +58,7 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
   }
 
   @Override
-  public LootItemFunctionType<RetexturedLootFunction> getType() {
+  public LootItemFunctionType/*? if >=1.20.5 {*/<RetexturedLootFunction>/*?}*/ getType() {
     return MantleLoot.RETEXTURED_FUNCTION.get();
   }
 }

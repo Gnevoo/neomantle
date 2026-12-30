@@ -55,7 +55,11 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
   }
 
   @Override
+  //? if >=1.20.5 {
   protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult rayTraceResult) {
+  //?} else {
+  /*public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult rayTraceResult) {
+  *///?}
     // mirrors vanilla ChestBlock/AbstractFurnaceBlock: no bounce-suppression gate (block placement already ran in
     // useItemOn), and consume on the server so the menu open is not double counted
     if (!world.isClientSide) {
@@ -81,7 +85,7 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
 
   @Override
   @Nullable
-  protected MenuProvider getMenuProvider(BlockState state, Level worldIn, BlockPos pos) {
+  /*? if >=1.20.5 {*/protected/*?} else {*//*public*//*?}*/ MenuProvider getMenuProvider(BlockState state, Level worldIn, BlockPos pos) {
     return worldIn.getBlockEntity(pos) instanceof MenuProvider menu ? menu : null;
   }
 
@@ -104,7 +108,7 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
   }
   *///?} else {
   @Override
-  protected void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+  /*? if >=1.20.5 {*/protected/*?} else {*//*public*//*?}*/ void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
     if (state.getBlock() != newState.getBlock()) {
       BlockEntity te = worldIn.getBlockEntity(pos);
       if (te != null) {

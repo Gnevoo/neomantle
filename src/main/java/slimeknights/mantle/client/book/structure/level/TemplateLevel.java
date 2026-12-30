@@ -28,6 +28,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEvent.Context;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.material.Fluid;
+//? if >=1.20.5
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +49,11 @@ import java.util.function.Predicate;
  */
 public class TemplateLevel extends Level {
 
+  //? if >=1.20.5 {
   private final Map<MapId, MapItemSavedData> maps = new HashMap<>();
+  //?} else {
+  /*private final Map<String, MapItemSavedData> maps = new HashMap<>();
+  *///?}
   private final Scoreboard scoreboard = new Scoreboard();
   private final TickRateManager tickRateManager = new TickRateManager();
   //? if >=1.21.4 {
@@ -70,8 +75,11 @@ public class TemplateLevel extends Level {
     );
 
     // RecipeManager now requires a registry lookup, reuse the client level's registries
-    //? if <1.21.2
+    //? if >=1.20.5 <1.21.2 {
     this.recipeManager = new RecipeManager(Objects.requireNonNull(Minecraft.getInstance().level).registryAccess());
+    //?} elif <1.20.5 {
+    /*this.recipeManager = new RecipeManager();
+    *///?}
     this.chunkSource = new TemplateChunkSource(blocks, this, shouldShow);
   }
 
@@ -95,6 +103,7 @@ public class TemplateLevel extends Level {
     return null;
   }
 
+  //? if >=1.20.5 {
   @Nullable
   @Override
   public MapItemSavedData getMapData(@Nonnull MapId mapName) {
@@ -112,6 +121,24 @@ public class TemplateLevel extends Level {
     return new MapId(this.maps.size());
   }
   //?}
+  //?} else {
+  /*@Nullable
+  @Override
+  public MapItemSavedData getMapData(@Nonnull String mapName) {
+    return this.maps.get(mapName);
+  }
+
+  @Override
+  public void setMapData(String mapId, MapItemSavedData mapDataIn) {
+    this.maps.put(mapId, mapDataIn);
+  }
+
+  @Override
+  public int getFreeMapId() {
+    return this.maps.size();
+  }
+  *///?}
+
   @Override
   public void destroyBlockProgress(int breakerId, @Nonnull BlockPos pos, int progress) {}
 
@@ -147,11 +174,13 @@ public class TemplateLevel extends Level {
   }
   //?}
 
+  //? if >=1.20.5 {
   @Nonnull
   @Override
   public PotionBrewing potionBrewing() {
     return PotionBrewing.EMPTY;
   }
+  //?}
 
   @Nonnull
   @Override
@@ -186,7 +215,11 @@ public class TemplateLevel extends Level {
   public void levelEvent(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ player, int type, @Nonnull BlockPos pos, int data) {}
 
   @Override
+  //? if >=1.20.5 {
   public void gameEvent(Holder<GameEvent> pEvent, Vec3 pPosition, Context pContext) {}
+  //?} else {
+  /*public void gameEvent(GameEvent pEvent, Vec3 pPosition, Context pContext) {}
+  *///?}
 
   @Override
   public FeatureFlagSet enabledFeatures() {

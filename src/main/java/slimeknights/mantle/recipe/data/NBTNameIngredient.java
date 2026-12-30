@@ -45,6 +45,7 @@ public class NBTNameIngredient implements /*? if >=1.21.2 {*//*slimeknights.mant
       return ID;
     }
 
+    //? if >=1.20.5 {
     @Override
     public MapCodec<NBTNameIngredient> getCodec(/*? if <1.21.2 {*/boolean allowEmpty/*?}*/) {
       return codec;
@@ -54,6 +55,22 @@ public class NBTNameIngredient implements /*? if >=1.21.2 {*//*slimeknights.mant
     public StreamCodec<RegistryFriendlyByteBuf,NBTNameIngredient> getPacketCodec() {
       return packetCodec;
     }
+    //?} else {
+    /*@Override
+    public com.mojang.serialization.Codec<NBTNameIngredient> getCodec(boolean allowEmpty) {
+      return codec.codec();
+    }
+
+    @Override
+    public NBTNameIngredient read(net.minecraft.network.FriendlyByteBuf buf) {
+      return packetCodec.decode(RegistryFriendlyByteBuf.wrap(buf));
+    }
+
+    @Override
+    public void write(net.minecraft.network.FriendlyByteBuf buf, NBTNameIngredient ingredient) {
+      packetCodec.encode(RegistryFriendlyByteBuf.wrap(buf), ingredient);
+    }
+    *///?}
   };
 
   private final ResourceLocation name;

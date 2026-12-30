@@ -207,6 +207,7 @@ public class TagsForCommand {
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
     // enchantments are a datapack registry in 1.21, fetch from the dynamic registries
     Registry<Enchantment> registry = source.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+    //? if >=1.20.5 {
     Set<Holder<Enchantment>> enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet();
     if (!enchantments.isEmpty()) {
       int totalTags = 0;
@@ -216,6 +217,16 @@ public class TagsForCommand {
       }
       return totalTags;
     }
+    //?} else {
+    /*Set<Enchantment> enchantments = EnchantmentHelper.getEnchantments(stack).keySet();
+    if (!enchantments.isEmpty()) {
+      int totalTags = 0;
+      for (Enchantment enchantment : enchantments) {
+        totalTags += printOwningTags(context, registry, enchantment);
+      }
+      return totalTags;
+    }
+    *///?}
     source.sendSuccess(() -> NO_HELD_ENCHANTMENT, true);
     return 0;
   }
@@ -225,7 +236,7 @@ public class TagsForCommand {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
     if (stack.getItem() instanceof SpawnEggItem egg) {
-      EntityType<?> type = egg.getType(/*? if >=1.21.4 {*//*source.registryAccess(), *//*?} else {*//*?}*/stack);
+      EntityType<?> type = egg.getType(/*? if >=1.21.4 {*//*source.registryAccess(), *//*?}*/stack/*? if <1.20.5 {*//*.getTag()*//*?}*/);
       return printOwningTags(context, BuiltInRegistries.ENTITY_TYPE, type);
     }
     source.sendSuccess(() -> NO_HELD_ENTITY, true);
@@ -333,7 +344,11 @@ public class TagsForCommand {
     Player player = source.getPlayerOrException();
     Vec3 start = player.getEyePosition(1F);
     Vec3 look = player.getLookAngle();
+    //? if >=1.20.5 {
     double range = Objects.requireNonNull(player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE)).getValue();
+    //?} else {
+    /*double range = player.isCreative() ? 5.0 : 4.5;
+    *///?}
     Vec3 direction = start.add(look.x * range, look.y * range, look.z * range);
     AABB bb = player.getBoundingBox().expandTowards(look.x * range, look.y * range, look.z * range).expandTowards(1, 1, 1);
     EntityHitResult entityTrace = ProjectileUtil.getEntityHitResult(source.getLevel(), player, start, direction, bb, e -> true);
