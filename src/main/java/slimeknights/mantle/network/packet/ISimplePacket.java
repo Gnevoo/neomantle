@@ -21,6 +21,26 @@ public interface ISimplePacket extends CustomPacketPayload {
 
   /** Creates a codec from the packet's encode method and a decoder, typically the buffer constructor */
   static <MSG extends ISimplePacket> StreamCodec<RegistryFriendlyByteBuf,MSG> codec(Function<FriendlyByteBuf,MSG> decoder) {
+    //? if >=1.20.5 {
     return CustomPacketPayload.codec(ISimplePacket::encode, decoder::apply);
+    //?} else {
+    /*return StreamCodec.ofMember(ISimplePacket::encode, decoder::apply);
+    *///?}
   }
+
+  //? if <1.20.5 {
+  /*record Type<T extends CustomPacketPayload>(net.minecraft.resources.ResourceLocation id) {}
+
+  Type<? extends CustomPacketPayload> type();
+
+  @Override
+  default void write(FriendlyByteBuf buf) {
+    encode(buf);
+  }
+
+  @Override
+  default net.minecraft.resources.ResourceLocation id() {
+    return type().id();
+  }
+  *///?}
 }

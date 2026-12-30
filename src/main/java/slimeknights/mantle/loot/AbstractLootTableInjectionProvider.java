@@ -34,7 +34,11 @@ public abstract class AbstractLootTableInjectionProvider extends GenericDataProv
     return allOf(builders.stream().map(builder -> {
       JsonObject json = LootTableInjection.LOADABLE.serialize(builder.build()).getAsJsonObject();
       if (builder.conditions.length > 0) {
+        //? if >=1.20.5 {
         json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(builder.conditions)).getOrThrow(IllegalStateException::new));
+        //?} else {
+        /*json.add(ResourceConditions.CONDITIONS_KEY, net.minecraft.Util.getOrThrow(ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(builder.conditions)), IllegalStateException::new));
+        *///?}
       }
       return saveJson(output, ResourceLocation.fromNamespaceAndPath(domain, builder.path), json);
     }));

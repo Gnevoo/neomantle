@@ -47,8 +47,13 @@ public class MantleCommand {
     TagSourceArgument.registerSuggestions();
 
     // register interesting sources
+    //? if >=1.20.5 {
     SourcesCommand.register(Registries.LOOT_TABLE.location().getPath(), (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().reloadableRegistries().getKeys(Registries.LOOT_TABLE), builder));
+    //?} else {
+    /*SourcesCommand.register("loot_tables", (context, builder)
+      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getLootData().getKeys(net.minecraft.world.level.storage.loot.LootDataType.TABLE), builder));
+    *///?}
     //? if >=1.21 {
     // 1.21 recipes live in the singular "recipe" folder, keep "recipes" as the argument name
     SourcesCommand.register("recipes", Registries.elementsDirPath(Registries.RECIPE), ".json", (context, builder)

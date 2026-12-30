@@ -67,7 +67,11 @@ public class GaugeBlock extends Block {
   }
 
   @Override
+  //? if >=1.20.5 {
   protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+  //?} else {
+  /*public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+  *///?}
     // display adjacent tank contents
     if (!world.isClientSide()) {
       Direction side = state.getValue(FACING);
@@ -108,7 +112,7 @@ public class GaugeBlock extends Block {
   }
 
   @Override
-  protected boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+  /*? if >=1.20.5 {*/protected/*?} else {*//*public*//*?}*/ boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
     Direction direction = state.getValue(FACING);
     BlockPos neighbor = pos.relative(direction.getOpposite());
     if (!(world instanceof Level level)) {

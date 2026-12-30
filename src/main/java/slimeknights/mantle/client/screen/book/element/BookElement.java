@@ -52,7 +52,7 @@ public abstract class BookElement {
   }
 
   public void renderToolTip(GuiGraphics graphics, Font fontRenderer, ItemStack stack, int x, int y) {
-    List<Component> list = stack.getTooltipLines(Item.TooltipContext.of(this.mc.level), this.mc.player, this.mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
+    List<Component> list = stack.getTooltipLines(/*? if >=1.20.5 {*/Item.TooltipContext.of(this.mc.level), /*?}*/this.mc.player, this.mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
 
     this.drawTooltip(graphics, list, x, y, fontRenderer);
   }

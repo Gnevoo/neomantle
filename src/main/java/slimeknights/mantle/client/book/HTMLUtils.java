@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+//? if >=1.20.5
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -202,7 +203,7 @@ public class HTMLUtils {
 
   /** Creates an item tooltip as a serializable component, for use in {@link HtmlElement#minetip(HtmlSerializable)}. */
   public static HtmlSerializable itemTooltip(ItemStack stack) {
-    return toTooltip(stack.getTooltipLines(TooltipContext.of(Minecraft.getInstance().level), Minecraft.getInstance().player, TooltipFlag.NORMAL));
+    return toTooltip(stack.getTooltipLines(/*? if >=1.20.5 {*/TooltipContext.of(Minecraft.getInstance().level), /*?}*/Minecraft.getInstance().player, TooltipFlag.NORMAL));
   }
 
   /**

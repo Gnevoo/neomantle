@@ -20,12 +20,20 @@ public record CodecLoadable<T>(DynamicOps<Tag> ops, Codec<T> codec) implements L
 
   @Override
   public T convert(JsonElement element, String key, TypedMap context) {
+    //? if >=1.20.5 {
     return codec.parse(JsonOps.INSTANCE, element).getOrThrow(ErrorFactory.JSON_SYNTAX_ERROR::create);
+    //?} else {
+    /*return net.minecraft.Util.getOrThrow(codec.parse(JsonOps.INSTANCE, element), ErrorFactory.JSON_SYNTAX_ERROR::create);
+    *///?}
   }
 
   @Override
   public JsonElement serialize(T object) {
+    //? if >=1.20.5 {
     return codec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(ErrorFactory.RUNTIME::create);
+    //?} else {
+    /*return net.minecraft.Util.getOrThrow(codec.encodeStart(JsonOps.INSTANCE, object), ErrorFactory.RUNTIME::create);
+    *///?}
   }
 
   @Override

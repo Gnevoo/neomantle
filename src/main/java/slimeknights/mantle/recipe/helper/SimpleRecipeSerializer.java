@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 
 /** Simple implementation of a recipe serializer with no properties. */
 public record SimpleRecipeSerializer<T extends Recipe<?>>(Supplier<T> constructor) implements RecipeSerializer<T> {
+  //? if >=1.20.5 {
   @Override
   public MapCodec<T> codec() {
     return MapCodec.unit(constructor);
@@ -22,4 +23,18 @@ public record SimpleRecipeSerializer<T extends Recipe<?>>(Supplier<T> constructo
     // map codec (MapCodec.unit(constructor)) decodes a distinct instance per datapack load.
     return StreamCodec.of((buf, value) -> {}, buf -> RecipeHelper.decodeFromNetwork(constructor));
   }
+  //?} else {
+  /*@Override
+  public com.mojang.serialization.Codec<T> codec() {
+    return MapCodec.unit(constructor).codec();
+  }
+
+  @Override
+  public T fromNetwork(net.minecraft.network.FriendlyByteBuf buffer) {
+    return RecipeHelper.decodeFromNetwork(constructor);
+  }
+
+  @Override
+  public void toNetwork(net.minecraft.network.FriendlyByteBuf buffer, T recipe) {}
+  *///?}
 }

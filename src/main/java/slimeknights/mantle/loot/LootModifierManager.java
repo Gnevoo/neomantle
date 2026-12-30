@@ -65,16 +65,26 @@ public class LootModifierManager extends SimpleJsonResourceReloadListener {
 
   @Override
   protected void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
+    //? if >=1.20.5 {
     RegistryOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+    //?} else {
+    /*RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, registries);
+    *///?}
     List<Map.Entry<ResourceLocation, JsonElement>> sorted = new ArrayList<>(objects.entrySet());
     sorted.sort(Map.Entry.comparingByKey());
 
     Map<ResourceLocation,LootModifier> loaded = new LinkedHashMap<>();
     for (Map.Entry<ResourceLocation, JsonElement> entry : sorted) {
       ResourceLocation id = entry.getKey();
+      //? if >=1.20.5 {
       LootModifier.CODEC.parse(ops, entry.getValue())
         .ifSuccess(modifier -> loaded.put(id, modifier))
         .ifError(error -> Mantle.logger.error("Couldn't parse loot modifier {}: {}", id, error.message()));
+      //?} else {
+      /*com.mojang.serialization.DataResult<LootModifier> result = LootModifier.CODEC.parse(ops, entry.getValue());
+      result.result().ifPresent(modifier -> loaded.put(id, modifier));
+      result.error().ifPresent(error -> Mantle.logger.error("Couldn't parse loot modifier {}: {}", id, error.message()));
+      *///?}
     }
     modifiers = Collections.unmodifiableMap(loaded);
   }

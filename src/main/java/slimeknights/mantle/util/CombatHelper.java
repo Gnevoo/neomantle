@@ -84,7 +84,7 @@ public class CombatHelper {
       modifiers.put(operation, new HashSet<>());
     }
     for (AttributeModifier modifier : instance.getModifiers()) {
-      modifiers.get(modifier.operation()).add(modifier);
+      modifiers.get(/*? if >=1.20.5 {*/modifier.operation()/*?} else {*//*modifier.getOperation()*//*?}*/).add(modifier);
     }
     return modifiers;
   }
@@ -107,11 +107,17 @@ public class CombatHelper {
     return result;
   }
 
+  //? if <1.20.5 {
+  /*public static float getOffhandAttribute(ItemStack stack, LivingEntity entity, Attribute attribute) {
+    return getOffhandAttribute(stack, entity, net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+  }
+  *///?}
+
   /** Gets the attribute for the offhand by subtracting mainhand attributes and adding in offhand stack attributes. */
   public static float getOffhandAttribute(ItemStack stack, LivingEntity entity, Holder<Attribute> attribute) {
-    AttributeInstance instance = entity.getAttribute(attribute);
+    AttributeInstance instance = entity.getAttribute(attribute/*? if <1.20.5 {*//*.value()*//*?}*/);
     if (instance == null) {
-      return (float) entity.getAttributeBaseValue(attribute);
+      return (float) entity.getAttributeBaseValue(attribute/*? if <1.20.5 {*//*.value()*//*?}*/);
     }
 
     // fetch attributes for both relevant stacks
@@ -128,13 +134,22 @@ public class CombatHelper {
     Map<Operation, Set<AttributeModifier>> modifiers = copyModifiers(instance);
     // remove all mainhand modifiers, matching by ID since that uniquely identifies a modifier
     for (AttributeModifier modifier : mainModifiers) {
+      //? if >=1.20.5 {
       modifiers.get(modifier.operation()).removeIf(existing -> existing.id().equals(modifier.id()));
+      //?} else {
+      /*modifiers.get(modifier.getOperation()).removeIf(existing -> existing.getId().equals(modifier.getId()));
+      *///?}
     }
     // add in all offhand modifiers
     for (AttributeModifier modifier : offhandModifiers) {
       // remove any duplicate ID first since modifier equality now checks all fields, not just the ID
+      //? if >=1.20.5 {
       Set<AttributeModifier> set = modifiers.get(modifier.operation());
       set.removeIf(existing -> existing.id().equals(modifier.id()));
+      //?} else {
+      /*Set<AttributeModifier> set = modifiers.get(modifier.getOperation());
+      set.removeIf(existing -> existing.getId().equals(modifier.getId()));
+      *///?}
       set.add(modifier);
     }
     // compute the value
@@ -145,16 +160,16 @@ public class CombatHelper {
   public static double computeAttribute(Holder<Attribute> attribute, double base, Map<Operation,Set<AttributeModifier>> modifiers) {
     // addition modifiers
     for (AttributeModifier modifier : modifiers.get(Operation.ADD_VALUE)) {
-      base += modifier.amount();
+      base += /*? if >=1.20.5 {*/modifier.amount()/*?} else {*//*modifier.getAmount()*//*?}*/;
     }
     // multiply base
     double value = base;
     for (AttributeModifier modifier : modifiers.get(Operation.ADD_MULTIPLIED_BASE)) {
-      value += base * modifier.amount();
+      value += base * /*? if >=1.20.5 {*/modifier.amount()/*?} else {*//*modifier.getAmount()*//*?}*/;
     }
     // multiply total
     for (AttributeModifier modifier : modifiers.get(Operation.ADD_MULTIPLIED_TOTAL)) {
-      value *= 1.0 + modifier.amount();
+      value *= 1.0 + /*? if >=1.20.5 {*/modifier.amount()/*?} else {*//*modifier.getAmount()*//*?}*/;
     }
     return attribute.value().sanitizeValue(value);
   }
@@ -205,8 +220,10 @@ public class CombatHelper {
       if (player.level() instanceof ServerLevel enchantLevel) {
         //? if >=1.21 {
         enchantmentDamage = EnchantmentHelper.modifyDamage(enchantLevel, stack, target, damageSource, damage) - damage;
-        //?} else {
+        //?} elif >=1.20.5 {
         /*enchantmentDamage = EnchantmentHelper.getDamageBonus(stack, target.getType());
+        *///?} else {
+        /*enchantmentDamage = EnchantmentHelper.getDamageBonus(stack, targetLiving != null ? targetLiving.getMobType() : net.minecraft.world.entity.MobType.UNDEFINED);
         *///?}
       }
 
@@ -274,8 +291,10 @@ public class CombatHelper {
             hit = target.hurt(damageSource, damage);
             //? if >=1.21 {
             knockbackAttribute.removeModifier(ANTI_KNOCKBACK_ID);
-            //?} else {
+            //?} elif >=1.20.5 {
             /*knockbackAttribute.removeModifier(ANTI_KNOCKBACK_MODIFIER);
+            *///?} else {
+            /*knockbackAttribute.removeModifier(ANTI_KNOCKBACK_MODIFIER.getId());
             *///?}
           } else {
             hit = target.hurt(damageSource, damage);
@@ -307,7 +326,11 @@ public class CombatHelper {
             /*float sweepDamage = 1 + EnchantmentHelper.getSweepingDamageRatio(player) * damage;
             *///?}
             for (LivingEntity living : player.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(1.0D, 0.25D, 1.0D))) {
+              //? if >=1.20.5 {
               double entityReachSq = Mth.square(player.entityInteractionRange());
+              //?} else {
+              /*double entityReachSq = 9.0;
+              *///?}
               if (living != player && living != targetLiving && !player.isAlliedTo(living) && (!(living instanceof ArmorStand armorStand) || !armorStand.isMarker()) && player.distanceToSqr(living) < entityReachSq) {
                 living.knockback(0.4f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN));
                 // apply enchantment damage to swept entities and run their post attack effects, matching vanilla Player#attack

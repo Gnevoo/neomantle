@@ -14,7 +14,7 @@ import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
-//? if <1.21.2
+//? if >=1.20.5 <1.21.2
 import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -76,9 +76,15 @@ public class ContainerFoodItem extends Item {
   /** Adds effects to the tooltip */
   public static void addEffectTooltip(FoodProperties food, List<Component> tooltip) {
     // add effects to the tooltip, code based on potion items
+    //? if >=1.20.5 {
     for (PossibleEffect possible : food.effects()) {
       addEffectTooltip(possible.effect(), tooltip);
     }
+    //?} else {
+    /*for (com.mojang.datafixers.util.Pair<MobEffectInstance, Float> possible : food.getEffects()) {
+      addEffectTooltip(possible.getFirst(), tooltip);
+    }
+    *///?}
   }
   //?}
 
@@ -91,11 +97,15 @@ public class ContainerFoodItem extends Item {
     if (effect.getDuration() > 20) {
       mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f, 20.0f));
     }
-    tooltip.add(mutable.withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
+    tooltip.add(mutable.withStyle(effect.getEffect()/*? if >=1.20.5 {*/.value()/*?}*/.getCategory().getTooltipFormatting()));
   }
 
   @Override
+  //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+  //?} else {
+  /*public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag flagIn) {
+  *///?}
     /*? if >=1.21.2 {*//*Consumable food = stack.get(DataComponents.CONSUMABLE);*//*?} else {*/FoodProperties food = stack.get(DataComponents.FOOD);/*?}*/
     if (food != null) {
       addEffectTooltip(food, tooltip);

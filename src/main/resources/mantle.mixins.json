@@ -11,6 +11,7 @@
     "InventoryMixin",
     "ItemEntityMixin",
     "ItemMixin",
+    "ItemStackComponentsMixin",
     "LivingEntityMixin",
     "LootContextMixin",
     "LootTableMixin",

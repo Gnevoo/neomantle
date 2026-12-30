@@ -38,8 +38,13 @@ public record ConditionalLoadable<T extends IHaveLoader>(GenericLoaderRegistry<T
   @Override
   public void serialize(T object, JsonObject json) {
     ConditionalObject<T> conditional = (ConditionalObject<T>) object;
+    //? if >=1.20.5 {
     json.add("conditions", ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditional.conditions()))
                                                        .getOrThrow(msg -> new IllegalStateException("Failed to serialize conditions: " + msg)));
+    //?} else {
+    /*json.add("conditions", net.minecraft.Util.getOrThrow(ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(conditional.conditions())),
+                                                       msg -> new IllegalStateException("Failed to serialize conditions: " + msg)));
+    *///?}
     json.add("if_true", registry.serialize(conditional.ifTrue()));
     T ifFalse = conditional.ifFalse();
     if (ifFalse != defaultIfFalse) {
@@ -63,8 +68,13 @@ public record ConditionalLoadable<T extends IHaveLoader>(GenericLoaderRegistry<T
     if (element == null) {
       return true;
     }
+    //? if >=1.20.5 {
     List<ResourceCondition> conditions = ResourceCondition.LIST_CODEC.parse(JsonOps.INSTANCE, element)
                                                                      .getOrThrow(msg -> new JsonSyntaxException("Failed to parse conditions: " + msg));
+    //?} else {
+    /*List<ResourceCondition> conditions = net.minecraft.Util.getOrThrow(ResourceCondition.LIST_CODEC.parse(JsonOps.INSTANCE, element),
+                                                                     msg -> new JsonSyntaxException("Failed to parse conditions: " + msg));
+    *///?}
     for (ResourceCondition condition : conditions) {
       if (!condition.test(null)) {
         return false;

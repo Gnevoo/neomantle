@@ -18,7 +18,11 @@ public class TooltipItem extends Item {
   }
 
   @Override
+  //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+  //?} else {
+  /*public void appendHoverText(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.level.Level context, List<Component> tooltip, TooltipFlag flagIn) {
+  *///?}
     TranslationHelper.addOptionalTooltip(stack, tooltip);
     super.appendHoverText(stack, context, tooltip, flagIn);
   }

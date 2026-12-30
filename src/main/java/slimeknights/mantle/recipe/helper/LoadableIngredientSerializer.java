@@ -29,6 +29,7 @@ public final class LoadableIngredientSerializer<T extends CustomIngredient> impl
     return id;
   }
 
+  //? if >=1.20.5 {
   @Override
   public MapCodec<T> getCodec(/*? if <1.21.2 {*/boolean allowEmpty/*?}*/) {
     return codec;
@@ -38,4 +39,20 @@ public final class LoadableIngredientSerializer<T extends CustomIngredient> impl
   public StreamCodec<RegistryFriendlyByteBuf,T> getPacketCodec() {
     return packetCodec;
   }
+  //?} else {
+  /*@Override
+  public com.mojang.serialization.Codec<T> getCodec(boolean allowEmpty) {
+    return codec.codec();
+  }
+
+  @Override
+  public T read(net.minecraft.network.FriendlyByteBuf buf) {
+    return packetCodec.decode(RegistryFriendlyByteBuf.wrap(buf));
+  }
+
+  @Override
+  public void write(net.minecraft.network.FriendlyByteBuf buf, T ingredient) {
+    packetCodec.encode(RegistryFriendlyByteBuf.wrap(buf), ingredient);
+  }
+  *///?}
 }

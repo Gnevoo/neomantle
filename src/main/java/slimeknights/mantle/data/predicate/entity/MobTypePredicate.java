@@ -24,6 +24,15 @@ public record MobTypePredicate(TagKey<EntityType<?>> tag) implements LivingEntit
 
   @Override
   public boolean matches(LivingEntity input) {
+    //? if <1.20.5 {
+    /*if ("minecraft".equals(tag.location().getNamespace())) {
+      String path = tag.location().getPath();
+      if ("undead".equals(path) && input.getMobType() == net.minecraft.world.entity.MobType.UNDEAD) return true;
+      if ("arthropod".equals(path) && input.getMobType() == net.minecraft.world.entity.MobType.ARTHROPOD) return true;
+      if ("illager".equals(path) && input.getMobType() == net.minecraft.world.entity.MobType.ILLAGER) return true;
+      if ("aquatic".equals(path) && input.getMobType() == net.minecraft.world.entity.MobType.WATER) return true;
+    }
+    *///?}
     return input.getType().is(tag);
   }
 

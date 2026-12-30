@@ -41,9 +41,15 @@ public abstract class AbstractLootModifierProvider extends GenericDataProvider {
     return registries.thenCompose(registries -> {
       modifiers.clear();
       addModifiers(registries);
+      //? if >=1.20.5 {
       RegistryOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
       return allOf(modifiers.entrySet().stream().map(entry -> saveJson(
         output, entry.getKey(), LootModifier.CODEC.encodeStart(ops, entry.getValue()).getOrThrow(IllegalStateException::new))));
+      //?} else {
+      /*RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, registries);
+      return allOf(modifiers.entrySet().stream().map(entry -> saveJson(
+        output, entry.getKey(), net.minecraft.Util.getOrThrow(LootModifier.CODEC.encodeStart(ops, entry.getValue()), IllegalStateException::new))));
+      *///?}
     });
   }
 }
