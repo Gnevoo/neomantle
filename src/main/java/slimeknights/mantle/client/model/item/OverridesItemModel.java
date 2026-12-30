@@ -7,10 +7,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+/^? if <26.1 {^/import net.minecraft.client.renderer.ItemBlockRenderTypes;/^?}^/
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.item.BlockModelWrapper;
+/^? if >=26.1 {^//^import net.minecraft.client.renderer.item.CuboidItemModelWrapper;^//^?} else {^/import net.minecraft.client.renderer.item.BlockModelWrapper;/^?}^/
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -42,7 +42,7 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
   /^* Amount of tints used by each model ^/
   private static final Map<BakedModel,Integer> TINTS = new MapMaker().weakKeys().makeMap();
   /^* Cached extents supplier for vanilla-adapter models ^/
-  private static final Map<BakedModel,Supplier<Vector3f[]>> EXTENTS = new MapMaker().weakKeys().makeMap();
+  private static final Map<BakedModel,Supplier</^? if >=26.1 {^//^org.joml.Vector3fc^//^?} else {^/Vector3f/^?}^/[]>> EXTENTS = new MapMaker().weakKeys().makeMap();
 
   /^* Implemented on {@link LayerRenderState} via mixin to expose the resolved model ^/
   public interface LayerModelHolder {
@@ -70,18 +70,29 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     ItemColor color = ItemColorRegistry.get(stack.getItem());
     if (color != null) {
       int size = TINTS.computeIfAbsent(resolved, OverridesItemModel::countTints);
+      //? if >=26.1 {
+      /^for (int i = 0; i < size; i++) {
+        layer.tintLayers().add(color.getColor(stack, i));
+      }
+      ^///?} else {
       int[] tints = layer.prepareTintLayers(size);
       for (int i = 0; i < size; i++) {
         tints[i] = color.getColor(stack, i);
       }
+      //?}
     }
     layer.setUsesBlockLight(resolved.usesBlockLight());
+    //? if >=26.1 {
+    /^layer.setParticleMaterial(resolved.particleMaterial());
+    layer.setItemTransform(resolved.getTransforms().getTransform(display));
+    ^///?} else {
     layer.setParticleIcon(resolved.getParticleIcon());
     layer.setTransform(resolved.getTransforms().getTransform(display));
     layer.setRenderType(ItemBlockRenderTypes.getRenderType(stack));
+    //?}
     if (resolved.isVanillaAdapter()) {
       List<BakedQuad> quads = resolved.getAllQuads();
-      layer.setExtents(EXTENTS.computeIfAbsent(resolved, m -> Suppliers.memoize(() -> BlockModelWrapper.computeExtents(m.getAllQuads()))));
+      layer.setExtents(EXTENTS.computeIfAbsent(resolved, m -> Suppliers.memoize(() -> /^? if >=26.1 {^//^CuboidItemModelWrapper^//^?} else {^/BlockModelWrapper/^?}^/.computeExtents(m.getAllQuads()))));
       layer.prepareQuadList().addAll(quads);
     } else {
       resolved.emitItemQuads(layer.emitter(), () -> RandomSource.create(42L));
@@ -94,7 +105,7 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     RandomSource random = RandomSource.create(42L);
     for (int i = -1; i < Direction.values().length; i++) {
       for (BakedQuad quad : model.getQuads(null, i == -1 ? null : Direction.from3DDataValue(i), random)) {
-        size = Math.max(size, quad.tintIndex() + 1);
+        size = Math.max(size, quad./^? if >=26.1 {^//^materialInfo().^//^?}^/tintIndex() + 1);
       }
     }
     return size;
@@ -178,7 +189,7 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     }
 
     @Override
-    public ItemModel bake(BakingContext context) {
+    public ItemModel bake(BakingContext context/^? if >=26.1 {^//^, org.joml.Matrix4fc transform^//^?}^/) {
       return new OverridesItemModel(ModelBaking.bake(context.blockModelBaker().getModel(model), context.blockModelBaker(), BlockModelRotation.X0_Y0));
     }
   }

@@ -20,8 +20,10 @@
     "ReloadableServerResourcesMixin"
   ],
   "client": [
+    "client.BakedQuadMixin",
     "client.BlockModelDeserializerMixin",
     "client.BlockModelMixin",
+    "client.FluidStateModelSetMixin",
     "client.FogRendererMixin",
     "client.GuiMixin",
     "client.ItemModelGeneratorMixin",

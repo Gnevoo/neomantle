@@ -58,10 +58,20 @@ public class ContainerFoodItem extends Item {
   //? if >=1.21.2 {
   /*/^* Makes the item be consumed with the given animation, keeping its effects ^/
   public static Properties withAnimation(Properties props, UseAnim useAnim) {
+    //? if >=26.1 {
+    /^// components are not known until the registries are loaded
+    props.componentInitializer = props.componentInitializer.andThen((builder, registries, key) -> {
+      if (builder.map.get(DataComponents.CONSUMABLE) instanceof Consumable consumable && consumable.animation() != useAnim) {
+        boolean drink = useAnim == UseAnim.DRINK;
+        builder.set(DataComponents.CONSUMABLE, new Consumable(consumable.consumeSeconds(), useAnim, drink ? SoundEvents.GENERIC_DRINK : consumable.sound(), !drink, consumable.onConsumeEffects()));
+      }
+    });
+    ^///?} else {
     if (props.components.map.get(DataComponents.CONSUMABLE) instanceof Consumable consumable && consumable.animation() != useAnim) {
       boolean drink = useAnim == UseAnim.DRINK;
       props.component(DataComponents.CONSUMABLE, new Consumable(consumable.consumeSeconds(), useAnim, drink ? SoundEvents.GENERIC_DRINK : consumable.sound(), !drink, consumable.onConsumeEffects()));
     }
+    //?}
     return props;
   }
 
@@ -141,8 +151,18 @@ public class ContainerFoodItem extends Item {
   }
   //?}
 
+  //? if >=1.21.2 {
+  /*/^* Checks if crafting with the item leaves a container ^/
+  public static boolean hasRemainder(Item item) {
+    //? if >=26.1 {
+    /^return item.getCraftingRemainder() != null;
+    ^///?} else
+    return !item.getCraftingRemainder().isEmpty();
+  }
+  *///?}
+
   /** Gets the container left by the given stack, empty if there is none */
-  private static ItemStack getRemainder(ItemStack stack) {
+  public static ItemStack getRemainder(ItemStack stack) {
     //? if >=26.1 {
     /*net.minecraft.world.item.ItemStackTemplate remainder = stack.getCraftingRemainder();
     return remainder == null ? ItemStack.EMPTY : remainder.create();

@@ -54,10 +54,26 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
 
   TextureAtlasSprite getParticleIcon();
 
+  //? if >=26.1 {
+  /^@Override
+  default net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial() {
+    return new net.minecraft.client.resources.model.sprite.Material.Baked(getParticleIcon(), false);
+  }
+
+  @Override
+  default int materialFlags() {
+    int flags = 0;
+    for (BakedQuad quad : getAllQuads()) {
+      flags |= quad.materialInfo().flags();
+    }
+    return flags;
+  }
+  ^///?} else {
   @Override
   default TextureAtlasSprite particleIcon() {
     return getParticleIcon();
   }
+  //?}
 
   ItemTransforms getTransforms();
 
@@ -95,7 +111,7 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
   /^* Draws the quads of this model, without anything that depends on the position ^/
   default void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
     if (isVanillaAdapter()) {
-      /^? if >=1.21.6 {^//^asPart().emitQuads(emitter, cullTest);^//^?} else {^/Renderer.get().emitBlockModelPartQuads(asPart(), emitter, cullTest);/^?}^/
+      /^? if >=26.1 {^//^slimeknights.mantle.client.model.util.QuadTransforms.emitPart(asPart(), emitter, cullTest);^//^?} elif >=1.21.6 {^//^asPart().emitQuads(emitter, cullTest);^//^?} else {^/Renderer.get().emitBlockModelPartQuads(asPart(), emitter, cullTest);/^?}^/
     } else {
       emitItemQuads(emitter, () -> RandomSource.create(42L));
     }
@@ -124,7 +140,7 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
 
   /^* Creates a lightweight {@link BakedModel} view over an item layer render state. ^/
   static BakedModel fromLayer(ItemStackRenderState.LayerRenderState layer) {
-    TextureAtlasSprite sprite = layer.particleIcon;
+    TextureAtlasSprite sprite = /^? if >=26.1 {^//^layer.particleMaterial == null ? null : layer.particleMaterial.sprite()^//^?} else {^/layer.particleIcon/^?}^/;
     if (sprite == null) {
       sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(MissingTextureAtlasSprite.getLocation());
     }
@@ -143,10 +159,22 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
       return model.useAmbientOcclusion();
     }
 
+    //? if >=26.1 {
+    /^@Override
+    public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial() {
+      return model.particleMaterial();
+    }
+
+    @Override
+    public int materialFlags() {
+      return model.materialFlags();
+    }
+    ^///?} else {
     @Override
     public TextureAtlasSprite particleIcon() {
       return model.getParticleIcon();
     }
+    //?}
 
     @Override
     public void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
@@ -155,9 +183,40 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
   }
 
   record BlockStateWrapper(BlockStateModel delegate) implements BakedModel {
+    private List<BlockModelPart> getParts(RandomSource random) {
+      //? if >=26.1 {
+      /^List<BlockModelPart> parts = new ArrayList<>();
+      delegate.collectParts(random, parts);
+      return parts;
+      ^///?} else
+      return delegate.collectParts(random);
+    }
+
+    //? if >=26.1 {
+    /^@Override
+    public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial() {
+      return delegate.particleMaterial();
+    }
+
+    @Override
+    public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
+      return delegate.particleMaterial(blockView, pos, state);
+    }
+
+    @Override
+    public int materialFlags() {
+      return delegate.materialFlags();
+    }
+
+    @Override
+    public int materialFlags(BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random) {
+      return delegate.materialFlags(blockView, pos, state, random);
+    }
+    ^///?}
+
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
-      List<BlockModelPart> parts = delegate.collectParts(random);
+      List<BlockModelPart> parts = getParts(random);
       if (parts.isEmpty()) {
         return List.of();
       }
@@ -173,7 +232,7 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
 
     @Override
     public boolean useAmbientOcclusion() {
-      List<BlockModelPart> parts = delegate.collectParts(RandomSource.create(42L));
+      List<BlockModelPart> parts = getParts(RandomSource.create(42L));
       return parts.isEmpty() || parts.get(0).useAmbientOcclusion();
     }
 
@@ -189,7 +248,7 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
 
     @Override
     public TextureAtlasSprite getParticleIcon() {
-      return delegate.particleIcon();
+      return delegate./^? if >=26.1 {^//^particleMaterial().sprite()^//^?} else {^/particleIcon()/^?}^/;
     }
 
     @Override
@@ -207,10 +266,12 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
       delegate.emitQuads(emitter, blockView, pos, state, random, cullTest);
     }
 
+    //? if <26.1 {
     @Override
     public TextureAtlasSprite particleSprite(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
       return delegate.particleSprite(blockView, pos, state);
     }
+    //?}
 
     @Nullable
     @Override

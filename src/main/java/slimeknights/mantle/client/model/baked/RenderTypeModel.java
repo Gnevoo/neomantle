@@ -65,6 +65,14 @@ public class RenderTypeModel extends ForwardingBakedModel {
     return false;
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public int materialFlags() {
+    int flags = super.materialFlags();
+    return layer == ChunkSectionLayer.TRANSLUCENT ? flags | BakedQuad.FLAG_TRANSLUCENT : flags;
+  }
+  *///?}
+
   //? if >=1.21.5 {
   /*@Override
   public void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
@@ -104,7 +112,13 @@ public class RenderTypeModel extends ForwardingBakedModel {
       Direction face = ModelHelper.faceFromIndex(i);
       if (!isCulled.test(face)) {
         for (BakedQuad quad : wrapped.getQuads(state, face, randomSupplier.get())) {
-          //? if >=1.21.6 {
+          //? if >=26.1 {
+          /*slimeknights.mantle.client.model.util.QuadTransforms.copyTo(quad, emitter);
+          emitter.cullFace(face).ambientOcclusion(ambientOcclusion);
+          if (layer != null) {
+            emitter.chunkLayer(layer).itemRenderType(layer == ChunkSectionLayer.TRANSLUCENT ? net.minecraft.client.renderer.Sheets.translucentBlockItemSheet() : net.minecraft.client.renderer.Sheets.cutoutBlockItemSheet());
+          }
+          *///?} elif >=1.21.6 {
           /*emitter.fromBakedQuad(quad).cullFace(face).renderLayer(layer).ambientOcclusion(ambientOcclusion);
           *///?} else {
           emitter.fromVanilla(quad, material, face);

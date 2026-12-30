@@ -312,7 +312,7 @@ public class FluidTransferHelper {
       bucket.checkExtraContent(player, world, held, pos.relative(offset));
       playEmptySound(world, pos, player, fluid);
       if (!player.isCreative()) {
-        player.setItemInHand(hand, held.getRecipeRemainder());
+        player.setItemInHand(hand, slimeknights.mantle.item.ContainerFoodItem.getRemainder(held));
       }
       return FluidInteractionResult.DRAINED_STACK;
     }

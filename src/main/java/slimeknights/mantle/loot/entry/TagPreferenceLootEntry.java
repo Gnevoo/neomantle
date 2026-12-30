@@ -33,7 +33,7 @@ public class TagPreferenceLootEntry extends LootPoolSingletonContainer {
 
   @Override
   //? if >=26.1 {
-  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer> codec() {
+  /*public com.mojang.serialization.MapCodec<? extends LootPoolSingletonContainer> codec() {
     return CODEC;
   }
   *///?} else {

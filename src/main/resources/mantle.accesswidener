@@ -200,6 +200,10 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible field net/minecraft/client/gui/Font provider Lnet/minecraft/client/gui/Font$Provider;
 #?}
 #? if >=26.1 {
+#accessible class net/minecraft/client/resources/model/sprite/TextureSlots$Value
+#accessible class net/minecraft/client/resources/model/sprite/TextureSlots$Reference
+#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState particleMaterial Lnet/minecraft/client/resources/model/sprite/Material$Baked;
+#accessible method net/minecraft/client/renderer/item/CuboidItemModelWrapper computeExtents (Ljava/util/List;)[Lorg/joml/Vector3fc;
 #accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
 #accessible field net/minecraft/world/item/crafting/ShapelessRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
 #accessible field net/minecraft/world/item/crafting/SingleItemRecipe result Lnet/minecraft/world/item/ItemStackTemplate;

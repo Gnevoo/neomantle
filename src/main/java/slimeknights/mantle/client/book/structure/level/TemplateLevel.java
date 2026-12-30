@@ -47,7 +47,7 @@ import java.util.function.Predicate;
 /**
  * World implementation for the book structures
  */
-public class TemplateLevel extends Level {
+public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minecraft.client.renderer.block.BlockAndTintGetter *//*?}*/{
 
   //? if >=1.20.5 {
   private final Map<MapId, MapItemSavedData> maps = new HashMap<>();
@@ -65,7 +65,19 @@ public class TemplateLevel extends Level {
   }
   *///?}
   //? if >=26.1 {
-  /*private net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes;
+  /*/^* The structures are drawn without shade ^/
+  private static final net.minecraft.world.level.CardinalLighting NO_SHADE = new net.minecraft.world.level.CardinalLighting(1, 1, 1, 1, 1, 1);
+  private net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes;
+
+  @Override
+  public net.minecraft.world.level.CardinalLighting cardinalLighting() {
+    return NO_SHADE;
+  }
+
+  @Override
+  public int getBlockTint(BlockPos pos, net.minecraft.world.level.ColorResolver resolver) {
+    return resolver.getColor(getBiome(pos).value(), pos.getX(), pos.getZ());
+  }
 
   @Override
   public net.minecraft.world.clock.ClockManager clockManager() {

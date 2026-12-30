@@ -5,16 +5,18 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.client.renderer.RenderStateShard;
+/*? if <1.21.11 {*/import net.minecraft.client.renderer.RenderStateShard;/*?}*/
 import net.minecraft.client.renderer.RenderType;
 import slimeknights.mantle.Mantle;
 
 /**
  * Class for render types defined by Mantle
  */
-public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes extends RenderType {
+public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.21.11 {*/extends RenderType /*?}*/{
 
-  //? if >=1.21.5 {
+  //? if >=1.21.11 {
+  /*private MantleRenderTypes() {}
+  *///?} elif >=1.21.5 {
   /*private MantleRenderTypes(String name, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, Runnable setupTaskIn, Runnable clearTaskIn) {
     super(name, bufferSize, affectsCrumbling, sortOnUpload, setupTaskIn, clearTaskIn);
   }
@@ -36,7 +38,7 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes extends Ren
    * {@link #FLUID_SHADER} / {@code POSITION_COLOR_TEX_LIGHTMAP} render type was invisible under Iris/Oculus, which only
    * render geometry on render types they recognize; the vanilla entity-translucent shader is fully supported.
    */
-  public static final RenderType FLUID = entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
+  public static final RenderType FLUID = /*? if >=26.1 {*//*net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentCullItemTarget*//*?} else {*/entityTranslucentCull/*?}*/(InventoryMenu.BLOCK_ATLAS);
 
   /**
    * Render type used for the structure renderer
@@ -63,7 +65,15 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes extends Ren
     .build());
   *///?}
 
-  //? if >=1.21.5 {
+  //? if >=26.1 {
+  /*public static final RenderType TRANSLUCENT_FULLBRIGHT = RenderType.create(
+    Mantle.modId + ":translucent_fullbright",
+    net.minecraft.client.renderer.rendertype.RenderSetup.builder(MantleShaders.BLOCK_FULL_BRIGHT)
+      .withTexture("Sampler0", net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
+      .useOverlay()
+      .bufferSize(256)
+      .createRenderSetup());
+  *///?} elif >=1.21.5 {
   /*public static final RenderType TRANSLUCENT_FULLBRIGHT = create(
     Mantle.modId + ":translucent_fullbright",
     256, false, false,

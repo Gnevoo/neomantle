@@ -279,7 +279,9 @@ public class ColoredBlockModel extends SimpleBlockModel {
   public static BakedQuad bakeQuad(Vector3f posFrom, Vector3f posTo, BlockElementFace face, TextureAtlasSprite sprite,
                                    Direction facing, Transformation transform, boolean uvlock, @Nullable BlockElementRotation partRotation,
                                    boolean shade, int color, int luminosity) {
-    //? if >=1.21 {
+    //? if >=26.1 {
+    /*BakedQuad quad = net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(QuadTransforms.FACE_BAKER, posFrom, posTo, face, new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), facing, modelState(transform, uvlock), partRotation, shade, 0);
+    *///?} elif >=1.21 {
     BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade/*? if >=1.21.2 {*//*, 0*//*?} else {*//*?}*/);
     //?} else {
     /*BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade, SimpleBlockModel.BAKE_LOCATION);

@@ -101,7 +101,23 @@ public class ItemQuadBuilder {
       throw new IllegalStateException("Expected 4 vertices for a quad, got " + vertexIndex);
     }
     Direction facing = positionMatrix != null ? Direction.rotate(positionMatrix, direction) : direction;
-    BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true/*? if >=1.21.2 {*//*, 0*//*?} else {*//*?}*/);
+    //? if >=26.1 {
+    /*org.joml.Vector3f[] positions = new org.joml.Vector3f[4];
+    long[] uvs = new long[4];
+    for (int i = 0; i < 4; i++) {
+      int offset = i * QuadTransforms.VERTEX_STRIDE;
+      positions[i] = new Vector3f(Float.intBitsToFloat(vertices[offset]), Float.intBitsToFloat(vertices[offset + 1]), Float.intBitsToFloat(vertices[offset + 2]));
+      uvs[i] = net.minecraft.client.model.geom.builders.UVPair.pack(Float.intBitsToFloat(vertices[offset + QuadTransforms.UV_OFFSET]), Float.intBitsToFloat(vertices[offset + QuadTransforms.UV_OFFSET + 1]));
+    }
+    BakedQuad quad = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], facing,
+      BakedQuad.MaterialInfo.of(new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), sprite.contents().transparency(), tintIndex, true, 0));
+    // all vertices have the same color and light
+    QuadTransforms.setColor(quad, QuadTransforms.argbToAbgr(vertices[QuadTransforms.COLOR_OFFSET]));
+    QuadTransforms.setLuminosity(quad, (vertices[QuadTransforms.LIGHT_OFFSET] >> 4) & 0xF);
+    *///?} elif >=1.21.2 {
+    /*BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true, 0);
+    *///?} else
+    BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true);
     vertices = new int[4 * QuadTransforms.VERTEX_STRIDE];
     vertexIndex = 0;
     return quad;

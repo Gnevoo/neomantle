@@ -43,6 +43,9 @@ public class FluidRenderer {
     @Nullable
     private static FluidRenderInfo of(FluidStack fluid) {
       FluidVariant variant = fluid.toVariant();
+      //? if >=26.1 {
+      /*TextureAtlasSprite[] sprites = MantleFluidRenderHandler.getSprites(variant.getFluid());
+      *///?} else
       TextureAtlasSprite[] sprites = FluidVariantRendering.getSprites(variant);
       if (sprites == null) {
         return null;

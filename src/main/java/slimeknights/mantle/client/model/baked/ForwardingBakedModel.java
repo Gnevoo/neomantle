@@ -70,10 +70,17 @@ public abstract class ForwardingBakedModel implements BakedModel {
     wrapped.collectParts(random, parts);
   }
 
+  //? if >=26.1 {
+  /^@Override
+  public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
+    return wrapped.particleMaterial(blockView, pos, state);
+  }
+  ^///?} else {
   @Override
   public TextureAtlasSprite particleSprite(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
     return wrapped.particleSprite(blockView, pos, state);
   }
+  //?}
 
   @Nullable
   @Override

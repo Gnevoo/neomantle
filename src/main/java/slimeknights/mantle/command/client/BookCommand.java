@@ -252,7 +252,7 @@ public class BookCommand {
         target.bindWrite(true);
         //?}
 
-        GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), /*? if >=1.21.6 {*//*renderState*//*?} else {*/buffer/*?}*/);
+        GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), /*? if >=26.1 {*//*renderState, 0, 0*//*?} elif >=1.21.6 {*//*renderState*//*?} else {*/buffer/*?}*/);
 
         // title goes export title -> regular title -> path
         String exportTitle = bookData.appearance.exportTitle;

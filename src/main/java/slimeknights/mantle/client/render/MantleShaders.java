@@ -10,13 +10,13 @@ import slimeknights.mantle.Mantle;
 /^* Handles any custom shaders registered by Mantle. ^/
 public class MantleShaders {
   public static final RenderPipeline BLOCK_FULL_BRIGHT = RenderPipelines.register(
-    RenderPipeline.builder(RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET)
+    RenderPipeline.builder(/^? if >=26.1 {^//^RenderPipelines.MATRICES_FOG_SNIPPET^//^?} else {^/RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET/^?}^/)
       .withLocation(Mantle.getResource("pipeline/block_fullbright"))
       .withVertexShader(Mantle.getResource("core/block_fullbright"))
       .withFragmentShader(Mantle.getResource("core/block_fullbright"))
       .withSampler("Sampler0")
       .withSampler("Sampler1")
-      .withBlend(BlendFunction.TRANSLUCENT)
+      /^? if >=26.1 {^//^.withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(BlendFunction.TRANSLUCENT)).withDepthStencilState(com.mojang.blaze3d.pipeline.DepthStencilState.DEFAULT)^//^?} else {^/.withBlend(BlendFunction.TRANSLUCENT)/^?}^/
       .withVertexFormat(MantleRenderTypes.BLOCK_WITH_OVERLAY, VertexFormat.Mode.QUADS)
       .build()
   );
