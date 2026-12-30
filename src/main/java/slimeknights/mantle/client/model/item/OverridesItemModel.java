@@ -82,7 +82,11 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
       for (int i = 0; i < size; i++) {
         tints[i] = color.getColor(stack, i);
         /^? if >=1.21.6 {^/
-        /^state.appendModelIdentityElement(tints[i]);
+        /^// the screens no longer draw the colors without alpha
+        if (tints[i] >>> 24 == 0) {
+          tints[i] |= 0xFF000000;
+        }
+        state.appendModelIdentityElement(tints[i]);
         ^//^?}^/
       }
     }
