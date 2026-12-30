@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Abstract ingredient that matches a list of items or a tag, mirroring the vanilla syntax */
-public abstract class ItemIngredient implements CustomIngredient {
+public abstract class ItemIngredient implements /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.StackIngredient*//*?} else {*/CustomIngredient/*?}*/ {
   /** Field for the item tag */
   protected static final LoadableField<TagKey<Item>,ItemIngredient> TAG_FIELD = new UnsyncedField<>(Loadables.ITEM_TAG.nullableField("tag", i -> i.tag));
 

@@ -23,7 +23,7 @@ import java.util.List;
 
 /** Ingredient that matches a container of fluid */
 @SuppressWarnings("unused")  // API
-public class FluidContainerIngredient implements CustomIngredient {
+public class FluidContainerIngredient implements /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.StackIngredient*//*?} else {*/CustomIngredient/*?}*/ {
   public static final ResourceLocation ID = Mantle.getResource("fluid_container");
   /** Loadable for parsing and serializing this ingredient */
   public static final RecordLoadable<FluidContainerIngredient> LOADABLE = RecordLoadable.create(

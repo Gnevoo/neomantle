@@ -99,7 +99,7 @@ public class SizedIngredient implements Predicate<ItemStack> {
    * @return  True if the ingredient has no matching stacks
    */
   public boolean isEmpty() {
-    return ingredient.isEmpty();
+    return /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.isEmpty(ingredient)*//*?} else {*/ingredient.isEmpty()/*?}*/;
   }
 
   /**

@@ -17,5 +17,5 @@ public class MantleCodecs {
   public static final Codec<LootItemFunction[]> LOOT_FUNCTIONS = LootItemFunctions.ROOT_CODEC.listOf()
     .xmap(list -> list.toArray(new LootItemFunction[0]), List::of);
   /** Codec for ingredients, including custom ingredient types */
-  public static final Codec<Ingredient> INGREDIENT = Ingredient.CODEC;
+  public static final Codec<Ingredient> INGREDIENT = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.CODEC*//*?} else {*/Ingredient.CODEC/*?}*/;
 }

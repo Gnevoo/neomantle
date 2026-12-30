@@ -118,10 +118,15 @@ public class ContentCrafting extends PageContent {
 
       Level level = Minecraft.getInstance().level;
       assert level != null;
+      //? if >=1.21.2 {
+      /*RecipeHolder<?> holder = slimeknights.mantle.recipe.helper.RecipeHelper.recipes(level).byKey(slimeknights.mantle.util.RegistryCompat.recipe(ResourceLocation.parse(this.recipe)));
+      Recipe<?> recipe = holder == null ? null : holder.value();
+      *///?} else {
       Recipe<?> recipe = level.getRecipeManager().byKey(ResourceLocation.parse(this.recipe)).map(RecipeHolder::value).orElse(null);
+      //?}
       if (recipe instanceof CraftingRecipe) {
         if(grid_size.equalsIgnoreCase("auto")) {
-          if(recipe.canCraftInDimensions(2, 2)) {
+          if(/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.fits(recipe, 2, 2)*//*?} else {*/recipe.canCraftInDimensions(2, 2)/*?}*/) {
             grid_size = "small";
           } else {
             grid_size = "large";
@@ -133,20 +138,20 @@ public class ContentCrafting extends PageContent {
           case "small" -> w = h = 2;
         }
 
-        if (!recipe.canCraftInDimensions(w, h)) {
+        if (!/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.fits(recipe, w, h)*//*?} else {*/recipe.canCraftInDimensions(w, h)/*?}*/) {
           throw new BookLoadException("Recipe " + this.recipe + " cannot fit in a " + w + "x" + h + " crafting grid");
         }
 
-        result = IngredientData.getItemStackData(recipe.getResultItem(level.registryAccess()));
+        result = IngredientData.getItemStackData(/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, level.registryAccess())*//*?} else {*/recipe.getResultItem(level.registryAccess())/*?}*/);
 
-        NonNullList<Ingredient> ingredients = recipe.getIngredients();
+        NonNullList<Ingredient> ingredients = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe)*//*?} else {*/recipe.getIngredients()/*?}*/;
 
         if (recipe instanceof ShapedRecipe shaped) {
           grid = new IngredientData[shaped.getHeight()][shaped.getWidth()];
 
           for (int y = 0; y < grid.length; y++) {
             for (int x = 0; x < grid[y].length; x++) {
-              grid[y][x] = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, ingredients.get(x + y * grid[y].length).getItems()));
+              grid[y][x] = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.getItems(ingredients.get(x + y * grid[y].length))*//*?} else {*/ingredients.get(x + y * grid[y].length).getItems()/*?}*/));
             }
           }
 
@@ -155,7 +160,7 @@ public class ContentCrafting extends PageContent {
 
         grid = new IngredientData[h][w];
         for (int i = 0; i < ingredients.size(); i++) {
-          grid[i / h][i % w] = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, ingredients.get(i).getItems()));
+          grid[i / h][i % w] = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.getItems(ingredients.get(i))*//*?} else {*/ingredients.get(i).getItems()/*?}*/));
         }
       }
     }

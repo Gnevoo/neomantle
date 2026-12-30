@@ -52,7 +52,7 @@ public final class EntityIconRenderer {
       ENTITY_CACHE.clear();
       cachedLevel = new WeakReference<>(level);
     }
-    if (ENTITY_CACHE.computeIfAbsent(type, t -> t.create(level)) instanceof LivingEntity living) {
+    if (ENTITY_CACHE.computeIfAbsent(type, t -> t.create(level/*? if >=1.21.2 {*//*, net.minecraft.world.entity.EntitySpawnReason.LOAD*//*?} else {*//*?}*/)) instanceof LivingEntity living) {
       return living;
     }
     // not living, so might as well skip next time

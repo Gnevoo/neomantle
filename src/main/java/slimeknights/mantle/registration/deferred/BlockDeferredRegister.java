@@ -235,7 +235,7 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
       Function<? super Block, ? extends BlockItem> defaultItemBlock = block -> new BlockItem(block, itemProps);
       burnableItem = burnTime -> defaultItemBlock;
       burnableTallItem = block -> new DoubleHighBlockItem(block, itemProps);
-      burnableSignItem = (standing, wall) -> new SignItem(signProps, standing, wall);
+      burnableSignItem = (standing, wall) -> /*? if >=1.21.2 {*//*new SignItem(standing, wall, signProps)*//*?} else {*/new SignItem(signProps, standing, wall)/*?}*/;
       burnableHangingSignItem = (standing, wall) -> new HangingSignItem(standing, wall, signProps);
     }
 
@@ -261,9 +261,9 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
     ItemObject<ButtonBlock> button = register(name + "_button", () -> new ButtonBlock(setType, 30, redstoneProps), burnableItem.apply(100));
     // signs
     RegistryEntry<Block, StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new MantleStandingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    RegistryEntry<Block, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).dropsLike(standingSign.get()), woodType));
+    RegistryEntry<Block, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(standingSign.get().getLootTable()).overrideDescription(standingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(standingSign.get())/*?}*/, woodType));
     RegistryEntry<Block, MantleCeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new MantleCeilingHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    RegistryEntry<Block, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).dropsLike(hangingSign.get()), woodType));
+    RegistryEntry<Block, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(hangingSign.get().getLootTable()).overrideDescription(hangingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(hangingSign.get())/*?}*/, woodType));
     // sign is included automatically in asItem of the standing sign
     this.itemRegister.register(name + "_sign", () -> burnableSignItem.apply(standingSign.get(), wallSign.get()));
     this.itemRegister.register(name + "_hanging_sign", () -> burnableHangingSignItem.apply(hangingSign.get(), wallHangingSign.get()));

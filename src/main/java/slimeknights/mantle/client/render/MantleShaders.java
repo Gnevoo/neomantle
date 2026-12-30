@@ -1,5 +1,15 @@
 package slimeknights.mantle.client.render;
 
+//? if >=1.21.2 {
+/*import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.ShaderProgram;
+import slimeknights.mantle.Mantle;
+
+/^* Handles any custom shaders registered by Mantle. ^/
+public class MantleShaders {
+  public static final ShaderProgram BLOCK_FULL_BRIGHT = new ShaderProgram(Mantle.getResource("core/block_fullbright"), MantleRenderTypes.BLOCK_WITH_OVERLAY, ShaderDefines.EMPTY);
+}
+*///?} else {
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import lombok.Getter;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
@@ -36,3 +46,4 @@ public class MantleShaders {
     });
   }
 }
+//?}

@@ -9,7 +9,7 @@ import net.minecraft.world.level.storage.WritableLevelData;
 
 public class FakeLevelData implements WritableLevelData {
 
-  private static final GameRules RULES = new GameRules();
+  private static final GameRules RULES = new GameRules(/*? if >=1.21.2 {*//*net.minecraft.world.flag.FeatureFlagSet.of()*//*?} else {*//*?}*/);
 
   private BlockPos spawnPos = BlockPos.ZERO;
   private float spawnAngle;
@@ -60,6 +60,7 @@ public class FakeLevelData implements WritableLevelData {
     return false;
   }
 
+  //? if <1.21.2
   @Override
   public GameRules getGameRules() {
     return RULES;

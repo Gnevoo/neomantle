@@ -51,6 +51,7 @@ public class TemplateLevel extends Level {
   private final Map<MapId, MapItemSavedData> maps = new HashMap<>();
   private final Scoreboard scoreboard = new Scoreboard();
   private final TickRateManager tickRateManager = new TickRateManager();
+  //? if <1.21.2
   private final RecipeManager recipeManager;
   private final TemplateChunkSource chunkSource;
 
@@ -58,10 +59,11 @@ public class TemplateLevel extends Level {
     super(
       new FakeLevelData(), Level.OVERWORLD, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD),
-      () -> InactiveProfiler.INSTANCE, true, false, 0, 0
+      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, false, 0, 0
     );
 
     // RecipeManager now requires a registry lookup, reuse the client level's registries
+    //? if <1.21.2
     this.recipeManager = new RecipeManager(Objects.requireNonNull(Minecraft.getInstance().level).registryAccess());
     this.chunkSource = new TemplateChunkSource(blocks, this, shouldShow);
   }
@@ -112,9 +114,29 @@ public class TemplateLevel extends Level {
 
   @Nonnull
   @Override
+  //? if >=1.21.2 {
+  /*public net.minecraft.world.item.crafting.RecipeAccess recipeAccess() {
+    return Objects.requireNonNull(Minecraft.getInstance().level).recipeAccess();
+  }
+
+  @Override
+  public int getSeaLevel() {
+    return 63;
+  }
+
+  @Nonnull
+  @Override
+  public net.minecraft.world.level.block.entity.FuelValues fuelValues() {
+    return Objects.requireNonNull(Minecraft.getInstance().level).fuelValues();
+  }
+
+  @Override
+  public void explode(@Nullable Entity source, @Nullable net.minecraft.world.damagesource.DamageSource damage, @Nullable net.minecraft.world.level.ExplosionDamageCalculator calculator, double x, double y, double z, float radius, boolean fire, ExplosionInteraction interaction, net.minecraft.core.particles.ParticleOptions smallParticles, net.minecraft.core.particles.ParticleOptions largeParticles, Holder<SoundEvent> sound) {}
+  *///?} else {
   public RecipeManager getRecipeManager() {
     return this.recipeManager;
   }
+  //?}
 
   @Nonnull
   @Override

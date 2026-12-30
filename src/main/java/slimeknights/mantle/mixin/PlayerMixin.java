@@ -42,8 +42,15 @@ abstract class PlayerMixin {
     return multiplier.get();
   }
 
+  //? if >=1.21.2 {
+  /*@WrapOperation(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"))
+  private boolean mantle$canSweep(net.minecraft.world.item.ItemStack stack, net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag, Operation<Boolean> original) {
+    return ToolActions.SWORD_SWEEP.canPerform(stack);
+  }
+  *///?} else {
   @WrapOperation(method = "attack", constant = @Constant(classValue = SwordItem.class))
   private boolean mantle$canSweep(Object item, Operation<Boolean> original) {
     return ToolActions.SWORD_SWEEP.canPerform(((LivingEntity)(Object)this).getItemInHand(InteractionHand.MAIN_HAND));
   }
+  //?}
 }

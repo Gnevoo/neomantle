@@ -73,7 +73,7 @@ public enum LootTableInjector {
 
     int injected = 0;
     for (LootTableInjection injection : injections.values()) {
-      LootTable table = lootRegistry.get(injection.name());
+      LootTable table = lootRegistry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(injection.name());
       if (table == null || table == LootTable.EMPTY) {
         Mantle.logger.debug("Skipping loot injection into missing table {}", injection.name());
         continue;

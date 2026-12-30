@@ -14,12 +14,19 @@ import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
+//? if <1.21.2
 import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+//? if >=1.21.2 {
+/*import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
+*///?}
 import slimeknights.mantle.fluid.FluidStack;
 
 import javax.annotation.Nullable;
@@ -34,7 +41,7 @@ import java.util.function.Supplier;
 public class ContainerFoodItem extends Item {
   private final UseAnim useAnim;
   public ContainerFoodItem(Properties props, UseAnim useAnim) {
-    super(props);
+    super(/*? if >=1.21.2 {*//*withAnimation(props, useAnim)*//*?} else {*/props/*?}*/);
     this.useAnim = useAnim;
   }
 
@@ -47,25 +54,49 @@ public class ContainerFoodItem extends Item {
     return useAnim;
   }
 
+  //? if >=1.21.2 {
+  /*/^* Makes the item be consumed with the given animation, keeping its effects ^/
+  public static Properties withAnimation(Properties props, UseAnim useAnim) {
+    if (props.components.map.get(DataComponents.CONSUMABLE) instanceof Consumable consumable && consumable.animation() != useAnim) {
+      boolean drink = useAnim == UseAnim.DRINK;
+      props.component(DataComponents.CONSUMABLE, new Consumable(consumable.consumeSeconds(), useAnim, drink ? SoundEvents.GENERIC_DRINK : consumable.sound(), !drink, consumable.onConsumeEffects()));
+    }
+    return props;
+  }
+
+  /^* Adds effects to the tooltip ^/
+  public static void addEffectTooltip(Consumable food, List<Component> tooltip) {
+    for (ConsumeEffect effect : food.onConsumeEffects()) {
+      if (effect instanceof ApplyStatusEffectsConsumeEffect status) {
+        status.effects().forEach(instance -> addEffectTooltip(instance, tooltip));
+      }
+    }
+  }
+  *///?} else {
   /** Adds effects to the tooltip */
   public static void addEffectTooltip(FoodProperties food, List<Component> tooltip) {
     // add effects to the tooltip, code based on potion items
     for (PossibleEffect possible : food.effects()) {
-      MobEffectInstance effect = possible.effect();
-      MutableComponent mutable = Component.translatable(effect.getDescriptionId());
-      if (effect.getAmplifier() > 0) {
-        mutable = Component.translatable("potion.withAmplifier", mutable, Component.translatable("potion.potency." + effect.getAmplifier()));
-      }
-      if (effect.getDuration() > 20) {
-        mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f, 20.0f));
-      }
-      tooltip.add(mutable.withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
+      addEffectTooltip(possible.effect(), tooltip);
     }
+  }
+  //?}
+
+  /** Adds an effect to the tooltip */
+  private static void addEffectTooltip(MobEffectInstance effect, List<Component> tooltip) {
+    MutableComponent mutable = Component.translatable(effect.getDescriptionId());
+    if (effect.getAmplifier() > 0) {
+      mutable = Component.translatable("potion.withAmplifier", mutable, Component.translatable("potion.potency." + effect.getAmplifier()));
+    }
+    if (effect.getDuration() > 20) {
+      mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f, 20.0f));
+    }
+    tooltip.add(mutable.withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
   }
 
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-    FoodProperties food = stack.get(DataComponents.FOOD);
+    /*? if >=1.21.2 {*//*Consumable food = stack.get(DataComponents.CONSUMABLE);*//*?} else {*/FoodProperties food = stack.get(DataComponents.FOOD);/*?}*/
     if (food != null) {
       addEffectTooltip(food, tooltip);
     }

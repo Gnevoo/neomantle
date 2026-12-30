@@ -33,6 +33,10 @@ public class MantleClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     ClientNetwork.registerReceivers(MantleNetwork.INSTANCE);
+    //? if >=1.21.2 {
+    /*net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(slimeknights.mantle.recipe.helper.RecipeSync.Payload.TYPE, (payload, context) -> slimeknights.mantle.recipe.helper.RecipeSync.handle(payload));
+    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(slimeknights.mantle.recipe.helper.RecipeSync::clear));
+    *///?}
     ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ConfigSync.clear());
     MantleClientCommand.init();
 
@@ -51,6 +55,7 @@ public class MantleClient implements ClientModInitializer {
 
     // rendering
     MantleModels.init();
+    //? if <1.21.2
     MantleShaders.init();
     MantleFluidRenderHandler.registerAll();
     BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);

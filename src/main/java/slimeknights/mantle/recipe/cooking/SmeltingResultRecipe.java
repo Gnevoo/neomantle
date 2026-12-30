@@ -23,7 +23,7 @@ public class SmeltingResultRecipe extends SmeltingRecipe implements CookingResul
   public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 200, true, AbstractCookingRecipe::getCookingTime);
   public static final RecordLoadable<SmeltingResultRecipe> LOADABLE = RecordLoadable.create(
     LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r.ingredient),
+    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r./*? if >=1.21.2 {*//*input()*//*?} else {*/ingredient/*?}*/),
     RESULT_FIELD, EXPERIENCE_FIELD, COOKING_TIME_FIELD,
     SmeltingResultRecipe::new);
 
@@ -38,6 +38,7 @@ public class SmeltingResultRecipe extends SmeltingRecipe implements CookingResul
     return MantleRecipes.SMELTING.get();
   }
 
+  //? if <1.21.2
   @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
     return result.get();

@@ -42,7 +42,7 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
    * @return  Output with texture. Will be blank if the input is not a block
    */
   public ItemStack getResultItem(Item texture, HolderLookup.Provider registries) {
-    return RetexturedHelper.setTexture(getResultItem(registries).copy(), Block.byItem(texture));
+    return RetexturedHelper.setTexture(this.result.copy(), Block.byItem(texture));
   }
 
   @Override
@@ -100,7 +100,7 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.getResultItem(null)),
+      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
       Ingredient.CODEC.fieldOf("texture").forGetter(r -> r.texture),
       Codec.BOOL.optionalFieldOf("match_all", false).forGetter(r -> r.matchAll)
@@ -128,7 +128,7 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
       buffer.writeUtf(recipe.getGroup());
       buffer.writeEnum(recipe.category());
       ShapedRecipePattern.STREAM_CODEC.encode(buffer, recipe.pattern);
-      ItemStack.STREAM_CODEC.encode(buffer, recipe.getResultItem(null));
+      ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
       buffer.writeBoolean(recipe.showNotification());
       Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.texture);
       buffer.writeBoolean(recipe.matchAll);

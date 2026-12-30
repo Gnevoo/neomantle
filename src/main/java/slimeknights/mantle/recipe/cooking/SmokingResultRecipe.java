@@ -23,7 +23,7 @@ public class SmokingResultRecipe extends SmokingRecipe implements CookingResultR
   public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 100, true, AbstractCookingRecipe::getCookingTime);
   public static final RecordLoadable<SmokingResultRecipe> LOADABLE = RecordLoadable.create(
     LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
-    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r.ingredient),
+    IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r./*? if >=1.21.2 {*//*input()*//*?} else {*/ingredient/*?}*/),
     RESULT_FIELD, EXPERIENCE_FIELD, COOKING_TIME_FIELD,
     SmokingResultRecipe::new);
 
@@ -38,6 +38,7 @@ public class SmokingResultRecipe extends SmokingRecipe implements CookingResultR
     return MantleRecipes.SMOKING.get();
   }
 
+  //? if <1.21.2
   @Override
   public ItemStack getResultItem(HolderLookup.Provider registries) {
     return result.get();

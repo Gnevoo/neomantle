@@ -101,7 +101,7 @@ public class ItemQuadBuilder {
       throw new IllegalStateException("Expected 4 vertices for a quad, got " + vertexIndex);
     }
     Direction facing = positionMatrix != null ? Direction.rotate(positionMatrix, direction) : direction;
-    BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true);
+    BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true/*? if >=1.21.2 {*//*, 0*//*?} else {*//*?}*/);
     vertices = new int[4 * QuadTransforms.VERTEX_STRIDE];
     vertexIndex = 0;
     return quad;

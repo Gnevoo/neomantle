@@ -57,6 +57,15 @@ public final class FluidCameraEffects {
   }
 
   /** Brings the fog closer, never further away than it is */
+  //? if >=1.21.2 {
+  /*public static net.minecraft.client.renderer.FogParameters modifyFog(Camera camera, net.minecraft.client.renderer.FogParameters fog) {
+    FluidTexture data = getTexture(camera);
+    if (data == null || data.fogShape() == null) {
+      return fog;
+    }
+    return new net.minecraft.client.renderer.FogParameters(Math.min(fog.start(), data.fogStart()), Math.min(fog.end(), data.fogEnd()), data.fogShape(), fog.red(), fog.green(), fog.blue(), fog.alpha());
+  }
+  *///?} else {
   public static void modifyFog(Camera camera) {
     FluidTexture data = getTexture(camera);
     if (data != null) {
@@ -68,4 +77,5 @@ public final class FluidCameraEffects {
       }
     }
   }
+  //?}
 }

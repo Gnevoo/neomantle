@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.Block;
 
 public class BurnableSignItem extends SignItem {
   public BurnableSignItem(Properties propertiesIn, Block floorBlockIn, Block wallBlockIn, int burnTime) {
-    super(propertiesIn, floorBlockIn, wallBlockIn);
+    /*? if >=1.21.2 {*//*super(floorBlockIn, wallBlockIn, propertiesIn);*//*?} else {*/super(propertiesIn, floorBlockIn, wallBlockIn);/*?}*/
     FuelRegistry.INSTANCE.add(this, burnTime);
   }
 }

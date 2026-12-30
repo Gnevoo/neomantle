@@ -136,6 +136,13 @@ public class SimpleBlockModel implements UnbakedGeometry {
       return;
     }
 
+    //? if >=1.21.2 {
+    /*// the resolver also finds the parents of the parent, and warns about loops
+    if (!(modelGetter.resolve(parentLocation) instanceof BlockModel blockModel)) {
+      throw new IllegalStateException("BlockModel parent has to be a block model.");
+    }
+    parent = blockModel;
+    *///?} else {
     // iterate through model parents
     Set<UnbakedModel> chain = Sets.newLinkedHashSet();
 
@@ -160,8 +167,10 @@ public class SimpleBlockModel implements UnbakedGeometry {
         link.parentLocation = ModelBakery.MISSING_MODEL_LOCATION;
       }
     }
+    //?}
   }
 
+  //? if <1.21.2 {
   /**
    * Gets the parent for a model
    * @param modelGetter  Model getter function
@@ -203,6 +212,7 @@ public class SimpleBlockModel implements UnbakedGeometry {
     }
     return blockModel;
   }
+  //?}
 
   /* Baking */
 

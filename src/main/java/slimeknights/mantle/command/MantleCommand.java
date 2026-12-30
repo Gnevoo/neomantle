@@ -55,7 +55,7 @@ public class MantleCommand {
     //?} else {
     /*SourcesCommand.register("recipes", "recipes", ".json", (context, builder)
     *///?}
-      -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder));
+      -> SharedSuggestionProvider.suggestResource(/*? if >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder));
 
     // add command listener
     CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> registerCommand(dispatcher, buildContext));

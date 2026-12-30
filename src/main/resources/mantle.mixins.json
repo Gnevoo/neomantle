@@ -5,12 +5,16 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AxeItemMixin",
+    "BlockBehaviourMixin",
     "EntityMixin",
+    "IngredientMixin",
     "InventoryMixin",
     "ItemEntityMixin",
+    "ItemMixin",
     "LivingEntityMixin",
     "LootContextMixin",
     "LootTableMixin",
+    "MappedRegistryMixin",
     "PlayerMixin",
     "ReloadableServerResourcesMixin"
   ],
@@ -20,6 +24,7 @@
     "client.FogRendererMixin",
     "client.GuiMixin",
     "client.ItemModelGeneratorMixin",
+    "client.ItemModelMixin",
     "client.LocalPlayerMixin",
     "client.ScreenEffectRendererMixin",
     "client.TerrainParticleMixin"

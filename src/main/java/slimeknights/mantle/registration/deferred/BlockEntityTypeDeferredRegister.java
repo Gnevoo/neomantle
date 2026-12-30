@@ -32,7 +32,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegisterWrapper<Blo
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> RegistryEntry<BlockEntityType<?>, BlockEntityType<T>> register(String name, BlockEntitySupplier<? extends T> factory, Supplier<? extends Block> block) {
-    return register.register(name, () ->  BlockEntityType.Builder.<T>of(factory, block.get()).build(null));
+    return register.register(name, () ->  new BlockEntityType<>(factory, ImmutableSet.of(block.get())/*? if <1.21.2 {*/, null/*?}*/));
   }
 
   /**
@@ -45,7 +45,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegisterWrapper<Blo
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> RegistryEntry<BlockEntityType<?>, BlockEntityType<T>> register(String name, BlockEntitySupplier<? extends T> factory, EnumObject<?, ? extends Block> blocks) {
-    return register.register(name, () ->  new BlockEntityType<>(factory, ImmutableSet.copyOf(blocks.values()), null));
+    return register.register(name, () ->  new BlockEntityType<>(factory, ImmutableSet.copyOf(blocks.values())/*? if <1.21.2 {*/, null/*?}*/));
   }
 
   /**
@@ -61,7 +61,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegisterWrapper<Blo
     return register.register(name, () ->  {
       ImmutableSet.Builder<Block> blocks = ImmutableSet.builder();
       blockCollector.accept(blocks);
-      return new BlockEntityType<>(factory, blocks.build(), null);
+      return new BlockEntityType<>(factory, blocks.build()/*? if <1.21.2 {*/, null/*?}*/);
     });
   }
 }

@@ -1,6 +1,7 @@
 package slimeknights.mantle.mixin;
 
 import net.minecraft.server.ReloadableServerResources;
+//? if <1.21.2
 import net.minecraft.tags.TagManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,6 +15,9 @@ import slimeknights.mantle.data.LoadedTags;
 @Mixin(ReloadableServerResources.class)
 abstract class ReloadableServerResourcesMixin {
   @Shadow @Final
+  //? if >=1.21.2 {
+  /*private java.util.List<net.minecraft.core.Registry.PendingTags<?>> postponedTags;
+  *///?} else
   private TagManager tagManager;
 
   //? if <1.21 {
@@ -23,13 +27,13 @@ abstract class ReloadableServerResourcesMixin {
 
   @Inject(method = "<init>", at = @At("RETURN"))
   private void mantle$startReload(CallbackInfo ci) {
-    LoadedTags.startReload(tagManager);
+    LoadedTags.startReload(/*? if >=1.21.2 {*//*postponedTags*//*?} else {*/tagManager/*?}*/);
     //? if <1.21
     /*slimeknights.mantle.data.listener.ReloadListeners.startReload(registryLookup);*/
   }
 
-  @Inject(method = "updateRegistryTags()V", at = @At("RETURN"))
+  @Inject(method = /*? if >=1.21.2 {*//*"updateStaticRegistryTags()V"*//*?} else {*/"updateRegistryTags()V"/*?}*/, at = @At("RETURN"))
   private void mantle$finishReload(CallbackInfo ci) {
-    LoadedTags.finishReload(tagManager);
+    LoadedTags.finishReload(/*? if >=1.21.2 {*//*postponedTags*//*?} else {*/tagManager/*?}*/);
   }
 }

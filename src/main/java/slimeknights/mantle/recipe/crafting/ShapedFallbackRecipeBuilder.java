@@ -55,7 +55,7 @@ public class ShapedFallbackRecipeBuilder {
    * @param id      Recipe ID
    */
   public void build(RecipeOutput output, ResourceLocation id) {
-    base.save(new Output(output, alternatives), id);
+    base.save(new Output(output, alternatives), /*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/);
   }
 
   /** Recipe output wrapper that re-emits the built shaped recipe wrapped in a {@link ShapedFallbackRecipe} */
@@ -63,8 +63,7 @@ public class ShapedFallbackRecipeBuilder {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
-      // ShapedRecipe.getResultItem ignores the provider and returns the stored result, so null is safe here
-      ShapedFallbackRecipe fallback = new ShapedFallbackRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.getResultItem(null), shaped.showNotification(), alternatives);
+      ShapedFallbackRecipe fallback = new ShapedFallbackRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result, shaped.showNotification(), alternatives);
       parent.accept(id, fallback, advancement);
     }
 
@@ -73,7 +72,12 @@ public class ShapedFallbackRecipeBuilder {
       return parent.advancement();
     }
 
-    //? if >=1.21 {
+    //? if >=1.21.2 {
+    /*@Override
+    public void includeRootAdvancement() {
+      parent.includeRootAdvancement();
+    }
+    *///?} else if >=1.21 {
     @Override
     public ResourceLocation getRecipeIdentifier(ResourceLocation recipeId) {
       return parent.getRecipeIdentifier(recipeId);

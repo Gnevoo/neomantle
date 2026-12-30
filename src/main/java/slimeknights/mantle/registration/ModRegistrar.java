@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 public final class ModRegistrar {
   private static final Map<String, ModRegistrar> REGISTRARS = new ConcurrentHashMap<>();
   /** Registries whose objects are read by the constructors of blocks, items and effects, so they go before the vanilla order */
-  private static final List<ResourceKey<? extends Registry<?>>> FIRST = List.of(Registries.ATTRIBUTE, Registries.DATA_COMPONENT_TYPE, Registries.ARMOR_MATERIAL);
+  private static final List<ResourceKey<? extends Registry<?>>> FIRST = List.of(Registries.ATTRIBUTE, Registries.DATA_COMPONENT_TYPE/*? if <1.21.2 {*/, Registries.ARMOR_MATERIAL/*?}*/);
 
   private final String modId;
   private final Map<ResourceKey<? extends Registry<?>>, List<Runnable>> queue = new LinkedHashMap<>();
@@ -52,7 +52,13 @@ public final class ModRegistrar {
       throw new IllegalArgumentException("Duplicate registration of " + key);
     }
     RegistryEntry<R, T> entry = new RegistryEntry<>(key);
-    whenRegistering(registry, target -> entry.bind(Registry.registerForHolder(target, key, factory.get())));
+    whenRegistering(registry, target -> {
+      //? if >=1.21.2
+      /*slimeknights.mantle.util.RegistryCompat.setCreating(key);*/
+      entry.bind(Registry.registerForHolder(target, key, factory.get()));
+      //? if >=1.21.2
+      /*slimeknights.mantle.util.RegistryCompat.setCreating(null);*/
+    });
     return entry;
   }
 

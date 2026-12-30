@@ -36,11 +36,7 @@ public class LayeredModel extends ForwardingBakedModel {
    * @param layers  Ordered list of layer models to render
    */
   public LayeredModel(BakedModel base, List<BakedModel> layers) {
-    //? if >=1.21 {
-    super(base);
-    //?} else {
-    /*this.wrapped = base;
-    *///?}
+    this.wrapped = base;
     this.layers = List.copyOf(layers);
   }
 
