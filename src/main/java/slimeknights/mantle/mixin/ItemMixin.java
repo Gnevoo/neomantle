@@ -15,7 +15,7 @@ import slimeknights.mantle.util.RegistryCompat;
 /^* Gives the items of our registers their name, so that properties can be shared between items ^/
 @Mixin(Item.class)
 public class ItemMixin {
-  @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item$Properties;effectiveDescriptionId()Ljava/lang/String;"))
+  @Inject(method = "<init>", at = @At(value = "INVOKE", /^? if >=26.4 {^//^target = "Lnet/minecraft/world/item/Item$Properties;itemIdOrThrow()Lnet/minecraft/resources/ResourceKey;", ordinal = 0^//^?} else {^/target = "Lnet/minecraft/world/item/Item$Properties;effectiveDescriptionId()Ljava/lang/String;"/^?}^/))
   private void mantle$setId(Item.Properties properties, CallbackInfo info) {
     ResourceKey<Item> key = RegistryCompat.getCreating(Registries.ITEM);
     if (key != null) {
@@ -23,8 +23,13 @@ public class ItemMixin {
     }
   }
 
+  //? if >=26.4 {
+  /^@ModifyExpressionValue(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/resources/DependantName;get(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/Object;"))
+  private Object mantle$useBlockName(Object original) {
+  ^///?} else {
   @ModifyExpressionValue(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/Item$Properties;effectiveDescriptionId()Ljava/lang/String;"))
   private String mantle$useBlockName(String original) {
+  //?}
     ResourceKey<Item> key = RegistryCompat.getCreating(Registries.ITEM);
     return key != null && (Object)this instanceof BlockItem ? key.location().toLanguageKey("block") : original;
   }

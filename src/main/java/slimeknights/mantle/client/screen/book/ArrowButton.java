@@ -63,7 +63,7 @@ public class ArrowButton extends Button {
   }
 
   @Override
-  protected void /*? if >=26.1 {*//*extractContents*//*?} else {*/renderWidget/*?}*/(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+  protected void /*? if >=26.1 {*//*extractContents*//*?} else {*/renderWidget/*?}*/(GuiGraphics graphics/*? if <26.4 {*/, int pMouseX, int pMouseY, float pPartialTick/*?}*/) {
     renderButton(graphics, bookData);
   }
 

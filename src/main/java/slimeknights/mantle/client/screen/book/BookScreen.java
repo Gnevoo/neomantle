@@ -194,7 +194,14 @@ public class BookScreen extends Screen {
     return new Vector4f(r, g, b, a);
   }
 
-  @Override
+  //? if >=26.4 {
+  /*@Override
+  public void extractRenderState(GuiGraphics graphics) {
+    this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+  }
+  *///?}
+
+  /*? if <26.4 {*/@Override/*?}*/
   public void render(GuiGraphics graphics, int mouseX ,int mouseY, float partialTicks) {
     if(this.minecraft == null) {
       return;
@@ -214,6 +221,9 @@ public class BookScreen extends Screen {
     // renderBackground()/renderBlurredBackground() and blur the already-drawn book. This mirrors
     // Screen.render() minus the (already-done) background pass.
     for (net.minecraft.client.gui.components.Renderable renderable : this.renderables) {
+      //? if >=26.4 {
+      /*renderable.extractRenderState(graphics);
+      *///?} else
       renderable.render(graphics, mouseX, mouseY, partialTicks);
     }
   }
@@ -462,19 +472,19 @@ public class BookScreen extends Screen {
   public void tick() {
     super.tick();
 
-    this.previousArrow.visible = this.page != -1 && drawArrows;
-    this.nextArrow.visible = this.page + 1 < this.book.getFullPageCount(this.advancementCache) && drawArrows;
-    this.backArrow.visible = this.oldPage >= -1 && drawArrows;
+    this.previousArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/this.page != -1 && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
+    this.nextArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/this.page + 1 < this.book.getFullPageCount(this.advancementCache) && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
+    this.backArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/this.oldPage >= -1 && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
 
     if (this.page == -1) {
       this.nextArrow.setX(this.width / 2 + 80);
-      this.indexArrow.visible = false;
+      this.indexArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/false/*? if >=26.4 {*//*)*//*?}*/;
     } else {
       this.previousArrow.setX(this.width / 2 - 184);
       this.nextArrow.setX(this.width / 2 + 165);
 
       SectionData index = this.book.findSection("index", this.advancementCache);
-      this.indexArrow.visible = index != null && (this.page - 1) * 2 + 2 > index.getPageCount() && drawArrows;
+      this.indexArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/index != null && (this.page - 1) * 2 + 2 > index.getPageCount() && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
     }
 
     this.previousArrow.setY(this.height / 2 + 75);
@@ -520,7 +530,9 @@ public class BookScreen extends Screen {
   //? if <1.21.9
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    //? if >=1.21.9 {
+    //? if >=26.4 {
+    /*super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
+    *///?} elif >=1.21.9 {
     /*super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
     *///?} else {
     super.keyPressed(keyCode, scanCode, modifiers);
@@ -541,7 +553,9 @@ public class BookScreen extends Screen {
       }
     }
 
-    //? if >=1.21.9 {
+    //? if >=26.4 {
+    /*return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
+    *///?} elif >=1.21.9 {
     /*return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
     *///?} else {
     return super.keyPressed(keyCode, scanCode, modifiers);
@@ -727,7 +741,7 @@ public class BookScreen extends Screen {
       return -1;
     }
 
-    return (int) ((Minecraft.getInstance().mouseHandler.xpos() * this.width / this.minecraft.getWindow().getScreenWidth() - this.leftOffset(rightSide)) / PAGE_SCALE);
+    return (int) ((/*? if >=26.4 {*//*this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow())*//*?} else {*/Minecraft.getInstance().mouseHandler.xpos() * this.width / this.minecraft.getWindow().getScreenWidth()/*?}*/ - this.leftOffset(rightSide)) / PAGE_SCALE);
   }
 
   protected int getMouseY() {
@@ -736,7 +750,7 @@ public class BookScreen extends Screen {
       return -1;
     }
 
-    return (int) ((Minecraft.getInstance().mouseHandler.ypos() * this.height / this.minecraft.getWindow().getScreenHeight() - 1 - this.topOffset()) / PAGE_SCALE);
+    return (int) ((/*? if >=26.4 {*//*this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow())*//*?} else {*/Minecraft.getInstance().mouseHandler.ypos() * this.height / this.minecraft.getWindow().getScreenHeight()/*?}*/ - 1 - this.topOffset()) / PAGE_SCALE);
   }
 
   public int openPage(int page) {

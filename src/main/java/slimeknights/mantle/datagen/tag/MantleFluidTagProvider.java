@@ -26,8 +26,8 @@ public class MantleFluidTagProvider extends FabricTagProvider.FluidTagProvider {
   @Override
   protected void addTags(Provider pProvider) {
     //? if >=26.2 {
-    /*builder(WATER).add(key(Fluids.WATER), key(Fluids.FLOWING_WATER));
-    builder(LAVA).add(key(Fluids.LAVA), key(Fluids.FLOWING_LAVA));
+    /*builder(WATER).add(key(Fluids.WATER)/^? if <26.4 {^/, key(Fluids.FLOWING_WATER)/^?}^/);
+    builder(LAVA).add(key(Fluids.LAVA)/^? if <26.4 {^/, key(Fluids.FLOWING_LAVA)/^?}^/);
     *///?} else {
     getOrCreateTagBuilder(WATER).add(Fluids.WATER, Fluids.FLOWING_WATER);
     getOrCreateTagBuilder(LAVA).add(Fluids.LAVA, Fluids.FLOWING_LAVA);

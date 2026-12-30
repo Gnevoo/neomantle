@@ -20,6 +20,9 @@ import slimeknights.mantle.block.StrippableLogBlock;
 abstract class AxeItemMixin {
   @WrapOperation(method = "transformBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider;getOptionalState(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
   private BlockState mantle$getStripped(BlockStateProvider provider, LevelAccessor level, RandomSource random, BlockPos pos, Operation<BlockState> original, @Local BlockTransformer.BlockTransformData data) {
+    //? if >=26.4 {
+    /^if (data.sound().isPresent() && data.sound().get().value() == SoundEvents.AXE_STRIP.value()) {
+    ^///?} else
     if (data.sound().value() == SoundEvents.AXE_STRIP.value()) {
       BlockState state = level.getBlockState(pos);
       if (state.getBlock() instanceof StrippableLogBlock log) {

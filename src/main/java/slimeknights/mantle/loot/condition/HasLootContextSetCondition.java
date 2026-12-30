@@ -33,6 +33,17 @@ public record HasLootContextSetCondition(LootContextParamSet set) implements Loo
   }
   //?}
 
+  //? if >=26.4 {
+  /*@Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+
+  @javax.annotation.Nullable
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+  *///?}
+
   @Override
   public boolean test(LootContext context) {
     for (LootContextParam<?> param : set.getRequired()) {

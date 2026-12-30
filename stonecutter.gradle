@@ -192,7 +192,7 @@ stonecutter.parameters {
                 replace('ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, ', '')
                 replace('ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler, ', '')
                 replace('prepareProfiler, applyProfiler, ', '')
-                replace('test(@Nullable HolderLookup.Provider registryLookup)', 'test(@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup registryLookup)')
+                replace('test(@Nullable HolderLookup.Provider registryLookup)', current.parsed.matches('>=26.4') ? 'test(@Nullable net.minecraft.core.HolderGetter.Provider registryLookup)' : 'test(@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup registryLookup)')
                 replace('canConvertToSource(Level level)', 'canConvertToSource(net.minecraft.server.level.ServerLevel level)')
                 replace('.holders()', '.listElements()')
                 replace('ModelBakery.MISSING_MODEL_LOCATION', 'net.minecraft.client.resources.model.MissingBlockModel.LOCATION')
@@ -250,8 +250,8 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 // the screens draw in 2D and in the order of the calls
-                replace('RenderType::guiTextured', 'net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED')
-                replace('net.minecraft.client.renderer.RenderType::crosshair', 'net.minecraft.client.renderer.RenderPipelines.CROSSHAIR')
+                replace('RenderType::guiTextured', current.parsed.matches('>=26.4') ? 'net.minecraft.client.gui.GuiPipeline.TEXTURED' : 'net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED')
+                replace('net.minecraft.client.renderer.RenderType::crosshair', current.parsed.matches('>=26.4') ? 'net.minecraft.client.gui.GuiPipeline.CROSSHAIR' : 'net.minecraft.client.renderer.RenderPipelines.CROSSHAIR')
                 replace('graphics.drawString(', 'slimeknights.mantle.client.GuiCompat.drawString(graphics, ')
                 replace('graphics.renderTooltip(', 'slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, ')
                 replace('graphics.renderTooltipInternal(', 'slimeknights.mantle.client.GuiCompat.renderTooltipInternal(graphics, ')
@@ -420,7 +420,7 @@ stonecutter.parameters {
                 replace('\\bInventoryStorage\\b', 'ContainerStorage', '', '')
                 replace('\\bExtendedScreenHandlerType\\b', 'ExtendedMenuType', '', '')
                 replace('\\bExtendedScreenHandlerFactory\\b', 'ExtendedMenuProvider', '', '')
-                replace('\\b(sender|source|s)\\.hasPermission\\(', 'slimeknights.mantle.util.PermissionCompat.hasPermission($1, ', '', '')
+                replace((current.parsed.matches('>=26.4') ? '(?<!(?:sender|source) -> )' : '') + '\\b(sender|source|s)\\.hasPermission\\(', 'slimeknights.mantle.util.PermissionCompat.hasPermission($1, ', '', '')
                 replace('\\.displayClientMessage\\((.*), true\\);', '.sendOverlayMessage($1);', '', '')
                 replace('\\.displayClientMessage\\((.*), false\\);', '.sendSystemMessage($1);', '', '')
                 replace('\\b(key|registryKey|registry|registryId|id|holder\\.id\\(\\)|registry\\.key\\(\\)|entry\\.key\\(\\)|entry\\.getKey\\(\\)|getKey\\(\\)|template\\.registry|h[12]\\.id\\(\\)(?:/\\*[^/]*\\*/)*|registry\\(\\)|Registries\\.\\w+|setLocation|reward)\\.location\\(\\)', '$1.identifier()', '', '')
@@ -467,11 +467,13 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('com.mojang.blaze3d.pipeline.BlendFunction', 'com.mojang.renderpearl.api.pipeline.BlendFunction')
-                replace('com.mojang.blaze3d.pipeline.RenderPipeline', 'com.mojang.renderpearl.api.pipeline.RenderPipeline')
+                if (current.parsed.matches('<26.4')) {
+                    replace('com.mojang.blaze3d.pipeline.RenderPipeline', 'com.mojang.renderpearl.api.pipeline.RenderPipeline')
+                    replace('com.mojang.blaze3d.vertex.VertexFormat;', 'com.mojang.renderpearl.api.vertex.VertexFormat;')
+                }
                 replace('com.mojang.blaze3d.pipeline.ColorTargetState', 'com.mojang.renderpearl.api.pipeline.ColorTargetState')
                 replace('com.mojang.blaze3d.pipeline.DepthStencilState', 'com.mojang.renderpearl.api.pipeline.DepthStencilState')
                 replace('com.mojang.blaze3d.PrimitiveTopology', 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology')
-                replace('com.mojang.blaze3d.vertex.VertexFormat;', 'com.mojang.renderpearl.api.vertex.VertexFormat;')
                 replace('com.mojang.blaze3d.textures.', 'com.mojang.renderpearl.api.textures.')
                 replace('com.mojang.blaze3d.buffers.', 'com.mojang.renderpearl.api.buffers.')
                 replace('com.mojang.blaze3d.systems.CommandEncoder', 'com.mojang.renderpearl.api.commands.CommandEncoder')
@@ -483,6 +485,36 @@ stonecutter.parameters {
                 replace('PushReaction.DESTROY', 'PushReaction.POPPED')
                 // signs are regular items with a component
                 replace('import net.minecraft.world.item.SignItem;', 'import net.minecraft.world.item.StandingAndWallBlockItem;')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.4')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.client.renderer.RenderPipelines', 'net.minecraft.client.renderer.pipeline.RenderPipelines')
+                // arguments and suggestions have to be the ones of Minecraft, which it knows how to send
+                replace('import net.minecraft.commands.SharedSuggestionProvider;', 'import net.minecraft.commands.suggestions.SuggestionContext;')
+                replace('import static net.minecraft.commands.synchronization.SuggestionProviders.register;', 'import static slimeknights.mantle.command.argument.SuggestionCompat.register;')
+                replace('CommandContext<? extends SharedSuggestionProvider>', 'CommandContext<?>')
+                replace('SharedSuggestionProvider.suggest', 'SuggestionContext.suggest')
+                replace('import com.mojang.brigadier.arguments.IntegerArgumentType;', 'import net.minecraft.commands.arguments.IntegerArgument;')
+                replace('import com.mojang.brigadier.arguments.FloatArgumentType;', 'import net.minecraft.commands.arguments.FloatArgument;')
+                replace('import com.mojang.brigadier.arguments.StringArgumentType;', 'import net.minecraft.commands.arguments.StringArgument;')
+                replace('IntegerArgumentType.', 'IntegerArgument.')
+                replace('FloatArgumentType.', 'FloatArgument.')
+                replace('StringArgumentType.', 'StringArgument.')
+                replace('getSource().registryAccess()', 'getSource().getServer().registryAccess()')
+                replace('source.registryAccess()', 'source.getServer().registryAccess()')
+                replace('registryBuffer.registryAccess()', 'slimeknights.mantle.util.RegistryCompat.lookup(registryBuffer)')
+                replace('buffer.registryAccess()', 'slimeknights.mantle.util.RegistryCompat.lookup(buffer)')
+                replace('Mth.clamp(', 'Math.clamp(')
+                replace('.sound(SoundType.EMPTY)', '.noSound()')
+                replace('import net.minecraft.world.level.block.SoundType;\n', '')
+            }
+            regex(true) {
+                // the requirements of a command can only be a permission
+                replace('\\.requires\\((?:sender|source) -> (?:sender|source)\\.hasPermission\\(([\\w.]+)\\)\\)', '.requires(slimeknights.mantle.util.PermissionCompat.requires($1))', '', '')
+                replace('\\.requires\\((?:sender|source) -> MantleCommand\\.requiresDebugInfoOrOp\\((?:sender|source), ([\\w.]+)\\)\\)', '.requires(slimeknights.mantle.util.PermissionCompat.requiresDebugInfoOr($1))', '', '')
             }
         }
     }

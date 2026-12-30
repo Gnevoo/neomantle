@@ -38,7 +38,7 @@ public final class RegistryCompat {
     }
   };
   /^* JSON with access to the registries that are not from data packs ^/
-  public static final RegistryOps<JsonElement> JSON_OPS = RegistryOps.create(JsonOps.INSTANCE, new RegistryOps.RegistryInfoLookup() {
+  public static final RegistryOps<JsonElement> JSON_OPS = RegistryOps.create(JsonOps.INSTANCE, new /^? if >=26.4 {^//^HolderGetter.Provider^//^?} else {^/RegistryOps.RegistryInfoLookup/^?}^/() {
     @SuppressWarnings("unchecked")
     @Override
     public <T> Optional</^? if >=26.3 {^//^HolderGetter<T>^//^?} else {^/RegistryOps.RegistryInfo<T>/^?}^/> lookup(ResourceKey<? extends Registry<? extends T>> key) {
@@ -82,6 +82,29 @@ public final class RegistryCompat {
   }
   //?}
 
+  //? if >=26.4 {
+  /^/^¹* Gets the server running in this process, null if there is none ¹^/
+  @Nullable
+  public static net.minecraft.server.MinecraftServer getServer() {
+    return server;
+  }
+
+  /^¹* Gets the lookup used to test load conditions ¹^/
+  public static HolderGetter.Provider lookup(net.minecraft.core.HolderLookup.Provider registries) {
+    return registries;
+  }
+
+  /^¹* Gets the registries of a connection. Buffers only offer a part of them, but both sides give them the complete ones ¹^/
+  public static net.minecraft.core.HolderLookup.Provider lookup(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+    return buffer.registries() instanceof net.minecraft.core.HolderLookup.Provider provider ? provider : registryAccess();
+  }
+
+  /^¹* Gets the registries of whoever runs or completes a command ¹^/
+  public static net.minecraft.core.RegistryAccess registryAccess(Object source) {
+    net.minecraft.server.MinecraftServer server = source instanceof net.minecraft.commands.CommandSourceStack stack ? stack.getServer() : ((net.minecraft.commands.suggestions.SuggestionContext) source).server();
+    return server.registryAccess();
+  }
+  ^///?} else {
   /^* Gets the lookup used to test load conditions ^/
   public static RegistryOps.RegistryInfoLookup lookup(net.minecraft.core.HolderLookup.Provider registries) {
     return new RegistryOps.RegistryInfoLookup() {
@@ -91,6 +114,7 @@ public final class RegistryCompat {
       }
     };
   }
+  //?}
 
   public static ResourceKey<Recipe<?>> recipe(ResourceLocation id) {
     return ResourceKey.create(Registries.RECIPE, id);

@@ -130,6 +130,8 @@ def usesModelOffset = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 def hasUniformBlocks = stonecutter.eval(stonecutter.current.version, '>=1.21.6')
 // the shaders are compiled for Vulkan too since 26.3, so everything they receive and return has a number
 def hasShaderLocations = stonecutter.eval(stonecutter.current.version, '>=26.3')
+// a fluid is both still and flowing since 26.4
+def hasSingleFluids = stonecutter.eval(stonecutter.current.version, '>=26.4')
 def addLocations = { String text ->
     def next = [in: 0, out: 0]
     return text.replaceFirst(/#version \d+/, '#version 330\n#extension GL_ARB_separate_shader_objects : require').replace('#moj_import', '#include').readLines().collect { line ->
@@ -464,6 +466,15 @@ tasks.named('processResources') {
         if (hasShaderLocations) {
             fileTree(destinationDir).matching { include 'assets/*/shaders/core/*.vsh', 'assets/*/shaders/core/*.fsh' }.each { file ->
                 file.setText(addLocations(file.getText('UTF-8')), 'UTF-8')
+            }
+        }
+        if (hasSingleFluids) {
+            fileTree(destinationDir).matching { include 'data/*/tags/fluid/**/*.json' }.each { file ->
+                def tag = new JsonSlurper().parse(file)
+                if (tag.values.any { "$it".contains('flowing_') }) {
+                    tag.values = new JsonSlurper().parseText(JsonOutput.toJson(tag.values).replace('flowing_', '')).unique()
+                    file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)), 'UTF-8')
+                }
             }
         }
         if (isDowngrade) {

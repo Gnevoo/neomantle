@@ -72,9 +72,16 @@ public class MantleClient implements ClientModInitializer {
     MantleShaders.init();
     //?}
     MantleFluidRenderHandler.registerAll();
+    //? if >=26.4 {
+    /*registerRenderer(MantleRegistrations.SIGN.get(), SignRenderer::new);
+    registerRenderer(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
+    *///?} else {
     BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
-    //? if >=26.1 {
+    //?}
+    //? if >=26.4 {
+    /*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Mantle.getResource("overlay"), graphics -> {
+    *///?} elif >=26.1 {
     /*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Mantle.getResource("overlay"), (graphics, tickCounter) -> {
     *///?} else
     HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
@@ -82,4 +89,11 @@ public class MantleClient implements ClientModInitializer {
       GaugeTooltip.render(graphics);
     });
   }
+
+  //? if >=26.4 {
+  /*/^* Registers the renderer of a block entity with the name of its type ^/
+  public static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void registerRenderer(net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> renderer) {
+    net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, java.util.Objects.requireNonNull(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), renderer);
+  }
+  *///?}
 }

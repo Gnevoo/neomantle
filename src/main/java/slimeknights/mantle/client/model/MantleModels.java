@@ -11,7 +11,9 @@ public final class MantleModels {
   private MantleModels() {}
 
   public static void init() {
-    //? if >=1.21.4
+    //? if >=26.4 {
+    /*net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ITEM_MODEL_TYPE, Mantle.getResource("item"), slimeknights.mantle.client.model.item.OverridesItemModel.Unbaked.CODEC);
+    *///?} elif >=1.21.4
     /*net.minecraft.client.renderer.item.ItemModels.ID_MAPPER.put(Mantle.getResource("item"), slimeknights.mantle.client.model.item.OverridesItemModel.Unbaked.CODEC);*/
     // standard models - useful in resource packs for any model
     GeometryLoaders.register(Mantle.getResource("connected"), ConnectedModel.LOADER);

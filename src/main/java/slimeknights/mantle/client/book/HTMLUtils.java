@@ -143,7 +143,7 @@ public class HTMLUtils {
     MutableObject<HtmlGroup> lastElement = new MutableObject<>(group);
 
     // add contents
-    component.visit((style, string) -> {
+    component./*? if >=26.4 {*//*visitUnbounded*//*?} else {*/visit/*?}*/((style, string) -> {
       HtmlGroup nested = lastElement.getValue();
       if (!style.equals(lastStyle.getValue())) {
         nested = applyStyle(style);

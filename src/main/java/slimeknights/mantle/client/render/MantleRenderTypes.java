@@ -73,7 +73,7 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.2
   //? if >=26.1 {
   /*public static final RenderType TRANSLUCENT_FULLBRIGHT = RenderType.create(
     Mantle.modId + ":translucent_fullbright",
-    net.minecraft.client.renderer.rendertype.RenderSetup.builder(MantleShaders.BLOCK_FULL_BRIGHT)
+    net.minecraft.client.renderer.rendertype.RenderSetup./^? if >=26.4 {^//^nonOitBuilder^//^?} else {^/builder/^?}^/(MantleShaders.BLOCK_FULL_BRIGHT)
       .withTexture("Sampler0", net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
       .useOverlay()
       /^? if >=26.3 {^//^.withForcedSolidModelPhase()^//^?} elif <26.2 {^/.bufferSize(256)/^?}^/

@@ -40,14 +40,30 @@ public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends 
 		this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
 	}
 
-	@Override
+	//? if >=26.4 {
+	/*@Override
+	public void extractRenderState(GuiGraphics graphics) {
+		this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
+	*///?}
+
+	/*? if <26.4 {*/@Override/*?}*/
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		// 1.21: super.render() already calls renderBackground (dim overlay + renderBg). Manual call here double-dimmed.
+		//? if >=26.4 {
+		/*super.extractRenderState(graphics);
+		*///?} else
 		super.render(graphics, mouseX, mouseY, partialTicks);
 		/*? if <26.1 {*/this.renderTooltip(graphics, mouseX, mouseY);/*?}*/
 	}
 
-	//? if >=26.1 {
+	//? if >=26.4 {
+	/*@Override
+	public void extractBackground(GuiGraphics graphics) {
+		super.extractBackground(graphics);
+		this.renderBg(graphics, graphics.partialTicks(), graphics.mouseX(), graphics.mouseY());
+	}
+	*///?} elif >=26.1 {
 	/*@Override
 	public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		super.extractBackground(graphics, mouseX, mouseY, partialTicks);

@@ -9,7 +9,7 @@ import slimeknights.mantle.Mantle;
 
 /^* Handles any custom shaders registered by Mantle. ^/
 public class MantleShaders {
-  public static final RenderPipeline BLOCK_FULL_BRIGHT = RenderPipelines.register(
+  public static final RenderPipeline BLOCK_FULL_BRIGHT = /^? if <26.4 {^/RenderPipelines.register/^?}^/(
     RenderPipeline.builder(/^? if >=26.1 {^//^RenderPipelines.MATRICES_FOG_SNIPPET^//^?} else {^/RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET/^?}^/)
       .withLocation(Mantle.getResource("pipeline/block_fullbright"))
       .withVertexShader(Mantle.getResource("core/block_fullbright"))

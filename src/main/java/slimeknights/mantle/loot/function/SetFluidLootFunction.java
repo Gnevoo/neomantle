@@ -36,6 +36,11 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
     this.fluid = fluid;
   }
 
+  //? if >=26.4 {
+  /*@Override
+  protected void validateCustom(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
+
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
     SimpleContainer slot = new SimpleContainer(stack.copyWithCount(1));

@@ -236,7 +236,7 @@ public class TagsForCommand {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
     if (stack.getItem() instanceof SpawnEggItem egg) {
-      EntityType<?> type = egg.getType(/*? if >=1.21.4 <1.21.9 {*//*source.registryAccess(), *//*?}*/stack/*? if <1.20.5 {*//*.getTag()*//*?}*/);
+      EntityType<?> type = /*? if >=26.4 {*//*net.minecraft.world.item.component.TypedEntityData*//*?} else {*/egg/*?}*/.getType(/*? if >=1.21.4 <1.21.9 {*//*source.registryAccess(), *//*?}*/stack/*? if <1.20.5 {*//*.getTag()*//*?}*/);
       return printOwningTags(context, BuiltInRegistries.ENTITY_TYPE, type);
     }
     source.sendSuccess(() -> NO_HELD_ENTITY, true);

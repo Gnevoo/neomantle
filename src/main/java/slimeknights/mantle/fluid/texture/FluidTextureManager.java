@@ -75,9 +75,11 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
 
   /** Gets the texture for the given fluid, using the still fluid's texture for flowing fluids */
   public static FluidTexture getData(Fluid fluid) {
+    //? if <26.4 {
     if (fluid instanceof FlowingFluid flowing) {
       fluid = flowing.getSource();
     }
+    //?}
     return INSTANCE.textures.getOrDefault(fluid, FALLBACK);
   }
 

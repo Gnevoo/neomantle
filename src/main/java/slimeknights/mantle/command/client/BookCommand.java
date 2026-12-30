@@ -424,7 +424,7 @@ public class BookCommand {
       i * j * pixelSize
     );
     com.mojang.blaze3d.systems.CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-    encoder.copyTextureToBuffer(colorTexture, gpuBuffer, 0, () -> {}, 0);
+    encoder.copyTextureToBuffer(colorTexture, gpuBuffer, 0, /^? if <26.4 {^/() -> {}, /^?}^/0);
     NativeImage nativeimage = new NativeImage(i, j, false);
     try (/^? if >=26.2 {^//^com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView readView = gpuBuffer.map(true, false)^//^?} elif >=1.21.6 {^//^com.mojang.blaze3d.buffers.GpuBuffer.MappedView readView = encoder.mapBuffer(gpuBuffer, true, false)^//^?} else {^/com.mojang.blaze3d.buffers.GpuBuffer.ReadView readView = encoder.readBuffer(gpuBuffer)/^?}^/) {
       for (int y = 0; y < j; y++) {

@@ -49,7 +49,7 @@ public class MantleCommand {
     // register interesting sources
     //? if >=1.20.5 {
     SourcesCommand.register(Registries.LOOT_TABLE.location().getPath(), (context, builder)
-      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().reloadableRegistries()/*? if >=1.21.6 {*//*.lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(net.minecraft.resources.ResourceKey::location)*//*?} else {*/.getKeys(Registries.LOOT_TABLE)/*?}*/, builder));
+      -> SharedSuggestionProvider.suggestResource(context.getSource()./*? if >=26.4 {*//*server()*//*?} else {*/getServer()/*?}*/.reloadableRegistries()/*? if >=1.21.6 {*//*.lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(net.minecraft.resources.ResourceKey::location)*//*?} else {*/.getKeys(Registries.LOOT_TABLE)/*?}*/, builder));
     //?} else {
     /*SourcesCommand.register("loot_tables", (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getLootData().getKeys(net.minecraft.world.level.storage.loot.LootDataType.TABLE), builder));
@@ -60,7 +60,7 @@ public class MantleCommand {
     //?} else {
     /*SourcesCommand.register("recipes", "recipes", ".json", (context, builder)
     *///?}
-      -> SharedSuggestionProvider.suggestResource(/*? if >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder));
+      -> SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*context.getSource().server().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} elif >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder));
 
     // add command listener
     CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> registerCommand(dispatcher, buildContext));

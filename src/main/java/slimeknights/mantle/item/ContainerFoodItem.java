@@ -63,7 +63,7 @@ public class ContainerFoodItem extends Item {
     props.componentInitializer = props.componentInitializer.andThen((builder, registries, key) -> {
       if (builder.map.get(DataComponents.CONSUMABLE) instanceof Consumable consumable && consumable.animation() != useAnim) {
         boolean drink = useAnim == UseAnim.DRINK;
-        builder.set(DataComponents.CONSUMABLE, new Consumable(consumable.consumeSeconds(), useAnim, drink ? SoundEvents.GENERIC_DRINK : consumable.sound(), !drink, consumable.onConsumeEffects()));
+        builder.set(DataComponents.CONSUMABLE, new Consumable(consumable.consumeSeconds(), useAnim, drink ? /^¹? if >=26.4 {¹^//^¹java.util.Optional.of(SoundEvents.GENERIC_DRINK)¹^//^¹?} else {¹^/SoundEvents.GENERIC_DRINK/^¹?}¹^/ : consumable.sound(), !drink, consumable.onConsumeEffects()));
       }
     });
     ^///?} else {

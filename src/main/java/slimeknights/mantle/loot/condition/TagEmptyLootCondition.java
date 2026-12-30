@@ -46,6 +46,17 @@ public class TagEmptyLootCondition<T> implements LootItemCondition {
   }
   //?}
 
+  //? if >=26.4 {
+  /*@Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+
+  @javax.annotation.Nullable
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+  *///?}
+
   @Override
   public boolean test(LootContext context) {
     if (registry == null) {

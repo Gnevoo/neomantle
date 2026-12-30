@@ -89,8 +89,8 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 
   //? if >=26.1 {
   /*@Override
-  public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+  public void extractBackground(GuiGraphics graphics/^? if <26.4 {^/, int mouseX, int mouseY, float partialTicks/^?}^/) {
+    super.extractBackground(graphics/^? if <26.4 {^/, mouseX, mouseY, partialTicks/^?}^/);
     // called before the screen itself, so it has to set the bounds on its own
     int oldX = this.leftPos;
     int oldY = this.topPos;
@@ -100,7 +100,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     this.topPos = this.cornerY;
     this.imageWidth = this.realWidth;
     this.imageHeight = this.realHeight;
-    this.renderBg(graphics, partialTicks, mouseX, mouseY);
+    this.renderBg(graphics, /^? if >=26.4 {^//^graphics.partialTicks(), graphics.mouseX(), graphics.mouseY()^//^?} else {^/partialTicks, mouseX, mouseY/^?}^/);
     this.leftPos = oldX;
     this.topPos = oldY;
     this.imageWidth = oldW;
@@ -115,7 +115,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
-  @Override
+  //? if >=26.4 {
+  /*@Override
+  protected void extractLabels(GuiGraphics graphics) {
+    this.extractLabels(graphics, graphics.mouseX(), graphics.mouseY());
+  }
+  *///?}
+
+  /*? if <26.4 {*/@Override/*?}*/
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     this.drawContainerName(graphics);
     this.drawPlayerInventoryName(graphics);
@@ -130,8 +137,9 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
-  @Override
+  /*? if <26.4 {*/@Override/*?}*/
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    //? if <26.4
     super.renderTooltip(graphics, mouseX, mouseY);
 
     for (ModuleScreen<?,?> module : this.modules) {
@@ -164,7 +172,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
-  @Override
+  //? if >=26.4 {
+  /*@Override
+  public void extractRenderState(GuiGraphics graphics) {
+    this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+  }
+  *///?}
+
+  /*? if <26.4 {*/@Override/*?}*/
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
     // 1.21: do NOT call renderBackground() here. Screen.render() now invokes it itself, and
     // AbstractContainerScreen.renderBackground draws BOTH the dimming overlay AND renderBg (the GUI
@@ -180,6 +195,10 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     this.topPos = this.cornerY;
     this.imageWidth = this.realWidth;
     this.imageHeight = this.realHeight;
+    //? if >=26.4 {
+    /*super.extractRenderState(graphics);
+    this.renderTooltip(graphics, mouseX, mouseY);
+    *///?} else
     super.render(graphics, mouseX, mouseY, partialTicks);
     /*? if <26.1 {*/this.renderTooltip(graphics, mouseX, mouseY);/*?}*/
     this.leftPos = oldX;
@@ -218,6 +237,69 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
+  //? if >=26.4 {
+  /*@Override
+  protected void updateSlotWidgets() {
+    java.util.List<net.minecraft.client.gui.components.inventory.SlotWidget> widgets = new java.util.ArrayList<>(this.menu.slots.size());
+    for (Slot slot : this.menu.slots) {
+      widgets.add(new ModuleSlotWidget(slot));
+    }
+    this.setSlotWidgets(widgets);
+  }
+
+  /^* Checks if the slot is drawn and can be used, those of a module depend on it ^/
+  protected boolean shouldDrawSlot(Slot slot) {
+    ModuleScreen<?,?> module = this.getModuleForSlot(slot.index);
+    return module == null || module.shouldDrawSlot(slot instanceof WrapperSlot wrapper ? wrapper.parent : slot);
+  }
+
+  /^* Checks if the mouse is over the slot ^/
+  public boolean isHovering(Slot slot, double mouseX, double mouseY) {
+    return this.shouldDrawSlot(slot) && this.isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY);
+  }
+
+  /^* Widget of a slot, which moves when its module moves the slot ^/
+  private class ModuleSlotWidget extends net.minecraft.client.gui.components.inventory.SlotWidget {
+    private ModuleSlotWidget(Slot slot) {
+      super(slot, MultiModuleScreen.this.minecraft, MultiModuleScreen.this.realWidth > -1 ? MultiModuleScreen.this.realWidth : MultiModuleScreen.this.imageWidth, MultiModuleScreen.this.cornerX, MultiModuleScreen.this.cornerY, defaultTooltip(MultiModuleScreen.this.minecraft));
+      this.updatePosition();
+    }
+
+    private void updatePosition() {
+      Slot slot = this.slot();
+      if (slot instanceof WrapperSlot wrapper) {
+        slot.x = wrapper.parent.x;
+        slot.y = wrapper.parent.y;
+      }
+      this.setX(slot.x + MultiModuleScreen.this.cornerX - 1);
+      this.setY(slot.y + MultiModuleScreen.this.cornerY - 1);
+    }
+
+    @Override
+    public void updateX(int leftPos) {
+      this.updatePosition();
+    }
+
+    @Override
+    public boolean isActive() {
+      return MultiModuleScreen.this.shouldDrawSlot(this.slot()) && super.isActive();
+    }
+
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+      this.updatePosition();
+      return MultiModuleScreen.this.shouldDrawSlot(this.slot()) && super.isMouseOver(mouseX, mouseY);
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphics graphics) {
+      this.updatePosition();
+      if (MultiModuleScreen.this.shouldDrawSlot(this.slot())) {
+        super.extractWidgetRenderState(graphics);
+      }
+    }
+  }
+  *///?} else {
   @Override
   public void /*? if >=26.1 {*//*extractSlot*//*?} else {*/renderSlot/*?}*/(GuiGraphics graphics, Slot slotIn/*? if >=26.1 {*//*, int mouseX, int mouseY*//*?}*/) {
     ModuleScreen<?,?> module = this.getModuleForSlot(slotIn.index);
@@ -265,6 +347,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 
     return super.isHovering(slotIn, mouseX, mouseY);
   }
+  //?}
 
   //? if >=1.21.9 {
   /*@Override

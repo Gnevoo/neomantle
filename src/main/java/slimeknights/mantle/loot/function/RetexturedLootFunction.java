@@ -22,7 +22,7 @@ import java.util.Set;
  * Applies the data for a retextured block to the dropped item. No configuration needed.
  */
 @SuppressWarnings("WeakerAccess")
-public class RetexturedLootFunction extends LootItemConditionalFunction {
+public class RetexturedLootFunction extends LootItemConditionalFunction/*? if >=26.4 {*//*.ContextUser*//*?}*/ {
   /** Codec for this function */
   public static final MapCodec<RetexturedLootFunction> CODEC = RecordCodecBuilder.mapCodec(inst ->
     commonFields(inst).apply(inst, RetexturedLootFunction::new));
@@ -41,7 +41,7 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
   }
 
   @Override
-  public Set<LootContextParam<?>> getReferencedContextParams() {
+  public Set<LootContextParam<?>> /*? if >=26.4 {*//*getRequiredParams*//*?} else {*/getReferencedContextParams/*?}*/() {
     return Set.of(LootContextParams.BLOCK_ENTITY);
   }
 
@@ -59,7 +59,7 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
 
   @Override
   //? if >=26.1 {
-  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction> codec() {
+  /*public com.mojang.serialization.MapCodec<RetexturedLootFunction> codec() {
     return CODEC;
   }
   *///?} else {

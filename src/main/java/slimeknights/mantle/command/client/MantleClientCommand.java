@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
+//? if <26.4
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
@@ -36,10 +37,10 @@ public class MantleClientCommand {
   @SuppressWarnings("deprecation")
   public static void init() {
     // register arguments
-    REGISTERED_BOOKS = SuggestionProviders.register(Mantle.getResource("registered_books"), (context, builder) ->
-      SharedSuggestionProvider.suggestResource(BookLoader.getAllBooks(), builder));
-    REGISTERED_BOOK_DOMAINS = SuggestionProviders.register(Mantle.getResource("registered_book_domains"), (context, builder) ->
-      SharedSuggestionProvider.suggest(BookLoader.getAllBooks().stream().map(ResourceLocation::getNamespace).distinct(), builder));
+    REGISTERED_BOOKS = /*? if <26.4 {*/SuggestionProviders.register(Mantle.getResource("registered_books"), /*?}*/(context, builder) ->
+      SharedSuggestionProvider.suggestResource(BookLoader.getAllBooks(), builder)/*? if <26.4 {*/)/*?}*/;
+    REGISTERED_BOOK_DOMAINS = /*? if <26.4 {*/SuggestionProviders.register(Mantle.getResource("registered_book_domains"), /*?}*/(context, builder) ->
+      SharedSuggestionProvider.suggest(BookLoader.getAllBooks().stream().map(ResourceLocation::getNamespace).distinct(), builder)/*? if <26.4 {*/)/*?}*/;
 
     // source command suggestions
     //? if >=1.21.9 {

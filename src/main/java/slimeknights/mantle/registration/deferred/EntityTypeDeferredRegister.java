@@ -61,7 +61,7 @@ public class EntityTypeDeferredRegister extends DeferredRegisterWrapper<EntityTy
     RegistryEntry<EntityType<?>, EntityType<T>> object = register(name, sup);
     //? if >=1.21.9 {
     /*return new EntityObject<>(object, itemRegistry.register(name + "_spawn_egg", () -> {
-      SpawnEggItem egg = new SpawnEggItem(new Item.Properties().spawnEgg(object.get()));
+      SpawnEggItem egg = new SpawnEggItem(new Item.Properties()./^? if >=26.4 {^//^spawns^//^?} else {^/spawnEgg/^?}^/(object.get()));
       slimeknights.mantle.client.model.item.ItemColorRegistry.register((stack, index) -> 0xFF000000 | (index == 0 ? primary : secondary), egg);
       return egg;
     }));

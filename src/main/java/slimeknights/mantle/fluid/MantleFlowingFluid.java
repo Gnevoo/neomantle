@@ -28,9 +28,36 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
   private final Properties properties;
 
   protected MantleFlowingFluid(Properties properties) {
+    //? if >=26.4
+    /*super(Fluid.Properties.of());*/
     this.properties = properties;
   }
 
+  //? if >=26.4 {
+  /*/^* Since Minecraft 26.4 a fluid is both still and flowing, so this is the fluid registered with this name ^/
+  public Fluid getStill() {
+    return properties.still.get();
+  }
+
+  /^* Checks if both are the same fluid ^/
+  public boolean isSame(Fluid fluid) {
+    return fluid == getStill();
+  }
+
+  public Fluid getFlowing() {
+    return getStill();
+  }
+
+  @Override
+  public float getFallDistanceMultiplier() {
+    return FluidAttributes.get(this).getFallDistanceModifier();
+  }
+
+  @Override
+  public net.minecraft.resources.ResourceKey<Item> getBucket() {
+    return net.minecraft.core.registries.BuiltInRegistries.ITEM.getResourceKey(properties.bucket == null ? Items.AIR : properties.bucket.get()).orElseThrow();
+  }
+  *///?} else {
   @Override
   public Fluid getSource() {
     return properties.still.get();
@@ -50,10 +77,11 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
   public Item getBucket() {
     return properties.bucket == null ? Items.AIR : properties.bucket.get();
   }
+  //?}
 
   @Override
   public Optional<SoundEvent> getPickupSound() {
-    return properties.attributes.getFillSound(FluidVariant.of(getSource()));
+    return properties.attributes.getFillSound(FluidVariant.of(/*? if >=26.4 {*//*getStill()*//*?} else {*/getSource()/*?}*/));
   }
 
   @Override
@@ -82,8 +110,8 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
   }
 
   @Override
-  protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
-    return direction == Direction.DOWN && !isSame(fluid);
+  protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, /*? if >=26.4 {*//*FluidState*//*?} else {*/Fluid/*?}*/ fluid, Direction direction) {
+    return direction == Direction.DOWN && !isSame(fluid/*? if >=26.4 {*//*.getType()*//*?}*/);
   }
 
   @Override
@@ -121,9 +149,11 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
   public static class Flowing extends MantleFlowingFluid {
     public Flowing(Properties properties) {
       super(properties);
+      //? if <26.4
       registerDefaultState(getStateDefinition().any().setValue(LEVEL, 7));
     }
 
+    //? if <26.4 {
     @Override
     protected void createFluidStateDefinition(StateDefinition.Builder<Fluid,FluidState> builder) {
       super.createFluidStateDefinition(builder);
@@ -139,6 +169,7 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
     public boolean isSource(FluidState state) {
       return false;
     }
+    //?}
   }
 
   /** Still variant of the fluid */
@@ -147,6 +178,7 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
       super(properties);
     }
 
+    //? if <26.4 {
     @Override
     public int getAmount(FluidState state) {
       return 8;
@@ -156,5 +188,6 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
     public boolean isSource(FluidState state) {
       return true;
     }
+    //?}
   }
 }

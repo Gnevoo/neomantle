@@ -132,7 +132,7 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
     super(
       new FakeLevelData(), Level.OVERWORLD, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD),
-      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, false, 0, 0
+      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <26.4 {*/false, 0, /*?}*/0
     );
 
     // RecipeManager now requires a registry lookup, reuse the client level's registries
@@ -153,7 +153,7 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, Holder<SoundEvent> pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
 
-  @Override
+  /*? if <26.4 {*/@Override/*?}*/
   public String gatherChunkSourceStats() {
     return chunkSource.gatherStats();
   }
@@ -302,7 +302,7 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
 
   @Nonnull
   @Override
-  public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
+  public Holder<Biome> /*? if >=26.4 {*//*getUncachedBiome*//*?} else {*/getUncachedNoiseBiome/*?}*/(int x, int y, int z) {
     return registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
   }
 
