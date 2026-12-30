@@ -2,7 +2,8 @@ package slimeknights.mantle.compat.component;
 
 //? if <1.20.5 {
 /*import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
+import slimeknights.mantle.Mantle;
+import java.util.Optional;
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -143,6 +144,10 @@ public interface DataComponentType<T> {
       return streamCodec;
     }
 
+    private boolean isTag() {
+      return codec == CompoundTag.CODEC;
+    }
+
     @Nullable
     private String customKey() {
       ResourceLocation id = DataComponentRegistry.REGISTRY.getKey(this);
@@ -174,8 +179,14 @@ public interface DataComponentType<T> {
       if (!comps.contains(key)) {
         return null;
       }
-      DataResult<T> parsed = codec.parse(nbtOps(), comps.get(key));
-      return parsed.result().orElse(null);
+      // tags are stored as they are, so skip the copy the codec makes. As in 1.20.5, whoever reads one must not change it
+      if (isTag()) {
+        @SuppressWarnings("unchecked")
+        T value = comps.get(key) instanceof CompoundTag compound ? (T) compound : null;
+        return value;
+      }
+      return codec.parse(nbtOps(), comps.get(key))
+        .resultOrPartial(error -> Mantle.logger.error("Failed to read component {}: {}", key, error)).orElse(null);
     }
 
     @Override
@@ -202,8 +213,9 @@ public interface DataComponentType<T> {
         }
         return;
       }
-      DataResult<Tag> encoded = codec.encodeStart(nbtOps(), value);
-      encoded.result().ifPresent(encodedTag -> {
+      Optional<Tag> encoded = isTag() ? Optional.of((Tag) value) : codec.encodeStart(nbtOps(), value)
+        .resultOrPartial(error -> Mantle.logger.error("Failed to write component {}: {}", key, error));
+      encoded.ifPresent(encodedTag -> {
         CompoundTag tag = stack.getOrCreateTag();
         CompoundTag comps = tag.getCompound(CUSTOM_COMPONENTS_KEY);
         comps.put(key, encodedTag);
