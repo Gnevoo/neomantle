@@ -2,6 +2,11 @@ package slimeknights.mantle.compat.component;
 
 //? if <1.20.5 {
 /*import com.mojang.serialization.DynamicOps;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.MinecraftServer;
+import slimeknights.mantle.client.SafeClientAccess;
+import javax.annotation.Nullable;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -30,8 +35,30 @@ public final class DataComponentRegistry {
     DataComponents.init();
   }
 
+  // Server running in this process. Data pack registries such as the armor trims are only in its registries.
+  @Nullable
+  private static volatile MinecraftServer server;
+
+  public static void trackServer() {
+    ServerLifecycleEvents.SERVER_STARTING.register(started -> server = started);
+    ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> server = null);
+  }
+
+  // A stack does not know its level: the server thread uses the server registries, the rest those of the client level if any.
+  private static RegistryAccess registryAccess() {
+    MinecraftServer current = server;
+    if (current != null && current.isSameThread()) {
+      return current.registryAccess();
+    }
+    RegistryAccess client = SafeClientAccess.getRegistryAccess();
+    if (client != null) {
+      return client;
+    }
+    return current != null ? current.registryAccess() : RegistryFriendlyByteBuf.defaultRegistryAccess();
+  }
+
   public static DynamicOps<Tag> nbtOps() {
-    return RegistryOps.create(NbtOps.INSTANCE, RegistryFriendlyByteBuf.defaultRegistryAccess());
+    return RegistryOps.create(NbtOps.INSTANCE, registryAccess());
   }
 }
 *///?}

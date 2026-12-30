@@ -113,7 +113,7 @@ public final class DataComponents {
             return null;
           }
           if (!hasReserved) {
-            return CustomData.ofUnsafe(tag);
+            return CustomData.of(tag);
           }
           CompoundTag filtered = new CompoundTag();
           for (String key : tag.getAllKeys()) {
@@ -934,7 +934,7 @@ public final class DataComponents {
       public CustomData read(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         if (tag != null && tag.contains(nbtKey, Tag.TAG_COMPOUND)) {
-          return CustomData.ofUnsafe(tag.getCompound(nbtKey));
+          return CustomData.of(tag.getCompound(nbtKey));
         }
         return null;
       }
