@@ -79,8 +79,9 @@ public final class EntityIconRenderer {
         ignore(type);
       }
     }
+    //? if <1.21.5
     RenderSystem.setShader(GameRenderer::getPositionTexShader);
-    RenderSystem.setShaderColor(1, 1, 1, 1);
+    graphics.setColor(1, 1, 1, 1);
     int offset = (size - 16) / 2;
     graphics.blit(MISSING, offset, offset, 0, 0, 16, 16, 16, 16);
   }

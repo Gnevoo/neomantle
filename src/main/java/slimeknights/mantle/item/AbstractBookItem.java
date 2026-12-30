@@ -52,6 +52,19 @@ public abstract class AbstractBookItem extends LecternBookItem {
     }
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+    Player player = SafeClientAccess.getPlayer();
+    if (player != null && isValidContainer(player.containerMenu)) {
+      Inventory inventory = player.getInventory();
+      if (inventory.getNonEquipmentItems().contains(stack) || player.getOffhandItem() == stack) {
+        tooltip.accept(CLICK_TO_OPEN);
+      }
+    }
+    super.appendHoverText(stack, context, display, tooltip, flag);
+  }
+  *///?} else {
   @Override
   //? if >=1.20.5 {
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
@@ -68,6 +81,7 @@ public abstract class AbstractBookItem extends LecternBookItem {
     }
     super.appendHoverText(stack, context, tooltip, flag);
   }
+  //?}
 
   /** Called on the client to open the screen when used on right click in the hand */
   public void openScreen(Player player, InteractionHand hand, ItemStack stack) {

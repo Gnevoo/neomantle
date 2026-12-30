@@ -21,6 +21,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
+//? if <1.21.5
 import net.minecraft.client.resources.model.SimpleBakedModel.Builder;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
@@ -67,7 +68,7 @@ public class SimpleBlockModel implements UnbakedGeometry {
   @Getter
   private final Map<String,Either<Material,String>> textures;
   @Getter
-  private /*? if >=1.21.4 {*//*UnbakedModel*//*?} else {*/BlockModel/*?}*/ parent;
+  private /*? if >=1.21.5 {*//*net.minecraft.client.resources.model.ResolvedModel*//*?} elif >=1.21.4 {*//*UnbakedModel*//*?} else {*/BlockModel/*?}*/ parent;
 
   /**
    * Creates a new simple block model
@@ -96,7 +97,16 @@ public class SimpleBlockModel implements UnbakedGeometry {
    * @return  Elements in the model
    */
   public List<BlockElement> getElements() {
-    //? if >=1.21.4 {
+    //? if >=1.21.5 {
+    /*if (parts.isEmpty()) {
+      for (net.minecraft.client.resources.model.ResolvedModel current = parent; current != null; current = current.parent()) {
+        if (current.wrapped().geometry() instanceof net.minecraft.client.renderer.block.model.SimpleUnbakedGeometry geo && !geo.elements().isEmpty()) {
+          return geo.elements();
+        }
+      }
+    }
+    return parts;
+    *///?} elif >=1.21.4 {
     /*if (parts.isEmpty()) {
       for (UnbakedModel current = parent; current != null; current = current.getParent()) {
         if (current instanceof BlockModel model && !model.getElements().isEmpty()) {
@@ -239,6 +249,13 @@ public class SimpleBlockModel implements UnbakedGeometry {
     return new SimpleBakedModel.Builder(owner.useAmbientOcclusion(), owner.useBlockLight(), owner.isGui3d(), owner.getTransforms(), overrides);
   }
 
+  //? if >=1.21.5 {
+  /*/^* Bakes a single face of a block element. ^/
+  public static BakedQuad bakeFace(BlockElement part, BlockElementFace face, TextureAtlasSprite sprite, Direction direction, ModelState state) {
+    return net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(part.from(), part.to(), face, sprite, direction, state, part.rotation(), part.shade(), part.lightEmission());
+  }
+  *///?}
+
   /**
    * Bakes a single part of the model into the builder
    * @param builder       Baked model builder
@@ -247,7 +264,7 @@ public class SimpleBlockModel implements UnbakedGeometry {
    * @param spriteGetter  Sprite getter
    * @param transform     Model transforms
    */
-  public static void bakePart(Builder builder, GeometryContext owner, BlockElement part, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform) {
+  public static void bakePart(SimpleBakedModel.Builder builder, GeometryContext owner, BlockElement part, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform) {
     for (Entry<Direction,BlockElementFace> entry : part.faces.entrySet()) {
       BlockElementFace face = entry.getValue();
       // ensure the name is not prefixed (it always is)

@@ -2,6 +2,7 @@ package slimeknights.mantle.client.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+//? if <1.21.5
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -450,11 +451,32 @@ public class FluidRenderer {
   /** Same as {@link net.minecraft.client.renderer.ScreenEffectRenderer#renderFluid(Minecraft, PoseStack, ResourceLocation)} but with opacity and color control */
   public static void renderCamera(Minecraft minecraft, PoseStack poseStack, ResourceLocation texture, float opacity, int color) {
     assert minecraft.player != null;
-    RenderSystem.setShader(GameRenderer::getPositionTexShader);
-    RenderSystem.setShaderTexture(0, texture);
     BlockPos pos = BlockPos.containing(minecraft.player.getX(), minecraft.player.getEyeY(), minecraft.player.getZ());
     Level level = minecraft.player.level();
     float brightness = LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(pos));
+    float yRot = -minecraft.player.getYRot() / 64;
+    float xRot = minecraft.player.getXRot() / 64;
+    Matrix4f matrix = poseStack.last().pose();
+    //? if >=1.21.5 {
+    /*float r = brightness, g = brightness, b = brightness, a = opacity;
+    if (color != -1) {
+      r *= (color >> 16 & 255) / 255f;
+      g *= (color >> 8 & 255) / 255f;
+      b *= (color & 255) / 255f;
+      a *= (color >>> 24) / 255f;
+    }
+    int argb = net.minecraft.util.ARGB.colorFromFloat(a, r, g, b);
+    net.minecraft.client.renderer.RenderType renderType = net.minecraft.client.renderer.RenderType.blockScreenEffect(texture);
+    MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
+    VertexConsumer buffer = bufferSource.getBuffer(renderType);
+    buffer.addVertex(matrix, -1, -1, -0.5f).setUv(4 + yRot, 4 + xRot).setColor(argb);
+    buffer.addVertex(matrix,  1, -1, -0.5f).setUv(0 + yRot, 4 + xRot).setColor(argb);
+    buffer.addVertex(matrix,  1,  1, -0.5f).setUv(0 + yRot, 0 + xRot).setColor(argb);
+    buffer.addVertex(matrix, -1,  1, -0.5f).setUv(4 + yRot, 0 + xRot).setColor(argb);
+    bufferSource.endBatch(renderType);
+    *///?} elif >=1.21 {
+    RenderSystem.setShader(GameRenderer::getPositionTexShader);
+    RenderSystem.setShaderTexture(0, texture);
     RenderSystem.enableBlend();
     // apply fluid tint if one is set
     if (color != -1) {
@@ -466,26 +488,37 @@ public class FluidRenderer {
     } else {
       RenderSystem.setShaderColor(brightness, brightness, brightness, opacity);
     }
-    float yRot = -minecraft.player.getYRot() / 64;
-    float xRot = minecraft.player.getXRot() / 64;
-    Matrix4f matrix = poseStack.last().pose();
-    //? if >=1.21 {
     BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
     buffer.addVertex(matrix, -1, -1, -0.5f).setUv(4 + yRot, 4 + xRot);
     buffer.addVertex(matrix,  1, -1, -0.5f).setUv(0 + yRot, 4 + xRot);
     buffer.addVertex(matrix,  1,  1, -0.5f).setUv(0 + yRot, 0 + xRot);
     buffer.addVertex(matrix, -1,  1, -0.5f).setUv(4 + yRot, 0 + xRot);
     BufferUploader.drawWithShader(buffer.buildOrThrow());
+    RenderSystem.setShaderColor(1, 1, 1, 1);
+    RenderSystem.disableBlend();
     //?} else {
-    /*BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+    /*RenderSystem.setShader(GameRenderer::getPositionTexShader);
+    RenderSystem.setShaderTexture(0, texture);
+    RenderSystem.enableBlend();
+    // apply fluid tint if one is set
+    if (color != -1) {
+      RenderSystem.setShaderColor(
+        brightness * (color >> 16 & 255) / 255f,
+        brightness * (color >> 8 & 255) / 255f,
+        brightness * (color & 255) / 255f,
+        opacity * (color >>> 24) / 255f);
+    } else {
+      RenderSystem.setShaderColor(brightness, brightness, brightness, opacity);
+    }
+    BufferBuilder buffer = Tesselator.getInstance().getBuilder();
     buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
     buffer.vertex(matrix, -1, -1, -0.5f).uv(4 + yRot, 4 + xRot).endVertex();
     buffer.vertex(matrix,  1, -1, -0.5f).uv(0 + yRot, 4 + xRot).endVertex();
     buffer.vertex(matrix,  1,  1, -0.5f).uv(0 + yRot, 0 + xRot).endVertex();
     buffer.vertex(matrix, -1,  1, -0.5f).uv(4 + yRot, 0 + xRot).endVertex();
     BufferUploader.drawWithShader(buffer.end());
-    *///?}
     RenderSystem.setShaderColor(1, 1, 1, 1);
     RenderSystem.disableBlend();
+    *///?}
   }
 }

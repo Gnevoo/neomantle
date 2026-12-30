@@ -21,4 +21,17 @@ abstract class InventoryMixin {
   private boolean mantle$keepSoulbound(ItemStack stack, Operation<Boolean> original) {
     return original.call(stack) || Soulbound.keepOnDeath(player, stack);
   }
+
+  //? if >=1.21.5 {
+  /*@WrapOperation(method = "dropAll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/EntityEquipment;dropAll(Lnet/minecraft/world/entity/LivingEntity;)V"))
+  private void mantle$keepSoulboundEquipment(net.minecraft.world.entity.EntityEquipment equipment, net.minecraft.world.entity.LivingEntity living, Operation<Void> original) {
+    for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.VALUES) {
+      ItemStack stack = equipment.get(slot);
+      if (!stack.isEmpty() && !Soulbound.keepOnDeath(player, stack)) {
+        living.drop(stack, true, false);
+        equipment.set(slot, ItemStack.EMPTY);
+      }
+    }
+  }
+  *///?}
 }

@@ -55,8 +55,18 @@ public class MantleClient implements ClientModInitializer {
 
     // rendering
     MantleModels.init();
-    //? if <1.21.2
+    //? if >=1.21.5 {
+    /*// register Mantle render pipelines before the first shader reload
+    java.util.Objects.requireNonNull(slimeknights.mantle.client.render.MantleRenderTypes.TRANSLUCENT_FULLBRIGHT);
+    // Block.appendHoverText was removed in 1.21.5, forward RetexturedBlock tooltips through ItemTooltipCallback
+    net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+      if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem && blockItem.getBlock() instanceof slimeknights.mantle.block.RetexturedBlock block) {
+        block.appendHoverText(stack, context, lines, flag);
+      }
+    });
+    *///?} elif <1.21.2 {
     MantleShaders.init();
+    //?}
     MantleFluidRenderHandler.registerAll();
     BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);

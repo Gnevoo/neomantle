@@ -12,6 +12,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Helpers for working with translations
@@ -47,6 +48,15 @@ public class TranslationHelper {
    * @param tooltip  List of tooltips
    */
   public static void addOptionalTooltip(ItemStack stack, List<Component> tooltip) {
+    addOptionalTooltip(stack, (Consumer<Component>) tooltip::add);
+  }
+
+  /**
+   * Adds localized tooltip to a stack if present
+   * @param stack    Stack
+   * @param tooltip  Consumer of tooltips
+   */
+  public static void addOptionalTooltip(ItemStack stack, Consumer<Component> tooltip) {
     addOptionalTooltip(/*? if >=1.21.2 {*//*stack.getItem().getDescriptionId()*//*?} else {*/stack.getDescriptionId()/*?}*/ + ".tooltip", tooltip);
   }
 
@@ -56,6 +66,15 @@ public class TranslationHelper {
    * @param tooltip  List of tooltips
    */
   public static void addOptionalTooltip(String key, List<Component> tooltip) {
+    addOptionalTooltip(key, (Consumer<Component>) tooltip::add);
+  }
+
+  /**
+   * Adds localized tooltip to a consumer of tooltips if present
+   * @param key      Translation key
+   * @param tooltip  Consumer of tooltips
+   */
+  public static void addOptionalTooltip(String key, Consumer<Component> tooltip) {
     String translated = Language.getInstance().getOrDefault(key);
     if (canTranslate(key, translated)) {
       addEachLine(translated, tooltip);
@@ -68,8 +87,17 @@ public class TranslationHelper {
    * @param tooltip  List of tooltip strings to add to
    */
   public static void addEachLine(String text, List<Component> tooltip) {
+    addEachLine(text, (Consumer<Component>) tooltip::add);
+  }
+
+  /**
+   * Adds the text into the tooltip, splitting on newlines
+   * @param text     Translated text to split
+   * @param tooltip  Consumer of tooltip strings to add to
+   */
+  public static void addEachLine(String text, Consumer<Component> tooltip) {
     for (String string : text.split("\n")) {
-      tooltip.add(Component.literal(string).withStyle(ChatFormatting.GRAY));
+      tooltip.accept(Component.literal(string).withStyle(ChatFormatting.GRAY));
     }
   }
 

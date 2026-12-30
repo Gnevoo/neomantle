@@ -9,12 +9,12 @@ import slimeknights.mantle.fluid.EntityFluidContact;
 /** Lets the player sprint, swim and dive in our fluids with the same keys as in water */
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMixin {
-  @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"))
+  @ModifyExpressionValue(method = /*? if >=1.21.5 {*//*{"aiStep", "canStartSprinting", "shouldStopRunSprinting", "shouldStopSwimSprinting"}*//*?} else {*/"aiStep"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isInWater()Z"))
   private boolean mantle$swimInFluid(boolean inWater) {
     return inWater || EntityFluidContact.canSwim((LocalPlayer) (Object) this);
   }
 
-  @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUnderWater()Z"))
+  @ModifyExpressionValue(method = /*? if >=1.21.5 {*//*{"canStartSprinting", "shouldStopRunSprinting"}*//*?} else {*/"aiStep"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUnderWater()Z"))
   private boolean mantle$swimUnderFluid(boolean underWater) {
     return underWater || EntityFluidContact.canSwimUnder((LocalPlayer) (Object) this);
   }

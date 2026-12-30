@@ -60,6 +60,24 @@ public class LayeredModel extends ForwardingBakedModel {
     return quads;
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void emitQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, java.util.function.Predicate<Direction> cullTest) {
+    for (BakedModel layer : layers) {
+      layer.emitQuads(emitter, cullTest);
+    }
+  }
+
+  @Override
+  public List<BakedQuad> getAllQuads() {
+    List<BakedQuad> quads = new ArrayList<>();
+    for (BakedModel layer : layers) {
+      quads.addAll(layer.getAllQuads());
+    }
+    return quads;
+  }
+  *///?}
+
   //? if >=1.21.4 {
   /*@Override
   public void emitBlockQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, java.util.function.Predicate<net.minecraft.core.Direction> cullTest) {

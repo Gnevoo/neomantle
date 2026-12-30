@@ -17,6 +17,7 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
+//? if <1.21.5
 import net.minecraft.client.resources.model.SimpleBakedModel.Builder;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -76,7 +77,7 @@ public class ColoredBlockModel extends SimpleBlockModel {
    * @param spriteGetter  Sprite getter
    * @param transform     Model state with rotation and UV lock for the face
    */
-  public static void bakePart(Builder builder, GeometryContext owner, BlockElement part, int color, int luminosity, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform) {
+  public static void bakePart(SimpleBakedModel.Builder builder, GeometryContext owner, BlockElement part, int color, int luminosity, Function<Material,TextureAtlasSprite> spriteGetter, ModelState transform) {
     for (Entry<Direction,BlockElementFace> entry : part.faces.entrySet()) {
       BlockElementFace face = entry.getValue();
       // ensure the name is not prefixed (it always is)
@@ -112,6 +113,14 @@ public class ColoredBlockModel extends SimpleBlockModel {
     SimpleBakedModel.Builder builder = bakedBuilder(owner, overrides).particle(particle);
     int size = elements.size();
     Transformation transformation = transform.getRotation();
+    //? if >=1.21.5 {
+    /*for (int i = 0; i < size; i++) {
+      BlockElement part = elements.get(i);
+      ColorData colors = LogicHelper.getOrDefault(colorData, i, ColorData.DEFAULT);
+      ModelState partState = colors.uvlock() == null ? transform : modelState(transformation, colors.uvlock());
+      bakePart(builder, owner, part, colors.color(), colors.luminosity(), spriteGetter, partState);
+    }
+    *///?} else {
     boolean uvlock = transform.isUvLocked();
     for (int i = 0; i < size; i++) {
       BlockElement part = elements.get(i);
@@ -120,6 +129,7 @@ public class ColoredBlockModel extends SimpleBlockModel {
       ModelState partState = partUvLock == uvlock ? transform : modelState(transformation, partUvLock);
       bakePart(builder, owner, part, colors.color(), colors.luminosity(), spriteGetter, partState);
     }
+    //?}
     return new RenderTypeModel(builder.build(), owner.getRenderType());
   }
 
@@ -175,6 +185,32 @@ public class ColoredBlockModel extends SimpleBlockModel {
 
   /** Creates a {@link ModelState} with the given transform and UV lock */
   private static ModelState modelState(Transformation transform, boolean uvlock) {
+    //? if >=1.21.5 {
+    /*if (!uvlock) {
+      return new ModelState() {
+        @Override
+        public Transformation transformation() {
+          return transform;
+        }
+      };
+    }
+    return new ModelState() {
+      @Override
+      public Transformation transformation() {
+        return transform;
+      }
+
+      @Override
+      public org.joml.Matrix4fc faceTransformation(Direction direction) {
+        return net.minecraft.core.BlockMath.getFaceTransformation(transform, direction).getMatrix();
+      }
+
+      @Override
+      public org.joml.Matrix4fc inverseFaceTransformation(Direction direction) {
+        return faceTransformation(direction).invertAffine(new org.joml.Matrix4f());
+      }
+    };
+    *///?} else {
     return new ModelState() {
       @Override
       public Transformation getRotation() {
@@ -186,6 +222,7 @@ public class ColoredBlockModel extends SimpleBlockModel {
         return uvlock;
       }
     };
+    //?}
   }
 
   /**

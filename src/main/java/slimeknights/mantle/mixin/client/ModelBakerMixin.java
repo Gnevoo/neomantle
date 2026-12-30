@@ -1,6 +1,6 @@
 package slimeknights.mantle.mixin.client;
 
-//? if >=1.21.4 {
+//? if >=1.21.4 <1.21.5 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.resources.model.BakedModel;

@@ -27,6 +27,25 @@ public record RootTransform(Matrix4f matrix) {
 
   /** Applies this transform before that of the model state */
   public ModelState apply(ModelState state) {
+    //? if >=1.21.5 {
+    /*Transformation combined = new Transformation(state.transformation().getMatrix().mul(matrix, new Matrix4f()));
+    return new ModelState() {
+      @Override
+      public Transformation transformation() {
+        return combined;
+      }
+
+      @Override
+      public org.joml.Matrix4fc faceTransformation(net.minecraft.core.Direction direction) {
+        return state.faceTransformation(direction);
+      }
+
+      @Override
+      public org.joml.Matrix4fc inverseFaceTransformation(net.minecraft.core.Direction direction) {
+        return state.inverseFaceTransformation(direction);
+      }
+    };
+    *///?} else {
     Transformation combined = new Transformation(state.getRotation().getMatrix().mul(matrix, new Matrix4f()));
     boolean uvLocked = state.isUvLocked();
     return new ModelState() {
@@ -40,6 +59,7 @@ public record RootTransform(Matrix4f matrix) {
         return uvLocked;
       }
     };
+    //?}
   }
 
   /** Reads the transform from JSON */
