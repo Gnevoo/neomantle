@@ -4,6 +4,7 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 def isUpgrade = stonecutter.eval(stonecutter.current.version, '>=1.21.2')
+def isUpgrade1215 = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 def isDowngrade = stonecutter.eval(stonecutter.current.version, '<1.20.5')
 def isPreShortGrass = stonecutter.eval(stonecutter.current.version, '<1.20.3')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
@@ -39,19 +40,72 @@ ingredient = { value ->
 // recipes that read ingredients as vanilla does, all others already understand both formats
 def vanillaRecipe = ~/minecraft:.*|mantle:crafting_.*|tconstruct:crafting_(shaped|shapeless)_.*/
 
+/** In 1.21.5 text components in item components are inline JSON instead of JSON-encoded strings */
+def parseTextComponent = { value ->
+    if (value instanceof String && (value.startsWith('{') || value.startsWith('['))) {
+        try {
+            return new JsonSlurper().parseText(value)
+        } catch (ignored) {
+            return value
+        }
+    }
+    return value
+}
+
+def upgradeTextComponents
+upgradeTextComponents = { node ->
+    if (node instanceof List) {
+        node.each { upgradeTextComponents(it) }
+        return
+    }
+    if (!(node instanceof Map)) {
+        return
+    }
+    ['minecraft:custom_name', 'minecraft:item_name'].each { key ->
+        if (node[key] instanceof String) {
+            node[key] = parseTextComponent(node[key])
+        }
+    }
+    if (node['minecraft:lore'] instanceof List) {
+        node['minecraft:lore'] = node['minecraft:lore'].collect { parseTextComponent(it) }
+    }
+    node.values().each { upgradeTextComponents(it) }
+}
+
 def convertData = { String path, String text ->
     // attributes lost their prefix
     text = text.replaceAll(/"minecraft:(generic|player|zombie)\./, '"minecraft:')
+    def changed = false
+    def parsed = null
     if (path ==~ /data\/[^\/]+\/recipe\/.*/) {
         def recipe = new JsonSlurper().parseText(text)
         if (recipe.type ==~ vanillaRecipe) {
             recipe.key?.entrySet()?.each { it.value = ingredient(it.value) }
             ['ingredients', 'parts'].findAll { recipe[it] instanceof List }.each { recipe[it] = recipe[it].collect { value -> ingredient(value) } }
             ['ingredient', 'texture', 'template', 'base', 'addition'].findAll { recipe[it] }.each { recipe[it] = ingredient(recipe[it]) }
-            return JsonOutput.prettyPrint(JsonOutput.toJson(recipe))
+            parsed = recipe
+            changed = true
         }
     }
-    return text
+    if (isUpgrade1215) {
+        if (path ==~ /data\/[^\/]+\/trim_material\/.*/) {
+            def trim = parsed ?: new JsonSlurper().parseText(text)
+            if (trim instanceof Map && trim.remove('ingredient') != null) {
+                parsed = trim
+                changed = true
+            }
+        }
+        if (text.contains('"minecraft:custom_name"') || text.contains('"minecraft:item_name"') || text.contains('"minecraft:lore"')) {
+            def data = parsed ?: new JsonSlurper().parseText(text)
+            def before = JsonOutput.toJson(data)
+            upgradeTextComponents(data)
+            if (JsonOutput.toJson(data) != before) {
+                parsed = data
+                changed = true
+            }
+        }
+    }
+    return changed ? JsonOutput.prettyPrint(JsonOutput.toJson(parsed)) : text
 }
 
 /** Shaders name the full path of their files */
