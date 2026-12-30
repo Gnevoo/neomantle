@@ -112,7 +112,8 @@ def cookingTypes = ['minecraft:smelting', 'minecraft:blasting', 'minecraft:smoki
 
 def downgradeRecipe = { Map recipe ->
     def type = recipe.type
-    if (!(type instanceof String) || !type.startsWith('minecraft:')) {
+    // our recipe types without a vanilla result read items with the names of 1.21 in every version
+    if (!(type ==~ vanillaRecipe)) {
         return recipe
     }
     def result = recipe.result
@@ -127,6 +128,19 @@ def downgradeRecipe = { Map recipe ->
         }
     }
     return recipe
+}
+
+// the types of entity predicates had no namespace
+def downgradeEntityPredicates
+downgradeEntityPredicates = { node ->
+    if (node instanceof Map) {
+        if (node.type_specific instanceof Map && node.type_specific.type instanceof String) {
+            node.type_specific.type = node.type_specific.type - 'minecraft:'
+        }
+        node.values().each { downgradeEntityPredicates(it) }
+    } else if (node instanceof List) {
+        node.each { downgradeEntityPredicates(it) }
+    }
 }
 
 def downgradeLootNode
@@ -247,6 +261,23 @@ def shouldDeleteDowngraded = { String path, Map data ->
     return false
 }
 
+// random numbers of the world generation keep their fields under "value" before 1.20.5
+def valueProviders = ['uniform', 'biased_to_bottom', 'clamped', 'clamped_normal', 'trapezoid'].collect { "minecraft:$it".toString() } as Set
+def downgradeWorldgen
+downgradeWorldgen = { node ->
+    if (node instanceof List) {
+        return node.collect { downgradeWorldgen(it) }
+    }
+    if (!(node instanceof Map)) {
+        return node
+    }
+    def result = node.collectEntries(new LinkedHashMap()) { key, value -> [(key): downgradeWorldgen(value)] }
+    def fields = result.findAll { it.key != 'type' }
+    // the heights have the same types, but their limits are objects and their fields never moved
+    def isHeight = fields.any { it.key.endsWith('_inclusive') && it.value instanceof Map }
+    return result.type in valueProviders && !isHeight && !fields.containsKey('value') ? [type: result.type, value: fields] : result
+}
+
 def downgradeData = { String path, String text ->
     def renamed = renameIds(text)
     def isRecipe = path ==~ /data\/[^\/]+\/recipes?\/.*/
@@ -254,6 +285,9 @@ def downgradeData = { String path, String text ->
     def isAdv = path ==~ /data\/[^\/]+\/advancements?\/.*/
     def isTag = path ==~ /data\/[^\/]+\/tags\/.*/
     def isTrim = path ==~ /data\/[^\/]+\/trim_material\/.*/
+    if (path ==~ /data\/[^\/]+\/worldgen\/.*/) {
+        return JsonOutput.prettyPrint(JsonOutput.toJson(downgradeWorldgen(new JsonSlurper().parseText(renamed))))
+    }
     if (!(isRecipe || isLoot || isAdv || isTag || isTrim)) {
         return renamed
     }
@@ -268,8 +302,10 @@ def downgradeData = { String path, String text ->
         downgradeRecipe(parsed)
     } else if (isLoot) {
         downgradeLootNode(parsed)
+        downgradeEntityPredicates(parsed)
     } else if (isAdv) {
         downgradeAdvancement(parsed)
+        downgradeEntityPredicates(parsed)
     } else if (isTag) {
         downgradeTag(parsed)
     } else if (isTrim) {

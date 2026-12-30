@@ -137,5 +137,46 @@ public interface ItemStackComponentHolder extends DataComponentHolder {
     DataComponentType<Object> raw = (DataComponentType<Object>) type;
     set(raw, source.get(raw));
   }
+
+  default DataComponentMap getPrototype() {
+    ItemStack self = (ItemStack) (Object) this;
+    return self.isEmpty() ? DataComponentMap.EMPTY : self.getItem().components();
+  }
+
+  default ItemEnchantments getEnchantments() {
+    return getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+  }
+
+  default void forEachModifier(net.minecraft.world.entity.EquipmentSlot slot, java.util.function.BiConsumer<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> consumer) {
+    ItemAttributeModifiers mods = getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+    if (!mods.modifiers().isEmpty()) {
+      mods.forEach(slot, consumer);
+    }
+  }
+
+  default net.minecraft.nbt.Tag save(net.minecraft.core.HolderLookup.Provider registries) {
+    ItemStack self = (ItemStack) (Object) this;
+    if (self.isEmpty()) {
+      throw new IllegalStateException("Cannot encode empty ItemStack");
+    }
+    return self.save(new net.minecraft.nbt.CompoundTag());
+  }
+
+  default net.minecraft.nbt.Tag save(net.minecraft.core.HolderLookup.Provider registries, net.minecraft.nbt.Tag prefix) {
+    return ((ItemStack) (Object) this).save((net.minecraft.nbt.CompoundTag) prefix);
+  }
+
+  default net.minecraft.nbt.Tag saveOptional(net.minecraft.core.HolderLookup.Provider registries) {
+    ItemStack self = (ItemStack) (Object) this;
+    return self.isEmpty() ? new net.minecraft.nbt.CompoundTag() : self.save(new net.minecraft.nbt.CompoundTag());
+  }
+
+  default boolean canPlaceOnBlockInAdventureMode(net.minecraft.world.level.block.state.pattern.BlockInWorld block) {
+    return ((ItemStack) (Object) this).hasAdventureModePlaceTagForBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK, block);
+  }
+
+  default void hurtAndBreak(int amount, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.EquipmentSlot slot) {
+    ((ItemStack) (Object) this).hurtAndBreak(amount, entity, e -> e.broadcastBreakEvent(slot));
+  }
 }
 *///?}

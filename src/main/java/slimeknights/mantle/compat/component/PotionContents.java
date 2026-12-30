@@ -150,8 +150,12 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
   }
 
   public void addPotionTooltip(Consumer<Component> consumer, float durationFactor, float ticksPerSecond) {
+    addPotionTooltip(getAllEffects(), consumer, durationFactor, ticksPerSecond);
+  }
+
+  public static void addPotionTooltip(Iterable<MobEffectInstance> allEffects, Consumer<Component> consumer, float durationFactor, float ticksPerSecond) {
     List<MobEffectInstance> effects = new ArrayList<>();
-    getAllEffects().forEach(effects::add);
+    allEffects.forEach(effects::add);
     List<Component> lines = new ArrayList<>();
     PotionUtils.addPotionTooltip(effects, lines, durationFactor/^? if >=1.20.3 {^/, ticksPerSecond/^?}^/);
     lines.forEach(consumer);

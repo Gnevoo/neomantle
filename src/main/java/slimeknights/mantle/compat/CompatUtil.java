@@ -1,0 +1,113 @@
+package slimeknights.mantle.compat;
+
+//? if <1.20.5 {
+/*import com.mojang.serialization.DynamicOps;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import slimeknights.mantle.compat.network.RegistryFriendlyByteBuf;
+import slimeknights.mantle.compat.network.StreamCodec;
+
+import java.util.Optional;
+
+// Shared 1.20.5+ helper methods missing from vanilla 1.20.4.
+public final class CompatUtil {
+  private CompatUtil() {}
+
+  public static int colorFromFloat(float alpha, float red, float green, float blue) {
+    return FastColor.ARGB32.color(
+      Mth.floor(alpha * 255.0F),
+      Mth.floor(red * 255.0F),
+      Mth.floor(green * 255.0F),
+      Mth.floor(blue * 255.0F)
+    );
+  }
+
+  public static String potionName(Optional<Holder<Potion>> potion, String prefix) {
+    return potion.map(Holder::value).orElse(Potions.EMPTY).getName(prefix);
+  }
+
+  public static BlockPos readBlockPos(CompoundTag tag) {
+    return NbtUtils.readBlockPos(tag);
+  }
+
+  public static Optional<BlockPos> readBlockPos(CompoundTag tag, String key) {
+    if (tag.contains(key, Tag.TAG_INT_ARRAY)) {
+      int[] arr = tag.getIntArray(key);
+      if (arr.length == 3) {
+        return Optional.of(new BlockPos(arr[0], arr[1], arr[2]));
+      }
+    } else if (tag.contains(key, Tag.TAG_COMPOUND)) {
+      return Optional.of(NbtUtils.readBlockPos(tag.getCompound(key)));
+    }
+    return Optional.empty();
+  }
+
+  public static <T> Optional<Holder.Reference<T>> getHolder(Registry<T> registry, ResourceLocation id) {
+    return registry.getHolder(ResourceKey.create(registry.key(), id));
+  }
+
+  public static Optional<ItemStack> parseItem(HolderLookup.Provider registries, Tag tag) {
+    if (tag instanceof CompoundTag compound && compound.contains("id")) {
+      ItemStack stack = ItemStack.of(compound);
+      return stack.isEmpty() ? Optional.empty() : Optional.of(stack);
+    }
+    return Optional.empty();
+  }
+
+  public static ItemStack parseOptionalItem(HolderLookup.Provider registries, CompoundTag tag) {
+    return tag.isEmpty() || !tag.contains("id") ? ItemStack.EMPTY : ItemStack.of(tag);
+  }
+
+  public static EquipmentSlot getSlotForHand(InteractionHand hand) {
+    return hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+  }
+
+  public static <T> RegistryOps<T> createSerializationContext(HolderLookup.Provider provider, DynamicOps<T> ops) {
+    return RegistryOps.create(ops, provider);
+  }
+
+  public static ItemInteractionResult useItemOn(BlockState state, ItemStack stack, Level level, Player player, InteractionHand hand, BlockHitResult hit) {
+    InteractionResult res = state.use(level, player, hand, hit);
+    switch (res) {
+      case SUCCESS: return ItemInteractionResult.SUCCESS;
+      case CONSUME: return ItemInteractionResult.CONSUME;
+      case CONSUME_PARTIAL: return ItemInteractionResult.CONSUME_PARTIAL;
+      case FAIL: return ItemInteractionResult.FAIL;
+      default: return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+    }
+  }
+
+  public static InteractionResult useWithoutItem(BlockState state, Level level, Player player, BlockHitResult hit) {
+    return state.use(level, player, InteractionHand.MAIN_HAND, hit);
+  }
+
+  public static <T> EntityDataSerializer<T> dataSerializer(StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+    return EntityDataSerializer.simple(
+      (buf, val) -> codec.encode(RegistryFriendlyByteBuf.wrap(buf), val),
+      buf -> codec.decode(RegistryFriendlyByteBuf.wrap(buf))
+    );
+  }
+}
+*///?}

@@ -13,14 +13,21 @@ import slimeknights.mantle.compat.network.ByteBufCodecs;
 import slimeknights.mantle.compat.network.RegistryFriendlyByteBuf;
 import slimeknights.mantle.compat.network.StreamCodec;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 // Minimal 1.20.5+ ItemAttributeModifiers compatibility record.
 public record ItemAttributeModifiers(List<Entry> modifiers, boolean showInTooltip) {
   public static final ItemAttributeModifiers EMPTY = new ItemAttributeModifiers(List.of(), true);
+  public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = net.minecraft.Util.make(
+    new DecimalFormat("#.##"),
+    format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
+  );
 
   public static final Codec<ItemAttributeModifiers> CODEC = RecordCodecBuilder.create(instance -> instance.group(
     Entry.CODEC.listOf().fieldOf("modifiers").forGetter(ItemAttributeModifiers::modifiers),
