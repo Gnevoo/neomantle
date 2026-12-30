@@ -72,7 +72,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
     // TODO: this is a small ordering change, does it need another hook?
     for (ModuleScreen<?,?> module : this.modules) {
-      module.init(this.minecraft, width, height);
+      module.init(/*? if <1.21.11 {*/this.minecraft, /*?}*/width, height);
       this.updateSubmodule(module);
     }
   }
@@ -163,14 +163,35 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
 
   @Override
-  public void resize(Minecraft mc, int width, int height) {
-    super.resize(mc, width, height);
+  public void resize(/*? if <1.21.11 {*/Minecraft mc, /*?}*/int width, int height) {
+    super.resize(/*? if <1.21.11 {*/mc, /*?}*/width, height);
 
     for (ModuleScreen<?,?> module : this.modules) {
-      module.resize(mc, width, height);
+      module.resize(/*? if <1.21.11 {*/mc, /*?}*/width, height);
       this.updateSubmodule(module);
     }
   }
+
+  //? if >=1.21.6 <26.1 {
+  /*@Override
+  public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    // the background is no longer drawn by render(), so it needs the bounds of the main screen too
+    int oldX = this.leftPos;
+    int oldY = this.topPos;
+    int oldW = this.imageWidth;
+    int oldH = this.imageHeight;
+
+    this.leftPos = this.cornerX;
+    this.topPos = this.cornerY;
+    this.imageWidth = this.realWidth;
+    this.imageHeight = this.realHeight;
+    super.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    this.leftPos = oldX;
+    this.topPos = oldY;
+    this.imageWidth = oldW;
+    this.imageHeight = oldH;
+  }
+  *///?}
 
   //? if >=26.4 {
   /*@Override
@@ -301,7 +322,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
   *///?} else {
   @Override
-  public void /*? if >=26.1 {*//*extractSlot*//*?} else {*/renderSlot/*?}*/(GuiGraphics graphics, Slot slotIn/*? if >=26.1 {*//*, int mouseX, int mouseY*//*?}*/) {
+  public void /*? if >=26.1 {*//*extractSlot*//*?} else {*/renderSlot/*?}*/(GuiGraphics graphics, Slot slotIn/*? if >=1.21.11 {*//*, int mouseX, int mouseY*//*?}*/) {
     ModuleScreen<?,?> module = this.getModuleForSlot(slotIn.index);
 
     if (module != null) {
@@ -325,7 +346,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       slotIn.y = wrapper.parent.y;
     }
 
-    super.renderSlot(graphics, slotIn);
+    super./*? if >=26.1 {*//*extractSlot*//*?} else {*/renderSlot/*?}*/(graphics, slotIn/*? if >=1.21.11 {*//*, mouseX, mouseY*//*?}*/);
   }
 
   @Override

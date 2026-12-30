@@ -58,7 +58,7 @@ abstract class PlayerMixin {
   }
 
   //? if >=1.21.2 {
-  /*@WrapOperation(method = /^? if >=26.1 {^//^"isSweepAttack"^//^?} else {^/"attack"/^?}^/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"))
+  /*@WrapOperation(method = /^? if >=1.21.11 {^//^"isSweepAttack"^//^?} else {^/"attack"/^?}^/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"))
   private boolean mantle$canSweep(net.minecraft.world.item.ItemStack stack, net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag, Operation<Boolean> original) {
     return ToolActions.SWORD_SWEEP.canPerform(stack);
   }

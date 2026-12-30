@@ -124,6 +124,20 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   }
   *///?}
 
+  //? if >=1.21.11 <26.1 {
+  /*@Nullable
+  private net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes;
+
+  @Override
+  public net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes() {
+    // the constructor of the level may already ask for it
+    if (this.environmentAttributes == null) {
+      this.environmentAttributes = net.minecraft.world.attribute.EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
+    }
+    return this.environmentAttributes;
+  }
+  *///?}
+
   //? if <1.21.2
   private final RecipeManager recipeManager;
   private final TemplateChunkSource chunkSource;

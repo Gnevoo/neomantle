@@ -27,6 +27,13 @@ public class MantleCommand {
   public static final int PERMISSION_PLAYER_COMMANDS = 3;
   /** Permission level for the server owner, server console, or the player in single player */
   public static final int PERMISSION_OWNER = 4;
+  //? if >=1.21.11 <26.1 {
+  /*
+  /^* The permissions are a set since this version, which still knows the levels ^/
+  public static boolean hasPermission(net.minecraft.commands.CommandSourceStack source, int level) {
+    return source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.byId(level)));
+  }
+  *///?}
 
   /** @deprecated use {@link RegistryArgument#TAG} or {@link TagSourceArgument#TAG} */
   @Deprecated(forRemoval = true)

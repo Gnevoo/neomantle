@@ -182,6 +182,32 @@ def renameIds = { String text ->
 
 def cookingTypes = ['minecraft:smelting', 'minecraft:blasting', 'minecraft:smoking', 'minecraft:campfire_cooking'] as Set
 
+// components were plain NBT. Those of mods are kept by Mantle in a compound
+def downgradeComponents
+downgradeComponents = { node ->
+    if (node instanceof Map) {
+        if (node.components instanceof Map && (node.item || node.items || node.tag)) {
+            def nbt = new LinkedHashMap()
+            node.remove('components').each { id, value ->
+                if (id == 'minecraft:custom_data') {
+                    nbt.putAll(value)
+                } else if (id == 'minecraft:custom_name') {
+                    nbt.computeIfAbsent('display') { new LinkedHashMap() }.Name = value
+                } else if (!id.startsWith('minecraft:')) {
+                    nbt.computeIfAbsent('mantle:components') { new LinkedHashMap() }[id] = value
+                } else if (id != 'minecraft:max_stack_size') {
+                    // that one is set from the contents of our tanks
+                    throw new GradleException("Cannot convert the component $id")
+                }
+            }
+            node.nbt = JsonOutput.toJson(nbt)
+        }
+        node.values().each { downgradeComponents(it) }
+    } else if (node instanceof List) {
+        node.each { downgradeComponents(it) }
+    }
+}
+
 def downgradeRecipe = { Map recipe ->
     def type = recipe.type
     // our recipe types without a vanilla result read items with the names of 1.21 in every version
@@ -197,6 +223,8 @@ def downgradeRecipe = { Map recipe ->
             recipe.result = result.id
         } else {
             result.item = result.remove('id')
+            // Mantle reads the NBT of the results
+            downgradeComponents(result)
         }
     }
     return recipe
@@ -287,30 +315,6 @@ downgradeLootNode = { node ->
         }
     }
     node.values().each { downgradeLootNode(it) }
-}
-
-// components were plain NBT. Those of mods are kept by Mantle in a compound
-def downgradeComponents
-downgradeComponents = { node ->
-    if (node instanceof Map) {
-        if (node.components instanceof Map && (node.item || node.items || node.tag)) {
-            def nbt = new LinkedHashMap()
-            node.remove('components').each { id, value ->
-                if (id == 'minecraft:custom_data') {
-                    nbt.putAll(value)
-                } else if (!id.startsWith('minecraft:')) {
-                    nbt.computeIfAbsent('mantle:components') { new LinkedHashMap() }[id] = value
-                } else if (id != 'minecraft:max_stack_size') {
-                    // that one is set from the contents of our tanks
-                    throw new GradleException("Cannot convert the component $id")
-                }
-            }
-            node.nbt = JsonOutput.toJson(nbt)
-        }
-        node.values().each { downgradeComponents(it) }
-    } else if (node instanceof List) {
-        node.each { downgradeComponents(it) }
-    }
 }
 
 def downgradeAdvancement = { Map adv ->

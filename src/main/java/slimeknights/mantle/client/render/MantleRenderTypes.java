@@ -40,6 +40,8 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.2
    */
   //? if >=26.1 {
   /*public static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes./^? if >=26.3 {^//^entityTranslucentCull^//^?} else {^/entityTranslucentCullItemTarget/^?}^/(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+  *///?} elif >=1.21.11 {
+  /*public static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes.itemEntityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
   *///?} else
   public static final RenderType FLUID = entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
 
@@ -77,6 +79,14 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.2
       .withTexture("Sampler0", net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
       .useOverlay()
       /^? if >=26.3 {^//^.withForcedSolidModelPhase()^//^?} elif <26.2 {^/.bufferSize(256)/^?}^/
+      .createRenderSetup());
+  *///?} elif >=1.21.11 {
+  /*public static final RenderType TRANSLUCENT_FULLBRIGHT = RenderType.create(
+    Mantle.modId + ":translucent_fullbright",
+    net.minecraft.client.renderer.rendertype.RenderSetup.builder(MantleShaders.BLOCK_FULL_BRIGHT)
+      .withTexture("Sampler0", InventoryMenu.BLOCK_ATLAS)
+      .useOverlay()
+      .bufferSize(256)
       .createRenderSetup());
   *///?} elif >=1.21.5 {
   /*public static final RenderType TRANSLUCENT_FULLBRIGHT = create(

@@ -36,6 +36,8 @@ public final class QuadTransforms {
     }
     //? if >=26.1 {
     /*((VertexData)(Object)quad).mantle$setColor(argb);
+    *///?} elif >=1.21.11 {
+    /*((ColoredQuad) (Object) quad).mantle$setColor(argb);
     *///?} else {
     int abgr = argbToAbgr(argb);
     int[] vertices = quad.getVertices();
@@ -45,6 +47,42 @@ public final class QuadTransforms {
     //?}
   }
 
+  //? if >=1.21.6 <26.1 {
+  /*/^* Draws a quad like the renderer does with the parts of the blocks, plus the color of {@link #setColor(BakedQuad, int)} ^/
+  public static void emit(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, BakedQuad quad, @javax.annotation.Nullable net.minecraft.core.Direction face, net.fabricmc.fabric.api.util.TriState ambientOcclusion) {
+    emitter.fromBakedQuad(quad).cullFace(face).ambientOcclusion(ambientOcclusion).shadeMode(net.fabricmc.fabric.api.renderer.v1.mesh.ShadeMode.VANILLA);
+    /^? if >=1.21.11 {^/
+    /^int color = getColor(quad);
+    emitter.color(color, color, color, color);
+    ^//^?}^/
+    emitter.emit();
+  }
+  *///?}
+
+  //? if >=1.21.11 <26.1 {
+  /*/^* Gets the color of a quad in AARRGGBB format, {@code -1} for none ^/
+  public static int getColor(BakedQuad quad) {
+    return ((ColoredQuad) (Object) quad).mantle$getColor();
+  }
+
+  /^* Gets the same quad with at least the given light, from 0 to 15. The quads cannot change since this version ^/
+  public static BakedQuad withLuminosity(BakedQuad quad, int luminosity) {
+    if (luminosity <= quad.lightEmission()) {
+      return quad;
+    }
+    BakedQuad bright = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(), quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+      quad.tintIndex(), quad.direction(), quad.sprite(), quad.shade(), luminosity);
+    setColor(bright, getColor(quad));
+    return bright;
+  }
+
+  /^* Implemented on {@link BakedQuad}, whose vertices have no color since this version ^/
+  public interface ColoredQuad {
+    int mantle$getColor();
+
+    void mantle$setColor(int argb);
+  }
+  *///?} else {
   /**
    * Sets the lightmap of all four vertices of the quad in place.
    * @param quad        Quad to modify
@@ -64,6 +102,7 @@ public final class QuadTransforms {
     }
     //?}
   }
+  //?}
 
   //? if >=26.1 {
   /*/^* Color and light of a quad, which no longer has them in its vertices since Minecraft 26.1. Added to {@link BakedQuad} via mixin ^/

@@ -350,7 +350,7 @@ public class CombatHelper {
             }
 
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1.0F, 1.0F);
-            //? if >=26.1 {
+            //? if >=1.21.11 {
             /*if (player.level() instanceof ServerLevel particles) {
               double offsetX = -Mth.sin(player.getYRot() * TO_RADIAN);
               double offsetZ = Mth.cos(player.getYRot() * TO_RADIAN);

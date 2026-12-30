@@ -111,7 +111,7 @@ public class BookScreen extends Screen {
     this.pageUpdater = pageUpdater;
     this.bookPickup = bookPickup;
 
-    //? if <26.1 {
+    //? if <1.21.11 {
     this.minecraft = Minecraft.getInstance();
     this.font = this.minecraft.font;
     //?}

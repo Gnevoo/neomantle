@@ -46,7 +46,7 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
   /^private static final Map<BakedModel,Boolean> ANIMATED = new MapMaker().weakKeys().makeMap();
   ^///?}
   /^* Cached extents supplier for vanilla-adapter models ^/
-  private static final Map<BakedModel,Supplier</^? if >=26.1 {^//^org.joml.Vector3fc^//^?} else {^/Vector3f/^?}^/[]>> EXTENTS = new MapMaker().weakKeys().makeMap();
+  private static final Map<BakedModel,Supplier</^? if >=1.21.11 {^//^org.joml.Vector3fc^//^?} else {^/Vector3f/^?}^/[]>> EXTENTS = new MapMaker().weakKeys().makeMap();
 
   /^* Implemented on {@link LayerRenderState} via mixin to expose the resolved model ^/
   public interface LayerModelHolder {
@@ -68,25 +68,30 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     BakedModel resolved = DisplayModel.resolve(override == null ? model : override, display);
     LayerRenderState layer = state.newLayer();
     ((LayerModelHolder) layer).mantle$setModel(resolved);
+    /^? if >=1.21.6 {^/
+    /^// the screens keep a picture of each item, and draw the same one if these are equal
+    state.appendModelIdentityElement(resolved);
+    if (ANIMATED.computeIfAbsent(resolved, OverridesItemModel::isAnimated)) {
+      state.setAnimated();
+    }
+    ^//^?}^/
     if (stack.hasFoil()) {
       layer.setFoilType(ItemStackRenderState.FoilType.STANDARD);
-    }
-    //? if >=1.21.6 {
-    /^// screens keep the drawing of an item until its identity changes
-    state.appendModelIdentityElement(resolved);
-    if (stack.hasFoil()) {
-      state.appendModelIdentityElement(ItemStackRenderState.FoilType.STANDARD);
+      /^? if >=1.21.6 {^/
+      /^state.appendModelIdentityElement(ItemStackRenderState.FoilType.STANDARD);
       state.setAnimated();
-    } else if (ANIMATED.computeIfAbsent(resolved, OverridesItemModel::isAnimated)) {
-      state.setAnimated();
+      ^//^?}^/
     }
-    ^///?}
     ItemColor color = ItemColorRegistry.get(stack.getItem());
     if (color != null) {
       int size = TINTS.computeIfAbsent(resolved, OverridesItemModel::countTints);
       //? if >=26.1 {
       /^for (int i = 0; i < size; i++) {
         int tint = color.getColor(stack, i);
+        // the screens do not draw the colors without alpha
+        if (tint >>> 24 == 0) {
+          tint |= 0xFF000000;
+        }
         layer.tintLayers().add(tint);
         state.appendModelIdentityElement(tint);
       }
@@ -94,8 +99,13 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
       int[] tints = layer.prepareTintLayers(size);
       for (int i = 0; i < size; i++) {
         tints[i] = color.getColor(stack, i);
-        //? if >=1.21.6
-        /^state.appendModelIdentityElement(tints[i]);^/
+        /^? if >=1.21.6 {^/
+        /^// the screens no longer draw the colors without alpha
+        if (tints[i] >>> 24 == 0) {
+          tints[i] |= 0xFF000000;
+        }
+        state.appendModelIdentityElement(tints[i]);
+        ^//^?}^/
       }
       //?}
     }
@@ -106,9 +116,14 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     ^///?} else {
     layer.setParticleIcon(resolved.getParticleIcon());
     layer.setTransform(resolved.getTransforms().getTransform(display));
-    layer.setRenderType(ItemBlockRenderTypes.getRenderType(stack));
     //?}
+    /^? if >=1.21.11 <26.1 {^/
+    /^layer.setRenderType(getRenderType(resolved));
+    if (resolved.isVanillaAdapter() && resolved.getAllQuads().stream().allMatch(quad -> slimeknights.mantle.client.model.util.QuadTransforms.getColor(quad) == -1)) {
+    ^//^?} else {^/
+    /^¹? if <26.1 {¹^/layer.setRenderType(ItemBlockRenderTypes.getRenderType(stack));/^¹?}¹^/
     if (resolved.isVanillaAdapter()) {
+    /^?}^/
       List<BakedQuad> quads = resolved.getAllQuads();
       layer.setExtents(EXTENTS.computeIfAbsent(resolved, m -> Suppliers.memoize(() -> /^? if >=26.1 {^//^CuboidItemModelWrapper^//^?} else {^/BlockModelWrapper/^?}^/.computeExtents(m.getAllQuads()))));
       //? if >=26.1 {
@@ -129,6 +144,18 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
       resolved.emitItemQuads(layer.emitter(), () -> RandomSource.create(42L));
     }
   }
+
+  /^? if >=1.21.11 <26.1 {^/
+  /^// items and blocks have their own atlas since this version
+  private static net.minecraft.client.renderer.RenderType getRenderType(BakedModel model) {
+    for (BakedQuad quad : model.getAllQuads()) {
+      if (quad.sprite().atlasLocation().equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_ITEMS)) {
+        return net.minecraft.client.renderer.Sheets.translucentItemSheet();
+      }
+    }
+    return net.minecraft.client.renderer.Sheets.translucentBlockItemSheet();
+  }
+  ^//^?}^/
 
   // checks if any texture of the model is animated
   //? if >=26.1 {
@@ -309,6 +336,18 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     }
     layer.setupBlockModel(resolved, ItemBlockRenderTypes.getRenderType(stack));
   }
+
+  /^? if >=1.21.11 {^/
+  /^// items and blocks have their own atlas since this version
+  private static net.minecraft.client.renderer.RenderType getRenderType(BakedModel model) {
+    for (BakedQuad quad : model.getAllQuads()) {
+      if (quad.sprite().atlasLocation().equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_ITEMS)) {
+        return net.minecraft.client.renderer.Sheets.translucentItemSheet();
+      }
+    }
+    return net.minecraft.client.renderer.Sheets.translucentBlockItemSheet();
+  }
+  ^//^?}^/
 
   /^* Counts the tints used by the quads of a model ^/
   private static int countTints(BakedModel model) {

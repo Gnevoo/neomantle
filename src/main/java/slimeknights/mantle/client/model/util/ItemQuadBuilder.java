@@ -24,7 +24,14 @@ public class ItemQuadBuilder {
   private final Vector4f posScratch = new Vector4f();
   private final Vector3f normalScratch = new Vector3f();
 
+  //? if >=1.21.11 {
+  /*private Vector3f[] positions = new Vector3f[4];
+  private final long[] uvs = new long[4];
+  private int color = -1;
+  private int light = 0;
+  *///?} else {
   private int[] vertices = new int[4 * QuadTransforms.VERTEX_STRIDE];
+  //?}
   private int vertexIndex = 0;
 
   /**
@@ -79,6 +86,13 @@ public class ItemQuadBuilder {
       ny = normalScratch.y();
       nz = normalScratch.z();
     }
+    //? if >=1.21.11 {
+    /*positions[vertexIndex] = new Vector3f(x, y, z);
+    uvs[vertexIndex] = net.minecraft.client.model.geom.builders.UVPair.pack(u, v);
+    // every caller uses the same color and light in the whole quad
+    color = argb;
+    light = Math.max(luminosity, 0);
+    *///?} else {
     int offset = vertexIndex * QuadTransforms.VERTEX_STRIDE;
     vertices[offset] = Float.floatToRawIntBits(x);
     vertices[offset + 1] = Float.floatToRawIntBits(y);
@@ -88,6 +102,7 @@ public class ItemQuadBuilder {
     vertices[offset + QuadTransforms.UV_OFFSET + 1] = Float.floatToRawIntBits(v);
     vertices[offset + QuadTransforms.LIGHT_OFFSET] = luminosity > 0 ? LightTexture.pack(luminosity, luminosity) : 0;
     vertices[offset + QuadTransforms.NORMAL_OFFSET] = packNormal(nx, ny, nz);
+    //?}
     vertexIndex++;
     return this;
   }
@@ -102,23 +117,20 @@ public class ItemQuadBuilder {
     }
     Direction facing = positionMatrix != null ? Direction.rotate(positionMatrix, direction) : direction;
     //? if >=26.1 {
-    /*org.joml.Vector3f[] positions = new org.joml.Vector3f[4];
-    long[] uvs = new long[4];
-    for (int i = 0; i < 4; i++) {
-      int offset = i * QuadTransforms.VERTEX_STRIDE;
-      positions[i] = new Vector3f(Float.intBitsToFloat(vertices[offset]), Float.intBitsToFloat(vertices[offset + 1]), Float.intBitsToFloat(vertices[offset + 2]));
-      uvs[i] = net.minecraft.client.model.geom.builders.UVPair.pack(Float.intBitsToFloat(vertices[offset + QuadTransforms.UV_OFFSET]), Float.intBitsToFloat(vertices[offset + QuadTransforms.UV_OFFSET + 1]));
-    }
-    BakedQuad quad = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], facing,
+    /*BakedQuad quad = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], facing,
       BakedQuad.MaterialInfo.of(new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), sprite.contents().transparency(), tintIndex, /^? if >=26.3 {^//^null^//^?} else {^/true/^?}^/, 0));
     // all vertices have the same color and light
-    QuadTransforms.setColor(quad, QuadTransforms.argbToAbgr(vertices[QuadTransforms.COLOR_OFFSET]));
-    QuadTransforms.setLuminosity(quad, (vertices[QuadTransforms.LIGHT_OFFSET] >> 4) & 0xF);
-    *///?} elif >=1.21.2 {
-    /*BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true, 0);
-    *///?} else
-    BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true);
+    QuadTransforms.setColor(quad, color);
+    QuadTransforms.setLuminosity(quad, light);
+    positions = new Vector3f[4];
+    *///?} elif >=1.21.11 {
+    /*BakedQuad quad = new BakedQuad(positions[0], positions[1], positions[2], positions[3], uvs[0], uvs[1], uvs[2], uvs[3], tintIndex, facing, sprite, true, light);
+    QuadTransforms.setColor(quad, color);
+    positions = new Vector3f[4];
+    *///?} else {
+    BakedQuad quad = new BakedQuad(vertices, tintIndex, facing, sprite, true/*? if >=1.21.2 {*//*, 0*//*?} else {*//*?}*/);
     vertices = new int[4 * QuadTransforms.VERTEX_STRIDE];
+    //?}
     vertexIndex = 0;
     return quad;
   }

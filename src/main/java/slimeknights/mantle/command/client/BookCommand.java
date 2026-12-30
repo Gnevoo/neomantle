@@ -199,7 +199,7 @@ public class BookCommand {
 
       bookData.load();
       BookScreen screen = new BookScreen(Component.literal("Book"), bookData, "", null, null);
-      screen.init(Minecraft.getInstance(), width / scale, height / scale);
+      screen.init(/*? if <1.21.11 {*/Minecraft.getInstance(), /*?}*/width / scale, height / scale);
       screen.drawArrows = false;
       screen.mouseInput = false;
       screen.drawText = !html;
@@ -258,7 +258,7 @@ public class BookCommand {
         target.bindWrite(true);
         //?}
 
-        GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), /*? if >=26.1 {*//*renderState, 0, 0*//*?} elif >=1.21.6 {*//*renderState*//*?} else {*/buffer/*?}*/);
+        GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), /*? if >=1.21.11 {*//*renderState, 0, 0*//*?} elif >=1.21.6 {*//*renderState*//*?} else {*/buffer/*?}*/);
 
         // title goes export title -> regular title -> path
         String exportTitle = bookData.appearance.exportTitle;
