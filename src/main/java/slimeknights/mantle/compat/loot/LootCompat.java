@@ -14,6 +14,7 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.storage.loot.Deserializers;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.Serializer;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -29,6 +30,7 @@ public final class LootCompat {
 
   public static final Gson LOOT_GSON = Deserializers.createLootTableSerializer().create();
 
+  public static final Codec<LootTable> LOOT_TABLE_CODEC = gsonCodec(LootTable.class);
   public static final Codec<LootPoolEntryContainer> LOOT_ENTRY_CODEC = gsonCodec(LootPoolEntryContainer.class);
   public static final Codec<LootItemFunction> LOOT_FUNCTION_CODEC = gsonCodec(LootItemFunction.class);
   public static final Codec<LootItemCondition> LOOT_CONDITION_CODEC = gsonCodec(LootItemCondition.class);
