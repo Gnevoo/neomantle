@@ -138,6 +138,19 @@ def missingBlocks = ['heavy_core', 'vault'] as Set
 def missingEntities = ['armadillo', 'bogged', 'breeze_wind_charge', 'ominous_item_spawner'] as Set
 def missingEnchantments = ['breach', 'density', 'wind_burst'] as Set
 def missingIds = (missingItems + missingBlocks + missingEntities + missingEnchantments).collect { "minecraft:$it".toString() } as Set
+if (isPreShortGrass) {
+    // Experimental 1.21 items/blocks/entities present in 1.20.4 but absent in 1.20.2 and 1.20.1
+    def copperVariants = ['chiseled_copper', 'copper_bulb', 'copper_door', 'copper_grate', 'copper_trapdoor']
+    def copperPrefixes = ['', 'exposed_', 'weathered_', 'oxidized_', 'waxed_', 'waxed_exposed_', 'waxed_weathered_', 'waxed_oxidized_']
+    def missing1202Items = [
+        'breeze_spawn_egg', 'chiseled_tuff', 'chiseled_tuff_bricks', 'crafter',
+        'polished_tuff', 'polished_tuff_slab', 'polished_tuff_stairs', 'polished_tuff_wall',
+        'trial_key', 'trial_spawner', 'tuff_brick_slab', 'tuff_brick_stairs', 'tuff_brick_wall',
+        'tuff_bricks', 'tuff_slab', 'tuff_stairs', 'tuff_wall'
+    ] + copperPrefixes.collectMany { p -> copperVariants.collect { p + it } }
+    def missing1202Entities = ['breeze', 'wind_charge']
+    missingIds.addAll((missing1202Items + missing1202Entities).collect { "minecraft:$it".toString() })
+}
 
 def renameIds = { String text ->
     text = text.replaceAll(/(?<=["#])minecraft:turtle_scute(?=["']|\b)/, 'minecraft:scute')
