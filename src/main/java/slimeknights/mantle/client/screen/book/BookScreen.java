@@ -205,9 +205,11 @@ public class BookScreen extends Screen {
       graphics.drawString(this.font, "DEBUG", 2, 2, 0xFFFFFFFF, false);
     }
 
+    //? if <1.21.5 {
     RenderSystem.setShader(GameRenderer::getPositionTexShader);
     // RenderSystem.enableAlphaTest(); TODO: still needed?
     RenderSystem.enableBlend();
+    //?}
 
     Vector3f coverColor = splitRGB(this.book.appearance.coverColor);
 
@@ -354,6 +356,7 @@ public class BookScreen extends Screen {
   }
 
   private void renderPageLayer(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, List<BookElement> elements, ILayerRenderFunction layerFunc) {
+    //? if <1.21.5
     RenderSystem.setShaderTexture(0, book.appearance.getCoverTexture());
 
     Font font = getFontRenderer();

@@ -72,4 +72,17 @@ public class MantleBlockEntity extends BlockEntity {
     super.saveAdditional(nbt, registries);
     saveSynced(nbt, registries);
   }
+
+  //? if >=1.21.5 {
+  /*@Override
+  public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    if (state.getBlock() instanceof slimeknights.mantle.block.InventoryBlock block) {
+      if (level != null) {
+        block.onBlockEntityRemoved(state, level, pos, this);
+      }
+      return;
+    }
+    super.preRemoveSideEffects(pos, state);
+  }
+  *///?}
 }

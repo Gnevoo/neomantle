@@ -231,11 +231,13 @@ public final class FluidStack implements DataComponentHolder {
   }
 
   @Nullable
+  //? if >=1.21.5
+  /*@SuppressWarnings("unchecked")*/
   public <T> T set(DataComponentType<? super T> type, @Nullable T value) {
     if (this == EMPTY) {
       throw new IllegalStateException("Cannot change the components of the empty fluid stack");
     }
-    return components.set(type, value);
+    return components.set(/*? if >=1.21.5 {*//*(DataComponentType<T>) *//*?}*/type, value);
   }
 
   @Nullable

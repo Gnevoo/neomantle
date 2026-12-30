@@ -79,10 +79,10 @@ public class TemplateLevel extends Level {
   public void sendBlockUpdated(@Nonnull BlockPos pos, @Nonnull BlockState oldState, @Nonnull BlockState newState, int flags) {}
 
   @Override
-  public void playSeededSound(@Nullable Player pPlayer, double pX, double pY, double pZ, Holder<SoundEvent> pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
+  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, double pX, double pY, double pZ, Holder<SoundEvent> pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
 
   @Override
-  public void playSeededSound(@Nullable Player pPlayer, Entity pEntity, Holder<SoundEvent> pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
+  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, Holder<SoundEvent> pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
 
   @Override
   public String gatherChunkSourceStats() {
@@ -101,6 +101,7 @@ public class TemplateLevel extends Level {
     return this.maps.get(mapName);
   }
 
+  //? if <1.21.5 {
   @Override
   public void setMapData(MapId mapId, MapItemSavedData mapDataIn) {
     this.maps.put(mapId, mapDataIn);
@@ -110,6 +111,7 @@ public class TemplateLevel extends Level {
   public MapId getFreeMapId() {
     return new MapId(this.maps.size());
   }
+  //?}
   @Override
   public void destroyBlockProgress(int breakerId, @Nonnull BlockPos pos, int progress) {}
 
@@ -181,7 +183,7 @@ public class TemplateLevel extends Level {
   }
 
   @Override
-  public void levelEvent(@Nullable Player player, int type, @Nonnull BlockPos pos, int data) {}
+  public void levelEvent(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ player, int type, @Nonnull BlockPos pos, int data) {}
 
   @Override
   public void gameEvent(Holder<GameEvent> pEvent, Vec3 pPosition, Context pContext) {}

@@ -112,8 +112,14 @@ public class StructureElement extends SizedBookElement {
               transform.pushPose();
               transform.translate(l, h, w);
 
+              //? if >=1.21.5 {
+              /*blockRender.renderBatched(state, pos, structureWorld, transform,
+                buffer.getBuffer(MantleRenderTypes.TRANSLUCENT_FULLBRIGHT), false,
+                blockRender.getBlockModel(state).collectParts(structureWorld.random));
+              *///?} else {
               blockRender.renderBatched(state, pos, structureWorld, transform,
                 buffer.getBuffer(MantleRenderTypes.TRANSLUCENT_FULLBRIGHT), false, structureWorld.random);
+              //?}
 
               transform.popPose();
             }

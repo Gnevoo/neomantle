@@ -88,6 +88,21 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
 
   /* Inventory handling */
 
+  //? if >=1.21.5 {
+  /*/^* Drops the inventory of a block entity before it is removed from the world. ^/
+  public void onBlockEntityRemoved(BlockState state, Level worldIn, BlockPos pos, BlockEntity te) {
+    Container inventory = getDroppedInventory(te);
+    if (inventory != null) {
+      dropInventoryItems(state, worldIn, pos, inventory);
+    }
+  }
+
+  @Override
+  protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+    Containers.updateNeighboursAfterDestroy(state, worldIn, pos);
+    super.affectNeighborsAfterRemoval(state, worldIn, pos, isMoving);
+  }
+  *///?} else {
   @Override
   protected void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
     if (state.getBlock() != newState.getBlock()) {
@@ -103,6 +118,7 @@ public abstract class InventoryBlock extends Block implements EntityBlock {
 
     super.onRemove(state, worldIn, pos, newState, isMoving);
   }
+  //?}
 
   /** Gets the inventory to drop when the block is removed, null for none */
   @Nullable

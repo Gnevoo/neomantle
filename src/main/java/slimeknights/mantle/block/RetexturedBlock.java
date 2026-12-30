@@ -38,6 +38,7 @@ public abstract class RetexturedBlock extends Block implements EntityBlock {
     return getPickBlock(world, pos, state);
   }
 
+  //? if <1.21.5
   @Override
   public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
     RetexturedHelper.addTooltip(stack, tooltip, flag);

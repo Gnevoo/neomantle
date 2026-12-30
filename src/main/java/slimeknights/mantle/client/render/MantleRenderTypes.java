@@ -12,11 +12,17 @@ import slimeknights.mantle.Mantle;
 /**
  * Class for render types defined by Mantle
  */
-public class MantleRenderTypes extends RenderType {
+public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes extends RenderType {
 
+  //? if >=1.21.5 {
+  /*private MantleRenderTypes(String name, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, Runnable setupTaskIn, Runnable clearTaskIn) {
+    super(name, bufferSize, affectsCrumbling, sortOnUpload, setupTaskIn, clearTaskIn);
+  }
+  *///?} else {
   private MantleRenderTypes(String name, VertexFormat format, Mode mode, int bufferSize, boolean useDelegate, boolean needsSorting, Runnable setupTaskIn, Runnable clearTaskIn) {
     super(name, format, mode, bufferSize, useDelegate, needsSorting, setupTaskIn, clearTaskIn);
   }
+  //?}
 
   //? if <1.21.2 {
   /** Extension of {@link RenderType#POSITION_COLOR_TEX_LIGHTMAP_SHADER} with fog information based on {@link RenderType#ENTITY_TRANSLUCENT_CULL} */
@@ -57,14 +63,37 @@ public class MantleRenderTypes extends RenderType {
     .build());
   *///?}
 
-  public static final RenderType TRANSLUCENT_FULLBRIGHT = create(
+  //? if >=1.21.5 {
+  /*public static final RenderType TRANSLUCENT_FULLBRIGHT = create(
+    Mantle.modId + ":translucent_fullbright",
+    256, false, false,
+    MantleShaders.BLOCK_FULL_BRIGHT,
+    RenderType.CompositeState.builder()
+      .setLightmapState(NO_LIGHTMAP)
+      .setOverlayState(OVERLAY)
+      .setTextureState(BLOCK_SHEET_MIPPED)
+      .createCompositeState(false));
+  *///?} elif >=1.21.2 {
+  /*public static final RenderType TRANSLUCENT_FULLBRIGHT = create(
     Mantle.modId + ":translucent_fullbright",
     BLOCK_WITH_OVERLAY, Mode.QUADS, 256, false, false,
     RenderType.CompositeState.builder()
-      .setShaderState(new RenderStateShard.ShaderStateShard(/*? if >=1.21.2 {*//*MantleShaders.BLOCK_FULL_BRIGHT*//*?} else {*/MantleShaders::getBlockFullBrightShader/*?}*/))
+      .setShaderState(new RenderStateShard.ShaderStateShard(MantleShaders.BLOCK_FULL_BRIGHT))
       .setLightmapState(new RenderStateShard.LightmapStateShard(false))
       .setOverlayState(OVERLAY)
       .setTextureState(BLOCK_SHEET_MIPPED)
       .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
       .createCompositeState(false));
+  *///?} else {
+  public static final RenderType TRANSLUCENT_FULLBRIGHT = create(
+    Mantle.modId + ":translucent_fullbright",
+    BLOCK_WITH_OVERLAY, Mode.QUADS, 256, false, false,
+    RenderType.CompositeState.builder()
+      .setShaderState(new RenderStateShard.ShaderStateShard(MantleShaders::getBlockFullBrightShader))
+      .setLightmapState(new RenderStateShard.LightmapStateShard(false))
+      .setOverlayState(OVERLAY)
+      .setTextureState(BLOCK_SHEET_MIPPED)
+      .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+      .createCompositeState(false));
+  //?}
 }

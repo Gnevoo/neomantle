@@ -17,9 +17,17 @@ public class TooltipItem extends Item {
     super(properties);
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flagIn) {
+    TranslationHelper.addOptionalTooltip(stack, tooltip);
+    super.appendHoverText(stack, context, display, tooltip, flagIn);
+  }
+  *///?} else {
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
     TranslationHelper.addOptionalTooltip(stack, tooltip);
     super.appendHoverText(stack, context, tooltip, flagIn);
   }
+  //?}
 }

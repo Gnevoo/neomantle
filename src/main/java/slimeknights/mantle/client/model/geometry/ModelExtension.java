@@ -32,9 +32,21 @@ public record ModelExtension(@Nullable UnbakedGeometry geometry, @Nullable RootT
   }
 
   /** Gets a property from the model or the closest parent that has it */
-  @Nullable
-  public static <T> T find(/*? if >=1.21.4 {*//*net.minecraft.client.resources.model.UnbakedModel*//*?} else {*/BlockModel/*?}*/ model, Function<ModelExtension,T> property) {
-    for (/*? if >=1.21.4 {*//*net.minecraft.client.resources.model.UnbakedModel current = model; current != null; current = current.getParent()*//*?} else {*/BlockModel current = model; current != null; current = current.parent/*?}*/) {
+  //? if >=1.21.5 {
+  /*@Nullable
+  public static <T> T find(net.minecraft.client.resources.model.ResolvedModel model, Function<ModelExtension,T> property) {
+    for (net.minecraft.client.resources.model.ResolvedModel current = model; current != null; current = current.parent()) {
+      T value = property.apply(get(current.wrapped()));
+      if (value != null) {
+        return value;
+      }
+    }
+    return null;
+  }
+  *///?} elif >=1.21.4 {
+  /*@Nullable
+  public static <T> T find(net.minecraft.client.resources.model.UnbakedModel model, Function<ModelExtension,T> property) {
+    for (net.minecraft.client.resources.model.UnbakedModel current = model; current != null; current = current.getParent()) {
       T value = property.apply(get(current));
       if (value != null) {
         return value;
@@ -42,6 +54,18 @@ public record ModelExtension(@Nullable UnbakedGeometry geometry, @Nullable RootT
     }
     return null;
   }
+  *///?} else {
+  @Nullable
+  public static <T> T find(BlockModel model, Function<ModelExtension,T> property) {
+    for (BlockModel current = model; current != null; current = current.parent) {
+      T value = property.apply(get(current));
+      if (value != null) {
+        return value;
+      }
+    }
+    return null;
+  }
+  //?}
 
   /** Reads the extension from the JSON of a model */
   public static ModelExtension read(JsonObject json, JsonDeserializationContext context) throws JsonParseException {

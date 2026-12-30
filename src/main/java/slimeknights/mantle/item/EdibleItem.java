@@ -34,12 +34,32 @@ public class EdibleItem extends Item {
     return useAnim;
   }
 
-  @Override
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+  //? if >=1.21.5 {
+  /*@Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flagIn) {
     TranslationHelper.addOptionalTooltip(stack, tooltip);
-    /*? if >=1.21.2 {*//*var food = stack.get(DataComponents.CONSUMABLE);*//*?} else {*/FoodProperties food = stack.get(DataComponents.FOOD);/*?}*/
+    var food = stack.get(DataComponents.CONSUMABLE);
     if (food != null) {
       ContainerFoodItem.addEffectTooltip(food, tooltip);
     }
   }
+  *///?} elif >=1.21.2 {
+  /*@Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    TranslationHelper.addOptionalTooltip(stack, tooltip);
+    var food = stack.get(DataComponents.CONSUMABLE);
+    if (food != null) {
+      ContainerFoodItem.addEffectTooltip(food, tooltip);
+    }
+  }
+  *///?} else {
+  @Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    TranslationHelper.addOptionalTooltip(stack, tooltip);
+    FoodProperties food = stack.get(DataComponents.FOOD);
+    if (food != null) {
+      ContainerFoodItem.addEffectTooltip(food, tooltip);
+    }
+  }
+  //?}
 }

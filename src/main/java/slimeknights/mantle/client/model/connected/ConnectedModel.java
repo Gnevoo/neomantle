@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
+//? if <1.21.5
 import net.minecraft.client.renderer.block.model.BlockFaceUV;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -165,6 +166,30 @@ public class ConnectedModel implements UnbakedGeometry {
       };
     }
 
+    //? if >=1.21.5 {
+    /*/^* Gets a transform function based on the block face UV and rotation ^/
+    private static Function<Direction,Direction> getTransform(Direction face, @Nullable BlockElementFace.UVs uv, com.mojang.math.Quadrant rotation) {
+      Function<Direction,Direction> transform = (d) -> rotateDirection(d, face);
+      if (uv != null) {
+        boolean flipV = uv.minV() > uv.maxV();
+        if (uv.minU() > uv.maxU()) {
+          if (flipV) {
+            transform = transform.compose(Direction::getOpposite);
+          } else {
+            transform = transform.compose((d) -> d.getAxis() == Axis.X ? d.getOpposite() : d);
+          }
+        } else if (flipV) {
+          transform = transform.compose((d) -> d.getAxis() == Axis.Z ? d.getOpposite() : d);
+        }
+      }
+      return switch (rotation) {
+        case R90 -> transform.compose(Direction::getClockWise);
+        case R180 -> transform.compose(Direction::getOpposite);
+        case R270 -> transform.compose(Direction::getCounterClockWise);
+        default -> transform;
+      };
+    }
+    *///?} else {
     /**
      * Gets a transform function based on the block part UV and block face
      * @param face   Block face in question
@@ -209,6 +234,7 @@ public class ConnectedModel implements UnbakedGeometry {
         default -> transform;
       };
     }
+    //?}
 
     /** Uncached variant of {@link #getConnectedName(String)}, used internally */
     private String getConnectedNameUncached(String key) {
@@ -297,12 +323,20 @@ public class ConnectedModel implements UnbakedGeometry {
           String connectedTexture = getConnectedName(original.texture());
           if (!connectedTexture.isEmpty()) {
             // if empty string, we can keep the old face
+            //? if >=1.21.5 {
+            /*String suffix = getTextureSuffix(connectedTexture, connections, getTransform(dir, original.uvs(), original.rotation()));
+            if (!suffix.isEmpty()) {
+              String fullTexture = connectedTexture + suffix;
+              face = new BlockElementFace(original.cullForDirection(), original.tintIndex(), "#" + fullTexture, original.uvs(), original.rotation());
+            }
+            *///?} else {
             String suffix = getTextureSuffix(connectedTexture, connections, getTransform(dir, original.uv()));
             if (!suffix.isEmpty()) {
               // suffix the texture
               String fullTexture = connectedTexture + suffix;
               face = new BlockElementFace(original.cullForDirection(), original.tintIndex(), "#" + fullTexture, original.uv());
             }
+            //?}
           }
           // add the updated face
           partFaces.put(dir, face);
@@ -351,7 +385,7 @@ public class ConnectedModel implements UnbakedGeometry {
 
     @Override
     public void emitBlockQuads(/*? if >=1.21.4 {*//*net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, *//*?} else {*//*?}*/BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, /*? if >=1.21.4 {*//*java.util.function.Predicate<Direction> cullTest*//*?} else {*/RenderContext context/*?}*/) {
-      Matrix4f rotation = transforms.getRotation().getMatrix();
+      /*? if >=1.21.5 {*//*org.joml.Matrix4fc*//*?} else {*/Matrix4f/*?}*/ rotation = transforms.getRotation().getMatrix();
       byte connections = getConnections(dir -> parent.sides.contains(dir) && parent.connectionPredicate.test(state, blockView.getBlockState(pos.relative(Direction.rotate(rotation, dir)))));
       getCachedModel(connections).emitBlockQuads(/*? if >=1.21.4 {*//*emitter, *//*?} else {*//*?}*/blockView, state, pos, randomSupplier, /*? if >=1.21.4 {*//*cullTest*//*?} else {*/context/*?}*/);
     }
