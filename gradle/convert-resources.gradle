@@ -99,6 +99,8 @@ if (isPreShortGrass) {
 }
 
 def renameIds = { String text ->
+    // attributes that Neo Tinkers' adds where Minecraft does not have them
+    text = text.replaceAll(/"minecraft:(generic\.(?:gravity|step_height)|player\.(?:block|entity)_interaction_range)"/, '"tconstruct:$1"')
     text = text.replaceAll(/(?<=["#])minecraft:turtle_scute(?=["']|\b)/, 'minecraft:scute')
     text = text.replaceAll(/(?<=["#])minecraft:sweeping_edge(?=["']|\b)/, 'minecraft:sweeping')
     if (isPreShortGrass) {
