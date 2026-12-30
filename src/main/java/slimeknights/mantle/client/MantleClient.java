@@ -3,6 +3,9 @@ package slimeknights.mantle.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+//? if <1.20 {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
@@ -60,9 +63,17 @@ public class MantleClient implements ClientModInitializer {
     MantleFluidRenderHandler.registerAll();
     BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
+    //? if <1.20 {
+    /*HudRenderCallback.EVENT.register((poseStack, partialTick) -> {
+      GuiGraphics graphics = new GuiGraphics(poseStack);
+      OffhandCooldownIndicator.render(graphics);
+      GaugeTooltip.render(graphics);
+    });
+    *///?} else {
     HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
       OffhandCooldownIndicator.render(graphics);
       GaugeTooltip.render(graphics);
     });
+    //?}
   }
 }

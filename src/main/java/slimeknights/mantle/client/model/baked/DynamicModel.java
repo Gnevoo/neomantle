@@ -39,7 +39,11 @@ public abstract class DynamicModel extends ForwardingBakedModel {
 
   /** Gets the render data of the block entity at the position */
   public static TypedMap getRenderData(BlockAndTintGetter level, BlockPos pos) {
+    //? if <1.20 {
+    /*return ((net.fabricmc.fabric.api.rendering.data.v1.RenderAttachedBlockView) level).getBlockEntityRenderAttachment(pos) instanceof TypedMap data ? data : TypedMap.empty();
+    *///?} else {
     return level.getBlockEntityRenderData(pos) instanceof TypedMap data ? data : TypedMap.empty();
+    //?}
   }
 
   @Override

@@ -83,14 +83,28 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 //    }
 //  }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderBg(PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+    this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     for (ModuleScreen<?,?> module : this.modules) {
       module.handleDrawGuiContainerBackgroundLayer(graphics, partialTicks, mouseX, mouseY);
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderLabels(PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderLabels(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     this.drawContainerName(graphics);
     this.drawPlayerInventoryName(graphics);
@@ -105,9 +119,16 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  protected void renderTooltip(PoseStack poseStack, int mouseX, int mouseY) {
+    this.renderTooltip(new GuiGraphics(poseStack), mouseX, mouseY);
+  }
+  *///?} else {
   @Override
+  //?}
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-    super.renderTooltip(graphics, mouseX, mouseY);
+    super.renderTooltip(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY);
 
     for (ModuleScreen<?,?> module : this.modules) {
       module.handleRenderHoveredTooltip(graphics, mouseX, mouseY);
@@ -139,7 +160,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
     // 1.21: do NOT call renderBackground() here. Screen.render() now invokes it itself, and
     // AbstractContainerScreen.renderBackground draws BOTH the dimming overlay AND renderBg (the GUI
@@ -155,7 +183,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     this.topPos = this.cornerY;
     this.imageWidth = this.realWidth;
     this.imageHeight = this.realHeight;
-    super.render(graphics, mouseX, mouseY, partialTicks);
+    super.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY, partialTicks);
     this.renderTooltip(graphics, mouseX, mouseY);
     this.leftPos = oldX;
     this.topPos = oldY;
@@ -193,7 +221,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void renderSlot(PoseStack poseStack, Slot slotIn) {
+    this.renderSlot(new GuiGraphics(poseStack), slotIn);
+  }
+  *///?} else {
   @Override
+  //?}
   public void renderSlot(GuiGraphics graphics, Slot slotIn) {
     ModuleScreen<?,?> module = this.getModuleForSlot(slotIn.index);
 
@@ -218,7 +253,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       slotIn.y = wrapper.parent.y;
     }
 
-    super.renderSlot(graphics, slotIn);
+    super.renderSlot(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, slotIn);
   }
 
   @Override

@@ -117,10 +117,12 @@ public class WrapperSlot extends Slot {
     return this.parent.allowModification(pPlayer);
   }
 
+  //? if >=1.20 {
   @Override
   public boolean isHighlightable() {
     return this.parent.isHighlightable();
   }
+  //?}
 
   //? if >=1.20.3 {
   @Override

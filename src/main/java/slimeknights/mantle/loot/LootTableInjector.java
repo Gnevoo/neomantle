@@ -49,7 +49,9 @@ public enum LootTableInjector {
 
   //? if >=1.20.5 {
   private void onLootTablesLoaded(ResourceManager manager, Registry<LootTable> lootRegistry) {
-  //?} else {
+  //?} elif <1.20 {
+  /*public void onLootTablesLoaded(ResourceManager manager, net.minecraft.world.level.storage.loot.LootTables lootRegistry) {
+  *///?} else {
   /*public void onLootTablesLoaded(ResourceManager manager, net.minecraft.world.level.storage.loot.LootDataManager lootRegistry) {
   *///?}
     long time = System.nanoTime();
@@ -81,7 +83,9 @@ public enum LootTableInjector {
     for (LootTableInjection injection : injections.values()) {
       //? if >=1.20.5 {
       LootTable table = lootRegistry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(injection.name());
-      //?} else {
+      //?} elif <1.20 {
+      /*LootTable table = lootRegistry.get(injection.name());
+      *///?} else {
       /*LootTable table = lootRegistry.getLootTable(injection.name());
       *///?}
       if (table == null || table == LootTable.EMPTY) {

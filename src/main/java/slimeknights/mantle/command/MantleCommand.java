@@ -50,7 +50,10 @@ public class MantleCommand {
     //? if >=1.20.5 {
     SourcesCommand.register(Registries.LOOT_TABLE.location().getPath(), (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().reloadableRegistries().getKeys(Registries.LOOT_TABLE), builder));
-    //?} else {
+    //?} elif <1.20 {
+    /*SourcesCommand.register("loot_tables", (context, builder)
+      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getLootTables().getIds(), builder));
+    *///?} else {
     /*SourcesCommand.register("loot_tables", (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getLootData().getKeys(net.minecraft.world.level.storage.loot.LootDataType.TABLE), builder));
     *///?}

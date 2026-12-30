@@ -44,7 +44,11 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
         float sideHeight = sideFluid.getOwnHeight();
         float deltaHeight = 0.0F;
         if (sideHeight == 0.0F) {
+          //? if <1.20 {
+          /*if (!level.getBlockState(mutable).getMaterial().blocksMotion()) {
+          *///?} else {
           if (!level.getBlockState(mutable).blocksMotion()) {
+          //?}
             BlockPos above = mutable.above();
             FluidState aboveFluid = level.getFluidState(above);
             if (this.affectsFlow(aboveFluid)) {
@@ -126,7 +130,11 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
     if (sourceSides >= 2) {
       BlockState aboveBlock = level.getBlockState(pos.above());
       FluidState aboveFluid = aboveBlock.getFluidState();
+      //? if <1.20 {
+      /*if (aboveBlock.getMaterial().isSolid() || this.isSourceBlockOfThisType(aboveFluid)) {
+      *///?} else {
       if (aboveBlock.isSolid() || this.isSourceBlockOfThisType(aboveFluid)) {
+      //?}
         return this.getSource(false);
       }
     }

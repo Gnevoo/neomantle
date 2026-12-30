@@ -14,6 +14,9 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
+//? if <1.20 {
+/*import net.minecraft.world.level.material.Material;
+*///?}
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.material.PushReaction;
@@ -230,6 +233,10 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
 
   /** Creates properties for a fluid */
   public static BlockBehaviour.Properties createProperties(MapColor color, int lightLevel) {
+    //? if <1.20 {
+    /*return BlockBehaviour.Properties.of(Material.WATER, color).noCollission().randomTicks().strength(100.0F).lightLevel(state -> lightLevel).noLootTable();
+    *///?} else {
     return BlockBehaviour.Properties.of().mapColor(color).replaceable().noCollission().randomTicks().strength(100.0F).lightLevel(state -> lightLevel).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY);
+    //?}
   }
 }

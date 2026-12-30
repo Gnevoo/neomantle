@@ -85,21 +85,33 @@ public abstract class ModuleScreen<P extends MultiModuleScreen<?>, C extends Abs
    * Callback to draw background elements
    */
   public void handleDrawGuiContainerBackgroundLayer(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    //? if <1.20 {
+    /*this.renderBg(graphics.pose(), partialTicks, mouseX, mouseY);
+    *///?} else {
     this.renderBg(graphics, partialTicks, mouseX, mouseY);
+    //?}
   }
 
   /**
    * Callback to draw foreground elements
    */
   public void handleDrawGuiContainerForegroundLayer(GuiGraphics graphics, int mouseX, int mouseY) {
+    //? if <1.20 {
+    /*this.renderLabels(graphics.pose(), mouseX, mouseY);
+    *///?} else {
     this.renderLabels(graphics, mouseX, mouseY);
+    //?}
   }
 
   /**
    * Callback to draw hovering tooltips
    */
   public void handleRenderHoveredTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    //? if <1.20 {
+    /*this.renderTooltip(graphics.pose(), mouseX, mouseY);
+    *///?} else {
     this.renderTooltip(graphics, mouseX, mouseY);
+    //?}
   }
 
   /**

@@ -33,14 +33,14 @@ public class TemplateChunk extends EmptyLevelChunk {
     this.tiles = new HashMap<>();
 
     for (StructureBlockInfo info : blocksInChunk) {
-      this.blocksInChunk.put(info.pos(), info);
+      this.blocksInChunk.put(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, info);
 
-      if (info.nbt() != null) {
-        BlockEntity tile = BlockEntity.loadStatic(info.pos(), info.state(), info.nbt()/*? if >=1.20.5 {*/, level.registryAccess()/*?}*/);
+      if (/*? if <1.20 {*//*info.nbt*//*?} else {*/info.nbt()/*?}*/ != null) {
+        BlockEntity tile = BlockEntity.loadStatic(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, /*? if <1.20 {*//*info.state*//*?} else {*/info.state()/*?}*/, /*? if <1.20 {*//*info.nbt*//*?} else {*/info.nbt()/*?}*//*? if >=1.20.5 {*/, level.registryAccess()/*?}*/);
 
         if (tile != null) {
           tile.setLevel(level);
-          this.tiles.put(info.pos(), tile);
+          this.tiles.put(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, tile);
         }
       }
     }
@@ -52,7 +52,7 @@ public class TemplateChunk extends EmptyLevelChunk {
       StructureBlockInfo result = this.blocksInChunk.get(pos);
 
       if (result != null)
-        return result.state();
+        return /*? if <1.20 {*//*result.state*//*?} else {*/result.state()/*?}*/;
     }
 
     return Blocks.VOID_AIR.defaultBlockState();

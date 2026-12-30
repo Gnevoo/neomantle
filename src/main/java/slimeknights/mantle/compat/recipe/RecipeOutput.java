@@ -92,7 +92,7 @@ import java.util.function.Consumer;
 *///?} elif <1.20.2 {
 /*public interface RecipeOutput extends Consumer<FinishedRecipe> {
   default Advancement.Builder advancement() {
-    return Advancement.Builder.recipeAdvancement();
+    return Advancement.Builder./^? if <1.20 {^//^advancement^//^?} else {^/recipeAdvancement/^?}^/();
   }
 
   default void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {

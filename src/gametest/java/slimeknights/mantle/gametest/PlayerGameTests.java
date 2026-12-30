@@ -40,7 +40,15 @@ public class PlayerGameTests implements FabricGameTest {
 
   @SuppressWarnings("removal")  // the only mock with a real inventory and connection
   private static ServerPlayer makePlayer(GameTestHelper helper) {
+    //? if <1.20 {
+    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-player"));
+    net.minecraft.network.Connection connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+    new io.netty.channel.embedded.EmbeddedChannel(connection);
+    // the server of the tests has no profile cache, which placeNewPlayer needs
+    new net.minecraft.server.network.ServerGamePacketListenerImpl(helper.getLevel().getServer(), connection, player);
+    *///?} else {
     ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    //?}
     player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
     return player;
   }

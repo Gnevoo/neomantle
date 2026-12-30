@@ -6,7 +6,9 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+//? if >=1.20 {
 import com.mojang.blaze3d.vertex.VertexSorting;
+//?}
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -205,7 +207,13 @@ public class BookCommand {
       screen.enableAnimations = false;
 
       Matrix4f matrix = (new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar);
-      RenderSystem.setProjectionMatrix(matrix, /*? if >=1.21.2 {*//*com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC*//*?} else {*/VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
+      //? if <1.20 {
+      /*RenderSystem.setProjectionMatrix(matrix);
+      *///?} elif >=1.21.2 {
+      /*RenderSystem.setProjectionMatrix(matrix, com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC);
+      *///?} else {
+      RenderSystem.setProjectionMatrix(matrix, VertexSorting.ORTHOGRAPHIC_Z);
+      //?}
 
       //? if >=1.20.5 {
       Matrix4fStack stack = RenderSystem.getModelViewStack();
@@ -229,7 +237,11 @@ public class BookCommand {
         MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
         target.bindWrite(true);
 
+        //? if <1.20 {
+        /*GuiGraphics gui = new GuiGraphics(new com.mojang.blaze3d.vertex.PoseStack());
+        *///?} else {
         GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), buffer);
+        //?}
 
         // title goes export title -> regular title -> path
         String exportTitle = bookData.appearance.exportTitle;

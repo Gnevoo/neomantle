@@ -69,7 +69,7 @@ public class RenderTypeModel extends ForwardingBakedModel {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
     // a transform may move the face, so it says nothing about the culling
-    emitQuads(state, randomSupplier, context, context.hasTransform() ? face -> false : context::isFaceCulled);
+    emitQuads(state, randomSupplier, context, /*? if <1.20 {*//*face -> false*//*?} else {*/context.hasTransform() ? face -> false : context::isFaceCulled/*?}*/);
   }
 
   @Override

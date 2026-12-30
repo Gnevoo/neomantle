@@ -168,7 +168,14 @@ public class BookScreen extends Screen {
     return new Vector4f(r, g, b, a);
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?} else {
   @Override
+  //?}
   public void render(GuiGraphics graphics, int mouseX ,int mouseY, float partialTicks) {
     if(this.minecraft == null) {
       return;
@@ -179,7 +186,7 @@ public class BookScreen extends Screen {
     // The old code drew the book first and only called super.render() at the end, so the blur
     // pass smeared the whole book (and held item, and world). Render the backdrop first, then the
     // book content, then the widgets manually so the blur stays behind the book.
-    this.renderBackground(graphics/*? if >=1.20.2 {*/, mouseX, mouseY, partialTicks/*?}*/);
+    this.renderBackground(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*//*? if >=1.20.2 {*/, mouseX, mouseY, partialTicks/*?}*/);
 
     renderPages(graphics, mouseX, mouseY, partialTicks);
 
@@ -187,7 +194,7 @@ public class BookScreen extends Screen {
     // renderBackground()/renderBlurredBackground() and blur the already-drawn book. This mirrors
     // Screen.render() minus the (already-done) background pass.
     for (net.minecraft.client.gui.components.Renderable renderable : this.renderables) {
-      renderable.render(graphics, mouseX, mouseY, partialTicks);
+      renderable.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY, partialTicks);
     }
   }
 

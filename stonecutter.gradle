@@ -89,6 +89,23 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('<1.20')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.client.gui.GuiGraphics', 'slimeknights.mantle.compat.client.GuiGraphics')
+                replace('.level()', '.getLevel()')
+                replace('.serverLevel()', '.getLevel()')
+                replace('.onGround()', '.isOnGround()')
+                replace('::onGround', '::isOnGround')
+                replace('sendSuccess(() -> ', 'sendSuccess(')
+                replace('MapColor', 'MaterialColor')
+            }
+            regex(true) {
+                // the game tests had no assertFalse
+                replace('helper\\.assertFalse\\((.+), "', 'helper.assertTrue(!($1), "', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('<1.21')) {
         replacements {
             string(true) {

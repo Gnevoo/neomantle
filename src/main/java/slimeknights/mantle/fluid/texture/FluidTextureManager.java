@@ -3,6 +3,12 @@ package slimeknights.mantle.fluid.texture;
 import com.google.gson.JsonElement;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+//? if <1.20 {
+/*import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.server.packs.resources.Resource;
+import java.io.IOException;
+import java.io.Reader;
+*///?}
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -45,7 +51,18 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     long time = System.nanoTime();
     // fetch JSONs
     Map<ResourceLocation,JsonElement> jsons = new HashMap<>();
+    //? if <1.20 {
+    /*FileToIdConverter converter = FileToIdConverter.json(FOLDER);
+    for (Map.Entry<ResourceLocation, Resource> entry : converter.listMatchingResources(resourceManager).entrySet()) {
+      try (Reader reader = entry.getValue().openAsReader()) {
+        jsons.put(converter.fileToId(entry.getKey()), GsonHelper.fromJson(JsonHelper.DEFAULT_GSON, reader, JsonElement.class));
+      } catch (IOException e) {
+        Mantle.logger.error("Couldn't parse data file {}", entry.getKey(), e);
+      }
+    }
+    *///?} else {
     SimpleJsonResourceReloadListener.scanDirectory(resourceManager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    //?}
 
     // start building fluid map
     Map<Fluid, FluidTexture> map = new HashMap<>();

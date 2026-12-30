@@ -68,7 +68,11 @@ public abstract class BookElement {
   }
 
   /** Tooltip positioner to keep the tooltip within the page for the relative mouse positions */
+  //? if <1.20 {
+  /*private static final ClientTooltipPositioner POSITIONER = (screen, mouseX, mouseY, tooltipWidth, tooltipHeight) -> {
+  *///?} else {
   private static final ClientTooltipPositioner POSITIONER = (screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight) -> {
+  //?}
     Vector2i pos = (new Vector2i(mouseX, mouseY)).add(12, -12);
     if (pos.x + tooltipWidth > BookScreen.PAGE_WIDTH) {
       pos.x = Math.max(pos.x - 24 - tooltipWidth, 4);

@@ -21,6 +21,16 @@ abstract class GuiMixin {
   private int screenHeight;
   *///?}
 
+  //? if <1.20 {
+  /*@WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHearts(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/player/Player;IIIIFIIIZ)V"))
+  private void mantle$renderHearts(Gui gui, com.mojang.blaze3d.vertex.PoseStack poseStack, Player player, int x, int y, int rowHeight, int regenHeart, float maxHealth, int health, int displayHealth, int absorption, boolean highlight, Operation<Void> original) {
+    if (ExtraHeartRenderer.INSTANCE.isEnabled()) {
+      ExtraHeartRenderer.INSTANCE.render(new GuiGraphics(poseStack), player, x, y, Mth.ceil(maxHealth), health, displayHealth, absorption, highlight, tickCount);
+    } else {
+      original.call(gui, poseStack, player, x, y, rowHeight, regenHeart, maxHealth, health, displayHealth, absorption, highlight);
+    }
+  }
+  *///?} else {
   @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHearts(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIIIFIIIZ)V"))
   private void mantle$renderHearts(Gui gui, GuiGraphics graphics, Player player, int x, int y, int rowHeight, int regenHeart, float maxHealth, int health, int displayHealth, int absorption, boolean highlight, Operation<Void> original) {
     if (ExtraHeartRenderer.INSTANCE.isEnabled()) {
@@ -29,6 +39,7 @@ abstract class GuiMixin {
       original.call(gui, graphics, player, x, y, rowHeight, regenHeart, maxHealth, health, displayHealth, absorption, highlight);
     }
   }
+  //?}
 
   //? if >=1.20.5 {
   @WrapOperation(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderArmor(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIII)V"))
