@@ -3,7 +3,7 @@
   "modrinth": "IqiHlIEY",
   "curseforge": 1900147,
   "environment": "client_and_server",
-  "minecraft": ["1.21.1"],
+  "minecraft": ["1.21", "1.21.1"],
   "java": 21,
   "dependencies": [
     { "modrinth": "P7dR8mSH", "curseforge": "fabric-api", "type": "required" }
