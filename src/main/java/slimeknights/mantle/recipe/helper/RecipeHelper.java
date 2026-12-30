@@ -180,7 +180,7 @@ public class RecipeHelper {
           if (m1 && !m2) return 1;
           if (!m1 && m2) return -1;
           // fall back to recipe ID
-          return h1.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.compareTo(h2.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
+          return h1.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/.compareTo(h2.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/);
         })
         .flatMap((holder) -> {
           // if its a multi recipe, extract child recipes and stream those

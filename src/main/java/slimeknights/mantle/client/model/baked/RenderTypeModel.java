@@ -106,6 +106,10 @@ public class RenderTypeModel extends ForwardingBakedModel {
         for (BakedQuad quad : wrapped.getQuads(state, face, randomSupplier.get())) {
           //? if >=1.21.6 {
           /*emitter.fromBakedQuad(quad).cullFace(face).renderLayer(layer).ambientOcclusion(ambientOcclusion);
+          /^? if >=1.21.11 {^/
+          /^int color = slimeknights.mantle.client.model.util.QuadTransforms.getColor(quad);
+          emitter.color(color, color, color, color);
+          ^//^?}^/
           *///?} else {
           emitter.fromVanilla(quad, material, face);
           //?}

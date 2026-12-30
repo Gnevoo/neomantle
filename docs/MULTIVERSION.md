@@ -13,6 +13,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 | `1.21.5` | 1.21.5 | Los modelos de bloque son `BlockStateModel` y partes: Mantle conserva su propio `BakedModel` como capa encima. El dibujado usa `RenderPipeline`, y los getters de NBT devuelven `Optional` (`NbtCompat`). |
 | `1.21.8` | 1.21.6, 1.21.7 y 1.21.8 | Las pantallas se dibujan en 2D y por orden de llamada (`GuiPose`, `GuiCompat`), y las estructuras de los libros usan su propio dibujo (`StructureRenderer`). Los bloques guardan en `ValueOutput`: `MantleBlockEntity` lo pasa a las etiquetas de siempre. Los shaders van en `src/compat/uniform_blocks`. |
 | `1.21.10` | 1.21.9 y 1.21.10 | El mundo se dibuja por envíos (`SubmitNodeCollector`): `SubmitBufferSource` y `DirectBlockEntityRenderer` dejan que nuestros bloques sigan dibujando en un `MultiBufferSource`. Los atlas se piden a `AtlasCompat`, y el ratón y el teclado llegan como eventos. |
+| `1.21.11` | 1.21.11 | `ResourceLocation` pasa a llamarse `Identifier`, los `RenderType` se hacen con `RenderSetup` y los permisos son conjuntos. Los `BakedQuad` ya no llevan un color por vértice: `ColoredQuad` lo guarda aparte. |
 
 ## Uso
 

@@ -95,7 +95,20 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
   /^* Draws the quads of this model, without anything that depends on the position ^/
   default void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
     if (isVanillaAdapter()) {
-      /^? if >=1.21.6 {^//^asPart().emitQuads(emitter, cullTest);^//^?} else {^/Renderer.get().emitBlockModelPartQuads(asPart(), emitter, cullTest);/^?}^/
+      /^? if >=1.21.6 {^/
+      /^// the part draws itself with this method, so go through the quads here
+      net.fabricmc.fabric.api.util.TriState ambientOcclusion = useAmbientOcclusion() ? net.fabricmc.fabric.api.util.TriState.DEFAULT : net.fabricmc.fabric.api.util.TriState.FALSE;
+      for (int i = 0; i <= net.fabricmc.fabric.api.renderer.v1.model.ModelHelper.NULL_FACE_ID; i++) {
+        Direction face = net.fabricmc.fabric.api.renderer.v1.model.ModelHelper.faceFromIndex(i);
+        if (!cullTest.test(face)) {
+          for (BakedQuad quad : getQuads(face)) {
+            slimeknights.mantle.client.model.util.QuadTransforms.emit(emitter, quad, face, ambientOcclusion);
+          }
+        }
+      }
+      ^//^?} else {^/
+      Renderer.get().emitBlockModelPartQuads(asPart(), emitter, cullTest);
+      /^?}^/
     } else {
       emitItemQuads(emitter, () -> RandomSource.create(42L));
     }

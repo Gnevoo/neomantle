@@ -174,7 +174,7 @@ public class RemoveRecipesCommand {
     Set<ResourceLocation> isRelevant = new HashSet<>(recipes);
     for (AdvancementHolder advancement : level.getServer().getAdvancements().getAllAdvancements()) {
       for (/*? if >=1.21.2 {*//*var*//*?} else {*/ResourceLocation/*?}*/ reward : advancement.value().rewards().recipes()) {
-        if (isRelevant.contains(reward/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/)) {
+        if (isRelevant.contains(reward/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?} else {*//*?}*/)) {
           advancements.add(advancement.id());
         }
       }
@@ -213,14 +213,14 @@ public class RemoveRecipesCommand {
         if (removeResult == null || removeResult.test(/*? if >=1.21.2 {*//*RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/.getItem())) {
           // no input predicate? we are done
           if (removeInput == null) {
-            recipes.add(holder.id()/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
+            recipes.add(holder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
           } else {
             // at least one ingredient must match the ingredient predicate
             ingredientLoop:
             for (Ingredient ingredient : /*? if >=1.21.2 {*//*RecipeHelper.getIngredients(recipe)*//*?} else {*/recipe.getIngredients()/*?}*/) {
               for (ItemStack stack : ingredient.getItems()) {
                 if (removeInput.test(stack.getItem())) {
-                  recipes.add(holder.id()/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
+                  recipes.add(holder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
                   break ingredientLoop;
                 }
               }

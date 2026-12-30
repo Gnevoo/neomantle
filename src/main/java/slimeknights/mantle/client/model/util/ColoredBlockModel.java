@@ -241,8 +241,12 @@ public class ColoredBlockModel extends SimpleBlockModel {
     //?} else {
     /*BakedQuad quad = BlockModel.bakeFace(part, face, sprite, facing, state, SimpleBlockModel.BAKE_LOCATION);
     *///?}
-    QuadTransforms.setColor(quad, color);
+    //? if >=1.21.11 {
+    /*quad = QuadTransforms.withLuminosity(quad, luminosity);
+    *///?} else {
     QuadTransforms.setLuminosity(quad, luminosity);
+    //?}
+    QuadTransforms.setColor(quad, color);
     return quad;
   }
 
@@ -280,12 +284,16 @@ public class ColoredBlockModel extends SimpleBlockModel {
                                    Direction facing, Transformation transform, boolean uvlock, @Nullable BlockElementRotation partRotation,
                                    boolean shade, int color, int luminosity) {
     //? if >=1.21 {
-    BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade/*? if >=1.21.2 {*//*, 0*//*?} else {*//*?}*/);
+    BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(/*? if >=1.21.11 {*//*vector -> vector, *//*?}*/posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade/*? if >=1.21.2 {*//*, 0*//*?} else {*//*?}*/);
     //?} else {
     /*BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade, SimpleBlockModel.BAKE_LOCATION);
     *///?}
-    QuadTransforms.setColor(quad, color);
+    //? if >=1.21.11 {
+    /*quad = QuadTransforms.withLuminosity(quad, luminosity);
+    *///?} else {
     QuadTransforms.setLuminosity(quad, luminosity);
+    //?}
+    QuadTransforms.setColor(quad, color);
     return quad;
   }
 }

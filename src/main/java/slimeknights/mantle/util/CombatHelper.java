@@ -350,7 +350,15 @@ public class CombatHelper {
             }
 
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1.0F, 1.0F);
-            player.sweepAttack();
+            //? if >=1.21.11 {
+          /*double sweepX = -net.minecraft.util.Mth.sin(player.getYRot() * (float) (Math.PI / 180.0));
+          double sweepZ = net.minecraft.util.Mth.cos(player.getYRot() * (float) (Math.PI / 180.0));
+          if (player.level() instanceof ServerLevel particleServer) {
+            particleServer.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, player.getX() + sweepX, player.getY(0.5), player.getZ() + sweepZ, 0, sweepX, 0, sweepZ, 0);
+          }
+          *///?} else {
+          player.sweepAttack();
+          //?}
           }
 
           // sync player motion

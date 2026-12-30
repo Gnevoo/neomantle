@@ -119,7 +119,7 @@ stonecutter.parameters {
                 replace('Tag.TAG_ANY_NUMERIC', 'slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC')
                 replace('.getAllKeys()', '.keySet()')
                 replace('.getCompound(', '.getCompoundOrEmpty(')
-                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation(ResourceLocation.DEFAULT_NAMESPACE)')
+                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation("minecraft")')
             }
             regex(true) {
                 replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
@@ -291,6 +291,45 @@ stonecutter.parameters {
                 // the model manager hides its atlases, sprites are fetched through our helper
                 replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getModelManager\\(\\)\\.getAtlas\\((?:(?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS|InventoryMenu\\.BLOCK_ATLAS)\\)\\.getSprite\\(', 'slimeknights.mantle.client.AtlasCompat.blockAtlasSprite(', '', '')
                 replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getTextureAtlas\\((?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS\\)', 'slimeknights.mantle.client.AtlasCompat.blockAtlasGetter()', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.11')) {
+        replacements {
+            string(true) {
+                // classes that changed their package
+                replace('net.minecraft.advancements.critereon.', 'net.minecraft.advancements.criterion.')
+                replace('net.minecraft.client.renderer.RenderType;', 'net.minecraft.client.renderer.rendertype.RenderType;')
+                replace('net.minecraft.world.entity.animal.Cow;', 'net.minecraft.world.entity.animal.cow.Cow;')
+                replace('net.minecraft.world.entity.boss.EnderDragonPart', 'net.minecraft.world.entity.boss.enderdragon.EnderDragonPart')
+                replace('net.minecraft.world.entity.vehicle.Boat;', 'net.minecraft.world.entity.vehicle.boat.Boat;')
+                replace('net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules')
+                replace('net.minecraft.Util;', 'net.minecraft.util.Util;')
+                replace('import net.minecraft.MethodsReturnNonnullByDefault;', 'import org.jspecify.annotations.NullMarked;')
+                replace('@MethodsReturnNonnullByDefault', '@NullMarked')
+                replace('ResourceKey::location', 'ResourceKey::identifier')
+                replace('.readResourceLocation()', '.readIdentifier()')
+                replace('.writeResourceLocation(', '.writeIdentifier(')
+                replace('BlockModelRotation.X0_Y0', 'BlockModelRotation.IDENTITY')
+                replace('.getGameRules().getBoolean(', '.getGameRules().get(')
+                replace('GameRules.RULE_KEEPINVENTORY', 'GameRules.KEEP_INVENTORY')
+                replace('GameRules.RULE_REDUCEDDEBUGINFO', 'GameRules.REDUCED_DEBUG_INFO')
+                replace('net.minecraft.client.renderer.RenderType renderType = net.minecraft.client.renderer.RenderType.blockScreenEffect(', 'net.minecraft.client.renderer.rendertype.RenderType renderType = net.minecraft.client.renderer.rendertype.RenderTypes.blockScreenEffect(')
+                replace('private static net.minecraft.client.renderer.RenderType getRenderType(', 'private static net.minecraft.client.renderer.rendertype.RenderType getRenderType(')
+                replace('camera.getEntity()', 'camera.entity()')
+                replace('camera.getPosition()', 'camera.position()')
+                replace('camera.getBlockPosition()', 'camera.blockPosition()')
+                replace('.canInteractWithBlock(', '.isWithinBlockInteractionRange(')
+                replace('ResourceLocationException', 'IdentifierException')
+            }
+            regex(true) {
+                // identifiers have a shorter name
+                replace('\\bResourceLocation\\b', 'Identifier', '', '')
+                // the keys of a registry call their location identifier, those of a tag do not
+                replace('(?<!tag\\.)\\b(registry|key|id|registryId|registryKey|Registries\\.\\w+|(?:registry|key|getKey|id)\\(\\))\\.location\\(\\)', '$1.identifier()', '', '')
+                replace('\\b(sender|source)\\.hasPermission\\(', 'slimeknights.mantle.command.MantleCommand.hasPermission($1, ', '', '')
+                replace('wordWrapHeight\\(((?:this\\.)?(?:text|subText)), ', 'wordWrapHeight(net.minecraft.network.chat.FormattedText.of($1), ', '', '')
+                replace('\\bResourceLocationArgument\\b', 'IdentifierArgument', '', '')
             }
         }
     }

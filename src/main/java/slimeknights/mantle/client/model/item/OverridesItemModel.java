@@ -42,7 +42,7 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
   /^* Amount of tints used by each model ^/
   private static final Map<BakedModel,Integer> TINTS = new MapMaker().weakKeys().makeMap();
   /^* Cached extents supplier for vanilla-adapter models ^/
-  private static final Map<BakedModel,Supplier<Vector3f[]>> EXTENTS = new MapMaker().weakKeys().makeMap();
+  private static final Map<BakedModel,Supplier</^? if >=1.21.11 {^//^org.joml.Vector3fc^//^?} else {^/Vector3f/^?}^/[]>> EXTENTS = new MapMaker().weakKeys().makeMap();
 
   /^* Implemented on {@link LayerRenderState} via mixin to expose the resolved model ^/
   public interface LayerModelHolder {
@@ -78,8 +78,13 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     layer.setUsesBlockLight(resolved.usesBlockLight());
     layer.setParticleIcon(resolved.getParticleIcon());
     layer.setTransform(resolved.getTransforms().getTransform(display));
+    /^? if >=1.21.11 {^/
+    /^layer.setRenderType(getRenderType(resolved));
+    if (resolved.isVanillaAdapter() && resolved.getAllQuads().stream().allMatch(quad -> slimeknights.mantle.client.model.util.QuadTransforms.getColor(quad) == -1)) {
+    ^//^?} else {^/
     layer.setRenderType(ItemBlockRenderTypes.getRenderType(stack));
     if (resolved.isVanillaAdapter()) {
+    /^?}^/
       List<BakedQuad> quads = resolved.getAllQuads();
       layer.setExtents(EXTENTS.computeIfAbsent(resolved, m -> Suppliers.memoize(() -> BlockModelWrapper.computeExtents(m.getAllQuads()))));
       layer.prepareQuadList().addAll(quads);
@@ -87,6 +92,18 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
       resolved.emitItemQuads(layer.emitter(), () -> RandomSource.create(42L));
     }
   }
+
+  /^? if >=1.21.11 {^/
+  /^// items and blocks have their own atlas since this version
+  private static net.minecraft.client.renderer.RenderType getRenderType(BakedModel model) {
+    for (BakedQuad quad : model.getAllQuads()) {
+      if (quad.sprite().atlasLocation().equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_ITEMS)) {
+        return net.minecraft.client.renderer.Sheets.translucentItemSheet();
+      }
+    }
+    return net.minecraft.client.renderer.Sheets.translucentBlockItemSheet();
+  }
+  ^//^?}^/
 
   /^* Counts the tints used by the quads of a model ^/
   private static int countTints(BakedModel model) {
@@ -242,6 +259,18 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     }
     layer.setupBlockModel(resolved, ItemBlockRenderTypes.getRenderType(stack));
   }
+
+  /^? if >=1.21.11 {^/
+  /^// items and blocks have their own atlas since this version
+  private static net.minecraft.client.renderer.RenderType getRenderType(BakedModel model) {
+    for (BakedQuad quad : model.getAllQuads()) {
+      if (quad.sprite().atlasLocation().equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_ITEMS)) {
+        return net.minecraft.client.renderer.Sheets.translucentItemSheet();
+      }
+    }
+    return net.minecraft.client.renderer.Sheets.translucentBlockItemSheet();
+  }
+  ^//^?}^/
 
   /^* Counts the tints used by the quads of a model ^/
   private static int countTints(BakedModel model) {

@@ -64,7 +64,7 @@ public final class SubmitBufferSource implements MultiBufferSource {
 
   /^* List of the calls to a vertex consumer ^/
   private static final class Recorder implements VertexConsumer {
-    private static final int POSITION = 0, COLOR = 1, UV = 2, OVERLAY = 3, LIGHT = 4, NORMAL = 5;
+    private static final int POSITION = 0, COLOR = 1, UV = 2, OVERLAY = 3, LIGHT = 4, NORMAL = 5, LINE_WIDTH = 6;
 
     private final FloatArrayList data = new FloatArrayList();
 
@@ -107,6 +107,18 @@ public final class SubmitBufferSource implements MultiBufferSource {
       return add(NORMAL, x, y, z, 0);
     }
 
+    /^? if >=1.21.11 {^/
+    /^@Override
+    public VertexConsumer setColor(int argb) {
+      return setColor(argb >> 16 & 255, argb >> 8 & 255, argb & 255, argb >>> 24);
+    }
+
+    @Override
+    public VertexConsumer setLineWidth(float width) {
+      return add(LINE_WIDTH, width, 0, 0, 0);
+    }
+    ^//^?}^/
+
     private void replay(VertexConsumer consumer) {
       float[] values = data.elements();
       for (int i = 0; i < data.size(); i += 5) {
@@ -117,6 +129,9 @@ public final class SubmitBufferSource implements MultiBufferSource {
           case UV -> consumer.setUv(a, b);
           case OVERLAY -> consumer.setUv1((int) a, (int) b);
           case LIGHT -> consumer.setUv2((int) a, (int) b);
+          /^? if >=1.21.11 {^/
+          /^case LINE_WIDTH -> consumer.setLineWidth(a);
+          ^//^?}^/
           default -> consumer.setNormal(a, b, c);
         }
       }

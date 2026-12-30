@@ -72,7 +72,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
     // TODO: this is a small ordering change, does it need another hook?
     for (ModuleScreen<?,?> module : this.modules) {
-      module.init(this.minecraft, width, height);
+      module.init(/*? if <1.21.11 {*/this.minecraft, /*?}*/width, height);
       this.updateSubmodule(module);
     }
   }
@@ -134,11 +134,11 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
 
   @Override
-  public void resize(Minecraft mc, int width, int height) {
-    super.resize(mc, width, height);
+  public void resize(/*? if <1.21.11 {*/Minecraft mc, /*?}*/int width, int height) {
+    super.resize(/*? if <1.21.11 {*/mc, /*?}*/width, height);
 
     for (ModuleScreen<?,?> module : this.modules) {
-      module.resize(mc, width, height);
+      module.resize(/*? if <1.21.11 {*/mc, /*?}*/width, height);
       this.updateSubmodule(module);
     }
   }
@@ -198,7 +198,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
 
   @Override
-  public void renderSlot(GuiGraphics graphics, Slot slotIn) {
+  public void renderSlot(GuiGraphics graphics, Slot slotIn/*? if >=1.21.11 {*//*, int mouseX, int mouseY*//*?}*/) {
     ModuleScreen<?,?> module = this.getModuleForSlot(slotIn.index);
 
     if (module != null) {
@@ -222,7 +222,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       slotIn.y = wrapper.parent.y;
     }
 
-    super.renderSlot(graphics, slotIn);
+    super.renderSlot(graphics, slotIn/*? if >=1.21.11 {*//*, mouseX, mouseY*//*?}*/);
   }
 
   @Override
