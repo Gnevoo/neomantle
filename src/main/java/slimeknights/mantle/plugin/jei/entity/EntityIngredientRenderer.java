@@ -1,7 +1,9 @@
 package slimeknights.mantle.plugin.jei.entity;
 
 import lombok.RequiredArgsConstructor;
+//? if >=1.21 {
 import mezz.jei.api.gui.builder.ITooltipBuilder;
+//?}
 import mezz.jei.api.ingredients.IIngredientRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -54,6 +56,7 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
     return tooltip;
   }
 
+  //? if >=1.21 {
   @SuppressWarnings("removal")
   @Override
   public void getTooltip(ITooltipBuilder tooltip, EntityInput ingredient, TooltipFlag flag) {
@@ -63,4 +66,5 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
       tooltip.add(Component.literal(Loadables.ENTITY_TYPE.getString(type)).withStyle(ChatFormatting.DARK_GRAY));
     }
   }
+  //?}
 }

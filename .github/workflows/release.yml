@@ -1,8 +1,9 @@
-# Pushing a tag fabric-X builds the mod, runs its tests, publishes the release on GitHub and uploads the same jar
+# Pushing a tag fabric-X builds the mod, runs its tests, publishes the release on GitHub and uploads the same jars
 # to Modrinth and CurseForge. X has to be the fabric_revision of gradle.properties.
 # Push this tag before the one of Neo Tinkers', which builds against it.
 # The notes are .github/release-notes/<tag>.md or, without that file, the list of commits since the previous tag.
-# If the release already has a jar, for example one made by hand, that jar is used and nothing is built.
+# There is one jar for each group of versions of Minecraft, see docs/MULTIVERSION.md.
+# If the release already has jars, for example made by hand, those are used and nothing is built.
 #
 # A store whose token is not set (secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN) is skipped with a warning.
 #
@@ -29,6 +30,10 @@ on:
         required: true
         default: false
         type: boolean
+      only:
+        description: "Only these jars, e.g. 1.20.6,1.21.1. Empty for all. CurseForge accepts duplicates: after a failure, leave out what was uploaded"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -46,7 +51,7 @@ jobs:
     name: GitHub release
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     permissions:
       contents: write
     defaults:
@@ -84,9 +89,16 @@ jobs:
       - name: Build and test
         if: steps.check.outputs.jars == '0'
         run: |
-          ./gradlew build runGameTest --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
           mkdir dist
-          cp build/libs/*-"fabric.${{ steps.check.outputs.revision }}.jar" dist/
+          for dir in versions/*/; do
+            v=$(basename "$dir")
+            echo "::group::Minecraft $v"
+            # only the generated data of 1.21.1 is in the repository
+            [ "$v" = 1.21.1 ] || ./gradlew ":$v:runDatagen" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
+            ./gradlew ":$v:build" ":$v:runGameTest" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
+            cp "$dir"build/libs/*-"fabric.${{ steps.check.outputs.revision }}.jar" dist/
+            echo "::endgroup::"
+          done
 
       - name: Publish the release
         if: steps.check.outputs.jars == '0'
@@ -101,7 +113,7 @@ jobs:
               git log --no-merges --invert-grep --grep='^Release ' --format='- %s' "${previous:+$previous..}HEAD" > "$notes"
             fi
             name=$(python3 -c 'import json; print(json.load(open(".github/stores.json"))["name"])')
-            minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+            minecraft=$(python3 -c 'import json; v = [m for j in json.load(open(".github/stores.json"))["jars"].values() for m in j["minecraft"]]; print(v[0], "-", v[-1])')
             prerelease=(); case "$TAG" in fabric-*-*) prerelease=(--prerelease);; esac
             gh release create "$TAG" dist/*.jar --verify-tag --notes-file "$notes" "${prerelease[@]}" \
               --title "$name ${TAG#fabric-} ($minecraft)"
@@ -121,6 +133,7 @@ jobs:
         store: [modrinth, curseforge]
     env:
       STORE: ${{ matrix.store }}
+      ONLY: ${{ inputs.only }}
       WANTED: ${{ github.event_name == 'push' || (matrix.store == 'modrinth' && inputs.publish_modrinth) || (matrix.store == 'curseforge' && inputs.publish_curseforge) }}
     steps:
       - uses: actions/checkout@v5
@@ -139,22 +152,20 @@ jobs:
           fi
           echo "upload=$upload" >> "$GITHUB_OUTPUT"
 
-      - name: Download the jar of the release
+      - name: Download the jars of the release
         run: |
           gh release download "$TAG" --pattern '*.jar' --dir dist
           gh release view "$TAG" --json body --jq .body > notes.md
-          [ "$(ls dist/*.jar | wc -l)" = 1 ] || { echo "::error::The release must have exactly one jar"; exit 1; }
-          want=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name | endswith(".jar")) | .digest')
-          got="sha256:$(sha256sum dist/*.jar | cut -d' ' -f1)"
-          echo "$got"
-          [ "$want" = "$got" ] || { echo "::error::The jar does not match the release ($want)"; exit 1; }
+          gh release view "$TAG" --json assets --jq '.assets[] | select(.name | endswith(".jar")) | (.digest | ltrimstr("sha256:")) + "  dist/" + .name' > sums.txt
+          cat sums.txt
+          sha256sum --check --strict sums.txt || { echo "::error::The jars do not match the release"; exit 1; }
 
       - name: Show what would be sent
-        run: python3 .github/scripts/publish_stores.py "$STORE" dist/*.jar notes.md --dry-run
+        run: python3 .github/scripts/publish_stores.py "$STORE" dist notes.md --dry-run --only="$ONLY"
 
       - name: Upload
         if: steps.token.outputs.upload == 'true'
         env:
           MODRINTH_TOKEN: ${{ matrix.store == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
           CURSEFORGE_TOKEN: ${{ matrix.store == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
-        run: python3 .github/scripts/publish_stores.py "$STORE" dist/*.jar notes.md
+        run: python3 .github/scripts/publish_stores.py "$STORE" dist notes.md --only="$ONLY"

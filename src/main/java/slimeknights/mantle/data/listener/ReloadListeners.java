@@ -28,7 +28,11 @@ public final class ReloadListeners {
 
   /** Registers a listener for data packs that needs the registries, the function runs on every reload */
   public static void data(ResourceLocation id, Function<HolderLookup.Provider,PreparableReloadListener> listener) {
+    //? if >=1.21 {
     ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(id, registries -> new Identified(id, listener.apply(registries)));
+    //?} else {
+    /*ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new WithRegistries(id, listener));
+    *///?}
   }
 
   /** Registers a listener for resource packs, call only on the client */
@@ -47,6 +51,35 @@ public final class ReloadListeners {
       }
     });
   }
+
+  //? if <1.21 {
+  /*/^* Registries of the data pack reload in progress ^/
+  @javax.annotation.Nullable
+  private static volatile HolderLookup.Provider reloadRegistries;
+
+  /^* Called when a data pack reload starts ^/
+  public static void startReload(HolderLookup.Provider registries) {
+    reloadRegistries = registries;
+  }
+
+  /^* Creates the listener on every reload, once the registries are known ^/
+  private record WithRegistries(ResourceLocation id, Function<HolderLookup.Provider,PreparableReloadListener> factory) implements IdentifiableResourceReloadListener {
+    @Override
+    public ResourceLocation getFabricId() {
+      return id;
+    }
+
+    @Override
+    public String getName() {
+      return id.toString();
+    }
+
+    @Override
+    public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler, Executor prepareExecutor, Executor applyExecutor) {
+      return factory.apply(reloadRegistries).reload(barrier, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor);
+    }
+  }
+  *///?}
 
   /** Gives a listener the ID that Fabric needs to sort them */
   private record Identified(ResourceLocation id, PreparableReloadListener listener) implements IdentifiableResourceReloadListener {

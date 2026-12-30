@@ -4,3 +4,31 @@ plugins {
 }
 
 stonecutter.active '1.21.1'
+
+stonecutter.parameters {
+    // The sources are written for the version in version control. Renames without a change of behavior go here,
+    // anything else goes in the code between //? comments.
+    if (current.parsed.matches('<1.21')) {
+        replacements {
+            string(true) {
+                replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
+                replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
+                replace('ResourceLocation.parse(', 'new ResourceLocation(')
+                replace('ResourceLocation::parse', 'ResourceLocation::new')
+                // recipes take a container
+                replace('net.minecraft.world.item.crafting.RecipeInput', 'slimeknights.mantle.recipe.container.RecipeInput')
+                replace('<I extends RecipeInput', '<I extends net.minecraft.world.Container')
+                replace('net.minecraft.world.item.crafting.CraftingInput', 'net.minecraft.world.inventory.CraftingContainer')
+                replace('(CraftingInput ', '(CraftingContainer ')
+                replace('net.minecraft.world.item.crafting.SingleRecipeInput', 'net.minecraft.world.Container')
+                replace('(SingleRecipeInput ', '(Container ')
+                replace('net.fabricmc.fabric.api.loot.v3', 'net.fabricmc.fabric.api.loot.v2')
+                replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.DIRECT_CODEC')
+            }
+            // fields that became records
+            regex(true) {
+                replace('\\b(face|original)\\.(texture|uv|cullForDirection|tintIndex)\\(\\)', '$1.$2', '', '')
+            }
+        }
+    }
+}

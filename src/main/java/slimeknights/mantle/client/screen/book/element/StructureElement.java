@@ -1,6 +1,8 @@
 package slimeknights.mantle.client.screen.book.element;
 
+//? if >=1.21 {
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+//?}
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;
@@ -60,8 +62,13 @@ public class StructureElement extends SizedBookElement {
 
   @Override
   public void draw(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer) {
+    //? if >=1.21 {
     // 1.21: ByteBufferBuilder owns native memory and must be closed, else it leaks every frame this page renders
     ByteBufferBuilder byteBuffer = new ByteBufferBuilder(256);
+    //?} else {
+    /*// owns native memory and must be released, else it leaks every frame this page renders
+    com.mojang.blaze3d.vertex.BufferBuilder byteBuffer = new com.mojang.blaze3d.vertex.BufferBuilder(256);
+    *///?}
     MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(byteBuffer);
     PoseStack transform = graphics.pose();
     PoseStack.Pose lastEntryBeforeTry = transform.last();
@@ -130,7 +137,11 @@ public class StructureElement extends SizedBookElement {
     }
 
     buffer.endBatch();
+    //? if >=1.21 {
     byteBuffer.close();
+    //?} else {
+    /*byteBuffer.release();
+    *///?}
   }
 
   @Override

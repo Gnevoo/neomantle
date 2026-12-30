@@ -96,6 +96,15 @@ public class FluidRenderer {
     return value - (value < floor ? floor - 1 : floor);
   }
 
+  /** Adds a vertex in the format of {@link MantleRenderTypes#FLUID} */
+  private static void vertex(VertexConsumer renderer, Matrix4f matrix, float x, float y, float z, int r, int g, int b, int a, float u, float v, int light1, int light2, int nx, int ny, int nz) {
+    //? if >=1.21 {
+    renderer.addVertex(matrix, x, y, z).setColor(r, g, b, a).setUv(u, v).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
+    //?} else {
+    /*renderer.vertex(matrix, x, y, z).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light1, light2).normal(nx, ny, nz).endVertex();
+    *///?}
+  }
+
   /**
    * Adds a quad to the renderer
    * @param renderer    Renderer instnace
@@ -216,40 +225,40 @@ public class FluidRenderer {
     int nx = face.getStepX(), ny = face.getStepY(), nz = face.getStepZ();
     switch (face) {
       case DOWN -> {
-        renderer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u2, v2).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u3, v3).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y1, z2).setColor(r, g, b, a).setUv(u4, v4).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
+        vertex(renderer, matrix, x1, y1, z2, r, g, b, a, u1, v1, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y1, z1, r, g, b, a, u2, v2, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y1, z1, r, g, b, a, u3, v3, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y1, z2, r, g, b, a, u4, v4, light1, light2, nx, ny, nz);
       }
       case UP -> {
-        renderer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u1, v1).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a).setUv(u3, v3).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y2, z1).setColor(r, g, b, a).setUv(u4, v4).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
+        vertex(renderer, matrix, x1, y2, z1, r, g, b, a, u1, v1, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y2, z2, r, g, b, a, u2, v2, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y2, z2, r, g, b, a, u3, v3, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y2, z1, r, g, b, a, u4, v4, light1, light2, nx, ny, nz);
       }
       case NORTH -> {
-        renderer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u1, v1).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u2, v2).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y2, z1).setColor(r, g, b, a).setUv(u3, v3).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u4, v4).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
+        vertex(renderer, matrix, x1, y1, z1, r, g, b, a, u1, v1, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y2, z1, r, g, b, a, u2, v2, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y2, z1, r, g, b, a, u3, v3, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y1, z1, r, g, b, a, u4, v4, light1, light2, nx, ny, nz);
       }
       case SOUTH -> {
-        renderer.addVertex(matrix, x2, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y2, z2).setColor(r, g, b, a).setUv(u3, v3).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u4, v4).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
+        vertex(renderer, matrix, x2, y1, z2, r, g, b, a, u1, v1, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y2, z2, r, g, b, a, u2, v2, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y2, z2, r, g, b, a, u3, v3, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y1, z2, r, g, b, a, u4, v4, light1, light2, nx, ny, nz);
       }
       case WEST -> {
-        renderer.addVertex(matrix, x1, y1, z2).setColor(r, g, b, a).setUv(u1, v1).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y2, z2).setColor(r, g, b, a).setUv(u2, v2).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y2, z1).setColor(r, g, b, a).setUv(u3, v3).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x1, y1, z1).setColor(r, g, b, a).setUv(u4, v4).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
+        vertex(renderer, matrix, x1, y1, z2, r, g, b, a, u1, v1, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y2, z2, r, g, b, a, u2, v2, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y2, z1, r, g, b, a, u3, v3, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x1, y1, z1, r, g, b, a, u4, v4, light1, light2, nx, ny, nz);
       }
       case EAST -> {
-        renderer.addVertex(matrix, x2, y1, z1).setColor(r, g, b, a).setUv(u1, v1).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y2, z1).setColor(r, g, b, a).setUv(u2, v2).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y2, z2).setColor(r, g, b, a).setUv(u3, v3).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
-        renderer.addVertex(matrix, x2, y1, z2).setColor(r, g, b, a).setUv(u4, v4).setUv2(light1, light2).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(nx, ny, nz);
+        vertex(renderer, matrix, x2, y1, z1, r, g, b, a, u1, v1, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y2, z1, r, g, b, a, u2, v2, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y2, z2, r, g, b, a, u3, v3, light1, light2, nx, ny, nz);
+        vertex(renderer, matrix, x2, y1, z2, r, g, b, a, u4, v4, light1, light2, nx, ny, nz);
       }
     }
   }
@@ -460,12 +469,22 @@ public class FluidRenderer {
     float yRot = -minecraft.player.getYRot() / 64;
     float xRot = minecraft.player.getXRot() / 64;
     Matrix4f matrix = poseStack.last().pose();
+    //? if >=1.21 {
     BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
     buffer.addVertex(matrix, -1, -1, -0.5f).setUv(4 + yRot, 4 + xRot);
     buffer.addVertex(matrix,  1, -1, -0.5f).setUv(0 + yRot, 4 + xRot);
     buffer.addVertex(matrix,  1,  1, -0.5f).setUv(0 + yRot, 0 + xRot);
     buffer.addVertex(matrix, -1,  1, -0.5f).setUv(4 + yRot, 0 + xRot);
     BufferUploader.drawWithShader(buffer.buildOrThrow());
+    //?} else {
+    /*BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+    buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+    buffer.vertex(matrix, -1, -1, -0.5f).uv(4 + yRot, 4 + xRot).endVertex();
+    buffer.vertex(matrix,  1, -1, -0.5f).uv(0 + yRot, 4 + xRot).endVertex();
+    buffer.vertex(matrix,  1,  1, -0.5f).uv(0 + yRot, 0 + xRot).endVertex();
+    buffer.vertex(matrix, -1,  1, -0.5f).uv(4 + yRot, 0 + xRot).endVertex();
+    BufferUploader.drawWithShader(buffer.end());
+    *///?}
     RenderSystem.setShaderColor(1, 1, 1, 1);
     RenderSystem.disableBlend();
   }

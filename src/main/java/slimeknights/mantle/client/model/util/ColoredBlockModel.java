@@ -199,7 +199,11 @@ public class ColoredBlockModel extends SimpleBlockModel {
    * @param luminosity  Luminosity in 0..15, {@code <= 0} for none
    */
   public static BakedQuad bakeFace(BlockElement part, BlockElementFace face, TextureAtlasSprite sprite, Direction facing, ModelState state, int color, int luminosity) {
+    //? if >=1.21 {
     BakedQuad quad = BlockModel.bakeFace(part, face, sprite, facing, state);
+    //?} else {
+    /*BakedQuad quad = BlockModel.bakeFace(part, face, sprite, facing, state, SimpleBlockModel.BAKE_LOCATION);
+    *///?}
     QuadTransforms.setColor(quad, color);
     QuadTransforms.setLuminosity(quad, luminosity);
     return quad;
@@ -238,7 +242,11 @@ public class ColoredBlockModel extends SimpleBlockModel {
   public static BakedQuad bakeQuad(Vector3f posFrom, Vector3f posTo, BlockElementFace face, TextureAtlasSprite sprite,
                                    Direction facing, Transformation transform, boolean uvlock, @Nullable BlockElementRotation partRotation,
                                    boolean shade, int color, int luminosity) {
+    //? if >=1.21 {
     BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade);
+    //?} else {
+    /*BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade, SimpleBlockModel.BAKE_LOCATION);
+    *///?}
     QuadTransforms.setColor(quad, color);
     QuadTransforms.setLuminosity(quad, luminosity);
     return quad;

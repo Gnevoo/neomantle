@@ -32,3 +32,5 @@ version.properties
 /logs/
 /versions/*/build/
 /versions/*/run/
+/versions/*/logs/
+/versions/*/config/

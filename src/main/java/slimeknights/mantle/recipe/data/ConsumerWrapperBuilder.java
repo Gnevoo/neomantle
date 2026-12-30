@@ -73,10 +73,12 @@ public class ConsumerWrapperBuilder {
         return output.advancement();
       }
 
+      //? if >=1.21 {
       @Override
       public ResourceLocation getRecipeIdentifier(ResourceLocation recipeId) {
         return output.getRecipeIdentifier(recipeId);
       }
+      //?}
     };
   }
 }

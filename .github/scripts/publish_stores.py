@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Uploads the jar of an existing GitHub release to Modrinth or CurseForge.
+"""Uploads the jars of an existing GitHub release to Modrinth or CurseForge.
 
-Usage: publish_stores.py <modrinth|curseforge> <jar> <changelog.md> [--dry-run]
-The project and its dependencies are in .github/stores.json; the token comes from the
+Usage: publish_stores.py <modrinth|curseforge> <folder with the jars> <changelog.md> [--dry-run] [--only=1.20.6,1.21.1]
+The project, the versions of Minecraft of each jar and its dependencies are in .github/stores.json; the token comes from the
 environment (MODRINTH_TOKEN or CURSEFORGE_TOKEN).
 """
+import glob
 import json
 import os
 import re
@@ -63,7 +64,7 @@ def modrinth(conf, version, jar, notes, dry):
     auth = {"Authorization": os.environ["MODRINTH_TOKEN"]}
     for v in request(f"{MODRINTH}/project/{conf['modrinth']}/version", auth):
         if v["version_number"] == version:
-            sys.exit(f"::error::Modrinth already has the version {version}")
+            return print(f"::warning::Modrinth already has the version {version}, it is not uploaded again")
     body, kind = multipart("data", meta, "file", jar)
     print("Modrinth version:", request(f"{MODRINTH}/version", {**auth, "Content-Type": kind}, body)["id"])
 
@@ -97,15 +98,34 @@ def curseforge(conf, version, jar, notes, dry):
 
 
 def main():
-    store, jar, changelog = sys.argv[1:4]
+    store, folder, changelog = sys.argv[1:4]
+    only = next((a[7:].split(",") for a in sys.argv[4:] if a.startswith("--only=") and a[7:]), None)
     with open(os.path.join(os.path.dirname(__file__), "..", "stores.json"), encoding="utf-8") as f:
         conf = json.load(f)
     with open(changelog, encoding="utf-8") as f:
         notes = f.read().strip()
-    version = re.search(r"fabric\.(.+)\.jar$", os.path.basename(jar)).group(1)
-    # 0.1.0-beta.1 is a beta, 0.1.0 is a release
-    conf["channel"] = next((c for c in ("alpha", "beta") if f"-{c}" in version), "release")
-    {"modrinth": modrinth, "curseforge": curseforge}[store](conf, version, jar, notes, "--dry-run" in sys.argv)
+    jars = {}
+    for jar in glob.glob(os.path.join(folder, "*.jar")):
+        # NeoTinkers-1.21.1-3.12.1-v42-fabric.0.1.0.jar: the version of Minecraft, and ours at the end
+        minecraft, version = re.search(r"^[A-Za-z]+-([\d.]+)-.*fabric\.(.+)\.jar$", os.path.basename(jar)).groups()
+        jars[minecraft] = (jar, version)
+    unknown = sorted(set(jars) - set(conf["jars"])) + sorted(set(only or []) - set(jars))
+    if unknown or not jars:
+        sys.exit(f"::error::Jars that are not in stores.json or in the release: {unknown or 'there are none'}")
+    # in the order of stores.json, so that the newest Minecraft is the last upload, which stores show first
+    for minecraft, extra in conf["jars"].items():
+        if minecraft not in jars or only and minecraft not in only:
+            continue
+        jar, version = jars[minecraft]
+        this = {
+            **conf,
+            **extra,
+            # 0.1.0-beta.1 is a beta, 0.1.0 is a release
+            "channel": next((c for c in ("alpha", "beta") if f"-{c}" in version), "release"),
+            "dependencies": [d for d in conf["dependencies"] if d["curseforge"] not in extra.get("without", [])],
+        }
+        print(f"== {os.path.basename(jar)}", flush=True)
+        {"modrinth": modrinth, "curseforge": curseforge}[store](this, f"{version}+{minecraft}", jar, notes, "--dry-run" in sys.argv)
 
 
 if __name__ == "__main__":

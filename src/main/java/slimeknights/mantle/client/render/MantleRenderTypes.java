@@ -32,6 +32,7 @@ public class MantleRenderTypes extends RenderType {
   /**
    * Render type used for the structure renderer
    */
+  //? if >=1.21 {
   public static final VertexFormat BLOCK_WITH_OVERLAY = VertexFormat.builder()
     .add("Position", VertexFormatElement.POSITION)
     .add("Color", VertexFormatElement.COLOR)
@@ -41,6 +42,17 @@ public class MantleRenderTypes extends RenderType {
     .add("Normal", VertexFormatElement.NORMAL)
     .padding(1)
     .build();
+  //?} else {
+  /*public static final VertexFormat BLOCK_WITH_OVERLAY = new VertexFormat(com.google.common.collect.ImmutableMap.<String,VertexFormatElement>builder()
+    .put("Position", DefaultVertexFormat.ELEMENT_POSITION)
+    .put("Color", DefaultVertexFormat.ELEMENT_COLOR)
+    .put("UV0", DefaultVertexFormat.ELEMENT_UV0)
+    .put("UV1", DefaultVertexFormat.ELEMENT_UV1)
+    .put("UV2", DefaultVertexFormat.ELEMENT_UV2)
+    .put("Normal", DefaultVertexFormat.ELEMENT_NORMAL)
+    .put("Padding", DefaultVertexFormat.ELEMENT_PADDING)
+    .build());
+  *///?}
 
   public static final RenderType TRANSLUCENT_FULLBRIGHT = create(
     Mantle.modId + ":translucent_fullbright",

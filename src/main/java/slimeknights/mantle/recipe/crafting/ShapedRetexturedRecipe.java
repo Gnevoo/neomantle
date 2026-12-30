@@ -49,7 +49,11 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
     ItemStack result = super.assemble(input, registries);
     Block currentTexture = null;
+    //? if >=1.21 {
     for (int i = 0; i < input.size(); i++) {
+    //?} else {
+    /*for (int i = 0; i < input.getContainerSize(); i++) {
+    *///?}
       ItemStack stack = input.getItem(i);
       if (!stack.isEmpty() && texture.test(stack)) {
         // fetch texture from the block if it has one

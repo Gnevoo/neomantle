@@ -25,8 +25,13 @@ abstract class PlayerMixin {
   @Unique
   private static final float VANILLA_MULTIPLIER = 1.5f;
 
+  //? if >=1.21 {
   /** Index 9 is the local with whether the attack is critical */
   @ModifyVariable(method = "attack", at = @At("STORE"), index = 9)
+  //?} else {
+  /*/^* Index 8 is the local with whether the attack is critical ^/
+  @ModifyVariable(method = "attack", at = @At("STORE"), index = 8)
+  *///?}
   private boolean mantle$isCritical(boolean critical, @Local(argsOnly = true) Entity target, @Share("multiplier") LocalFloatRef multiplier) {
     multiplier.set(CriticalHitCallback.EVENT.invoker().getMultiplier((Player)(Object)this, target, critical ? VANILLA_MULTIPLIER : 1));
     return multiplier.get() > 1;

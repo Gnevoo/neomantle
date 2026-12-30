@@ -15,7 +15,10 @@ java {
 }
 
 repositories {
-    maven { name = 'Parchment'; url = 'https://maven.parchmentmc.org' }
+    exclusiveContent {
+        forRepository { maven { name = 'Parchment'; url = 'https://maven.parchmentmc.org' } }
+        filter { includeGroup 'org.parchmentmc.data' }
+    }
     maven { name = 'BlameJared (JEI)'; url = 'https://maven.blamejared.com/' }
 }
 
@@ -63,7 +66,7 @@ dependencies {
 }
 
 processResources {
-    def values = [version: version, minecraft: minecraft_range, fabric_api: fabric_api_minimum]
+    def values = [version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, fabric_api: fabric_api_minimum]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
@@ -76,7 +79,14 @@ tasks.withType(JavaCompile).configureEach {
 
 test { useJUnitPlatform() }
 
-jar { from(rootProject.file('LICENSE')) }
+jar {
+    from(rootProject.file('LICENSE'))
+    doFirst {
+        if (!generatedResources.directory) {
+            throw new GradleException("Run :${project.name}:runDatagen first, the jar needs the generated data")
+        }
+    }
+}
 
 publishing {
     publications { register('mavenJava', MavenPublication) { from components.java } }
