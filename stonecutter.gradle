@@ -280,6 +280,7 @@ stonecutter.parameters {
                 replace('noCollission(', 'noCollision(')
                 // CustomData no longer shares its tag, copy it instead
                 replace('.getUnsafe()', '.copyTag()')
+                replace('quad.sprite().isAnimated()', 'quad.sprite().contents().isAnimated()')
                 // Material lost its sprite getter, the atlas manager holds the sprites now
                 replace('Material::sprite', 'slimeknights.mantle.client.AtlasCompat::sprite')
             }
