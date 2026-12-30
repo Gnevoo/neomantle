@@ -8,6 +8,7 @@ def isUpgrade1215 = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 def isDowngrade = stonecutter.eval(stonecutter.current.version, '<1.20.5')
 def isPreShortGrass = stonecutter.eval(stonecutter.current.version, '<1.20.3')
 def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
+def hasEggTextures = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
 
 /** Turns ingredients such as {"tag": "c:ingots"} into "#c:ingots" */
 def ingredient
@@ -378,6 +379,10 @@ tasks.named('processResources') {
             fileTree(destinationDir).matching { include 'assets/*/models/item/*.json' }.each { file ->
                 def assets = file.parentFile.parentFile.parentFile
                 def item = new File(assets, "items/${file.name}")
+                if (hasEggTextures) {
+                    // each vanilla egg has its own texture there, ours keep the colors of the entity
+                    file.setText(file.getText('UTF-8').replaceAll(/"(minecraft:)?item\/template_spawn_egg"/, '"mantle:template_spawn_egg"'), 'UTF-8')
+                }
                 item.parentFile.mkdirs()
                 item.setText(itemFile("${assets.name}:${file.name - '.json'}", file.getText('UTF-8')), 'UTF-8')
             }

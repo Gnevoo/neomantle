@@ -307,9 +307,9 @@ public class BookScreen extends Screen {
     int centerX = this.width / 2 - PAGE_WIDTH_UNSCALED / 2;
     int centerY = this.height / 2 - PAGE_HEIGHT_UNSCALED / 2;
 
-    RenderSystem.setShaderColor(coverColor.x(), coverColor.y(), coverColor.z(), 1.0f);
+    graphics.setColor(coverColor.x(), coverColor.y(), coverColor.z(), 1.0f);
     graphics.blit(cover, centerX, centerY, 0, 0, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
-    RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+    graphics.setColor(1f, 1f, 1f, 1f);
 
     PoseStack matrixStack = graphics.pose();
     if (!this.book.appearance.title.isEmpty()) {
@@ -363,7 +363,7 @@ public class BookScreen extends Screen {
 
     for (BookElement element : elements) {
       if (!drawText && element.isText()) continue;
-      RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+      graphics.setColor(1F, 1F, 1F, 1F);
       layerFunc.draw(element, graphics, mouseX, mouseY, partialTicks, font);
     }
   }
