@@ -13,7 +13,9 @@ accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScr
 #? if <1.21.4 {
 accessible field net/minecraft/client/renderer/block/model/BlockModel FACE_BAKERY Lnet/minecraft/client/renderer/block/model/FaceBakery;
 #?}
+#? if <1.21.5 {
 accessible field net/minecraft/client/renderer/block/model/BlockModel parentLocation Lnet/minecraft/resources/ResourceLocation;
+#?}
 accessible field net/minecraft/client/resources/model/AtlasSet atlases Ljava/util/Map;
 accessible field net/minecraft/client/resources/model/ModelManager atlases Lnet/minecraft/client/resources/model/AtlasSet;
 accessible field net/minecraft/core/HolderSet$Named contents Ljava/util/List;
@@ -46,15 +48,25 @@ accessible method net/minecraft/client/gui/screens/inventory/AbstractContainerSc
 #? if <1.21.4 {
 accessible method net/minecraft/client/renderer/block/model/BlockModel$Deserializer parseTextureLocationOrReference (Lnet/minecraft/resources/ResourceLocation;Ljava/lang/String;)Lcom/mojang/datafixers/util/Either;
 #?}
-#? if >=1.21.2 {
+#? if >=1.21.5 {
+#accessible method net/minecraft/client/renderer/block/model/FaceBakery makeVertices (Lnet/minecraft/client/renderer/block/model/BlockElementFace$UVs;Lcom/mojang/math/Quadrant;Lorg/joml/Matrix4fc;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;[FLcom/mojang/math/Transformation;Lnet/minecraft/client/renderer/block/model/BlockElementRotation;)[I
+#?} elif >=1.21.2 {
 #accessible method net/minecraft/client/renderer/block/model/FaceBakery makeVertices (Lnet/minecraft/client/renderer/block/model/BlockFaceUV;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;[FLcom/mojang/math/Transformation;Lnet/minecraft/client/renderer/block/model/BlockElementRotation;)[I
 #?} else {
 accessible method net/minecraft/client/renderer/block/model/FaceBakery makeVertices (Lnet/minecraft/client/renderer/block/model/BlockFaceUV;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;[FLcom/mojang/math/Transformation;Lnet/minecraft/client/renderer/block/model/BlockElementRotation;Z)[I
 #?}
 accessible method net/minecraft/client/renderer/block/model/FaceBakery recalculateWinding ([ILnet/minecraft/core/Direction;)V
+#? if >=1.21.5 {
+#accessible method net/minecraft/client/renderer/block/model/FaceBakery setupShape (Lorg/joml/Vector3fc;Lorg/joml/Vector3fc;)[F
+#?} else {
 accessible method net/minecraft/client/renderer/block/model/FaceBakery setupShape (Lorg/joml/Vector3f;Lorg/joml/Vector3f;)[F
+#?}
 accessible method net/minecraft/resources/ResourceLocation isValidNamespace (Ljava/lang/String;)Z
+#? if >=1.21.5 {
+#accessible field net/minecraft/world/entity/LivingEntity lastEquipmentItems Ljava/util/Map;
+#?} else {
 accessible method net/minecraft/world/entity/LivingEntity getLastHandItem (Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;
+#?}
 accessible method net/minecraft/world/entity/ai/attributes/AttributeInstance getModifiersOrEmpty (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier$Operation;)Ljava/util/Collection;
 accessible method net/minecraft/world/level/material/FlowingFluid affectsFlow (Lnet/minecraft/world/level/material/FluidState;)Z
 accessible method net/minecraft/world/level/material/FlowingFluid canHoldFluid (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z
@@ -82,14 +94,16 @@ extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerSc
 #?} else {
 #extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderSlot (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/inventory/Slot;)V
 #?}
-#? if >=1.21.2 {
+#? if >=1.21.2 <1.21.5 {
 #extendable method net/minecraft/client/renderer/block/model/FaceBakery makeVertices (Lnet/minecraft/client/renderer/block/model/BlockFaceUV;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;[FLcom/mojang/math/Transformation;Lnet/minecraft/client/renderer/block/model/BlockElementRotation;)[I
-#?} else {
+#?} elif <1.21.2 {
 extendable method net/minecraft/client/renderer/block/model/FaceBakery makeVertices (Lnet/minecraft/client/renderer/block/model/BlockFaceUV;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;[FLcom/mojang/math/Transformation;Lnet/minecraft/client/renderer/block/model/BlockElementRotation;Z)[I
 #?}
 extendable method net/minecraft/client/renderer/block/model/FaceBakery recalculateWinding ([ILnet/minecraft/core/Direction;)V
+#? if <1.21.5 {
 extendable method net/minecraft/client/renderer/block/model/FaceBakery setupShape (Lorg/joml/Vector3f;Lorg/joml/Vector3f;)[F
 extendable method net/minecraft/world/entity/LivingEntity getLastHandItem (Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;
+#?}
 extendable method net/minecraft/world/entity/ai/attributes/AttributeInstance getModifiersOrEmpty (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier$Operation;)Ljava/util/Collection;
 extendable method net/minecraft/world/level/material/FlowingFluid affectsFlow (Lnet/minecraft/world/level/material/FluidState;)Z
 extendable method net/minecraft/world/level/material/FlowingFluid canHoldFluid (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z
@@ -119,21 +133,30 @@ accessible field net/minecraft/server/network/ServerCommonPacketListenerImpl con
 #?}
 # models
 #? if >=1.21.4 {
-#accessible method net/minecraft/client/renderer/block/model/BlockModel getElements ()Ljava/util/List;
 #accessible class net/minecraft/client/renderer/block/model/TextureSlots$Value
 #accessible class net/minecraft/client/renderer/block/model/TextureSlots$Reference
-#accessible method net/minecraft/client/resources/model/SimpleBakedModel bakeFace (Lnet/minecraft/client/renderer/block/model/BlockElement;Lnet/minecraft/client/renderer/block/model/BlockElementFace;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/renderer/block/model/BakedQuad;
 #accessible field net/minecraft/client/renderer/item/ItemModels ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
 #accessible field net/minecraft/client/renderer/item/ItemStackRenderState layers [Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;
-#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState model Lnet/minecraft/client/resources/model/BakedModel;
 #accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState specialRenderer Lnet/minecraft/client/renderer/special/SpecialModelRenderer;
+#?}
+#? if >=1.21.5 {
+#accessible class net/minecraft/client/resources/model/ModelDiscovery$ModelWrapper
+#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState quads Ljava/util/List;
+#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState particleIcon Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState usesBlockLight Z
+#accessible field net/minecraft/client/Minecraft mainRenderTarget Lcom/mojang/blaze3d/pipeline/RenderTarget;
+#mutable field net/minecraft/client/Minecraft mainRenderTarget Lcom/mojang/blaze3d/pipeline/RenderTarget;
+#?} elif >=1.21.4 {
+#accessible method net/minecraft/client/renderer/block/model/BlockModel getElements ()Ljava/util/List;
+#accessible method net/minecraft/client/resources/model/SimpleBakedModel bakeFace (Lnet/minecraft/client/renderer/block/model/BlockElement;Lnet/minecraft/client/renderer/block/model/BlockElementFace;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/renderer/block/model/BakedQuad;
+#accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState model Lnet/minecraft/client/resources/model/BakedModel;
 #?} else {
 accessible field net/minecraft/client/renderer/block/model/BlockModel parent Lnet/minecraft/client/renderer/block/model/BlockModel;
 accessible field net/minecraft/client/renderer/block/model/BlockModel textureMap Ljava/util/Map;
 #?}
-#? if >=1.21.2 {
+#? if >=1.21.2 <1.21.5 {
 #accessible method net/minecraft/client/resources/model/SimpleBakedModel$Builder <init> (ZZZLnet/minecraft/client/renderer/block/model/ItemTransforms;)V
-#?} else {
+#?} elif <1.21.2 {
 accessible method net/minecraft/client/resources/model/SimpleBakedModel$Builder <init> (ZZZLnet/minecraft/client/renderer/block/model/ItemTransforms;Lnet/minecraft/client/renderer/block/model/ItemOverrides;)V
 #?}
 #? if >=1.21 <1.21.4 {

@@ -109,11 +109,27 @@ public class TextureColorHelper {
   /** Computes the color for an item based on the particle icon */
   private static final ToIntFunction<Item> COMPUTE_ITEM_COLOR = item -> {
     Minecraft mc = Minecraft.getInstance();
-    BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(new ItemStack(item), null, null, 0)*//*?} else {*/mc.getItemRenderer().getModel(new ItemStack(item), null, null, 0)/*?}*/;
+    //? if >=1.21.5 {
+    /*net.minecraft.client.renderer.item.ItemStackRenderState state = new net.minecraft.client.renderer.item.ItemStackRenderState();
+    mc.getItemModelResolver().updateForTopItem(state, new ItemStack(item), net.minecraft.world.item.ItemDisplayContext.NONE, null, null, 0);
+    TextureAtlasSprite sprite = state.pickParticleIcon(net.minecraft.util.RandomSource.create(42L));
+    if (sprite == null || MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
+      return -1;
+    }
+    return getAverageColor(sprite);
+    *///?} elif >=1.21.4 {
+    /*BakedModel model = slimeknights.mantle.client.model.item.OverridesItemModel.getModel(new ItemStack(item), null, null, 0);
     if (model == mc.getModelManager().getMissingModel()) {
       return -1;
     }
     return getAverageColor(model.getParticleIcon());
+    *///?} else {
+    BakedModel model = mc.getItemRenderer().getModel(new ItemStack(item), null, null, 0);
+    if (model == mc.getModelManager().getMissingModel()) {
+      return -1;
+    }
+    return getAverageColor(model.getParticleIcon());
+    //?}
   };
 
   /** Gets the average color of an item's default particle icon */
@@ -124,11 +140,19 @@ public class TextureColorHelper {
   /** Computes the color for a block based on the particle icon */
   private static final ToIntFunction<Block> COMPUTE_BLOCK_COLOR = block -> {
     Minecraft mc = Minecraft.getInstance();
+    //? if >=1.21.5 {
+    /*net.minecraft.client.renderer.block.model.BlockStateModel model = mc.getBlockRenderer().getBlockModel(block.defaultBlockState());
+    if (model == mc.getModelManager().getMissingBlockStateModel()) {
+      return -1;
+    }
+    return getAverageColor(model.particleIcon());
+    *///?} else {
     BakedModel model = mc.getBlockRenderer().getBlockModel(block.defaultBlockState());
     if (model == mc.getModelManager().getMissingModel()) {
       return -1;
     }
     return getAverageColor(model.getParticleIcon());
+    //?}
   };
 
   /** Gets the average color of a block's default particle icon */

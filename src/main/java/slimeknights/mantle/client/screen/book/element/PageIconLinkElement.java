@@ -51,7 +51,7 @@ public class PageIconLinkElement extends SizedBookElement implements IHTML {
       graphics.fill(this.x, this.y, this.x + this.width, this.y + this.height, this.parent.book.appearance.hoverColor | (0x77 << 24));
     }
 
-    RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+    graphics.setColor(1F, 1F, 1F, 1F);
     this.displayElement.draw(graphics, mouseX, mouseY, partialTicks, fontRenderer);
   }
 

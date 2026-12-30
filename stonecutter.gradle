@@ -140,6 +140,60 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.21.4 <1.21.5')) {
+        replacements {
+            string(true) {
+                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
+                replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.5')) {
+        replacements {
+            string(true) {
+                // game tests have their own annotation, and messages are components
+                replace('import net.minecraft.gametest.framework.GameTest;', 'import net.fabricmc.fabric.api.gametest.v1.GameTest;')
+                replace('import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;', '')
+                replace(' implements FabricGameTest {', ' {')
+                replace('@GameTest(template = EMPTY_STRUCTURE)', '@GameTest')
+                replace('@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = ', '@GameTest(maxTicks = ')
+                replace('.getInventory().offhand.set(0, ', '.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ')
+                // Mantle keeps BakedModel as a layer over BlockStateModel / BlockModelPart / QuadCollection
+                replace('net.minecraft.client.resources.model.BakedModel', 'slimeknights.mantle.client.model.baked.BakedModel')
+                replace('net.minecraft.client.resources.model.SimpleBakedModel.Builder', 'slimeknights.mantle.client.model.util.BakedModelBuilder')
+                replace('SimpleBakedModel.Builder', 'slimeknights.mantle.client.model.util.BakedModelBuilder')
+                replace('import net.minecraft.client.resources.model.SimpleBakedModel;', 'import slimeknights.mantle.client.model.util.BakedModelBuilder;')
+                replace(' BlockModel.bakeFace(', ' slimeknights.mantle.client.model.util.SimpleBlockModel.bakeFace(')
+                replace('Function<ResourceLocation,UnbakedModel>', 'slimeknights.mantle.client.model.geometry.ModelBaking.Resolver')
+                replace('.getRotation()', '.transformation()')
+                replace('.getVertices()', '.vertices()')
+                replace('.getTintIndex()', '.tintIndex()')
+                // NBT and serialization renames
+                replace('TagParser.parseTag(', 'TagParser.parseCompoundFully(')
+                replace('ItemStack.parseOptional(', 'slimeknights.mantle.util.NbtCompat.parseOptional(')
+                replace('Tag.TAG_ANY_NUMERIC', 'slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC')
+                replace('.getAllKeys()', '.keySet()')
+                replace('.getCompound(', '.getCompoundOrEmpty(')
+                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation(ResourceLocation.DEFAULT_NAMESPACE)')
+            }
+            regex(true) {
+                replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
+                // BlockElement became a record
+                replace('\\bpart\\.(faces|from|to|rotation|shade|lightEmission)\\b(?!\\()', 'part.$1()', '', '')
+                // NBT getters return Optional in 1.21.5; rewrite plain tag getters to *Or / *OrEmpty
+                replace('\\b(\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*)\\.contains\\(([^,)]+),\\s*([^)]+)\\)', 'slimeknights.mantle.util.NbtCompat.contains($1, $2, $3)', '', '')
+                replace('\\.getList\\(([^,)]+),\\s*[^)]+\\)', '.getListOrEmpty($1)', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getInt\\(([^,)]+)\\)', '$1.getIntOr($2, 0)', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getString\\(([^,)]+)\\)', '$1.getStringOr($2, "")', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getBoolean\\(([^,)]+)\\)', '$1.getBooleanOr($2, false)', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getByte\\(([^,)]+)\\)', '$1.getByteOr($2, (byte)0)', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getShort\\(([^,)]+)\\)', '$1.getShortOr($2, (short)0)', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getLong\\(([^,)]+)\\)', '$1.getLongOr($2, 0L)', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getFloat\\(([^,)]+)\\)', '$1.getFloatOr($2, 0f)', '', '')
+                replace('(\\b\\w*(?:[tT]ag|[nN][bB][tT]|Compound)\\w*|\\b\\w+\\.getUnsafe\\(\\))\\.getDouble\\(([^,)]+)\\)', '$1.getDoubleOr($2, 0d)', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('>=1.21.4')) {
         replacements {
             string(true) {
@@ -150,10 +204,8 @@ stonecutter.parameters {
                 replace('net.minecraft.client.renderer.item.ItemPropertyFunction;', 'slimeknights.mantle.client.model.item.ItemPropertyFunction;')
                 replace('net.minecraft.client.color.item.ItemColor;', 'slimeknights.mantle.client.model.item.ItemColor;')
                 replace('ColorProviderRegistry.ITEM.', 'slimeknights.mantle.client.model.item.ItemColorRegistry.')
-                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
                 replace('InventoryMenu.BLOCK_ATLAS', 'net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS')
                 replace('BlockModel.FACE_BAKERY.', 'net.minecraft.client.renderer.block.model.FaceBakery.')
-                replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
                 replace('import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;', 'import slimeknights.mantle.client.model.baked.ForwardingBakedModel;')
                 replace('import net.fabricmc.fabric.api.renderer.v1.RendererAccess;', 'import net.fabricmc.fabric.api.renderer.v1.Renderer;')
                 replace('RendererAccess.INSTANCE.getRenderer()', 'Renderer.get()')

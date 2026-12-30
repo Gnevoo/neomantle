@@ -1,6 +1,27 @@
 package slimeknights.mantle.client.render;
 
-//? if >=1.21.2 {
+//? if >=1.21.5 {
+/*import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.RenderPipelines;
+import slimeknights.mantle.Mantle;
+
+/^* Handles any custom shaders registered by Mantle. ^/
+public class MantleShaders {
+  public static final RenderPipeline BLOCK_FULL_BRIGHT = RenderPipelines.register(
+    RenderPipeline.builder(RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET)
+      .withLocation(Mantle.getResource("pipeline/block_fullbright"))
+      .withVertexShader(Mantle.getResource("core/block_fullbright"))
+      .withFragmentShader(Mantle.getResource("core/block_fullbright"))
+      .withSampler("Sampler0")
+      .withSampler("Sampler1")
+      .withBlend(BlendFunction.TRANSLUCENT)
+      .withVertexFormat(MantleRenderTypes.BLOCK_WITH_OVERLAY, VertexFormat.Mode.QUADS)
+      .build()
+  );
+}
+*///?} elif >=1.21.2 {
 /*import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.client.renderer.ShaderProgram;
 import slimeknights.mantle.Mantle;

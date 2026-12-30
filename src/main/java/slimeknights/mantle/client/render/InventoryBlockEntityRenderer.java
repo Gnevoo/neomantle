@@ -14,7 +14,7 @@ public class InventoryBlockEntityRenderer<T extends BlockEntity & Container> imp
   public InventoryBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
   @Override
-  public void render(T inventory, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int light, int combinedOverlayIn) {
+  public void render(T inventory, float partialTicks, PoseStack matrices, MultiBufferSource buffer, int light, int combinedOverlayIn/*? if >=1.21.5 {*//*, net.minecraft.world.phys.Vec3 cameraPos*//*?}*/) {
     if (inventory.isEmpty()) return;
 
     // first, find the model for item display locations

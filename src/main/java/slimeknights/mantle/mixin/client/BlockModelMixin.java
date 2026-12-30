@@ -60,7 +60,7 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
     return (BlockModel)(Object)this;
   }
 
-  //? if >=1.21.4 {
+  //? if >=1.21.4 <1.21.5 {
   /*@Inject(method = "resolveDependencies", at = @At("RETURN"))
   private void mantle$resolveGeometry(UnbakedModel.Resolver resolver, CallbackInfo ci) {
     UnbakedGeometry geometry = ModelExtension.find(mantle$self(), ModelExtension::geometry);
@@ -68,7 +68,7 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
       geometry.resolveParents(resolver, new BlockModelContext(mantle$self(), () -> "model"));
     }
   }
-  *///?} else {
+  *///?} elif <1.21.4 {
   @Inject(method = /*? if >=1.21.2 {*//*"resolveDependencies"*//*?} else {*/"resolveParents"/*?}*/, at = @At("RETURN"))
   private void mantle$resolveGeometry(Function<ResourceLocation,UnbakedModel> resolver, CallbackInfo ci) {
     UnbakedGeometry geometry = ModelExtension.find(mantle$self(), ModelExtension::geometry);

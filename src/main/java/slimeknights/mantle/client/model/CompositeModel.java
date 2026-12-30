@@ -39,7 +39,11 @@ public record CompositeModel(List<BlockModel> children) implements UnbakedGeomet
 
   @Override
   public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, GeometryContext context) {
+    //? if >=1.21.5 {
+    /*children.forEach(child -> slimeknights.mantle.client.model.geometry.ModelBaking.resolveInline(child, modelGetter));
+    *///?} else {
     children.forEach(child -> child.resolveParents(modelGetter));
+    //?}
   }
 
   @Override

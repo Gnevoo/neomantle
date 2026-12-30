@@ -31,7 +31,7 @@ public class ModelHelper {
    * @return Texture name for the block
    */
   private static ResourceLocation getParticleTextureInternal(Block block) {
-    TextureAtlasSprite particle = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(block.defaultBlockState()).getParticleIcon();
+    TextureAtlasSprite particle = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(block.defaultBlockState())./*? if >=1.21.5 {*//*particleIcon()*//*?} else {*/getParticleIcon()/*?}*/;
     //noinspection ConstantConditions  mods may return null particle icons
     if (particle != null) {
       return particle.contents().name();

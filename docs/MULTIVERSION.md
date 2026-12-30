@@ -13,6 +13,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 | `1.21.1` | 1.21 y 1.21.1 | La versión en la que está escrito el código. |
 | `1.21.3` | 1.21.2 y 1.21.3 | El servidor ya no envía las recetas al cliente, lo hace `RecipeSync`. |
 | `1.21.4` | 1.21.4 | Minecraft ya no admite `overrides` ni tintes por código en los objetos: `mantle:item` (`OverridesItemModel`) dibuja los modelos de siempre, y `convert-resources.gradle` crea los `assets/*/items`. |
+| `1.21.5` | 1.21.5 | Los modelos de bloque son `BlockStateModel` y partes: Mantle conserva su propio `BakedModel` como capa encima. El dibujado usa `RenderPipeline`, y los getters de NBT devuelven `Optional` (`NbtCompat`). |
 
 ## Uso
 

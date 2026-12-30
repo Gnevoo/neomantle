@@ -24,7 +24,7 @@ public class BakedOverrides {
   public BakedOverrides(ModelBaker baker, List<ItemOverride> overrides) {
     // the last one that matches is used
     this.entries = overrides.reversed().stream()
-      .map(override -> new Entry(override.predicates(), baker.bake(override.model(), BlockModelRotation.X0_Y0)))
+      /^? if >=1.21.5 {^//^.map(override -> new Entry(override.predicates(), slimeknights.mantle.client.model.geometry.ModelBaking.bake(baker.getModel(override.model()), baker, BlockModelRotation.X0_Y0)))^//^?} else {^/.map(override -> new Entry(override.predicates(), baker.bake(override.model(), BlockModelRotation.X0_Y0)))/^?}^/
       .toList();
   }
 

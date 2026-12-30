@@ -40,7 +40,7 @@ public class ItemQuadBuilder {
       this.positionMatrix = null;
       this.normalMatrix = null;
     } else {
-      this.positionMatrix = transform.getMatrix();
+      this.positionMatrix = new Matrix4f(transform.getMatrix());
       this.normalMatrix = new Matrix3f(this.positionMatrix).invert().transpose();
     }
   }

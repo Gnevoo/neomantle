@@ -14,7 +14,7 @@ import slimeknights.mantle.client.model.geometry.ModelExtension;
 abstract class BlockModelDeserializerMixin {
   @ModifyReturnValue(method = "deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;Lcom/google/gson/JsonDeserializationContext;)Lnet/minecraft/client/renderer/block/model/BlockModel;", at = @At("RETURN"))
   private BlockModel mantle$readExtension(BlockModel model, @Local(argsOnly = true) JsonElement json, @Local(argsOnly = true) JsonDeserializationContext context) {
-    ((ModelExtension.Holder)model).mantle$setExtension(ModelExtension.read(json.getAsJsonObject(), context));
+    ((ModelExtension.Holder)(Object)model).mantle$setExtension(ModelExtension.read(json.getAsJsonObject(), context));
     return model;
   }
 }

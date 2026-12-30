@@ -214,9 +214,11 @@ public class BookScreen extends Screen {
       graphics.drawString(this.font, "DEBUG", 2, 2, 0xFFFFFFFF, false);
     }
 
+    //? if <1.21.5 {
     RenderSystem.setShader(GameRenderer::getPositionTexShader);
     // RenderSystem.enableAlphaTest(); TODO: still needed?
     RenderSystem.enableBlend();
+    //?}
 
     Vector3f coverColor = splitRGB(this.book.appearance.coverColor);
 
@@ -314,9 +316,9 @@ public class BookScreen extends Screen {
     int centerX = this.width / 2 - PAGE_WIDTH_UNSCALED / 2;
     int centerY = this.height / 2 - PAGE_HEIGHT_UNSCALED / 2;
 
-    RenderSystem.setShaderColor(coverColor.x(), coverColor.y(), coverColor.z(), 1.0f);
+    graphics.setColor(coverColor.x(), coverColor.y(), coverColor.z(), 1.0f);
     graphics.blit(cover, centerX, centerY, 0, 0, PAGE_WIDTH_UNSCALED, PAGE_HEIGHT_UNSCALED, TEX_SIZE, TEX_SIZE);
-    RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+    graphics.setColor(1f, 1f, 1f, 1f);
 
     PoseStack matrixStack = graphics.pose();
     if (!this.book.appearance.title.isEmpty()) {
@@ -363,13 +365,14 @@ public class BookScreen extends Screen {
   }
 
   private void renderPageLayer(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, List<BookElement> elements, ILayerRenderFunction layerFunc) {
+    //? if <1.21.5
     RenderSystem.setShaderTexture(0, book.appearance.getCoverTexture());
 
     Font font = getFontRenderer();
 
     for (BookElement element : elements) {
       if (!drawText && element.isText()) continue;
-      RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+      graphics.setColor(1F, 1F, 1F, 1F);
       layerFunc.draw(element, graphics, mouseX, mouseY, partialTicks, font);
     }
   }

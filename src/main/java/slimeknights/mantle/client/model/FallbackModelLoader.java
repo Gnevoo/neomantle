@@ -85,7 +85,11 @@ public enum FallbackModelLoader implements GeometryLoader<FallbackModelLoader.Bl
 
     @Override
     public void resolveParents(Function<ResourceLocation,UnbakedModel> modelGetter, GeometryContext context) {
+      //? if >=1.21.5 {
+      /*slimeknights.mantle.client.model.geometry.ModelBaking.resolveInline(model, modelGetter);
+      *///?} else {
       model.resolveParents(modelGetter);
+      //?}
     }
   }
 }
