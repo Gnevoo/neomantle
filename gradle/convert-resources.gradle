@@ -136,6 +136,12 @@ def downgradeRecipe = { Map recipe ->
 def downgradeEntityPredicates
 downgradeEntityPredicates = { node ->
     if (node instanceof Map) {
+        // places only match one structure or biome. Keys that the game does not know are ignored without an error
+        [structures: 'structure', biomes: 'biome'].each { plural, single ->
+            if (node[plural] instanceof String && !node[plural].startsWith('#')) {
+                node[single] = node.remove(plural)
+            }
+        }
         if (node.type_specific instanceof Map && node.type_specific.type instanceof String) {
             node.type_specific.type = node.type_specific.type - 'minecraft:'
         }
@@ -188,6 +194,13 @@ downgradeLootNode = { node ->
             }
         }
     }
+    // item predicate: predicates.minecraft:custom_data -> nbt
+    if (node.predicates instanceof Map && node.predicates['minecraft:custom_data'] instanceof String) {
+        node.nbt = node.predicates.remove('minecraft:custom_data')
+        if (node.predicates.isEmpty()) {
+            node.remove('predicates')
+        }
+    }
     // item predicate: predicates.minecraft:enchantments -> enchantments
     if (node.predicates instanceof Map && node.predicates['minecraft:enchantments'] instanceof List) {
         def list = node.predicates.remove('minecraft:enchantments').collect { entry ->
@@ -204,6 +217,30 @@ downgradeLootNode = { node ->
         }
     }
     node.values().each { downgradeLootNode(it) }
+}
+
+// components were plain NBT. Those of mods are kept by Mantle in a compound
+def downgradeComponents
+downgradeComponents = { node ->
+    if (node instanceof Map) {
+        if (node.components instanceof Map && (node.item || node.items || node.tag)) {
+            def nbt = new LinkedHashMap()
+            node.remove('components').each { id, value ->
+                if (id == 'minecraft:custom_data') {
+                    nbt.putAll(value)
+                } else if (!id.startsWith('minecraft:')) {
+                    nbt.computeIfAbsent('mantle:components') { new LinkedHashMap() }[id] = value
+                } else if (id != 'minecraft:max_stack_size') {
+                    // that one is set from the contents of our tanks
+                    throw new GradleException("Cannot convert the component $id")
+                }
+            }
+            node.nbt = JsonOutput.toJson(nbt)
+        }
+        node.values().each { downgradeComponents(it) }
+    } else if (node instanceof List) {
+        node.each { downgradeComponents(it) }
+    }
 }
 
 def downgradeAdvancement = { Map adv ->
@@ -311,6 +348,7 @@ def downgradeData = { String path, String text ->
         downgradeEntityPredicates(parsed)
     } else if (isAdv) {
         downgradeAdvancement(parsed)
+        downgradeComponents(parsed)
         downgradeEntityPredicates(parsed)
     } else if (isTag) {
         downgradeTag(parsed)

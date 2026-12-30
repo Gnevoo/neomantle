@@ -21,7 +21,7 @@ import slimeknights.mantle.item.action.ToolActions;
 
 /** Fires {@link CriticalHitCallback} and lets any tool with {@link ToolActions#SWORD_SWEEP} sweep */
 @Mixin(Player.class)
-//? if >=1.20.3 {
+//? if >=1.20.5 {
 abstract class PlayerMixin {
 //?} else {
 /*abstract class PlayerMixin implements slimeknights.mantle.util.OffhandCooldownHolder {
