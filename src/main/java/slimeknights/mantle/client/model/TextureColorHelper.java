@@ -109,7 +109,7 @@ public class TextureColorHelper {
   /** Computes the color for an item based on the particle icon */
   private static final ToIntFunction<Item> COMPUTE_ITEM_COLOR = item -> {
     Minecraft mc = Minecraft.getInstance();
-    BakedModel model = mc.getItemRenderer().getModel(new ItemStack(item), null, null, 0);
+    BakedModel model = /*? if >=1.21.4 {*//*slimeknights.mantle.client.model.item.OverridesItemModel.getModel(new ItemStack(item), null, null, 0)*//*?} else {*/mc.getItemRenderer().getModel(new ItemStack(item), null, null, 0)/*?}*/;
     if (model == mc.getModelManager().getMissingModel()) {
       return -1;
     }

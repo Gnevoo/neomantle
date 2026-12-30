@@ -34,11 +34,11 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
   @Unique
   private ModelExtension mantle$extension = ModelExtension.EMPTY;
 
-  //? if >=1.21.2 {
+  //? if >=1.21.2 <1.21.4 {
   /*@Shadow
   @Final
   private java.util.List<net.minecraft.client.renderer.block.model.ItemOverride> overrides;
-  *///?} else {
+  *///?} elif <1.21.2 {
   @Shadow
   private ItemOverrides getItemOverrides(ModelBaker baker, BlockModel model) {
     throw new AssertionError();
@@ -60,6 +60,15 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
     return (BlockModel)(Object)this;
   }
 
+  //? if >=1.21.4 {
+  /*@Inject(method = "resolveDependencies", at = @At("RETURN"))
+  private void mantle$resolveGeometry(UnbakedModel.Resolver resolver, CallbackInfo ci) {
+    UnbakedGeometry geometry = ModelExtension.find(mantle$self(), ModelExtension::geometry);
+    if (geometry != null) {
+      geometry.resolveParents(resolver, new BlockModelContext(mantle$self(), () -> "model"));
+    }
+  }
+  *///?} else {
   @Inject(method = /*? if >=1.21.2 {*//*"resolveDependencies"*//*?} else {*/"resolveParents"/*?}*/, at = @At("RETURN"))
   private void mantle$resolveGeometry(Function<ResourceLocation,UnbakedModel> resolver, CallbackInfo ci) {
     UnbakedGeometry geometry = ModelExtension.find(mantle$self(), ModelExtension::geometry);
@@ -76,7 +85,9 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
     }
   }
 
-  //? if >=1.21.2 {
+  //?}
+
+  //? if >=1.21.2 <1.21.4 {
   /*@WrapMethod(method = "bake(Lnet/minecraft/client/resources/model/ModelBaker;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;")
   private BakedModel mantle$bake(ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState state, Operation<BakedModel> original) {
     BlockModel self = mantle$self();
@@ -95,7 +106,7 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
   private BakedModel mantle$addRenderType(BakedModel model) {
     return RenderTypeModel.wrap(model, ModelExtension.find(mantle$self(), ModelExtension::renderType));
   }
-  *///?} else {
+  *///?} elif <1.21.2 {
   //? if >=1.21 {
   @WrapMethod(method = "bake(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Z)Lnet/minecraft/client/resources/model/BakedModel;")
   private BakedModel mantle$bake(ModelBaker baker, BlockModel model, Function<Material,TextureAtlasSprite> spriteGetter, ModelState state, boolean guiLight3d, Operation<BakedModel> original) {

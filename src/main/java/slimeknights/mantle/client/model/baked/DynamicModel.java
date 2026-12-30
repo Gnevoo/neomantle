@@ -1,6 +1,7 @@
 package slimeknights.mantle.client.model.baked;
 
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
+//? if <1.21.4
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -46,8 +47,15 @@ public abstract class DynamicModel extends ForwardingBakedModel {
     return false;
   }
 
+  //? if >=1.21.4 {
+  /*@Override
+  public void emitBlockQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, java.util.function.Predicate<net.minecraft.core.Direction> cullTest) {
+    getModel(state, getRenderData(blockView, pos)).emitBlockQuads(emitter, blockView, state, pos, randomSupplier, cullTest);
+  }
+  *///?} else {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
     getModel(state, getRenderData(blockView, pos)).emitBlockQuads(blockView, state, pos, randomSupplier, context);
   }
+  //?}
 }

@@ -26,6 +26,7 @@
     "client.ItemModelGeneratorMixin",
     "client.ItemModelMixin",
     "client.LocalPlayerMixin",
+    "client.ModelBakerMixin",
     "client.ScreenEffectRendererMixin",
     "client.TerrainParticleMixin"
   ],

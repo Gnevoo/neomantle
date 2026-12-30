@@ -10,6 +10,7 @@ import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Either;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+//? if <1.21.4
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
@@ -349,10 +350,10 @@ public class ConnectedModel implements UnbakedGeometry {
     }
 
     @Override
-    public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
+    public void emitBlockQuads(/*? if >=1.21.4 {*//*net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, *//*?} else {*//*?}*/BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, /*? if >=1.21.4 {*//*java.util.function.Predicate<Direction> cullTest*//*?} else {*/RenderContext context/*?}*/) {
       Matrix4f rotation = transforms.getRotation().getMatrix();
       byte connections = getConnections(dir -> parent.sides.contains(dir) && parent.connectionPredicate.test(state, blockView.getBlockState(pos.relative(Direction.rotate(rotation, dir)))));
-      getCachedModel(connections).emitBlockQuads(blockView, state, pos, randomSupplier, context);
+      getCachedModel(connections).emitBlockQuads(/*? if >=1.21.4 {*//*emitter, *//*?} else {*//*?}*/blockView, state, pos, randomSupplier, /*? if >=1.21.4 {*//*cullTest*//*?} else {*/context/*?}*/);
     }
   }
 

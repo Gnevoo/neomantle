@@ -47,7 +47,9 @@ public record CompositeModel(List<BlockModel> children) implements UnbakedGeomet
     BakedModel base = new SimpleBakedModel.Builder(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(), context.getTransforms(), overrides)
       .particle(spriteGetter.apply(context.getMaterial("particle")))
       .build();
-    //? if >=1.21.2 {
+    //? if >=1.21.4 {
+    /*List<BakedModel> layers = children.stream().map(child -> slimeknights.mantle.client.model.geometry.ModelBaking.bake(child, baker, transform)).toList();
+    *///?} else if >=1.21.2 {
     /*List<BakedModel> layers = children.stream().map(child -> child.bake(baker, spriteGetter, transform)).toList();
     *///?} else if >=1.21 {
     List<BakedModel> layers = children.stream().map(child -> child.bake(baker, child, spriteGetter, transform, context.isGui3d())).toList();

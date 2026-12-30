@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ModelHelper;
+//? if <1.21.4
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -52,6 +53,19 @@ public class RenderTypeModel extends ForwardingBakedModel {
     return false;
   }
 
+  //? if >=1.21.4 {
+  /*@Override
+  public void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, Predicate<Direction> cullTest) {
+    emitQuads(state, randomSupplier, emitter, cullTest);
+  }
+
+  @Override
+  public void emitItemQuads(QuadEmitter emitter, Supplier<RandomSource> randomSupplier) {
+    emitQuads(null, randomSupplier, emitter, face -> false);
+  }
+
+  private void emitQuads(@Nullable BlockState state, Supplier<RandomSource> randomSupplier, QuadEmitter emitter, Predicate<Direction> isCulled) {
+  *///?} else {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
     // a transform may move the face, so it says nothing about the culling
@@ -66,6 +80,7 @@ public class RenderTypeModel extends ForwardingBakedModel {
 
   private void emitQuads(@Nullable BlockState state, Supplier<RandomSource> randomSupplier, RenderContext context, Predicate<Direction> isCulled) {
     QuadEmitter emitter = context.getEmitter();
+  //?}
     for (int i = 0; i <= ModelHelper.NULL_FACE_ID; i++) {
       Direction face = ModelHelper.faceFromIndex(i);
       if (!isCulled.test(face)) {

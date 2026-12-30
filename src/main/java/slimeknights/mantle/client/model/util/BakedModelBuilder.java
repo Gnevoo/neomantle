@@ -1,8 +1,8 @@
 package slimeknights.mantle.client.model.util;
 
 //? if >=1.21.2 {
-/*import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
-import net.minecraft.client.renderer.block.model.BakedOverrides;
+/*/^? if >=1.21.4 {^//^import slimeknights.mantle.client.model.baked.ForwardingBakedModel;^//^?} else {^/import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;/^?}^/
+/^? if >=1.21.4 {^//^import slimeknights.mantle.client.model.item.BakedOverrides;^//^?} else {^/import net.minecraft.client.renderer.block.model.BakedOverrides;/^?}^/
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.SimpleBakedModel;
@@ -18,7 +18,11 @@ public class BakedModelBuilder extends SimpleBakedModel.Builder {
 
   @Override
   public BakedModel build() {
-    BakedModel model = super.build();
+    return wrap(super.build(), overrides);
+  }
+
+  /^* Adds overrides to a model ^/
+  public static BakedModel wrap(BakedModel model, BakedOverrides overrides) {
     return overrides == BakedOverrides.EMPTY ? model : new Baked(model, overrides);
   }
 

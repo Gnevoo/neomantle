@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import slimeknights.mantle.Mantle;
@@ -29,7 +30,7 @@ public class MantleRenderTypes extends RenderType {
    * {@link #FLUID_SHADER} / {@code POSITION_COLOR_TEX_LIGHTMAP} render type was invisible under Iris/Oculus, which only
    * render geometry on render types they recognize; the vanilla entity-translucent shader is fully supported.
    */
-  public static final RenderType FLUID = entityTranslucentCull(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
+  public static final RenderType FLUID = entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
 
   /**
    * Render type used for the structure renderer
