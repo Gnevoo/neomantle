@@ -77,6 +77,7 @@ stonecutter.parameters {
     if (current.parsed.matches('<1.20.2')) {
         replacements {
             string(true) {
+                replace('ArmorTrim.getTrim(registries, stack, true)', 'ArmorTrim.getTrim(registries, stack)')
                 replace('net.minecraft.world.item.crafting.RecipeHolder', 'slimeknights.mantle.compat.recipe.RecipeHolder')
                 replace('net.minecraft.advancements.AdvancementHolder', 'slimeknights.mantle.compat.recipe.AdvancementHolder')
                 replace('net.minecraft.network.protocol.common.custom.CustomPacketPayload', 'slimeknights.mantle.compat.network.CustomPacketPayload')
