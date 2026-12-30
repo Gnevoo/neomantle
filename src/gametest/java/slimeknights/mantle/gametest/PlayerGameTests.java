@@ -74,4 +74,26 @@ public class PlayerGameTests implements FabricGameTest {
     player.discard();
     helper.succeed();
   }
+
+  //? if <1.20.5 {
+  /*/^* Components are kept in the NBT of the stack: writing back what was read must not lose it ^/
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void componentsKeepNbt(GameTestHelper helper) {
+    ItemStack stack = mark(new ItemStack(Items.DIAMOND_CHESTPLATE));
+    var data = stack.get(DataComponents.CUSTOM_DATA);
+    stack.set(DataComponents.CUSTOM_DATA, data);
+    helper.assertTrue(isMarked(stack), "The custom data was lost");
+    stack.getOrCreateTag().putBoolean("other", true);
+    helper.assertFalse(data.contains("other"), "The component changed with the stack");
+
+    var registries = helper.getLevel().registryAccess();
+    var trim = new net.minecraft.world.item.armortrim.ArmorTrim(
+      registries.registryOrThrow(net.minecraft.core.registries.Registries.TRIM_MATERIAL).holders().findFirst().orElseThrow(),
+      registries.registryOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN).holders().findFirst().orElseThrow());
+    stack.set(DataComponents.TRIM, trim);
+    helper.assertTrue(trim.equals(stack.get(DataComponents.TRIM)), "The armor trim was lost");
+    helper.assertTrue(net.minecraft.world.item.armortrim.ArmorTrim.getTrim(registries, stack, true).isPresent(), "Minecraft does not see the armor trim");
+    helper.succeed();
+  }
+  *///?}
 }
