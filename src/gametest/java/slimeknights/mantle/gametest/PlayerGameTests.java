@@ -17,11 +17,19 @@ import slimeknights.mantle.item.Soulbound;
 public class PlayerGameTests implements FabricGameTest {
   /** The hooks are global, so the tests mark the items they apply to with a component that nothing else uses there */
   private static boolean isMarked(ItemStack stack) {
+    //? if >=1.20.5 {
     return stack.has(DataComponents.CREATIVE_SLOT_LOCK);
+    //?} else {
+    /*return stack.hasTag() && stack.getTag().contains("mantle_test");
+    *///?}
   }
 
   private static ItemStack mark(ItemStack stack) {
+    //? if >=1.20.5 {
     stack.set(DataComponents.CREATIVE_SLOT_LOCK, Unit.INSTANCE);
+    //?} else {
+    /*stack.getOrCreateTag().putBoolean("mantle_test", true);
+    *///?}
     return stack;
   }
 

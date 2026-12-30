@@ -42,6 +42,7 @@ stonecutter.parameters {
                 replace('Operation.ADD_MULTIPLIED_TOTAL', 'Operation.MULTIPLY_TOTAL')
                 replace('.igniteForSeconds(', '.setSecondsOnFire(')
                 replace('DataResult.Error::message', 'DataResult.PartialResult::message')
+                replace('.getOrThrow()', '.getOrThrow(false, error -> {})')
                 replace('LootItemCondition.DIRECT_CODEC', 'net.minecraft.world.level.storage.loot.predicates.LootItemConditions.CODEC')
                 replace('LootItemFunctions.ROOT_CODEC', 'LootItemFunctions.CODEC')
             }

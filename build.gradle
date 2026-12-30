@@ -98,6 +98,24 @@ processResources {
     filesMatching('fabric.mod.json') { expand values }
 }
 
+// the data folders had plural names, generated data already comes with the right ones
+if (stonecutter.eval(stonecutter.current.version, '<1.21')) {
+    def folders = [structure: 'structures', loot_table: 'loot_tables', recipe: 'recipes', advancement: 'advancements', function: 'functions']
+    def tags = [item: 'items', block: 'blocks', fluid: 'fluids', entity_type: 'entity_types']
+    tasks.withType(ProcessResources).configureEach {
+        filesMatching('data/**') { file ->
+            def path = file.path.split('/').toList()
+            if (path.size() > 3) {
+                path[2] = folders[path[2]] ?: path[2]
+                if (path[2] == 'tags') {
+                    path[3] = tags[path[3]] ?: path[3]
+                }
+                file.path = path.join('/')
+            }
+        }
+    }
+}
+
 if (convertsResources) {
     sourceSets.main.resources.srcDir generatedResources
     if (stonecutter.eval(minecraft_version, '>=1.21.2')) {
