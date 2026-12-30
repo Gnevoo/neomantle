@@ -447,6 +447,11 @@ stonecutter.parameters {
                 // renderers that write the vertices directly use our own copy of the interface
                 replace('net.minecraft.client.renderer.MultiBufferSource', 'slimeknights.mantle.client.render.MultiBufferSource')
                 replace('import com.mojang.blaze3d.vertex.Tesselator;\n', '')
+                // the part of the screen drawn in the game moved out of Gui
+                replace('import net.minecraft.client.gui.Gui;', 'import net.minecraft.client.gui.Hud;')
+                replace('Lnet/minecraft/client/gui/Gui;', 'Lnet/minecraft/client/gui/Hud;')
+                replace('@Mixin(Gui.class)', '@Mixin(Hud.class)')
+                replace('(Gui gui, ', '(Hud gui, ')
                 replace('import com.mojang.blaze3d.vertex.VertexFormatElement;\n', '')
             }
             regex(true) {
