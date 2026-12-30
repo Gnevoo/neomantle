@@ -238,7 +238,7 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
         // (1.20 mutated it). The old code ignored the return, so each entry was written as just
         // {Slot:i} with no item id -> items were lost on save and never synced (casting table items
         // invisible, "No key id in MapLike[{Slot:Nb}]" errors). Store the returned merged tag.
-        nbttaglist.add(inventory.getItem(i).save(registries, itemTag));
+        nbttaglist.add(/*? if >=1.21.6 {*//*slimeknights.mantle.util.NbtCompat.save(registries, inventory.getItem(i), itemTag)*//*?} else {*/inventory.getItem(i).save(registries, itemTag)/*?}*/);
       }
     }
 

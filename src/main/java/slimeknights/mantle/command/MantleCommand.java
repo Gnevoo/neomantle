@@ -48,7 +48,7 @@ public class MantleCommand {
 
     // register interesting sources
     SourcesCommand.register(Registries.LOOT_TABLE.location().getPath(), (context, builder)
-      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().reloadableRegistries().getKeys(Registries.LOOT_TABLE), builder));
+      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().reloadableRegistries()/*? if >=1.21.6 {*//*.lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(net.minecraft.resources.ResourceKey::location)*//*?} else {*/.getKeys(Registries.LOOT_TABLE)/*?}*/, builder));
     //? if >=1.21 {
     // 1.21 recipes live in the singular "recipe" folder, keep "recipes" as the argument name
     SourcesCommand.register("recipes", Registries.elementsDirPath(Registries.RECIPE), ".json", (context, builder)

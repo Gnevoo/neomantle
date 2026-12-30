@@ -2,8 +2,12 @@ package slimeknights.mantle.mixin.client;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=1.21.6 {
+/*import net.minecraft.client.renderer.fog.FogRenderer;
+*///?} else {
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.FogRenderer.FogMode;
+//?}
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,16 +21,23 @@ import slimeknights.mantle.client.render.FluidCameraEffects;
 abstract class FogRendererMixin {
   //? if >=1.21.2 {
   /*@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "computeFogColor", at = @At("RETURN"))
-  private static org.joml.Vector4f mantle$fluidFogColor(org.joml.Vector4f original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera) {
+  private /^? if <1.21.6 {^/static /^?}^/org.joml.Vector4f mantle$fluidFogColor(org.joml.Vector4f original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera) {
     Vector3f color = new Vector3f(original.x, original.y, original.z);
     FluidCameraEffects.modifyFogColor(camera, color);
     return new org.joml.Vector4f(color, original.w);
   }
 
+  /^? if >=1.21.6 {^/
+  /^@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;", remap = false))
+  private void mantle$fluidFog(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<org.joml.Vector4f> ci, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera, @com.llamalad7.mixinextras.sugar.Local net.minecraft.client.renderer.fog.FogData fog) {
+    FluidCameraEffects.modifyFog(camera, fog);
+  }
+  ^//^?} else {^/
   @com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
   private static net.minecraft.client.renderer.FogParameters mantle$fluidFog(net.minecraft.client.renderer.FogParameters original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera) {
     return FluidCameraEffects.modifyFog(camera, original);
   }
+  /^?}^/
   *///?} else {
   @Shadow
   private static float fogRed;

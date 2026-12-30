@@ -55,6 +55,8 @@ public class MantleClient implements ClientModInitializer {
 
     // rendering
     MantleModels.init();
+    //? if >=1.21.6
+    /*net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(context.vertexConsumers()));*/
     //? if >=1.21.5 {
     /*// register Mantle render pipelines before the first shader reload
     java.util.Objects.requireNonNull(slimeknights.mantle.client.render.MantleRenderTypes.TRANSLUCENT_FULLBRIGHT);

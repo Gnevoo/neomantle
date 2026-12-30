@@ -36,8 +36,15 @@ public class InventoryBlockEntityRenderer<T extends BlockEntity & Container> imp
     }
   }
 
+  //? if >=1.21.6 {
+  /*@Override
+  public boolean shouldRenderOffScreen() {
+    return true;
+  }
+  *///?} else {
   @Override
   public boolean shouldRenderOffScreen(T tile) {
     return !tile.isEmpty();
   }
+  //?}
 }

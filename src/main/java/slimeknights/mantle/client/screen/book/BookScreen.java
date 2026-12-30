@@ -177,6 +177,7 @@ public class BookScreen extends Screen {
     // The old code drew the book first and only called super.render() at the end, so the blur
     // pass smeared the whole book (and held item, and world). Render the backdrop first, then the
     // book content, then the widgets manually so the blur stays behind the book.
+    //? if <1.21.6
     this.renderBackground(graphics, mouseX, mouseY, partialTicks);
 
     renderPages(graphics, mouseX, mouseY, partialTicks);
@@ -621,7 +622,7 @@ public class BookScreen extends Screen {
     return false;
   }
 
-  public void drawerTransform(PoseStack matrixStack, boolean rightSide) {
+  public void drawerTransform(/*? if >=1.21.6 {*//*slimeknights.mantle.client.GuiPose*//*?} else {*/PoseStack/*?}*/ matrixStack, boolean rightSide) {
     if (rightSide) {
       matrixStack.translate(this.width / 2 + PAGE_PADDING_RIGHT + PAGE_MARGIN, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2 + PAGE_PADDING_TOP + PAGE_MARGIN, 0);
     } else {

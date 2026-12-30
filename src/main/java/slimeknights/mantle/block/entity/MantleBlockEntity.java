@@ -67,11 +67,38 @@ public class MantleBlockEntity extends BlockEntity {
     return nbt;
   }
 
+  //? if <1.21.6 {
   @Override
   public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
     super.saveAdditional(nbt, registries);
     saveSynced(nbt, registries);
   }
+  //?} else {
+  /*// block entities no longer save to a tag, but ours do
+  private static final com.mojang.serialization.MapCodec<CompoundTag> TAG_CODEC = com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
+
+  /^* Saves the data to the tag ^/
+  public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+    saveSynced(nbt, registries);
+  }
+
+  /^* Loads the data from the tag ^/
+  public void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {}
+
+  @Override
+  protected final void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+    super.saveAdditional(output);
+    CompoundTag nbt = new CompoundTag();
+    saveAdditional(nbt, level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+    output.store(TAG_CODEC, nbt);
+  }
+
+  @Override
+  protected final void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+    super.loadAdditional(input);
+    loadAdditional(input.read(TAG_CODEC).orElseGet(CompoundTag::new), input.lookup());
+  }
+  *///?}
 
   //? if >=1.21.5 {
   /*@Override

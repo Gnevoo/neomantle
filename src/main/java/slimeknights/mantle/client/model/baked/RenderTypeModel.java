@@ -2,6 +2,7 @@ package slimeknights.mantle.client.model.baked;
 
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
+//? if <1.21.6
 import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
@@ -29,7 +30,13 @@ import java.util.function.Supplier;
  * Also keeps the color and the light that the quads have in their vertices, which the item renderer of the game ignores.
  */
 public class RenderTypeModel extends ForwardingBakedModel {
+  //? if >=1.21.6 {
+  /*@Nullable
+  private final ChunkSectionLayer layer;
+  private final TriState ambientOcclusion;
+  *///?} else {
   private final RenderMaterial material;
+  //?}
 
   /**
    * @param model       Model with the quads
@@ -37,10 +44,15 @@ public class RenderTypeModel extends ForwardingBakedModel {
    */
   public RenderTypeModel(BakedModel model, @Nullable ModelRenderType renderType) {
     this.wrapped = model;
+    //? if >=1.21.6 {
+    /*this.layer = renderType == null ? null : renderType.getBlendMode();
+    this.ambientOcclusion = TriState.of(model.useAmbientOcclusion());
+    *///?} else {
     this.material = Objects.requireNonNull(RendererAccess.INSTANCE.getRenderer(), "No renderer available").materialFinder()
       .blendMode(renderType == null ? BlendMode.DEFAULT : renderType.getBlendMode())
       .ambientOcclusion(TriState.of(model.useAmbientOcclusion()))
       .find();
+    //?}
   }
 
   /** Wraps the model if there is a render type. Only for models without color or light in their vertices. */
@@ -92,7 +104,11 @@ public class RenderTypeModel extends ForwardingBakedModel {
       Direction face = ModelHelper.faceFromIndex(i);
       if (!isCulled.test(face)) {
         for (BakedQuad quad : wrapped.getQuads(state, face, randomSupplier.get())) {
+          //? if >=1.21.6 {
+          /*emitter.fromBakedQuad(quad).cullFace(face).renderLayer(layer).ambientOcclusion(ambientOcclusion);
+          *///?} else {
           emitter.fromVanilla(quad, material, face);
+          //?}
           emitter.emit();
         }
       }
