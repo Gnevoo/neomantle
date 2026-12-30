@@ -55,9 +55,15 @@ public final class SubmitBufferSource implements MultiBufferSource {
     if (buffer instanceof SubmitBufferSource source) {
       state.submit(pose, source.collector, light, overlay, 0);
     } else {
+      /^? if >=26.2 {^/
+      /^net.minecraft.client.renderer.SubmitNodeStorage storage = new net.minecraft.client.renderer.SubmitNodeStorage();
+      state.submit(pose, storage, light, overlay, 0);
+      minecraft.gameRenderer.featureRenderDispatcher().renderAllFeatures(storage);
+      ^//^?} else {^/
       FeatureRenderDispatcher dispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
       state.submit(pose, dispatcher.getSubmitNodeStorage(), light, overlay, 0);
       dispatcher.renderAllFeatures();
+      /^?}^/
     }
     return state;
   }

@@ -18,10 +18,10 @@ abstract class ScreenEffectRendererMixin {
   private Minecraft minecraft;
 
   //? if >=26.1 {
-  /^@Inject(method = "renderScreenEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderItemActivationAnimation(Lcom/mojang/blaze3d/vertex/PoseStack;FLnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+  /^@Inject(method = {"renderScreenEffect", "submit"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderItemActivationAnimation(Lcom/mojang/blaze3d/vertex/PoseStack;FLnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
   private void mantle$fluidOverlay(boolean firstPerson, boolean sleeping, float partialTicks, net.minecraft.client.renderer.SubmitNodeCollector collector, boolean hideGui, CallbackInfo ci, @com.llamalad7.mixinextras.sugar.Local PoseStack poseStack) {
     if (firstPerson && !sleeping && minecraft.player != null && !minecraft.player.isSpectator()) {
-      FluidCameraEffects.renderOverlay(minecraft, poseStack);
+      FluidCameraEffects.renderOverlay(minecraft, poseStack/^¹? if >=26.2 {¹^//^¹, collector¹^//^¹?}¹^/);
     }
   }
   ^///?} else {

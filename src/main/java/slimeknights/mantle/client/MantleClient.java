@@ -56,7 +56,7 @@ public class MantleClient implements ClientModInitializer {
     // rendering
     MantleModels.init();
     //? if >=26.1
-    /*net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(context.bufferSource()));*/
+    /*net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(/^? if <26.2 {^/context.bufferSource()/^?}^/));*/
     //? if >=1.21.6 <26.1
     /*net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(context.vertexConsumers()));*/
     //? if >=1.21.5 {

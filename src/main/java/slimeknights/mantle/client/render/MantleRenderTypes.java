@@ -2,7 +2,7 @@ package slimeknights.mantle.client.render;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+/*? if <26.1 {*/import com.mojang.blaze3d.vertex.VertexFormat.Mode;/*?}*/
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.world.inventory.InventoryMenu;
 /*? if <1.21.11 {*/import net.minecraft.client.renderer.RenderStateShard;/*?}*/
@@ -46,7 +46,9 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.2
   /**
    * Render type used for the structure renderer
    */
-  //? if >=1.21 {
+  //? if >=26.2 {
+  /*public static final VertexFormat BLOCK_WITH_OVERLAY = DefaultVertexFormat.ENTITY;
+  *///?} elif >=1.21 {
   public static final VertexFormat BLOCK_WITH_OVERLAY = VertexFormat.builder()
     .add("Position", VertexFormatElement.POSITION)
     .add("Color", VertexFormatElement.COLOR)
@@ -74,7 +76,7 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.2
     net.minecraft.client.renderer.rendertype.RenderSetup.builder(MantleShaders.BLOCK_FULL_BRIGHT)
       .withTexture("Sampler0", net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
       .useOverlay()
-      .bufferSize(256)
+      /^? if <26.2 {^/.bufferSize(256)/^?}^/
       .createRenderSetup());
   *///?} elif >=1.21.5 {
   /*public static final RenderType TRANSLUCENT_FULLBRIGHT = create(

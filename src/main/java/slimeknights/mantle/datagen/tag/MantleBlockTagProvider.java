@@ -21,7 +21,7 @@ public class MantleBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
   @Override
   protected void addTags(Provider pProvider) {
-    /*? if >=1.21.6 {*//*this.valueLookupBuilder(GAUGES)*//*?} else {*/this.tag(GAUGES)/*?}*/.addOptionalTag(ATTACHED_GAUGES.location()).addOptionalTag(GAUGE_TANKS.location());
+    /*? if >=26.2 {*//*this.builder(GAUGES)*//*?} elif >=1.21.6 {*//*this.valueLookupBuilder(GAUGES)*//*?} else {*/this.tag(GAUGES)/*?}*/.addOptionalTag(ATTACHED_GAUGES.location()).addOptionalTag(GAUGE_TANKS.location());
   }
 
   @Override

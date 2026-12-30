@@ -308,7 +308,7 @@ public class CombatHelper {
           // apply knockback
           if (knockback > 0) {
             if (targetLiving != null) {
-              targetLiving.knockback(knockback * 0.5f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN));
+              targetLiving.knockback(knockback * 0.5f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN)/*? if >=26.2 {*//*, damageSource, damage*//*?}*/);
             } else {
               target.push(-Mth.sin(player.getYRot() * TO_RADIAN) * knockback * 0.5F, 0.1D, Mth.cos(player.getYRot() * TO_RADIAN) * knockback * 0.5f);
             }
@@ -332,7 +332,7 @@ public class CombatHelper {
               /*double entityReachSq = 9.0;
               *///?}
               if (living != player && living != targetLiving && !player.isAlliedTo(living) && (!(living instanceof ArmorStand armorStand) || !armorStand.isMarker()) && player.distanceToSqr(living) < entityReachSq) {
-                living.knockback(0.4f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN));
+                living.knockback(0.4f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN)/*? if >=26.2 {*//*, damageSource, damage*//*?}*/);
                 // apply enchantment damage to swept entities and run their post attack effects, matching vanilla Player#attack
                 float sweepDamageFinal = sweepDamage;
                 //? if >=1.21 {

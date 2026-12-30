@@ -14,10 +14,9 @@ public class MantleShaders {
       .withLocation(Mantle.getResource("pipeline/block_fullbright"))
       .withVertexShader(Mantle.getResource("core/block_fullbright"))
       .withFragmentShader(Mantle.getResource("core/block_fullbright"))
-      .withSampler("Sampler0")
-      .withSampler("Sampler1")
+      /^? if >=26.2 {^//^.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0_SAMPLER1)^//^?} else {^/.withSampler("Sampler0").withSampler("Sampler1")/^?}^/
       /^? if >=26.1 {^//^.withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(BlendFunction.TRANSLUCENT)).withDepthStencilState(com.mojang.blaze3d.pipeline.DepthStencilState.DEFAULT)^//^?} else {^/.withBlend(BlendFunction.TRANSLUCENT)/^?}^/
-      .withVertexFormat(MantleRenderTypes.BLOCK_WITH_OVERLAY, VertexFormat.Mode.QUADS)
+      /^? if >=26.2 {^//^.withVertexBinding(0, MantleRenderTypes.BLOCK_WITH_OVERLAY).withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)^//^?} else {^/.withVertexFormat(MantleRenderTypes.BLOCK_WITH_OVERLAY, VertexFormat.Mode.QUADS)/^?}^/
       .build()
   );
 }

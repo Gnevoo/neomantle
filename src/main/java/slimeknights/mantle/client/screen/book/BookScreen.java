@@ -153,7 +153,7 @@ public class BookScreen extends Screen {
   /** Gets the alt Minecraft font */
   public static Font getAltFont() {
     if (altFont == null) {
-      altFont = createReplacedFont(Minecraft.ALT_FONT);
+      altFont = createReplacedFont(/*? if >=26.2 {*//*ResourceLocation.withDefaultNamespace("alt")*//*?} else {*/Minecraft.ALT_FONT/*?}*/);
     }
     return altFont;
   }
@@ -161,7 +161,7 @@ public class BookScreen extends Screen {
   /** Gets the uniform version of the Minecraft font */
   public static Font getUniformFont() {
     if (uniformFont == null) {
-      uniformFont = createReplacedFont(Minecraft.UNIFORM_FONT);
+      uniformFont = createReplacedFont(/*? if >=26.2 {*//*ResourceLocation.withDefaultNamespace("uniform")*//*?} else {*/Minecraft.UNIFORM_FONT/*?}*/);
     }
     return uniformFont;
   }

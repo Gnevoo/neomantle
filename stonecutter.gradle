@@ -299,7 +299,10 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('net.minecraft.Util', 'net.minecraft.util.Util')
-                replace('net.minecraft.advancements.critereon.', 'net.minecraft.advancements.criterion.')
+                if (current.parsed.matches('>=26.2')) {
+                    ['ItemPredicate', 'StatePropertiesPredicate'].each { replace('net.minecraft.advancements.critereon.' + it, 'net.minecraft.advancements.predicates.' + it) }
+                }
+                replace('net.minecraft.advancements.critereon.', current.parsed.matches('>=26.2') ? 'net.minecraft.advancements.triggers.' : 'net.minecraft.advancements.criterion.')
                 replace('net.minecraft.ResourceLocationException', 'net.minecraft.IdentifierException')
                 replace('net.minecraft.client.renderer.FogRenderer', 'net.minecraft.client.renderer.fog.FogRenderer')
                 replace('net.minecraft.client.renderer.RenderType.blockScreenEffect(', 'net.minecraft.client.renderer.rendertype.RenderTypes.blockScreenEffect(')
@@ -433,6 +436,25 @@ stonecutter.parameters {
                 replace('\\bClickType\\b', 'ContainerInput', '', '')
                 replace('\\bTextureSheetParticle\\b', 'SingleQuadParticle', '', '')
                 replace('\\bLightTexture\\b', 'LightCoordsUtil', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.2')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.advancements.CriteriaTriggers', 'net.minecraft.advancements.triggers.CriteriaTriggers')
+                replace('net.minecraft.advancements.Criterion;', 'net.minecraft.advancements.triggers.Criterion;')
+                // renderers that write the vertices directly use our own copy of the interface
+                replace('net.minecraft.client.renderer.MultiBufferSource', 'slimeknights.mantle.client.render.MultiBufferSource')
+                replace('import com.mojang.blaze3d.vertex.Tesselator;\n', '')
+                replace('import com.mojang.blaze3d.vertex.VertexFormatElement;\n', '')
+            }
+            regex(true) {
+                replace('\\bEntityType\\.(?!CODEC|STREAM_CODEC)([A-Z][A-Z_]+)\\b', 'net.minecraft.world.entity.EntityTypes.$1', '', '')
+                replace('\\b(Minecraft\\.getInstance\\(\\)|(?<![.\\w])(?:minecraft|mc|client))\\.screen\\b(?!\\()', '$1.gui.screen()', '', '')
+                replace('\\b(Minecraft\\.getInstance\\(\\)|minecraft|mc|client)\\.setScreen\\(', '$1.gui.setScreen(', '', '')
+                replace('\\b(?:(?:minecraft|mc|client)\\.options|settings)\\.hideGui\\b', 'net.minecraft.client.Minecraft.getInstance().gui.hud.isHidden()', '', '')
+                replace('\\b(Minecraft\\.getInstance\\(\\)|minecraft|mc|client)\\.getMainRenderTarget\\(\\)', '$1.gameRenderer.mainRenderTarget()', '', '')
             }
         }
     }

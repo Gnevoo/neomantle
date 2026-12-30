@@ -25,9 +25,14 @@ public class MantleFluidTagProvider extends FabricTagProvider.FluidTagProvider {
 
   @Override
   protected void addTags(Provider pProvider) {
+    //? if >=26.2 {
+    /*builder(WATER).add(key(Fluids.WATER), key(Fluids.FLOWING_WATER));
+    builder(LAVA).add(key(Fluids.LAVA), key(Fluids.FLOWING_LAVA));
+    *///?} else {
     getOrCreateTagBuilder(WATER).add(Fluids.WATER, Fluids.FLOWING_WATER);
     getOrCreateTagBuilder(LAVA).add(Fluids.LAVA, Fluids.FLOWING_LAVA);
-    getOrCreateTagBuilder(SOUP)
+    //?}
+    /*? if >=26.2 {*//*builder(SOUP)*//*?} else {*/getOrCreateTagBuilder(SOUP)/*?}*/
       .addOptionalTag(BEETROOT_SOUP.location())
       .addOptionalTag(MUSHROOM_STEW.location())
       .addOptionalTag(RABBIT_STEW.location());
@@ -37,4 +42,10 @@ public class MantleFluidTagProvider extends FabricTagProvider.FluidTagProvider {
   public String getName() {
     return "Mantle Fluid Tag Provider";
   }
+
+  //? if >=26.2 {
+  /*private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.material.Fluid> key(net.minecraft.world.level.material.Fluid fluid) {
+    return net.minecraft.core.registries.BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow();
+  }
+  *///?}
 }
