@@ -287,6 +287,10 @@ def downgradeData = { String path, String text ->
     def isAdv = path ==~ /data\/[^\/]+\/advancements?\/.*/
     def isTag = path ==~ /data\/[^\/]+\/tags\/.*/
     def isTrim = path ==~ /data\/[^\/]+\/trim_material\/.*/
+    if (path ==~ /data\/[^\/]+\/tinkering\/.*/) {
+        // the slot of the armor of animals, always after others
+        return renamed.replaceAll(/,\s*"body"/, '')
+    }
     if (path ==~ /data\/[^\/]+\/worldgen\/.*/) {
         return JsonOutput.prettyPrint(JsonOutput.toJson(downgradeWorldgen(new JsonSlurper().parseText(renamed))))
     }
