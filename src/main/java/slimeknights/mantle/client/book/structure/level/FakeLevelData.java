@@ -11,10 +11,24 @@ public class FakeLevelData implements WritableLevelData {
 
   private static final GameRules RULES = new GameRules(/*? if >=1.21.2 {*//*net.minecraft.world.flag.FeatureFlagSet.of()*//*?} else {*//*?}*/);
 
+  //? if >=1.21.9 {
+  /*private net.minecraft.world.level.storage.LevelData.RespawnData spawnData = net.minecraft.world.level.storage.LevelData.RespawnData.DEFAULT;
+  *///?} else {
   private BlockPos spawnPos = BlockPos.ZERO;
   private float spawnAngle;
+  //?}
 
-  //? if >=1.20.5 {
+  //? if >=1.21.9 {
+  /*@Override
+  public void setSpawn(net.minecraft.world.level.storage.LevelData.RespawnData respawnData) {
+    this.spawnData = respawnData;
+  }
+
+  @Override
+  public net.minecraft.world.level.storage.LevelData.RespawnData getRespawnData() {
+    return this.spawnData;
+  }
+  *///?} elif >=1.20.5 {
   @Override
   public void setSpawn(BlockPos spawn, float angle) {
     this.spawnPos = spawn;
@@ -62,10 +76,12 @@ public class FakeLevelData implements WritableLevelData {
   }
   *///?}
 
+  //? if <1.21.9 {
   @Override
   public float getSpawnAngle() {
     return this.spawnAngle;
   }
+  //?}
 
   @Override
   public long getGameTime() {

@@ -126,6 +126,9 @@ def itemFile = { String id, String text ->
     return JsonOutput.toJson([model: model])
 }
 def usesModelOffset = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
+// the uniforms of the shaders are in blocks since 1.21.6, so they are written again
+def hasUniformBlocks = stonecutter.eval(stonecutter.current.version, '>=1.21.6')
+def blockShaders = rootProject.fileTree('src/compat/uniform_blocks')
 
 // --- Downgrade (<1.20.5) ---
 // Vanilla ids absent in 1.20.4 compared with 1.21.1 (turtle_scute and sweeping_edge are renamed instead)
@@ -420,6 +423,7 @@ def extraTags = rootProject.fileTree("src/compat/${project.name}") { include 'da
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
     inputs.files(extraTags)
+    inputs.files(blockShaders)
     exclude '.cache/**'
     doLast {
         if (isUpgrade) {
@@ -438,6 +442,13 @@ tasks.named('processResources') {
                 def converted = text.replace('ChunkOffset', 'ModelOffset')
                 if (converted != text) {
                     file.setText(converted, 'UTF-8')
+                }
+            }
+        }
+        if (hasUniformBlocks) {
+            blockShaders.visit { file ->
+                if (!file.directory) {
+                    file.copyTo(new File(destinationDir, file.path))
                 }
             }
         }

@@ -12,10 +12,17 @@ import java.util.concurrent.Executor;
  * {@link #onReloadSafe(ResourceManager)} runs on the background executor, and the reload completes before other listeners apply.
  */
 public interface IEarlySafeManagerReloadListener extends PreparableReloadListener {
+  //? if >=1.21.9 {
+  /*@Override
+  default CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor, PreparationBarrier stage, Executor gameExecutor) {
+    return CompletableFuture.runAsync(() -> onReloadSafe(sharedState.resourceManager()), backgroundExecutor).thenCompose(stage::wait);
+  }
+  *///?} else {
   @Override
   default CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
     return CompletableFuture.runAsync(() -> onReloadSafe(resourceManager), backgroundExecutor).thenCompose(stage::wait);
   }
+  //?}
 
   /**
    * Handles the resource manager reload

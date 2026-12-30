@@ -246,6 +246,55 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.21.6')) {
+        replacements {
+            string(true) {
+                // the screens draw in 2D and in the order of the calls
+                replace('RenderType::guiTextured', 'net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED')
+                replace('net.minecraft.client.renderer.RenderType::crosshair', 'net.minecraft.client.renderer.RenderPipelines.CROSSHAIR')
+                replace('graphics.drawString(', 'slimeknights.mantle.client.GuiCompat.drawString(graphics, ')
+                replace('graphics.renderTooltip(', 'slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, ')
+                replace('graphics.renderTooltipInternal(', 'slimeknights.mantle.client.GuiCompat.renderTooltipInternal(graphics, ')
+                replace('RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET', 'RenderPipelines.MATRICES_FOG_SNIPPET')
+                replace('import com.mojang.blaze3d.shaders.FogShape;', 'import slimeknights.mantle.fluid.texture.FogShape;')
+                replace('import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;', 'import net.minecraft.client.renderer.chunk.ChunkSectionLayer;')
+                replace('Component.Serializer.', 'slimeknights.mantle.util.ComponentCompat.')
+                replace('.serverLevel()', '.level()')
+                replace('.getCommandSenderWorld()', '.level()')
+                replace('getCurrentVersion().getPackVersion(', 'getCurrentVersion().packVersion(')
+                replace('getCurrentVersion().getDataVersion().getVersion()', 'getCurrentVersion().dataVersion().version()')
+                replace('getOrCreateTagBuilder(', 'valueLookupBuilder(')
+            }
+            regex(true) {
+                replace('\\bPoseStack (\\w+) = (graphics|gui)\\.pose\\(\\)', 'slimeknights.mantle.client.GuiPose $1 = slimeknights.mantle.client.GuiPose.of($2)', '', '')
+                replace('\\b(graphics|gui)\\.pose\\(\\)\\.', 'slimeknights.mantle.client.GuiPose.of($1).', '', '')
+                replace('(?<!material\\.)\\bBlendMode\\b', 'ChunkSectionLayer', '', '')
+                replace('\\bplayer\\.server\\b', 'player.getServer()', '', '')
+                replace('\\.addOptionalTag\\((\\w+)\\.location\\(\\)\\)', '.addOptionalTag($1)', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.9')) {
+        replacements {
+            string(true) {
+                // the block properties renamed a typo
+                replace('noCollission(', 'noCollision(')
+                // CustomData no longer shares its tag, copy it instead
+                replace('.getUnsafe()', '.copyTag()')
+                // Material lost its sprite getter, the atlas manager holds the sprites now
+                replace('Material::sprite', 'slimeknights.mantle.client.AtlasCompat::sprite')
+            }
+            regex(true) {
+                // the field became private, the method was there all along
+                replace('\\.isClientSide\\b(?!\\()', '.isClientSide()', '', '')
+                // the chain item is the iron chain now
+                replace('\\bItems\\.CHAIN\\b', 'Items.IRON_CHAIN', '', '')
+                // the model manager hides its atlases, sprites are fetched through our helper
+                replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getModelManager\\(\\)\\.getAtlas\\((?:(?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS|InventoryMenu\\.BLOCK_ATLAS)\\)\\.getSprite\\(', 'slimeknights.mantle.client.AtlasCompat.blockAtlasSprite(', '', '')
+                replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getTextureAtlas\\((?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS\\)', 'slimeknights.mantle.client.AtlasCompat.blockAtlasGetter()', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('>=26.1')) {
         replacements {
             string(true) {

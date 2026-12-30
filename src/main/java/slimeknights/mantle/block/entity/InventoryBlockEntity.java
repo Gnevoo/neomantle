@@ -192,11 +192,19 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     return entityplayer.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D) <= 64D;
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public void startOpen(net.minecraft.world.entity.ContainerUser user) {}
+
+  @Override
+  public void stopOpen(net.minecraft.world.entity.ContainerUser user) {}
+  *///?} else {
   @Override
   public void startOpen(Player player) {}
 
   @Override
   public void stopOpen(Player player) {}
+  //?}
 
   /* NBT */
 
@@ -239,7 +247,9 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
         // (1.20 mutated it). The old code ignored the return, so each entry was written as just
         // {Slot:i} with no item id -> items were lost on save and never synced (casting table items
         // invisible, "No key id in MapLike[{Slot:Nb}]" errors). Store the returned merged tag.
-        //? if >=1.20.5 {
+        //? if >=1.21.6 {
+        /*nbttaglist.add(slimeknights.mantle.util.NbtCompat.save(registries, inventory.getItem(i), itemTag));
+        *///?} elif >=1.20.5 {
         nbttaglist.add(inventory.getItem(i).save(registries, itemTag));
         //?} else {
         /*nbttaglist.add(inventory.getItem(i).save(itemTag));

@@ -205,6 +205,16 @@ public class BookCommand {
       screen.drawText = !html;
       screen.enableAnimations = false;
 
+      //? if >=1.21.6 {
+      /*// the renderer of the screens takes the size from the window
+      com.mojang.blaze3d.platform.Window window = Minecraft.getInstance().getWindow();
+      int windowWidth = window.getWidth();
+      int windowHeight = window.getHeight();
+      int windowScale = window.getGuiScale();
+      net.minecraft.client.gui.render.state.GuiRenderState renderState = new net.minecraft.client.gui.render.state.GuiRenderState();
+      net.minecraft.client.gui.render.GuiRenderer renderer = new net.minecraft.client.gui.render.GuiRenderer(renderState, Minecraft.getInstance().renderBuffers().bufferSource(), /^? if >=1.21.9 {^//^Minecraft.getInstance().gameRenderer.getSubmitNodeStorage(), Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher(), ^//^?}^/java.util.List.of(
+        new net.minecraft.client.gui.render.pip.GuiEntityRenderer(Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().getEntityRenderDispatcher())));
+      *///?} else {
       Matrix4f matrix = (new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar);
       RenderSystem.setProjectionMatrix(matrix, /*? if >=1.21.2 {*//*com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC*//*?} else {*/VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
 
@@ -223,6 +233,7 @@ public class BookCommand {
       *///?}
       RenderSystem.applyModelViewMatrix();
       Lighting.setupFor3DItems();
+      //?}
 
       RenderTarget target = new TextureTarget(/*? if >=1.21.5 {*//*"mantle_book_export", *//*?}*/width, height, true, Minecraft.ON_OSX);
       //? if >=1.21.5
@@ -232,11 +243,16 @@ public class BookCommand {
         MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
         //? if >=1.21.5 {
         /*Minecraft.getInstance().mainRenderTarget = target;
+        /^? if >=1.21.6 {^/
+        /^window.setWidth(width);
+        window.setHeight(height);
+        window.setGuiScale(scale);
+        ^//^?}^/
         *///?} else {
         target.bindWrite(true);
         //?}
 
-        GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), buffer);
+        GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), /*? if >=1.21.6 {*//*renderState*//*?} else {*/buffer/*?}*/);
 
         // title goes export title -> regular title -> path
         String exportTitle = bookData.appearance.exportTitle;
@@ -275,7 +291,12 @@ public class BookCommand {
           gui.pose().pushPose();
           // draw just the pages, the screen background blurs the main render target instead of the export target
           screen.renderPages(gui, 0, 0, 0);
+          //? if >=1.21.6 {
+          /*renderer.render(RenderSystem.getShaderFog());
+          renderer.incrementFrameNumber();
+          *///?} else {
           gui.flush();
+          //?}
           gui.pose().popPose();
 
           try (NativeImage image = takeScreenshot(target)) {
@@ -321,12 +342,19 @@ public class BookCommand {
           }
         }
       } finally {
+        //? if >=1.21.6 {
+        /*renderer.close();
+        window.setWidth(windowWidth);
+        window.setHeight(windowHeight);
+        window.setGuiScale(windowScale);
+        *///?} else {
         //? if >=1.20.5 {
         stack.popMatrix();
         //?} else {
         /*stack.popPose();
         *///?}
         RenderSystem.applyModelViewMatrix();
+        //?}
         //? if >=1.21.5 {
         /*Minecraft.getInstance().mainRenderTarget = previousTarget;
         *///?} else {
@@ -385,14 +413,14 @@ public class BookCommand {
     int pixelSize = colorTexture.getFormat().pixelSize();
     com.mojang.blaze3d.buffers.GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(
       () -> "Book screenshot buffer",
-      com.mojang.blaze3d.buffers.BufferType.PIXEL_PACK,
-      com.mojang.blaze3d.buffers.BufferUsage.STATIC_READ,
+      /^? if >=1.21.6 {^//^com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_MAP_READ,^//^?} else {^/com.mojang.blaze3d.buffers.BufferType.PIXEL_PACK,
+      com.mojang.blaze3d.buffers.BufferUsage.STATIC_READ,/^?}^/
       i * j * pixelSize
     );
     com.mojang.blaze3d.systems.CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
     encoder.copyTextureToBuffer(colorTexture, gpuBuffer, 0, () -> {}, 0);
     NativeImage nativeimage = new NativeImage(i, j, false);
-    try (com.mojang.blaze3d.buffers.GpuBuffer.ReadView readView = encoder.readBuffer(gpuBuffer)) {
+    try (/^? if >=1.21.6 {^//^com.mojang.blaze3d.buffers.GpuBuffer.MappedView readView = encoder.mapBuffer(gpuBuffer, true, false)^//^?} else {^/com.mojang.blaze3d.buffers.GpuBuffer.ReadView readView = encoder.readBuffer(gpuBuffer)/^?}^/) {
       for (int y = 0; y < j; y++) {
         for (int x = 0; x < i; x++) {
           int abgr = readView.data().getInt((x + y * i) * pixelSize);

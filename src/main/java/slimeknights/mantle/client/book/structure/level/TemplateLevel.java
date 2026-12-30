@@ -56,6 +56,14 @@ public class TemplateLevel extends Level {
   *///?}
   private final Scoreboard scoreboard = new Scoreboard();
   private final TickRateManager tickRateManager = new TickRateManager();
+  //? if >=1.21.9 {
+  /*private final net.minecraft.world.level.border.WorldBorder worldBorder = new net.minecraft.world.level.border.WorldBorder();
+
+  @Override
+  public net.minecraft.world.level.border.WorldBorder getWorldBorder() {
+    return this.worldBorder;
+  }
+  *///?}
   //? if >=1.21.4 {
   /*@Override
   public java.util.Collection<net.minecraft.world.entity.boss.EnderDragonPart> dragonParts() {
@@ -167,7 +175,7 @@ public class TemplateLevel extends Level {
   }
 
   @Override
-  public void explode(@Nullable Entity source, @Nullable net.minecraft.world.damagesource.DamageSource damage, @Nullable net.minecraft.world.level.ExplosionDamageCalculator calculator, double x, double y, double z, float radius, boolean fire, ExplosionInteraction interaction, net.minecraft.core.particles.ParticleOptions smallParticles, net.minecraft.core.particles.ParticleOptions largeParticles, Holder<SoundEvent> sound) {}
+  public void explode(@Nullable Entity source, @Nullable net.minecraft.world.damagesource.DamageSource damage, @Nullable net.minecraft.world.level.ExplosionDamageCalculator calculator, double x, double y, double z, float radius, boolean fire, ExplosionInteraction interaction, net.minecraft.core.particles.ParticleOptions smallParticles, net.minecraft.core.particles.ParticleOptions largeParticles, /^? if >=1.21.9 {^//^net.minecraft.util.random.WeightedList<net.minecraft.core.particles.ExplosionParticleInfo> blockParticles, ^//^?}^/Holder<SoundEvent> sound) {}
   *///?} else {
   public RecipeManager getRecipeManager() {
     return this.recipeManager;
@@ -242,4 +250,16 @@ public class TemplateLevel extends Level {
   public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
     return registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
   }
+
+  //? if >=1.21.9 {
+  /*@Override
+  public void setRespawnData(net.minecraft.world.level.storage.LevelData.RespawnData respawnData) {
+    this.levelData.setSpawn(respawnData);
+  }
+
+  @Override
+  public net.minecraft.world.level.storage.LevelData.RespawnData getRespawnData() {
+    return this.levelData.getRespawnData();
+  }
+  *///?}
 }

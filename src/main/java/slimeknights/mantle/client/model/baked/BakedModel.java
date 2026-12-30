@@ -95,7 +95,7 @@ public interface BakedModel extends BlockStateModel, BakedOverrides.Holder {
   /^* Draws the quads of this model, without anything that depends on the position ^/
   default void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
     if (isVanillaAdapter()) {
-      Renderer.get().emitBlockModelPartQuads(asPart(), emitter, cullTest);
+      /^? if >=1.21.6 {^//^asPart().emitQuads(emitter, cullTest);^//^?} else {^/Renderer.get().emitBlockModelPartQuads(asPart(), emitter, cullTest);/^?}^/
     } else {
       emitItemQuads(emitter, () -> RandomSource.create(42L));
     }

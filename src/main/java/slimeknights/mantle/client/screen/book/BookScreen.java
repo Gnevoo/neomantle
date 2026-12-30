@@ -10,6 +10,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+//? if >=1.21.9 {
+/*import net.minecraft.client.gui.GlyphSource;
+import net.minecraft.client.gui.font.glyphs.EffectGlyph;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.network.chat.FontDescription;
+*///?}
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.renderer.GameRenderer;
@@ -121,7 +129,23 @@ public class BookScreen extends Screen {
    */
   private static Font createReplacedFont(ResourceLocation font) {
     Font base = Minecraft.getInstance().font;
+    //? if >=1.21.9 {
+    /*// the provider of the main font, resolving every style with the given font
+    Font.Provider provider = base.provider;
+    return new Font(new Font.Provider() {
+      @Override
+      public GlyphSource glyphs(FontDescription description) {
+        return provider.glyphs(new FontDescription.Resource(font));
+      }
+
+      @Override
+      public EffectGlyph effect() {
+        return provider.effect();
+      }
+    });
+    *///?} else {
     return new Font(rl -> base.getFontSet(font), false);
+    //?}
   }
 
   /** Gets the alt Minecraft font */
@@ -177,6 +201,7 @@ public class BookScreen extends Screen {
     // The old code drew the book first and only called super.render() at the end, so the blur
     // pass smeared the whole book (and held item, and world). Render the backdrop first, then the
     // book content, then the widgets manually so the blur stays behind the book.
+    //? if <1.21.6
     this.renderBackground(graphics, mouseX, mouseY, partialTicks);
 
     renderPages(graphics, mouseX, mouseY, partialTicks);
@@ -481,9 +506,21 @@ public class BookScreen extends Screen {
     return true;
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean keyPressed(KeyEvent keyEvent) {
+    return this.keyPressed(keyEvent.key(), keyEvent.scancode(), keyEvent.modifiers());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    //? if >=1.21.9 {
+    /*super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     super.keyPressed(keyCode, scanCode, modifiers);
+    //?}
 
     switch (keyCode) {
       case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> {
@@ -500,7 +537,11 @@ public class BookScreen extends Screen {
       }
     }
 
+    //? if >=1.21.9 {
+    /*return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     return super.keyPressed(keyCode, scanCode, modifiers);
+    //?}
   }
 
   @Override
@@ -516,6 +557,14 @@ public class BookScreen extends Screen {
     return super.mouseScrolled(mouseX, mouseY, scrollX, scrollDelta);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    return this.mouseClicked(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseClicked(double originalMouseX, double originalMouseY, int mouseButton) {
     boolean right = false;
@@ -541,9 +590,21 @@ public class BookScreen extends Screen {
       }
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseClicked(new MouseButtonEvent(originalMouseX, originalMouseY, new MouseButtonInfo(mouseButton, 0)), false);
+    *///?} else {
     return super.mouseClicked(originalMouseX, originalMouseY, mouseButton);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseReleased(MouseButtonEvent event) {
+    return this.mouseReleased(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseReleased(double originalMouseX, double originalMouseY, int mouseButton) {
     boolean right = false;
@@ -564,9 +625,21 @@ public class BookScreen extends Screen {
     lastClick = null;
     lastDrag = null;
 
+    //? if >=1.21.9 {
+    /*return super.mouseReleased(new MouseButtonEvent(originalMouseX, originalMouseY, new MouseButtonInfo(mouseButton, 0)));
+    *///?} else {
     return super.mouseReleased(originalMouseX, originalMouseY, mouseButton);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    return this.mouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
     boolean right = false;
@@ -621,7 +694,7 @@ public class BookScreen extends Screen {
     return false;
   }
 
-  public void drawerTransform(PoseStack matrixStack, boolean rightSide) {
+  public void drawerTransform(/*? if >=1.21.6 {*//*slimeknights.mantle.client.GuiPose*//*?} else {*/PoseStack/*?}*/ matrixStack, boolean rightSide) {
     if (rightSide) {
       matrixStack.translate(this.width / 2 + PAGE_PADDING_RIGHT + PAGE_MARGIN, this.height / 2 - PAGE_HEIGHT_UNSCALED / 2 + PAGE_PADDING_TOP + PAGE_MARGIN, 0);
     } else {
