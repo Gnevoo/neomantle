@@ -8,7 +8,7 @@
 #
 # A store whose token is not set (secrets MODRINTH_TOKEN and CURSEFORGE_TOKEN) is skipped with a warning.
 #
-# Pushing a branch ci/<name> does the same without publishing: it builds, tests and shows what the stores would get.
+# Nothing else builds: neither the branches nor the pull requests. Test with Gradle before pushing the tag.
 #
 # Actions → Release → Run workflow uploads an existing release to the stores chosen there.
 # With both switches off it only shows what it would send.
@@ -17,7 +17,6 @@ name: Release
 on:
   push:
     tags: ["fabric-*"]
-    branches: ["ci/**"]
   workflow_dispatch:
     inputs:
       tag:
@@ -171,7 +170,6 @@ jobs:
           done
 
       - name: Publish the release
-        if: github.ref_type == 'tag'
         run: |
           if [ "${{ needs.check.outputs.exists }}" = true ]; then
             gh release upload "$TAG" dist/*.jar
