@@ -21,7 +21,9 @@ accessible field net/minecraft/client/resources/model/AtlasSet atlases Ljava/uti
 accessible field net/minecraft/client/resources/model/ModelManager atlases Lnet/minecraft/client/resources/model/AtlasSet;
 #?}
 accessible field net/minecraft/core/HolderSet$Named contents Ljava/util/List;
+#? if <26.4 {
 accessible field net/minecraft/world/entity/Entity wasEyeInWater Z
+#?}
 accessible field net/minecraft/world/inventory/AbstractContainerMenu menuType Lnet/minecraft/world/inventory/MenuType;
 accessible field net/minecraft/world/inventory/DataSlot prevValue I
 accessible field net/minecraft/world/inventory/Slot x I
@@ -45,7 +47,9 @@ accessible method net/minecraft/client/gui/GuiGraphics renderTooltipInternal (Ln
 #?} elif <1.20 {
 #accessible method net/minecraft/client/gui/screens/Screen renderTooltipInternal (Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V
 #?}
+#? if <26.4 {
 accessible method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen isHovering (Lnet/minecraft/world/inventory/Slot;DD)Z
+#?}
 #? if >=26.1 {
 #?} elif >=1.21.11 {
 #accessible method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderSlot (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;II)V
@@ -80,7 +84,9 @@ accessible method net/minecraft/world/entity/LivingEntity getLastHandItem (Lnet/
 #?}
 accessible method net/minecraft/world/entity/ai/attributes/AttributeInstance getModifiersOrEmpty (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier$Operation;)Ljava/util/Collection;
 accessible method net/minecraft/world/level/material/FlowingFluid affectsFlow (Lnet/minecraft/world/level/material/FluidState;)Z
+#? if <26.4 {
 accessible method net/minecraft/world/level/material/FlowingFluid canHoldFluid (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z
+#?}
 accessible method net/minecraft/world/level/material/FlowingFluid canPassThroughWall (Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z
 #? if >=1.21.2 {
 #?} else {
@@ -101,7 +107,9 @@ extendable method net/minecraft/client/gui/Font getFontSet (Lnet/minecraft/resou
 #?} elif >=1.20 <1.21.2 {
 extendable method net/minecraft/client/gui/GuiGraphics renderTooltipInternal (Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V
 #?}
+#? if <26.4 {
 extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen isHovering (Lnet/minecraft/world/inventory/Slot;DD)Z
+#?}
 #? if >=26.1 {
 #?} elif >=1.21.11 {
 #extendable method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderSlot (Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/inventory/Slot;II)V
@@ -124,7 +132,9 @@ extendable method net/minecraft/world/entity/LivingEntity getLastHandItem (Lnet/
 #?}
 extendable method net/minecraft/world/entity/ai/attributes/AttributeInstance getModifiersOrEmpty (Lnet/minecraft/world/entity/ai/attributes/AttributeModifier$Operation;)Ljava/util/Collection;
 extendable method net/minecraft/world/level/material/FlowingFluid affectsFlow (Lnet/minecraft/world/level/material/FluidState;)Z
+#? if <26.4 {
 extendable method net/minecraft/world/level/material/FlowingFluid canHoldFluid (Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z
+#?}
 extendable method net/minecraft/world/level/material/FlowingFluid canPassThroughWall (Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z
 extendable method net/minecraft/world/level/material/FlowingFluid isSourceBlockOfThisType (Lnet/minecraft/world/level/material/FluidState;)Z
 extendable method net/minecraft/world/level/material/FlowingFluid sourceNeighborCount (Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I
@@ -150,8 +160,10 @@ accessible field net/minecraft/server/network/ServerCommonPacketListenerImpl con
 #accessible field net/minecraft/server/network/ServerGamePacketListenerImpl connection Lnet/minecraft/network/Connection;
 #?}
 # models
-#? if >=1.21.4 {
+#? if >=1.21.4 <26.4 {
 #accessible field net/minecraft/client/renderer/item/ItemModels ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
+#?}
+#? if >=1.21.4 {
 #accessible field net/minecraft/client/renderer/item/ItemStackRenderState layers [Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;
 #accessible field net/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState specialRenderer Lnet/minecraft/client/renderer/special/SpecialModelRenderer;
 #?}
@@ -195,7 +207,9 @@ accessible method net/minecraft/client/renderer/block/model/BlockModel bakeFace 
 accessible field net/minecraft/tags/TagEntry id Lnet/minecraft/resources/ResourceLocation;
 accessible field net/minecraft/tags/TagEntry tag Z
 accessible field net/minecraft/tags/TagEntry required Z
+#? if <26.4 {
 accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
+#?}
 accessible method net/minecraft/world/item/Item getPlayerPOVHitResult (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/ClipContext$Fluid;)Lnet/minecraft/world/phys/BlockHitResult;
 # registration
 #? if >=1.21.2 {
@@ -212,16 +226,17 @@ accessible method net/minecraft/world/item/Item getPlayerPOVHitResult (Lnet/mine
 #? if >=1.21.2 <26.1 {
 #accessible field net/minecraft/world/item/Item$Properties components Lnet/minecraft/core/component/DataComponentMap$Builder;
 #?}
-#? if >=1.19.4 {
+#? if >=1.19.4 <26.4 {
 accessible method net/minecraft/world/level/block/state/properties/BlockSetType register (Lnet/minecraft/world/level/block/state/properties/BlockSetType;)Lnet/minecraft/world/level/block/state/properties/BlockSetType;
-#?} else {
-#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z
-#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Ljava/lang/Boolean;
 #?}
 #? if <1.19.4 {
+#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z
+#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Ljava/lang/Boolean;
 #accessible method net/minecraft/world/level/block/state/properties/WoodType <init> (Ljava/lang/String;)V
 #?}
+#? if <26.4 {
 accessible method net/minecraft/world/level/block/state/properties/WoodType register (Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/world/level/block/state/properties/WoodType;
+#?}
 # recipes
 #? if >=1.21.2 {
 #accessible field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/minecraft/world/item/crafting/RecipeMap;
@@ -236,7 +251,9 @@ accessible method net/minecraft/world/level/block/state/properties/WoodType regi
 accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/minecraft/world/item/crafting/ShapedRecipePattern;
 #?}
 # players and screens
+#? if <26.3 {
 accessible method net/minecraft/world/entity/LivingEntity getCurrentSwingDuration ()I
+#?}
 accessible method net/minecraft/world/entity/player/Player closeContainer ()V
 accessible field net/minecraft/client/gui/screens/Screen renderables Ljava/util/List;
 #? if >=1.21.2 <1.21.4 {
