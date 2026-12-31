@@ -47,6 +47,8 @@ public class Mantle implements ModInitializer {
     /*slimeknights.mantle.compat.component.DataComponentRegistry.trackServer();*/
     //? if <1.19.4
     /*slimeknights.mantle.compat.damage.DamageTypeManager.init();*/
+    //? if <1.18.2
+    /*slimeknights.mantle.compat.registry.Holders.addTagTypes();*/
     //? if >=26.1
     /*slimeknights.mantle.util.RegistryCompat.trackServer();*/
     Config.init();

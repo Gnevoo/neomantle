@@ -200,6 +200,10 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 test { useJUnitPlatform() }
+if (stonecutter.eval(stonecutter.current.version, '<1.18')) {
+    // Fabric Loader takes the jar with this file for a library, and then it does not find the game in it
+    sourceSets.test.resources.srcDir rootProject.file('src/test/log4j')
+}
 
 jar {
     from(rootProject.file('LICENSE'))

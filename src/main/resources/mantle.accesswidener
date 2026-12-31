@@ -23,7 +23,9 @@ accessible field net/minecraft/client/renderer/block/model/BlockModel parentLoca
 accessible field net/minecraft/client/resources/model/AtlasSet atlases Ljava/util/Map;
 accessible field net/minecraft/client/resources/model/ModelManager atlases Lnet/minecraft/client/resources/model/AtlasSet;
 #?}
+#? if >=1.18.2 {
 accessible field net/minecraft/core/HolderSet$Named contents Ljava/util/List;
+#?}
 #? if <26.4 {
 accessible field net/minecraft/world/entity/Entity wasEyeInWater Z
 #?}
@@ -325,7 +327,6 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible field com/mojang/math/Vector3f x F
 #accessible field com/mojang/math/Vector3f y F
 #accessible field com/mojang/math/Vector3f z F
-#accessible field net/minecraft/resources/RegistryOps registryAccess Lnet/minecraft/core/RegistryAccess;
 #accessible field com/mojang/math/Matrix4f m03 F
 #accessible field com/mojang/math/Matrix4f m13 F
 #accessible field net/minecraft/world/item/BlockItem BLOCK_ENTITY_TAG Ljava/lang/String;
@@ -362,4 +363,7 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
 #accessible field net/minecraft/resources/ResourceKey registryName Lnet/minecraft/resources/ResourceLocation;
 #accessible field net/minecraft/core/RegistryAccess REGISTRIES Ljava/util/Map;
+#?}
+#? if >=1.18.2 <1.19.3 {
+#accessible field net/minecraft/resources/RegistryOps registryAccess Lnet/minecraft/core/RegistryAccess;
 #?}
