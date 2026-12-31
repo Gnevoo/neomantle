@@ -94,13 +94,13 @@ public class PlayerGameTests implements FabricGameTest {
     stack.getOrCreateTag().putBoolean("other", true);
     helper.assertFalse(data.contains("other"), "The component changed with the stack");
 
-    var registries = helper.getLevel().registryAccess();
+    /^? if >=1.19.4 {^/var registries = helper.getLevel().registryAccess();
     var trim = new net.minecraft.world.item.armortrim.ArmorTrim(
       registries.registryOrThrow(net.minecraft.core.registries.Registries.TRIM_MATERIAL).holders().findFirst().orElseThrow(),
       registries.registryOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN).holders().findFirst().orElseThrow());
     stack.set(DataComponents.TRIM, trim);
     helper.assertTrue(trim.equals(stack.get(DataComponents.TRIM)), "The armor trim was lost");
-    helper.assertTrue(net.minecraft.world.item.armortrim.ArmorTrim.getTrim(registries, stack, true).isPresent(), "Minecraft does not see the armor trim");
+    helper.assertTrue(net.minecraft.world.item.armortrim.ArmorTrim.getTrim(registries, stack, true).isPresent(), "Minecraft does not see the armor trim");/^?}^/
     helper.succeed();
   }
   *///?}
