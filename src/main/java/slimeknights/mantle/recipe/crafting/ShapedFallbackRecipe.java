@@ -121,7 +121,7 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
   public static class Serializer implements /*? if >=26.1 {*//*slimeknights.mantle.recipe.helper.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?} elif >=1.20.2 {*/RecipeSerializer<ShapedFallbackRecipe>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?}*/ {
     private static final MapCodec<ShapedFallbackRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
-      CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
+      CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(/*? if <1.19.3 {*//*recipe -> CraftingBookCategory.MISC*//*?} else {*/ShapedRecipe::category/*?}*/),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
       /*? if >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(/*? if <1.19.4 {*//*r -> r.showNotification*//*?} else {*/ShapedRecipe::showNotification/*?}*/),
@@ -195,7 +195,7 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
 
     private static void toNetwork(RegistryFriendlyByteBuf buffer, ShapedFallbackRecipe recipe) {
       buffer.writeUtf(recipe.getGroup());
-      buffer.writeEnum(recipe.category());
+      buffer.writeEnum(/*? if <1.19.3 {*//*CraftingBookCategory.MISC*//*?} else {*/recipe.category()/*?}*/);
       ShapedRecipePattern.STREAM_CODEC.encode(buffer, recipe.pattern);
       ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
       buffer.writeBoolean(/*? if <1.19.4 {*//*recipe.showNotification*//*?} else {*/recipe.showNotification()/*?}*/);

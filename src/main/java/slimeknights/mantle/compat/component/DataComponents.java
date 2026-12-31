@@ -177,7 +177,7 @@ public final class DataComponents {
     DataComponentType.<Component>builder()
       .persistent(ComponentSerialization.CODEC)
       .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(ComponentSerialization.CODEC))
-      .nbtBridge(new DataComponentType.NbtBridge<>() {
+      .nbtBridge(new DataComponentType.NbtBridge<Component>() {
         @Nullable
         @Override
         public Component read(ItemStack stack) {

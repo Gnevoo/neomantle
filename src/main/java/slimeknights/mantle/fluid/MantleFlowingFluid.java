@@ -85,7 +85,11 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
   }
 
   @Override
+  //? if <1.19.3 {
+  /*protected boolean canConvertToSource() {
+  *///?} else {
   protected boolean canConvertToSource(Level level) {
+  //?}
     return properties.attributes.canConvertToSource();
   }
 

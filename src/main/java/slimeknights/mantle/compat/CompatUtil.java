@@ -55,6 +55,26 @@ public final class CompatUtil {
   }
   ^///?}
 
+  //? if <1.19.3 {
+  /^public static <T, E extends Exception> T getOrThrow(com.mojang.serialization.DataResult<T> result, java.util.function.Function<String,E> error) throws E {
+    Optional<com.mojang.serialization.DataResult.PartialResult<T>> partial = result.error();
+    if (partial.isPresent()) {
+      throw error.apply(partial.get().message());
+    }
+    return result.result().orElseThrow();
+  }
+
+  public static ItemStack copyWithCount(ItemStack stack, int count) {
+    ItemStack copy = stack.copy();
+    copy.setCount(count);
+    return copy;
+  }
+
+  public static <T> Holder<T> wrapAsHolder(Registry<T> registry, T value) {
+    return registry.getResourceKey(value).flatMap(registry::getHolder).orElseGet(() -> Holder.direct(value));
+  }
+  ^///?}
+
   public static int colorFromFloat(float alpha, float red, float green, float blue) {
     return FastColor.ARGB32.color(
       Mth.floor(alpha * 255.0F),
@@ -85,7 +105,7 @@ public final class CompatUtil {
   }
 
   public static <T> Optional<Holder.Reference<T>> getHolder(Registry<T> registry, ResourceLocation id) {
-    return registry.getHolder(ResourceKey.create(registry.key(), id));
+    return registry.getHolder(ResourceKey.create(registry.key(), id))/^? if <1.19.3 {^//^.map(holder -> (Holder.Reference<T>) holder)^//^?}^/;
   }
 
   public static Optional<ItemStack> parseItem(HolderLookup.Provider registries, Tag tag) {

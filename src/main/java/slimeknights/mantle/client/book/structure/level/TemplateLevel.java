@@ -15,6 +15,7 @@ import net.minecraft.world.TickRateManager;
 //?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.19.3
 import net.minecraft.world.flag.FeatureFlagSet;
 //? if >=1.20.5 <26.3
 import net.minecraft.world.item.alchemy.PotionBrewing;
@@ -171,10 +172,10 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   public void sendBlockUpdated(@Nonnull BlockPos pos, @Nonnull BlockState oldState, @Nonnull BlockState newState, int flags) {}
 
   @Override
-  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, double pX, double pY, double pZ, Holder<SoundEvent> pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
+  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, double pX, double pY, double pZ, /*? if <1.19.3 {*//*SoundEvent*//*?} else {*/Holder<SoundEvent>/*?}*/ pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
 
   @Override
-  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, Holder<SoundEvent> pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
+  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, /*? if <1.19.3 {*//*SoundEvent*//*?} else {*/Holder<SoundEvent>/*?}*/ pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
 
   /*? if <26.4 {*/@Override/*?}*/
   public String gatherChunkSourceStats() {
@@ -309,10 +310,12 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   /*public void gameEvent(GameEvent pEvent, Vec3 pPosition, Context pContext) {}
   *///?}
 
+  //? if >=1.19.3 {
   @Override
   public FeatureFlagSet enabledFeatures() {
     return FeatureFlagSet.of();
   }
+  //?}
 
   /*? if <26.1 {*/@Override/*?}*/
   public float getShade(@Nonnull Direction p_230487_1_, boolean p_230487_2_) {

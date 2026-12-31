@@ -170,10 +170,10 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
   /** Helper to change the cooking type in {@link #save(RecipeOutput, ResourceLocation)} for conditional recipe wrappers */
   @RequiredArgsConstructor
   public enum CookingType {
-    SMELTING(/*? if >=26.1 {*//*vanilla(SmeltingRecipe::new)*//*?} else {*/SmeltingRecipe::new/*?}*/, SmeltingResultRecipe::new),
-    BLASTING(/*? if >=26.1 {*//*vanilla(BlastingRecipe::new)*//*?} else {*/BlastingRecipe::new/*?}*/, BlastingResultRecipe::new),
-    SMOKING(/*? if >=26.1 {*//*vanilla(SmokingRecipe::new)*//*?} else {*/SmokingRecipe::new/*?}*/, SmokingResultRecipe::new),
-    CAMPFIRE(/*? if >=26.1 {*//*vanilla(CampfireCookingRecipe::new)*//*?} else {*/CampfireCookingRecipe::new/*?}*/, CampfireResultRecipe::new);
+    SMELTING(/*? if >=26.1 || <1.19.3 {*//*vanilla(SmeltingRecipe::new)*//*?} else {*/SmeltingRecipe::new/*?}*/, SmeltingResultRecipe::new),
+    BLASTING(/*? if >=26.1 || <1.19.3 {*//*vanilla(BlastingRecipe::new)*//*?} else {*/BlastingRecipe::new/*?}*/, BlastingResultRecipe::new),
+    SMOKING(/*? if >=26.1 || <1.19.3 {*//*vanilla(SmokingRecipe::new)*//*?} else {*/SmokingRecipe::new/*?}*/, SmokingResultRecipe::new),
+    CAMPFIRE(/*? if >=26.1 || <1.19.3 {*//*vanilla(CampfireCookingRecipe::new)*//*?} else {*/CampfireCookingRecipe::new/*?}*/, CampfireResultRecipe::new);
 
     //? if >=1.20.2 {
     private final Function6<String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanillaConstructor;
@@ -189,6 +189,13 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
       return (group, category, ingredient, result, experience, time) -> factory.create(
         new Recipe.CommonInfo(true), new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(category, group),
         ingredient, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result), experience, time);
+    }
+    *///?}
+
+    //? if <1.19.3 {
+    /*// Adapts the constructor of Minecraft, which has no category
+    private static <T extends net.minecraft.world.item.crafting.AbstractCookingRecipe> com.mojang.datafixers.util.Function7<ResourceLocation,String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanilla(net.minecraft.world.item.crafting.SimpleCookingSerializer.CookieBaker<T> factory) {
+      return (id, group, category, ingredient, result, experience, time) -> factory.create(id, group, ingredient, result, experience, time);
     }
     *///?}
 

@@ -104,8 +104,8 @@ public final class EntityIconRenderer {
     *///?} else {
     PoseStack pose = graphics.pose();
     Matrix4f matrix = pose.last().pose();
-    int x = Math.round(matrix.m30());
-    int y = Math.round(matrix.m31());
+    int x = Math.round(/*? if <1.19.3 {*//*matrix.m03*//*?} else {*/matrix.m30()/*?}*/);
+    int y = Math.round(/*? if <1.19.3 {*//*matrix.m13*//*?} else {*/matrix.m31()/*?}*/);
     //?}
     pose.pushPose();
     pose.translate(-x, -y, 0);

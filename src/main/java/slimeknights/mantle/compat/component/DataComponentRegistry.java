@@ -25,7 +25,7 @@ public final class DataComponentRegistry {
     ResourceKey.createRegistryKey(new ResourceLocation("data_component_type"));
 
   public static final MappedRegistry<DataComponentType<?>> REGISTRY =
-    new MappedRegistry<>(KEY, Lifecycle.stable());
+    new MappedRegistry<>(KEY, Lifecycle.stable()/^? if <1.19.3 {^//^, null^//^?}^/);
 
   static <T> DataComponentType<T> registerVanilla(String name, DataComponentType<T> type) {
     return Registry.register(REGISTRY, new ResourceLocation("minecraft", name), type);

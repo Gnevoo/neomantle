@@ -472,10 +472,17 @@ public class BookScreen extends Screen {
         margin = 0;
       }
 
+      //? if <1.19.3 {
+      /*this.addRenderableWidget(new Button(this.width / 2 - 196 / 2, this.height / 2 + PAGE_HEIGHT_UNSCALED / 2 + margin, 196, 20, Component.translatable("lectern.take_book"), button -> {
+        this.onClose();
+        this.bookPickup.accept(null);
+      }));
+      *///?} else {
       this.addRenderableWidget(Button.builder(Component.translatable("lectern.take_book"), button -> {
         this.onClose();
         this.bookPickup.accept(null);
       }).pos(this.width / 2 - 196 / 2, this.height / 2 + PAGE_HEIGHT_UNSCALED / 2 + margin).size(196, 20).build());
+      //?}
     }
 
     this.buildPages();

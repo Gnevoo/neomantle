@@ -26,7 +26,12 @@ abstract class ReloadableServerResourcesMixin {
   *///?}
 
   @Inject(method = "<init>", at = @At("RETURN"))
-  //? if <1.20.5 {
+  //? if <1.19.3 {
+  /*private void mantle$startReload(net.minecraft.core.RegistryAccess.Frozen registries, net.minecraft.commands.Commands.CommandSelection selection, int permissionLevel, CallbackInfo ci) {
+    LoadedTags.startReload(tagManager);
+    slimeknights.mantle.data.listener.ReloadListeners.startReload(registries);
+  }
+  *///?} elif <1.20.5 {
   /*private void mantle$startReload(net.minecraft.core.RegistryAccess.Frozen registries, net.minecraft.world.flag.FeatureFlagSet features, net.minecraft.commands.Commands.CommandSelection selection, int permissionLevel, CallbackInfo ci) {
     LoadedTags.startReload(tagManager);
     slimeknights.mantle.data.listener.ReloadListeners.startReload(registries);

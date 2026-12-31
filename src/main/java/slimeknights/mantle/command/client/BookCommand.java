@@ -28,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.text.WordUtils;
 import org.joml.Matrix4f;
+//? if >=1.19.3
 import org.joml.Matrix4fStack;
 import org.lwjgl.opengl.GL11;
 import slimeknights.mantle.Mantle;
@@ -183,7 +184,7 @@ public class BookCommand {
 
     Path gameDirectory = Minecraft.getInstance().gameDirectory.toPath();
     // images go in screenshots
-    Path screenshotDir = Paths.get(gameDirectory.toString(), Screenshot.SCREENSHOT_DIR, "mantle_book", book.getNamespace(), book.getPath());
+    Path screenshotDir = Paths.get(gameDirectory.toString(), /*? if <1.19.3 {*//*"screenshots"*//*?} else {*/Screenshot.SCREENSHOT_DIR/*?}*/, "mantle_book", book.getNamespace(), book.getPath());
     // html goes in root folder
     Path htmlDir = html ? Paths.get(gameDirectory.toString(), "mantle_book", book.getNamespace(), book.getPath().replace('_', '-')) : null;
     if (bookData != null) {
@@ -222,7 +223,7 @@ public class BookCommand {
         new net.minecraft.client.gui.render.pip.GuiEntityRenderer(Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().getEntityRenderDispatcher())));
       //?}
       *///?} else {
-      Matrix4f matrix = (new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar);
+      Matrix4f matrix = /*? if <1.19.3 {*//*Matrix4f.orthographic(0.0F, width, 0.0F, height, 1000.0F, zFar)*//*?} else {*/(new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar)/*?}*/;
       //? if <1.20 {
       /*RenderSystem.setProjectionMatrix(matrix);
       *///?} elif >=1.21.2 {
@@ -323,8 +324,17 @@ public class BookCommand {
 
             if (page == -1) { // the cover is half the width
               try (NativeImage scaled = new NativeImage(image.format(), width / 2, height, false)) {
+                //? if <1.19.3 {
+                /*int left = image.getWidth() / 2 - width / 4;
+                for (int y = 0; y < height; y++) {
+                  for (int x = 0; x < width / 2; x++) {
+                    scaled.setPixelRGBA(x, y, image.getPixelRGBA(left + x, y));
+                  }
+                }
+                *///?} else {
                 image.copyRect(scaled, image.getWidth() / 2 - width / 4, 0, 0, 0,
                   width / 2, height, false, false);
+                //?}
                 scaled.writeToFile(path);
               } catch (Exception e) {
                 Mantle.logger.error("Failed to save screenshot", e);

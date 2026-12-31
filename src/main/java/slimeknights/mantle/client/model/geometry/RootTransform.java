@@ -23,7 +23,7 @@ import org.joml.Vector3f;
  */
 public record RootTransform(Matrix4f matrix) {
   /** Distance from the corner of the block to its center */
-  private static final Vector3f CENTER = new Vector3f(0.5f);
+  private static final Vector3f CENTER = new Vector3f(0.5f, 0.5f, 0.5f);
 
   /** Applies this transform before that of the model state */
   public ModelState apply(ModelState state) {
@@ -46,6 +46,11 @@ public record RootTransform(Matrix4f matrix) {
       }
     };
     *///?} else {
+    //? if <1.19.3 {
+    /*Matrix4f product = state.getRotation().getMatrix();
+    product.multiply(matrix);
+    Transformation combined = new Transformation(product);
+    *///?} else
     Transformation combined = new Transformation(state.getRotation().getMatrix().mul(matrix, new Matrix4f()));
     boolean uvLocked = state.isUvLocked();
     return new ModelState() {
@@ -71,6 +76,19 @@ public record RootTransform(Matrix4f matrix) {
     if (object.has("matrix")) {
       return around(readMatrix(GsonHelper.getAsJsonArray(object, "matrix")), new Vector3f());
     }
+    //? if <1.19.3 {
+    /*Matrix4f matrix = identity();
+    if (object.has("translation")) {
+      matrix.translate(readVector(object.get("translation"), "translation"));
+    }
+    matrix.multiply(readRotation(object, "left_rotation", "rotation"));
+    if (object.has("scale")) {
+      JsonElement json1 = object.get("scale");
+      Vector3f scale = json1.isJsonPrimitive() ? new Vector3f(json1.getAsFloat(), json1.getAsFloat(), json1.getAsFloat()) : readVector(json1, "scale");
+      matrix.multiply(Matrix4f.createScaleMatrix(scale.x(), scale.y(), scale.z()));
+    }
+    matrix.multiply(readRotation(object, "right_rotation", "post_rotation"));
+    *///?} else {
     Matrix4f matrix = new Matrix4f();
     if (object.has("translation")) {
       matrix.translate(readVector(object.get("translation"), "translation"));
@@ -81,14 +99,31 @@ public record RootTransform(Matrix4f matrix) {
       matrix.scale(scale.isJsonPrimitive() ? new Vector3f(scale.getAsFloat()) : readVector(scale, "scale"));
     }
     matrix.rotate(readRotation(object, "right_rotation", "post_rotation"));
-    return around(matrix, object.has("origin") ? readOrigin(object.get("origin")) : new Vector3f(1));
+    //?}
+    return around(matrix, object.has("origin") ? readOrigin(object.get("origin")) : new Vector3f(1, 1, 1));
   }
 
   /** Creates the transform from a matrix around the given point, relative to the corner of the block */
   private static RootTransform around(Matrix4f matrix, Vector3f origin) {
+    //? if <1.19.3 {
+    /*float x = origin.x() - CENTER.x(), y = origin.y() - CENTER.y(), z = origin.z() - CENTER.z();
+    Matrix4f result = Matrix4f.createTranslateMatrix(x, y, z);
+    result.multiply(matrix);
+    result.multiply(Matrix4f.createTranslateMatrix(-x, -y, -z));
+    return new RootTransform(result);
+    *///?} else {
     Vector3f offset = origin.sub(CENTER, new Vector3f());
     return new RootTransform(new Matrix4f().translate(offset).mul(matrix).translate(offset.negate()));
+    //?}
   }
+
+  //? if <1.19.3 {
+  /*private static Matrix4f identity() {
+    Matrix4f matrix = new Matrix4f();
+    matrix.setIdentity();
+    return matrix;
+  }
+  *///?}
 
   private static Vector3f readOrigin(JsonElement json) {
     if (json.isJsonArray()) {
@@ -97,8 +132,8 @@ public record RootTransform(Matrix4f matrix) {
     String name = GsonHelper.convertToString(json, "origin");
     return switch (name) {
       case "corner" -> new Vector3f();
-      case "center" -> new Vector3f(CENTER);
-      case "opposing-corner" -> new Vector3f(1);
+      case "center" -> /*? if <1.19.3 {*//*CENTER.copy()*//*?} else {*/new Vector3f(CENTER)/*?}*/;
+      case "opposing-corner" -> new Vector3f(1, 1, 1);
       default -> throw new JsonSyntaxException("Unknown transform origin '" + name + '\'');
     };
   }
@@ -107,6 +142,19 @@ public record RootTransform(Matrix4f matrix) {
     if (rows.size() != 3) {
       throw new JsonSyntaxException("Transform matrix must have 3 rows, found " + rows.size());
     }
+    //? if <1.19.3 {
+    /*java.nio.FloatBuffer buffer = java.nio.FloatBuffer.allocate(16);
+    for (int row = 0; row < 3; row++) {
+      float[] values = readFloats(rows.get(row), "matrix[" + row + ']');
+      if (values.length != 4) {
+        throw new JsonSyntaxException("Transform matrix rows must have 4 numbers, found " + values.length);
+      }
+      buffer.put(row * 4, values);
+    }
+    buffer.put(15, 1);
+    Matrix4f matrix = new Matrix4f();
+    matrix.loadTransposed(buffer);
+    *///?} else {
     Matrix4f matrix = new Matrix4f();
     for (int row = 0; row < 3; row++) {
       float[] values = readFloats(rows.get(row), "matrix[" + row + ']');
@@ -117,6 +165,7 @@ public record RootTransform(Matrix4f matrix) {
         matrix.setRowColumn(row, column, values[column]);
       }
     }
+    //?}
     return matrix;
   }
 
@@ -134,14 +183,14 @@ public record RootTransform(Matrix4f matrix) {
     if (values.length != 3) {
       throw new JsonSyntaxException("Transform " + name + " must have 3 numbers, found " + values.length);
     }
-    return new Vector3f(values);
+    return new Vector3f(values[0], values[1], values[2]);
   }
 
   private static Quaternionf readRotation(JsonObject json, String name, String alias) {
     if (json.has(name)) {
       return readRotation(json.get(name), name);
     }
-    return json.has(alias) ? readRotation(json.get(alias), alias) : new Quaternionf();
+    return json.has(alias) ? readRotation(json.get(alias), alias) : /*? if <1.19.3 {*//*Quaternionf.ONE.copy()*//*?} else {*/new Quaternionf()/*?}*/;
   }
 
   private static Quaternionf readRotation(JsonElement json, String name) {
@@ -150,7 +199,7 @@ public record RootTransform(Matrix4f matrix) {
     }
     JsonArray array = GsonHelper.convertToJsonArray(json, name);
     if (!array.isEmpty() && array.get(0).isJsonObject()) {
-      Quaternionf rotation = new Quaternionf();
+      Quaternionf rotation = /*? if <1.19.3 {*//*Quaternionf.ONE.copy()*//*?} else {*/new Quaternionf()/*?}*/;
       for (JsonElement element : array) {
         rotation.mul(readAxisRotation(GsonHelper.convertToJsonObject(element, name), name));
       }
@@ -158,8 +207,8 @@ public record RootTransform(Matrix4f matrix) {
     }
     float[] values = readFloats(json, name);
     return switch (values.length) {
-      case 3 -> new Quaternionf().rotateXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD);
-      case 4 -> new Quaternionf(values[0], values[1], values[2], values[3]).normalize();
+      case 3 -> /*? if <1.19.3 {*//*Quaternionf.fromXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD)*//*?} else {*/new Quaternionf().rotateXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD)/*?}*/;
+      case 4 -> /*? if <1.19.3 {*//*net.minecraft.Util.make(new Quaternionf(values[0], values[1], values[2], values[3]), Quaternionf::normalize)*//*?} else {*/new Quaternionf(values[0], values[1], values[2], values[3]).normalize()/*?}*/;
       default -> throw new JsonSyntaxException("Transform " + name + " must have 3 angles or 4 numbers, found " + values.length);
     };
   }
@@ -171,9 +220,9 @@ public record RootTransform(Matrix4f matrix) {
     String axis = json.keySet().iterator().next();
     float angle = GsonHelper.getAsFloat(json, axis) * Mth.DEG_TO_RAD;
     return switch (axis) {
-      case "x" -> new Quaternionf().rotationX(angle);
-      case "y" -> new Quaternionf().rotationY(angle);
-      case "z" -> new Quaternionf().rotationZ(angle);
+      case "x" -> /*? if <1.19.3 {*//*Vector3f.XP.rotation(angle)*//*?} else {*/new Quaternionf().rotationX(angle)/*?}*/;
+      case "y" -> /*? if <1.19.3 {*//*Vector3f.YP.rotation(angle)*//*?} else {*/new Quaternionf().rotationY(angle)/*?}*/;
+      case "z" -> /*? if <1.19.3 {*//*Vector3f.ZP.rotation(angle)*//*?} else {*/new Quaternionf().rotationZ(angle)/*?}*/;
       default -> throw new JsonSyntaxException("Unknown rotation axis '" + axis + "' in transform " + name);
     };
   }

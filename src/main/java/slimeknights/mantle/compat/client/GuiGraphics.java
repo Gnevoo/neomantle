@@ -14,8 +14,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -275,7 +273,7 @@ public class GuiGraphics {
   public void renderTooltip(Font font, List<Component> lines, Optional<TooltipComponent> image, int x, int y) {
     List<ClientTooltipComponent> components = lines.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).collect(Collectors.toList());
     image.ifPresent(tooltip -> components.add(1, ClientTooltipComponent.create(tooltip)));
-    this.renderTooltipInternal(font, components, x, y, DefaultTooltipPositioner.INSTANCE);
+    this.renderTooltipInternal(font, components, x, y, /^? if <1.19.3 {^//^null^//^?} else {^/net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE/^?}^/);
   }
 
   public void renderTooltip(Font font, Component text, int x, int y) {
@@ -287,15 +285,40 @@ public class GuiGraphics {
   }
 
   public void renderTooltip(Font font, List<? extends FormattedCharSequence> lines, int x, int y) {
-    this.renderTooltipInternal(font, lines.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), x, y, DefaultTooltipPositioner.INSTANCE);
+    this.renderTooltipInternal(font, lines.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), x, y, /^? if <1.19.3 {^//^null^//^?} else {^/net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE/^?}^/);
   }
 
-  public void renderTooltip(Font font, List<FormattedCharSequence> lines, ClientTooltipPositioner positioner, int x, int y) {
+  public void renderTooltip(Font font, List<FormattedCharSequence> lines, /^? if <1.19.3 {^//^slimeknights.mantle.compat.client.ClientTooltipPositioner^//^?} else {^/net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner/^?}^/ positioner, int x, int y) {
     this.renderTooltipInternal(font, lines.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), x, y, positioner);
   }
 
-  public void renderTooltipInternal(Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner) {
+  public void renderTooltipInternal(Font font, List<ClientTooltipComponent> components, int x, int y, /^? if <1.19.3 {^//^slimeknights.mantle.compat.client.ClientTooltipPositioner^//^?} else {^/net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner/^?}^/ positioner) {
     if (!components.isEmpty()) {
+      //? if <1.19.3 {
+      /^Screen screen = this.getTooltipScreen();
+      if (positioner == null) {
+        screen.renderTooltipInternal(this.pose, components, x, y);
+        return;
+      }
+      int width = 0;
+      int height = components.size() == 1 ? -2 : 0;
+      for (ClientTooltipComponent component : components) {
+        width = Math.max(width, component.getWidth(font));
+        height += component.getHeight();
+      }
+      Vector2i position = positioner.positionTooltip(screen, x, y, width, height);
+      // the screen moves it 12 pixels from the mouse, and more when it does not fit, which a large size prevents
+      int screenWidth = screen.width;
+      int screenHeight = screen.height;
+      screen.width = Short.MAX_VALUE;
+      screen.height = Short.MAX_VALUE;
+      try {
+        screen.renderTooltipInternal(this.pose, components, position.x - 12, position.y + 12);
+      } finally {
+        screen.width = screenWidth;
+        screen.height = screenHeight;
+      }
+      ^///?} else
       this.getTooltipScreen().renderTooltipInternal(this.pose, components, x, y, positioner);
     }
   }

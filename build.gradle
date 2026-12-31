@@ -164,6 +164,11 @@ processResources {
     }
 }
 
+if (stonecutter.eval(minecraft_version, '<1.19.3')) {
+    // the atlases are not made from data
+    sourceSets.main.java.exclude 'slimeknights/mantle/datagen/client/MantleSpriteSourceProvider.java'
+}
+
 if (!project.hasProperty('jei_version')) {
     sourceSets.main.java.exclude 'slimeknights/mantle/plugin/jei/**'
     processResources.doLast {

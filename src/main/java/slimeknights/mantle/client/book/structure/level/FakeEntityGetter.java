@@ -1,5 +1,6 @@
 package slimeknights.mantle.client.book.structure.level;
 
+//? if >=1.19.3
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -35,11 +36,11 @@ public class FakeEntityGetter implements LevelEntityGetter<Entity> {
   }
 
   @Override
-  public <U extends Entity> void get(EntityTypeTest<Entity,U> typeTest, AbortableIterationConsumer<U> successConsumer) {}
+  public <U extends Entity> void get(EntityTypeTest<Entity,U> typeTest, /*? if <1.19.3 {*//*Consumer<U>*//*?} else {*/AbortableIterationConsumer<U>/*?}*/ successConsumer) {}
 
   @Override
   public void get(AABB aabb, Consumer<Entity> successConsumer) {}
 
   @Override
-  public <U extends Entity> void get(EntityTypeTest<Entity,U> typeTest, AABB bounds, AbortableIterationConsumer<U> successConsumer) {}
+  public <U extends Entity> void get(EntityTypeTest<Entity,U> typeTest, AABB bounds, /*? if <1.19.3 {*//*Consumer<U>*//*?} else {*/AbortableIterationConsumer<U>/*?}*/ successConsumer) {}
 }

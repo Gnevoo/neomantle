@@ -30,7 +30,7 @@ public record BannerPatternLayers(List<Layer> layers) {
   public record Layer(Holder<BannerPattern> pattern, DyeColor color) {
     public static final Codec<Layer> CODEC = RecordCodecBuilder.create(instance -> instance.group(
       BuiltInRegistries.BANNER_PATTERN.holderByNameCodec().fieldOf("pattern").forGetter(Layer::pattern),
-      DyeColor.CODEC.fieldOf("color").forGetter(Layer::color)
+      /^? if <1.19.3 {^//^slimeknights.mantle.compat.CompatCodecs.DYE_COLOR^//^?} else {^/DyeColor.CODEC/^?}^/.fieldOf("color").forGetter(Layer::color)
     ).apply(instance, Layer::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Layer> STREAM_CODEC = StreamCodec.composite(

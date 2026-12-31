@@ -85,7 +85,9 @@ public final class StackComponents {
   private static <T> DynamicOps<T> ops(DynamicOps<T> base, @Nullable RegistryOps<?> registries) {
     //? if >=1.20.5 {
     return registries != null ? registries.withParent(base) : base;
-    //?} else {
+    //?} elif <1.19.3 {
+    /*return registries != null ? RegistryOps.create(base, registries.registryAccess) : base;
+    *///?} else {
     /*return registries != null ? RegistryOps.create(base, registries.lookupProvider) : base;
     *///?}
   }

@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 *///?}
 /*? if <26.1 {*/import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;/*?}*/
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+//? if >=1.19.3
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
 import slimeknights.mantle.Mantle;
@@ -75,11 +76,21 @@ public class MantleClient implements ClientModInitializer {
     MantleShaders.init();
     //?}
     MantleFluidRenderHandler.registerAll();
+    //? if <1.19.3 {
+    /*// the sprites of the fluids, which a file of the atlas adds since 1.19.3
+    net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback.event(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).register((atlas, registry) -> {
+      slimeknights.mantle.compat.resource.FileToIdConverter textures = new slimeknights.mantle.compat.resource.FileToIdConverter("textures", ".png");
+      net.minecraft.client.Minecraft.getInstance().getResourceManager()
+        .listResources("textures/fluid", file -> file.getPath().endsWith(".png")).keySet()
+        .forEach(file -> registry.register(textures.fileToId(file)));
+    });
+    *///?}
     //? if >=26.4 {
     /*registerRenderer(MantleRegistrations.SIGN.get(), SignRenderer::new);
     registerRenderer(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
     *///?} else {
     BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
+    //? if >=1.19.3
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
     //?}
     //? if >=26.4 {

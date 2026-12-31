@@ -127,7 +127,8 @@ import java.util.function.Consumer;
           if (!cooking.getGroup().isEmpty()) {
             json.addProperty("group", cooking.getGroup());
           }
-          json.addProperty("category", cooking.category().getSerializedName());
+          //? if >=1.19.3
+          /^json.addProperty("category", cooking.category().getSerializedName());^/
           json.add("ingredient", cooking.getIngredients().get(0).toJson());
           json.addProperty("result", BuiltInRegistries.ITEM.getKey(cooking.getResultItem(/^? if >=1.19.4 {^/null/^?}^/).getItem()).toString());
           json.addProperty("experience", cooking.getExperience());

@@ -61,7 +61,7 @@ public class ContentStructure extends PageContent {
       // block states have other names since 26.3, and only the structures of data packs are updated by the game
       //? if >=26.3
       /*compoundnbt = net.minecraft.util.datafix.DataFixTypes.STRUCTURE.updateToCurrentVersion(net.minecraft.client.Minecraft.getInstance().getFixerUpper(), compoundnbt, net.minecraft.nbt.NbtUtils.getDataVersion(compoundnbt, 500));*/
-      /*? if >=26.4 {*//*this.template = StructureTemplate*//*?} else {*/this.template/*?}*/.load(BuiltInRegistries.BLOCK.asLookup(), compoundnbt);
+      /*? if >=26.4 {*//*this.template = StructureTemplate*//*?} else {*/this.template/*?}*/.load(/*? if >=1.19.3 {*/BuiltInRegistries.BLOCK.asLookup(), /*?}*/compoundnbt);
     } catch (IOException e) {
       e.printStackTrace();
       return;

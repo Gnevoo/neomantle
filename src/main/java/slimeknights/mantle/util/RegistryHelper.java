@@ -107,7 +107,7 @@ public class RegistryHelper {
    * @return  Supplier for the given registry
    */
   public static <T> Supplier<T> getHolder(DefaultedRegistry<T> registry, T entry) {
-    Holder.Reference<T> reference = registry.getHolder(registry.getId(entry)).orElseThrow();
+    /*? if <1.19.3 {*//*Holder<T>*//*?} else {*/Holder.Reference<T>/*?}*/ reference = registry.getHolder(registry.getId(entry)).orElseThrow();
     return reference::value;
   }
 

@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+//? if >=1.19.3
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -57,7 +58,7 @@ public class StructureElement extends SizedBookElement {
     this.transX = x + width / 2F;
     this.transY = y + height / 2F;
 
-    this.additionalTransform = new Transformation(null, new Quaternionf().rotateYXZ(0, (float)(25 * Math.PI / 180f), 0), null, new Quaternionf().rotateYXZ((float)(-45 * Math.PI / 180f), 0, 0));
+    this.additionalTransform = new Transformation(null, /*? if <1.19.3 {*//*Quaternionf.fromYXZ(0, (float)(25 * Math.PI / 180f), 0)*//*?} else {*/new Quaternionf().rotateYXZ(0, (float)(25 * Math.PI / 180f), 0)/*?}*/, null, /*? if <1.19.3 {*//*Quaternionf.fromYXZ((float)(-45 * Math.PI / 180f), 0, 0)*//*?} else {*/new Quaternionf().rotateYXZ((float)(-45 * Math.PI / 180f), 0, 0)/*?}*/);
   }
 
   @Override
@@ -187,6 +188,6 @@ public class StructureElement extends SizedBookElement {
 
     float angle = (float) (Math.sqrt(axis.dot(axis)) * Math.PI / 180f);
     axis.normalize();
-    return new Transformation(null, new Quaternionf(new AxisAngle4f(angle, axis)), null, null);
+    return new Transformation(null, /*? if <1.19.3 {*//*new Quaternionf(axis, angle, false)*//*?} else {*/new Quaternionf(new AxisAngle4f(angle, axis))/*?}*/, null, null);
   }
 }

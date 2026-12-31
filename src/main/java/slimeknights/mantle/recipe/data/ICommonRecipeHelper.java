@@ -302,6 +302,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
                        .pattern("###").pattern("###").pattern(" X ")
                        .unlockedBy("has_planks", hasItem(wood))
                        .save(consumer, location(folder + "sign"));
+    //? if >=1.19.3 {
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, wood.getHangingSign(), 6)
                        .group("hanging_sign")
                        .define('#', wood.getStrippedLog())
@@ -309,5 +310,6 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
                        .pattern("X X").pattern("###").pattern("###")
                        .unlockedBy("has_stripped_logs", hasItem(wood.getStrippedLog()))
                        .save(consumer, location(folder + "hanging_sign"));
+    //?}
   }
 }

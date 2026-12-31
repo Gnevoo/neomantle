@@ -157,7 +157,16 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
     List<MobEffectInstance> effects = new ArrayList<>();
     allEffects.forEach(effects::add);
     List<Component> lines = new ArrayList<>();
-    PotionUtils.addPotionTooltip(effects, lines, durationFactor/^? if >=1.20.3 {^/, ticksPerSecond/^?}^/);
+    //? if <1.19.3 {
+    /^// it only takes a stack
+    ItemStack stack = new ItemStack(net.minecraft.world.item.Items.POTION);
+    PotionUtils.setCustomEffects(stack, effects);
+    PotionUtils.addPotionTooltip(stack, lines, durationFactor);
+    ^///?} elif <1.20.3 {
+    /^PotionUtils.addPotionTooltip(effects, lines, durationFactor);
+    ^///?} else {
+    PotionUtils.addPotionTooltip(effects, lines, durationFactor, ticksPerSecond);
+    //?}
     lines.forEach(consumer);
   }
 }

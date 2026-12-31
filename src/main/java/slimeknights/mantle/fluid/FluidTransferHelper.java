@@ -477,7 +477,7 @@ public class FluidTransferHelper {
     if (player.level().isClientSide) {
       player.playSound(sound);
     } else if (player instanceof ServerPlayer serverPlayer) {
-      serverPlayer.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), player.getSoundSource(), player.getX(), player.getY(), player.getZ(), 1, 1, player.getRandom().nextLong()));
+      serverPlayer.connection.send(new ClientboundSoundPacket(/*? if <1.19.3 {*//*sound*//*?} else {*/BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound)/*?}*/, player.getSoundSource(), player.getX(), player.getY(), player.getZ(), 1, 1, player.getRandom().nextLong()));
     }
   }
 

@@ -7,10 +7,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
 import net.minecraft.world.level.block.state.BlockState;
 import slimeknights.mantle.Mantle;
+//? if >=1.19.3
 import slimeknights.mantle.block.MantleCeilingHangingSignBlock;
 import slimeknights.mantle.block.MantleStandingSignBlock;
+//? if >=1.19.3
 import slimeknights.mantle.block.MantleWallHangingSignBlock;
 import slimeknights.mantle.block.MantleWallSignBlock;
+//? if >=1.19.3
 import slimeknights.mantle.block.entity.MantleHangingSignBlockEntity;
 import slimeknights.mantle.block.entity.MantleSignBlockEntity;
 
@@ -27,9 +30,11 @@ public final class MantleRegistrations {
   public static final RegistryEntry<BlockEntityType<?>,BlockEntityType<MantleSignBlockEntity>> SIGN = REGISTRAR.register(Registries.BLOCK_ENTITY_TYPE, "sign",
     () -> new OpenBlockEntityType<>(MantleSignBlockEntity::new, block -> block instanceof MantleStandingSignBlock || block instanceof MantleWallSignBlock));
 
+  //? if >=1.19.3 {
   /** Block entity of all hanging signs added through Mantle */
   public static final RegistryEntry<BlockEntityType<?>,BlockEntityType<MantleHangingSignBlockEntity>> HANGING_SIGN = REGISTRAR.register(Registries.BLOCK_ENTITY_TYPE, "hanging_sign",
     () -> new OpenBlockEntityType<>(MantleHangingSignBlockEntity::new, block -> block instanceof MantleCeilingHangingSignBlock || block instanceof MantleWallHangingSignBlock));
+  //?}
 
   /** Loads the class, which adds the objects to the registrar */
   public static void init() {}

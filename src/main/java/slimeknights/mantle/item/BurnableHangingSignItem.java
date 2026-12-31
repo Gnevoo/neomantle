@@ -1,5 +1,6 @@
 package slimeknights.mantle.item;
 
+//? if >=1.19.3 {
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.level.block.Block;
@@ -12,3 +13,4 @@ public class BurnableHangingSignItem extends HangingSignItem {
     FuelRegistry.INSTANCE.add(this, burnTime);
   }
 }
+//?}

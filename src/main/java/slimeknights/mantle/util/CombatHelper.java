@@ -1,5 +1,7 @@
 package slimeknights.mantle.util;
 
+//? if <1.20.5
+/*import net.minecraft.core.registries.BuiltInRegistries;*/
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -109,7 +111,7 @@ public class CombatHelper {
 
   //? if <1.20.5 {
   /*public static float getOffhandAttribute(ItemStack stack, LivingEntity entity, Attribute attribute) {
-    return getOffhandAttribute(stack, entity, net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+    return getOffhandAttribute(stack, entity, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
   }
   *///?}
 

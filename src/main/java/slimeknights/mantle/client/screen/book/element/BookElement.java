@@ -5,14 +5,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+/*? if <1.19.3 {*//*import slimeknights.mantle.compat.client.ClientTooltipPositioner;*//*?} else {*/import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;/*?}*/
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import org.joml.Vector2i;
+/*? if <1.19.3 {*//*import slimeknights.mantle.compat.client.Vector2i;*//*?} else {*/import org.joml.Vector2i;/*?}*/
 import slimeknights.mantle.client.screen.book.BookScreen;
 
 import java.util.List;

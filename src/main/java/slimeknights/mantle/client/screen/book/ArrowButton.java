@@ -23,7 +23,7 @@ public class ArrowButton extends Button {
   public int hoverColor;
 
   public ArrowButton(@Nullable BookData bookData, int x, int y, ArrowType arrowType, int color, int hoverColor, OnPress onPress) {
-    super(x, y, arrowType.w, arrowType.h, Component.empty(), onPress, Button.DEFAULT_NARRATION);
+    super(x, y, arrowType.w, arrowType.h, Component.empty(), onPress/*? if >=1.19.3 {*/, Button.DEFAULT_NARRATION/*?}*/);
 
     this.arrowType = arrowType;
     this.color = color;

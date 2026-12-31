@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
+//? if >=1.19.3
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SignItem;
@@ -32,12 +33,15 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 *///?}
 import net.minecraft.world.level.material.PushReaction;
 import slimeknights.mantle.registration.RegistryEntry;
+//? if >=1.19.3
 import slimeknights.mantle.block.MantleCeilingHangingSignBlock;
 import slimeknights.mantle.block.MantleStandingSignBlock;
+//? if >=1.19.3
 import slimeknights.mantle.block.MantleWallHangingSignBlock;
 import slimeknights.mantle.block.MantleWallSignBlock;
 import slimeknights.mantle.block.StrippableLogBlock;
 import slimeknights.mantle.item.BurnableBlockItem;
+//? if >=1.19.3
 import slimeknights.mantle.item.BurnableHangingSignItem;
 import slimeknights.mantle.item.BurnableSignItem;
 import slimeknights.mantle.item.BurnableTallBlockItem;
@@ -231,19 +235,24 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
     Function<Integer, Function<? super Block, ? extends BlockItem>> burnableItem;
     Function<? super Block, ? extends BlockItem> burnableTallItem;
     BiFunction<? super Block, ? super Block, ? extends BlockItem> burnableSignItem;
+    //? if >=1.19.3
     BiFunction<? super Block, ? super Block, ? extends BlockItem> burnableHangingSignItem;
     Item.Properties signProps = new Item.Properties().stacksTo(16);
     if (flammable) {
       burnableItem     = burnTime -> block -> new BurnableBlockItem(block, itemProps, burnTime);
       burnableTallItem = block -> new BurnableTallBlockItem(block, itemProps, 200);
       burnableSignItem = (standing, wall) -> new BurnableSignItem(signProps, standing, wall, 200);
+      //? if >=1.19.3 {
       burnableHangingSignItem = (standing, wall) -> new BurnableHangingSignItem(signProps, standing, wall, 200);
+      //?}
     } else {
       Function<? super Block, ? extends BlockItem> defaultItemBlock = block -> new BlockItem(block, itemProps);
       burnableItem = burnTime -> defaultItemBlock;
       burnableTallItem = block -> new DoubleHighBlockItem(block, itemProps);
       burnableSignItem = (standing, wall) -> /*? if >=26.3 {*//*new net.minecraft.world.item.StandingAndWallBlockItem(standing, wall, net.minecraft.core.Direction.DOWN, signProps.signText())*//*?} elif >=1.21.2 {*//*new SignItem(standing, wall, signProps)*//*?} else {*/new SignItem(signProps, standing, wall)/*?}*/;
+      //? if >=1.19.3 {
       burnableHangingSignItem = (standing, wall) -> new HangingSignItem(standing, wall, signProps/*? if >=26.3 {*//*.signText()*//*?}*/);
+      //?}
     }
 
     // planks
@@ -269,16 +278,22 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
     // signs
     RegistryEntry<Block, StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new MantleStandingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F), woodType));
     RegistryEntry<Block, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(standingSign.get().getLootTable()).overrideDescription(standingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(standingSign.get())/*?}*/, woodType));
+    //? if >=1.19.3 {
     RegistryEntry<Block, MantleCeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new MantleCeilingHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F), woodType));
+    //?}
+    //? if >=1.19.3 {
     RegistryEntry<Block, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(hangingSign.get().getLootTable()).overrideDescription(hangingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(hangingSign.get())/*?}*/, woodType));
+    //?}
     // sign is included automatically in asItem of the standing sign
     this.itemRegister.register(name + "_sign", () -> burnableSignItem.apply(standingSign.get(), wallSign.get()));
+    //? if >=1.19.3 {
     this.itemRegister.register(name + "_hanging_sign", () -> burnableHangingSignItem.apply(hangingSign.get(), wallHangingSign.get()));
+    //?}
     // finally, return
     return new WoodBlockObject(resource(name), woodType,
                                planks, log, strippedLog, wood, strippedWood,
                                fence, fenceGate, door, trapdoor, pressurePlate, button,
-                               standingSign, wallSign, hangingSign, wallHangingSign);
+                               standingSign, wallSign/*? if >=1.19.3 {*/, hangingSign, wallHangingSign/*?}*/);
   }
 
 

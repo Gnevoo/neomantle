@@ -351,7 +351,7 @@ public class FluidRenderer {
       if (scaledY > to.y) return;
       // if the scaled min is below our start, render the full thing
       if (scaledY > from.y) {
-        from = new Vector3f(from);
+        from = /*? if <1.19.3 {*//*from.copy()*//*?} else {*/new Vector3f(from)/*?}*/;
         from.y = scaledY;
       }
     } else {
@@ -359,7 +359,7 @@ public class FluidRenderer {
       if (scaledY < from.y) return;
       // if the scaled max is above our end, render the full thing
       if (scaledY < to.y) {
-        to = new Vector3f(to);
+        to = /*? if <1.19.3 {*//*to.copy()*//*?} else {*/new Vector3f(to)/*?}*/;
         to.y = scaledY;
       }
     }

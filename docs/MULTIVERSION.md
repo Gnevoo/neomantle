@@ -5,6 +5,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 
 | Proyecto | Minecraft | Notas |
 |---|---|---|
+| `1.19.2` | 1.19.2 | Java 17. Como 1.19.3 y, además, los registros están en `Registry` (los imita `slimeknights.mantle.compat.registry`), las matemáticas son las de `com.mojang.math` y no JOML, las recetas no tienen categoría en el libro, los generadores de datos usan `DataGenerator`, las texturas de los fluidos se añaden al atlas con código y no hay carteles colgantes. |
 | `1.19.3` | 1.19.3 | Java 17. Como 1.19.4 y, además, no hay tipos de daño en los datos (los imita `slimeknights.mantle.compat.damage`), ni adornos de armadura, ni `BlockSetType`, y las recetas no reciben los registros. |
 | `1.19.4` | 1.19.4 | Java 17. Como 1.20.1 y, además, las pantallas dibujan sin `GuiGraphics`, que imita `slimeknights.mantle.compat.client.GuiGraphics`, y el botín no tiene `LootParams`. |
 | `1.20.1` | 1.20 y 1.20.1 | Java 17. Sin `RecipeHolder`, `AdvancementHolder` ni paquetes con tipo, y el botín se lee con Gson: los imita `slimeknights.mantle.compat`. |

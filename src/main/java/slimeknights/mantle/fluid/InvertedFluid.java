@@ -87,7 +87,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   }
 
   @Override
-  protected void spread(/*? if >=1.21.2 {*//*ServerLevel level, BlockPos pos, BlockState block, FluidState fluid*//*?} else {*/Level level, BlockPos pos, FluidState fluid/*?}*/) {
+  protected void spread(/*? if >=1.21.2 {*//*ServerLevel level, BlockPos pos, BlockState block, FluidState fluid*//*?} elif <1.19.3 {*//*net.minecraft.world.level.LevelAccessor level, BlockPos pos, FluidState fluid*//*?} else {*/Level level, BlockPos pos, FluidState fluid/*?}*/) {
     // recreation that swaps downs for ups
     if (!fluid.isEmpty()) {
       //? if <1.21.2
@@ -107,7 +107,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   }
 
   @Override
-  protected FluidState getNewLiquid(/*? if >=1.21.2 {*//*ServerLevel*//*?} else {*/Level/*?}*/ level, BlockPos pos, BlockState block) {
+  protected FluidState getNewLiquid(/*? if >=1.21.2 {*//*ServerLevel*//*?} elif <1.19.3 {*//*LevelReader*//*?} else {*/Level/*?}*/ level, BlockPos pos, BlockState block) {
     int maxSide = 0;
     int sourceSides = 0;
 
@@ -116,7 +116,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
       BlockState sideBlock = level.getBlockState(side);
       FluidState sideFluid = sideBlock.getFluidState();
       if (this.isSame(sideFluid.getType()) && this.canPassThroughWall(direction, level, pos, block, side, sideBlock)) {
-        if (sideFluid.isSource() && this.canConvertToSource(level)) {
+        if (sideFluid.isSource() && this.canConvertToSource(/*? if >=1.19.3 {*/level/*?}*/)) {
           sourceSides++;
         }
         maxSide = Math.max(maxSide, sideFluid.getAmount());
@@ -210,7 +210,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   }
 
   @Override
-  protected Map<Direction, FluidState> getSpread(/*? if >=1.21.2 {*//*ServerLevel*//*?} else {*/Level/*?}*/ level, BlockPos pos, BlockState block) {
+  protected Map<Direction, FluidState> getSpread(/*? if >=1.21.2 {*//*ServerLevel*//*?} elif <1.19.3 {*//*LevelReader*//*?} else {*/Level/*?}*/ level, BlockPos pos, BlockState block) {
     int minDistance = 1000;
     Map<Direction, FluidState> spread = Maps.newEnumMap(Direction.class);
     Short2ObjectMap<Pair<BlockState, FluidState>> stateCache = new Short2ObjectOpenHashMap<>();

@@ -12,13 +12,14 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+//? if >=1.19.3
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 //? if >=26.4 {
 /*import slimeknights.mantle.command.argument.ResourceOrTagKeyArgument;
 *///?} else
+//? if >=1.19.3
 import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
-import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -94,14 +95,14 @@ public class RemoveRecipesCommand {
         .then(Commands.argument("preset", ResourceLocationArgument.id()).suggests(SUGGEST_PRESETS)
           .executes(RemoveRecipesCommand::runPreset)))
       .then(Commands.literal("result")
-        .then(Commands.argument("recipe_type", ResourceArgument.resource(/*? if <26.4 {*/context, /*?}*/Registries.RECIPE_TYPE))
-          .then(Commands.argument("result", ResourceOrTagKeyArgument./*? if >=26.4 {*//*registry*//*?} else {*/resourceOrTagKey/*?}*/(Registries.ITEM))
+        .then(Commands.argument("recipe_type", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.ResourceKeyArgument.key(Registries.RECIPE_TYPE)*//*?} elif >=26.4 {*//*ResourceArgument.resource(Registries.RECIPE_TYPE)*//*?} else {*/ResourceArgument.resource(context, Registries.RECIPE_TYPE)/*?}*/)
+          .then(Commands.argument("result", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
             .executes(RemoveRecipesCommand::runByResult)
-            .then(Commands.argument("input", ResourceOrTagKeyArgument./*? if >=26.4 {*//*registry*//*?} else {*/resourceOrTagKey/*?}*/(Registries.ITEM))
+            .then(Commands.argument("input", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
               .executes(RemoveRecipesCommand::runResultInput)))))
       .then(Commands.literal("input")
-        .then(Commands.argument("recipe_type", ResourceArgument.resource(/*? if <26.4 {*/context, /*?}*/Registries.RECIPE_TYPE))
-          .then(Commands.argument("input", ResourceOrTagKeyArgument./*? if >=26.4 {*//*registry*//*?} else {*/resourceOrTagKey/*?}*/(Registries.ITEM))
+        .then(Commands.argument("recipe_type", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.ResourceKeyArgument.key(Registries.RECIPE_TYPE)*//*?} elif >=26.4 {*//*ResourceArgument.resource(Registries.RECIPE_TYPE)*//*?} else {*/ResourceArgument.resource(context, Registries.RECIPE_TYPE)/*?}*/)
+          .then(Commands.argument("input", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
             .executes(RemoveRecipesCommand::runByInput))))
       .then(Commands.literal("id")
         .then(Commands.argument("recipe", ResourceLocationArgument.id()).suggests(SUGGESTS_RECIPES)
@@ -111,35 +112,48 @@ public class RemoveRecipesCommand {
   /** Gets the item predicate */
   @SuppressWarnings("deprecation")
   private static Predicate<Item> getPredicate(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-    //? if >=26.4 {
+    //? if <1.19.3 {
+    /*Predicate<net.minecraft.world.item.ItemStack> predicate = net.minecraft.commands.arguments.item.ItemPredicateArgument.getItemPredicate(context, name);
+    return item -> predicate.test(new net.minecraft.world.item.ItemStack(item));
+    *///?} elif >=26.4 {
     /*ResourceOrTagKeyArgument.Result result = ResourceOrTagKeyArgument.get(context, name);
     Either<ResourceKey<Item>, TagKey<Item>> items = result.isTag() ? Either.right(result.tag(Registries.ITEM)) : Either.left(ResourceKey.create(Registries.ITEM, result.location()));
-    *///?} else
+    return items.map(
+      key -> item -> item.builtInRegistryHolder().is(key),
+      tag -> item -> item.builtInRegistryHolder().is(tag));
+    *///?} else {
     Either<ResourceKey<Item>, TagKey<Item>> items = ResourceOrTagKeyArgument.getResourceOrTagKey(context, name, Registries.ITEM, ITEM_NOT_FOUND).unwrap();
     return items.map(
       key -> item -> item.builtInRegistryHolder().is(key),
       tag -> item -> item.builtInRegistryHolder().is(tag));
+    //?}
+  }
+
+  /** Gets the recipe type */
+  private static RecipeType<?> getRecipeType(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    //? if <1.19.3 {
+    /*ResourceLocation name = context.getArgument("recipe_type", ResourceKey.class).location();
+    return net.minecraft.core.Registry.RECIPE_TYPE.getOptional(name).orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(net.minecraft.network.chat.Component.literal("Unknown recipe type " + name)).create());
+    *///?} else
+    return ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE).value();
   }
 
   /** Runs the command for provided arguments */
   private static int runByResult(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     long startTime = System.nanoTime();
-    Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);
-    return run(context, List.of(recipeType.value()), getPredicate(context, "result"), null, startTime);
+    return run(context, List.of(getRecipeType(context)), getPredicate(context, "result"), null, startTime);
   }
 
   /** Runs the command for provided arguments */
   private static int runByInput(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     long startTime = System.nanoTime();
-    Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);
-    return run(context, List.of(recipeType.value()), null, getPredicate(context, "input"), startTime);
+    return run(context, List.of(getRecipeType(context)), null, getPredicate(context, "input"), startTime);
   }
 
   /** Runs the command for provided arguments */
   private static int runResultInput(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     long startTime = System.nanoTime();
-    Holder<RecipeType<?>> recipeType = ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE);
-    return run(context, List.of(recipeType.value()), getPredicate(context, "result"), getPredicate(context, "input"), startTime);
+    return run(context, List.of(getRecipeType(context)), getPredicate(context, "result"), getPredicate(context, "input"), startTime);
   }
 
   /** Runs the command using a JSON preset */

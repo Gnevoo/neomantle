@@ -59,7 +59,7 @@ stonecutter.parameters {
             string(true) {
                 replace('Component.translatableEscape(', 'Component.translatable(')
                 replace('import net.minecraft.network.chat.ComponentSerialization;', 'import net.minecraft.util.ExtraCodecs;')
-                replace('ComponentSerialization.CODEC', 'ExtraCodecs.COMPONENT')
+                replace('ComponentSerialization.CODEC', current.parsed.matches('<1.19.3') ? 'slimeknights.mantle.compat.CompatCodecs.COMPONENT' : 'ExtraCodecs.COMPONENT')
                 replace('Properties.ofFullCopy(', 'Properties.copy(')
                 // block constructors took the properties first
                 replace('new DoorBlock(setType, ', 'slimeknights.mantle.compat.BlockCompat.door(setType, ')
@@ -103,7 +103,58 @@ stonecutter.parameters {
             }
             regex(true) {
                 // the game tests had no assertFalse
-                replace('helper\\.assertFalse\\((.+), "', 'helper.assertTrue(!($1), "', '', '')
+                replace('helper\\.assertFalse\\((.+), "', current.parsed.matches('<1.19.3') ? 'OldChecks.assertTrue(helper, !($1), "' : 'helper.assertTrue(!($1), "', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('<1.19.3')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.core.registries.', 'slimeknights.mantle.compat.registry.')
+                replace('import net.minecraft.core.HolderLookup;', 'import net.minecraft.core.RegistryAccess;')
+                replace('HolderLookup.Provider', 'RegistryAccess')
+                replace('net.minecraft.resources.FileToIdConverter', 'slimeknights.mantle.compat.resource.FileToIdConverter')
+                replace('net.minecraft.world.item.crafting.CookingBookCategory', 'slimeknights.mantle.compat.recipe.CookingBookCategory')
+                replace('net.minecraft.world.item.crafting.CraftingBookCategory', 'slimeknights.mantle.compat.recipe.CraftingBookCategory')
+                replace('import net.minecraft.data.recipes.RecipeCategory;', '')
+                replace('org.joml.', 'com.mojang.math.')
+                replace('import com.mojang.math.Axis;', 'import com.mojang.math.Vector3f;')
+                replace('import net.minecraft.client.renderer.texture.SpriteContents;', 'import net.minecraft.client.renderer.texture.TextureAtlasSprite;')
+                replace('implements DataProvider', 'implements slimeknights.mantle.compat.data.AsyncDataProvider')
+                replace('DataProvider.saveStable(', 'slimeknights.mantle.compat.data.AsyncDataProvider.saveStable(')
+                replace('CompletableFuture<?> run(CachedOutput', 'CompletableFuture<?> runAsync(CachedOutput')
+                replace('net.minecraft.Util.getOrThrow(', 'slimeknights.mantle.compat.CompatUtil.getOrThrow(')
+                replace('net.minecraft.client.gui.components.Renderable', 'net.minecraft.client.gui.components.Widget')
+                replace('TooltipFlag.NORMAL', 'TooltipFlag.Default.NORMAL')
+                replace('helper.assertTrue(', 'OldChecks.assertTrue(helper, ')
+                replace('helper.spawnItem(Items', 'OldChecks.spawnItem(helper, Items')
+                // recipes had no category in the book
+                replace('super(id, group, category, ', 'super(id, group, ')
+                replace('getGroup(), category(), pattern', 'getGroup(), CraftingBookCategory.MISC, pattern')
+            }
+            regex(true) {
+                replace('\\bPackOutput\\b', 'DataGenerator', '', '')
+                replace('\\bFabricDataOutput\\b', 'FabricDataGenerator', '', '')
+                replace('\\bModelBaker\\b', 'ModelBakery', '', '')
+                replace('\\bQuaternionf\\b', 'Quaternion', '', '')
+                replace('\\bAxis\\.([XYZ][PN])\\.', 'Vector3f.$1.', '', '')
+                replace('\\bSpriteContents (\\w+) =', 'TextureAtlasSprite $1 =', '', '')
+                replace('\\.contents\\(\\)(?!\\.name\\(\\))', '', '', '')
+                replace('\\.contents\\(\\)\\.name\\(\\)', '.getName()', '', '')
+                replace('\\bcontents\\.width\\(\\)', 'contents.getWidth()', '', '')
+                replace('\\bcontents\\.height\\(\\)', 'contents.getHeight()', '', '')
+                replace('(?:net\\.minecraft\\.util\\.)?\\bExtraCodecs\\.(COMPONENT|JSON|GAME_PROFILE)\\b', 'slimeknights.mantle.compat.CompatCodecs.$1', '', '')
+                replace('\\b(\\w+)\\.withPath\\(', 'new ResourceLocation($1.getNamespace(), ', '', '')
+                replace('\\b(\\w+)\\.copyWithCount\\(', 'slimeknights.mantle.compat.CompatUtil.copyWithCount($1, ', '', '')
+                replace('\\bBuiltInRegistries\\.(\\w+)\\.wrapAsHolder\\(', 'slimeknights.mantle.compat.CompatUtil.wrapAsHolder(slimeknights.mantle.compat.registry.BuiltInRegistries.$1, ', '', '')
+                replace('\\b(\\w*Arrow)\\.setX\\(([^;]*)\\);', '$1.x = $2;', '', '')
+                replace('\\b(\\w*Arrow)\\.setY\\(([^;]*)\\);', '$1.y = $2;', '', '')
+                replace('\\bthis\\.getX\\(\\)', 'this.x', '', '')
+                replace('\\bthis\\.getY\\(\\)', 'this.y', '', '')
+                replace('\\.lookupOrThrow\\(Registries\\.(\\w+)\\)\\.getOrThrow\\(', '.registryOrThrow(Registries.$1).getHolderOrThrow(', '', '')
+                // the recipe builders had no category
+                replace('\\bRecipeCategory(\\.[A-Z_]+| \\w+), ', '', '', '')
+                replace('\\.(shaped|shapeless|stonecutting)\\(category, ', '.$1(', '', '')
             }
         }
     }
@@ -307,7 +358,7 @@ stonecutter.parameters {
                 replace('(?<!/)\\bRecipeManager (manager|recipes)\\b', 'RecipeMap $1', '', '')
                 replace('(?<!\\.)\\b(input|ingredient|display)\\.getItems\\(\\)', 'slimeknights.mantle.recipe.helper.IngredientHelper.getItems($1)', '', '')
                 replace('\\bIngredient\\.EMPTY\\b', 'slimeknights.mantle.recipe.helper.IngredientHelper.EMPTY', '', '')
-                replace('(?<!ByteBufCodecs)\\.registry\\((?!\\))', '.lookup(', '', '')
+                replace('(?<!ByteBufCodecs|ResourceOrTagKeyArgument)\\.registry\\((?!\\))', '.lookup(', '', '')
                 replace('\\bInteractionResultHolder<\\w+>', 'InteractionResult', '', '')
                 replace('\\.save\\((consumer|output), ((?:wrap|location|prefix|suffix)\\(.*\\))\\);', '.save($1, slimeknights.mantle.util.RegistryCompat.recipe($2));', '', '')
                 replace('(?<!RegistryHelper)\\.getHolder\\(', '.get(', '', '')
