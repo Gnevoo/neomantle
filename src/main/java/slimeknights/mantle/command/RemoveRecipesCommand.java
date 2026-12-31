@@ -172,6 +172,7 @@ public class RemoveRecipesCommand {
   /** Finds all advancements relevant to the given list of recipes and places their IDs in {@code advancements}. */
   private static void findAdvancements(ServerLevel level, List<ResourceLocation> recipes, List<ResourceLocation> advancements) {
     Set<ResourceLocation> isRelevant = new HashSet<>(recipes);
+    //? if >=1.20.2 {
     for (AdvancementHolder advancement : level.getServer().getAdvancements().getAllAdvancements()) {
       for (/*? if >=1.21.2 {*//*var*//*?} else {*/ResourceLocation/*?}*/ reward : advancement.value().rewards().recipes()) {
         if (isRelevant.contains(reward/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/)) {
@@ -179,6 +180,15 @@ public class RemoveRecipesCommand {
         }
       }
     }
+    //?} else {
+    /*for (net.minecraft.advancements.Advancement advancement : level.getServer().getAdvancements().getAllAdvancements()) {
+      for (ResourceLocation reward : advancement.getRewards().getRecipes()) {
+        if (isRelevant.contains(reward)) {
+          advancements.add(advancement.getId());
+        }
+      }
+    }
+    *///?}
   }
 
   /** Saves the JSON that removes a recipe or advancement at the given ID */
@@ -207,7 +217,7 @@ public class RemoveRecipesCommand {
     RegistryAccess access = level.registryAccess();
     List<ResourceLocation> recipes = new ArrayList<>();
     for (RecipeType<?> recipeType : recipeTypes) {
-      for (RecipeHolder<T> holder : level.getRecipeManager()./*? if >=1.21.2 {*//*byType(*//*?} else {*/getAllRecipesFor(/*?}*/(RecipeType<T>) recipeType)) {
+      for (RecipeHolder<T> holder : /*? if >=1.21.2 {*//*level.getRecipeManager().byType((RecipeType<T>) recipeType)*//*?} elif >=1.20.2 {*/level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType)/*?} else {*//*RecipeHolder.getAllRecipesFor(level.getRecipeManager(), (RecipeType<T>) recipeType)*//*?}*/) {
         Recipe<I> recipe = holder.value();
         // result must match or not be requested
         if (removeResult == null || removeResult.test(/*? if >=1.21.2 {*//*RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/.getItem())) {

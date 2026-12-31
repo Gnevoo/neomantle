@@ -17,5 +17,20 @@ public class MantleCodecs {
   public static final Codec<LootItemFunction[]> LOOT_FUNCTIONS = LootItemFunctions.ROOT_CODEC.listOf()
     .xmap(list -> list.toArray(new LootItemFunction[0]), List::of);
   /** Codec for ingredients, including custom ingredient types */
+  //? if >=1.20.2 {
   public static final Codec<Ingredient> INGREDIENT = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.CODEC*//*?} else {*/Ingredient.CODEC/*?}*/;
+  //?} else {
+  /*public static final Codec<Ingredient> INGREDIENT = ingredientCodec(true);
+  public static final Codec<Ingredient> INGREDIENT_NONEMPTY = ingredientCodec(false);
+
+  private static Codec<Ingredient> ingredientCodec(boolean allowEmpty) {
+    return net.minecraft.util.ExtraCodecs.JSON.comapFlatMap(json -> {
+      try {
+        return com.mojang.serialization.DataResult.success(Ingredient.fromJson(json, allowEmpty));
+      } catch (RuntimeException e) {
+        return com.mojang.serialization.DataResult.error(e::getMessage);
+      }
+    }, Ingredient::toJson);
+  }
+  *///?}
 }

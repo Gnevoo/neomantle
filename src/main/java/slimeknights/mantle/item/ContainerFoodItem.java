@@ -106,7 +106,7 @@ public class ContainerFoodItem extends Item {
       mutable = Component.translatable("potion.withAmplifier", mutable, Component.translatable("potion.potency." + effect.getAmplifier()));
     }
     if (effect.getDuration() > 20) {
-      mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f, 20.0f));
+      mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f/*? if >=1.20.3 {*/, 20.0f/*?}*/));
     }
     tooltip.accept(mutable.withStyle(effect.getEffect()/*? if >=1.20.5 {*/.value()/*?}*/.getCategory().getTooltipFormatting()));
   }

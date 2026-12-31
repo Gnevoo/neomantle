@@ -40,7 +40,7 @@ public class ReplaceItemLootModifier extends LootModifier {
     this.original = original;
     this.replacement = replacement;
     this.functions = functions;
-    this.combinedFunctions = LootItemFunctions.compose(List.of(functions));
+    this.combinedFunctions = LootItemFunctions.compose(/*? if >=1.20.2 {*/List.of(functions)/*?} else {*//*functions*//*?}*/);
   }
 
   /** Creates a builder to create a loot modifier */

@@ -39,6 +39,8 @@ public enum LootTableInjector {
 
   /** Initializes the loot table injector */
   public static void init() {
+    // LootDataManagerMixin does it before that version
+    //? if >=1.20.2
     LootTableEvents.ALL_LOADED.register(INSTANCE::onLootTablesLoaded);
   }
 
@@ -48,7 +50,7 @@ public enum LootTableInjector {
   //? if >=1.20.5 {
   private void onLootTablesLoaded(ResourceManager manager, Registry<LootTable> lootRegistry) {
   //?} else {
-  /*private void onLootTablesLoaded(ResourceManager manager, net.minecraft.world.level.storage.loot.LootDataManager lootRegistry) {
+  /*public void onLootTablesLoaded(ResourceManager manager, net.minecraft.world.level.storage.loot.LootDataManager lootRegistry) {
   *///?}
     long time = System.nanoTime();
     Map<ResourceLocation, LootTableInjection.Builder> builders = new HashMap<>();

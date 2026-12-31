@@ -57,7 +57,7 @@ public class ContentStructure extends PageContent {
     }
 
     try {
-      CompoundTag compoundnbt = NbtIo.readCompressed(resource.open(), NbtAccounter.unlimitedHeap());
+      CompoundTag compoundnbt = NbtIo.readCompressed(resource.open()/*? if >=1.20.3 {*/, NbtAccounter.unlimitedHeap()/*?}*/);
       this.template.load(BuiltInRegistries.BLOCK.asLookup(), compoundnbt);
     } catch (IOException e) {
       e.printStackTrace();

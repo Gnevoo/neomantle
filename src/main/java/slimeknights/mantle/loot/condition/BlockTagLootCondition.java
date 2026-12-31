@@ -30,7 +30,7 @@ public record BlockTagLootCondition(TagKey<Block> tag, Optional<StatePropertiesP
   }
 
   public BlockTagLootCondition(TagKey<Block> tag, StatePropertiesPredicate.Builder builder) {
-    this(tag, builder.build());
+    this(tag, /*? if >=1.20.2 {*/builder.build()/*?} else {*//*Optional.of(builder.build())*//*?}*/);
   }
 
   @Override

@@ -5,6 +5,8 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 
 | Proyecto | Minecraft | Notas |
 |---|---|---|
+| `1.20.1` | 1.20 y 1.20.1 | Java 17. Sin `RecipeHolder`, `AdvancementHolder` ni paquetes con tipo, y el botín se lee con Gson: los imita `slimeknights.mantle.compat`. |
+| `1.20.2` | 1.20.2 | Java 17. Sin `ShapedRecipePattern`, con el `RecipeOutput` propio de esa versión y sin `BlockState` en algunos métodos (`BlockCompat`). |
 | `1.20.4` | 1.20.3 y 1.20.4 | Java 17. Minecraft aún no tenía componentes en los objetos ni `StreamCodec`: `slimeknights.mantle.compat` los imita sobre el NBT. |
 | `1.20.6` | 1.20.5 y 1.20.6 | Sin JEI, porque su API para 1.20.6 es anterior a la que usa el mod. |
 | `1.21.1` | 1.21 y 1.21.1 | La versión en la que está escrito el código. |

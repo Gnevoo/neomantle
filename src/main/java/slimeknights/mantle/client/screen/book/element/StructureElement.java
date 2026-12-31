@@ -149,7 +149,7 @@ public class StructureElement extends SizedBookElement {
     buffer.endBatch();
     //? if >=1.21 {
     byteBuffer.close();
-    //?} else {
+    //?} else if >=1.20.3 {
     /*byteBuffer.release();
     *///?}
   }
