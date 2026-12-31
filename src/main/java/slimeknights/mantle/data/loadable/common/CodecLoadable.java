@@ -41,12 +41,12 @@ public record CodecLoadable<T>(DynamicOps<Tag> ops, Codec<T> codec) implements L
     //? if >=1.20.2 {
     return buffer.readWithCodec(ops, codec, NbtAccounter.unlimitedHeap());
     //?} else {
-    /*return buffer.readWithCodec(ops, codec);
+    /*return buffer.readWithCodec(/^? if >=1.19.4 {^/ops, /^?}^/codec);
     *///?}
   }
 
   @Override
   public void encode(FriendlyByteBuf buffer, T object) {
-    buffer.writeWithCodec(ops, codec, object);
+    buffer.writeWithCodec(/*? if >=1.19.4 {*/ops, /*?}*/codec, object);
   }
 }

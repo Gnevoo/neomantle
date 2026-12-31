@@ -30,7 +30,7 @@ public class BurningLiquidBlock extends LiquidBlock {
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity/*? if >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
     if (!entity.fireImmune() && EntityFluidContact.isInside(entity, level, pos)) {
       entity.igniteForSeconds(burnTime);
-      if (entity.hurt(entity.damageSources().lava(), damage)) {
+      if (entity.hurt(/*? if <1.19.4 {*//*net.minecraft.world.damagesource.DamageSource.LAVA*//*?} else {*/entity.damageSources().lava()/*?}*/, damage)) {
         entity.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + level.random.nextFloat() * 0.4F);
       }
     }

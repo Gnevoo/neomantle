@@ -43,6 +43,8 @@ public class Mantle implements ModInitializer {
   public void onInitialize() {
     //? if <1.20.5
     /*slimeknights.mantle.compat.component.DataComponentRegistry.trackServer();*/
+    //? if <1.19.4
+    /*slimeknights.mantle.compat.damage.DamageTypeManager.init();*/
     Config.init();
     ConfigSync.init();
     MantleNetwork.registerPackets();

@@ -129,7 +129,7 @@ import java.util.function.Consumer;
           }
           json.addProperty("category", cooking.category().getSerializedName());
           json.add("ingredient", cooking.getIngredients().get(0).toJson());
-          json.addProperty("result", BuiltInRegistries.ITEM.getKey(cooking.getResultItem(null).getItem()).toString());
+          json.addProperty("result", BuiltInRegistries.ITEM.getKey(cooking.getResultItem(/^? if >=1.19.4 {^/null/^?}^/).getItem()).toString());
           json.addProperty("experience", cooking.getExperience());
           json.addProperty("cookingtime", cooking.getCookingTime());
         } else {

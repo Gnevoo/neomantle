@@ -69,7 +69,7 @@ public class FluidContainerIngredient implements /*? if >=1.21.2 {*//*slimeknigh
       return false;
     }
     FluidStack contained = null;
-    for (StorageView<FluidVariant> view : storage.nonEmptyViews()) {
+    for (StorageView<FluidVariant> view : /*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.nonEmptyViews(storage)*//*?} else {*/storage.nonEmptyViews()/*?}*/) {
       if (contained != null) {
         return false;
       }

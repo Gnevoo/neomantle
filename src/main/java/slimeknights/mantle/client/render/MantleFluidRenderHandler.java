@@ -48,7 +48,7 @@ public class MantleFluidRenderHandler implements FluidRenderHandler {
       this.sprites = new TextureAtlasSprite[] {still, flowing, atlas.apply(overlay)};
     }
     if (fluid instanceof InvertedFluid) {
-      TextureAtlasSprite inverted = atlas.apply(data.flowing().withSuffix("_inverted"));
+      TextureAtlasSprite inverted = atlas.apply(/*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(data.flowing(), "_inverted")*//*?} else {*/data.flowing().withSuffix("_inverted")/*?}*/);
       if (overlay == null) {
         this.invertedSprites = new TextureAtlasSprite[] {still, inverted};
       } else {

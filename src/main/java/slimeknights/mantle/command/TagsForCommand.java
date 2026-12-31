@@ -303,7 +303,7 @@ public class TagsForCommand {
   @Nullable
   private static Fluid getStoredFluid(@Nullable Storage<FluidVariant> storage) {
     if (storage != null) {
-      for (StorageView<FluidVariant> view : storage.nonEmptyViews()) {
+      for (StorageView<FluidVariant> view : /*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.nonEmptyViews(storage)*//*?} else {*/storage.nonEmptyViews()/*?}*/) {
         return view.getResource().getFluid();
       }
     }

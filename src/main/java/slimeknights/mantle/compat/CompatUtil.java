@@ -35,6 +35,26 @@ import java.util.Optional;
 public final class CompatUtil {
   private CompatUtil() {}
 
+  //? if <1.19.4 {
+  /^public static ResourceLocation withSuffix(ResourceLocation id, String suffix) {
+    return new ResourceLocation(id.getNamespace(), id.getPath() + suffix);
+  }
+
+  public static <T> java.util.List<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T>> nonEmptyViews(net.fabricmc.fabric.api.transfer.v1.storage.Storage<T> storage) {
+    java.util.List<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T>> views = new java.util.ArrayList<>();
+    for (net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T> view : storage) {
+      if (!view.isResourceBlank() && view.getAmount() > 0) {
+        views.add(view);
+      }
+    }
+    return views;
+  }
+
+  public static <T> com.mojang.serialization.Codec<T> validate(com.mojang.serialization.Codec<T> codec, java.util.function.Function<T,com.mojang.serialization.DataResult<T>> check) {
+    return codec.flatXmap(check, check);
+  }
+  ^///?}
+
   public static int colorFromFloat(float alpha, float red, float green, float blue) {
     return FastColor.ARGB32.color(
       Mth.floor(alpha * 255.0F),

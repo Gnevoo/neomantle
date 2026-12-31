@@ -187,7 +187,15 @@ accessible method net/minecraft/world/item/Item getPlayerPOVHitResult (Lnet/mine
 #accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
 #accessible method net/minecraft/world/level/block/entity/BlockEntityType <init> (Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V
 #?}
+#? if >=1.19.4 {
 accessible method net/minecraft/world/level/block/state/properties/BlockSetType register (Lnet/minecraft/world/level/block/state/properties/BlockSetType;)Lnet/minecraft/world/level/block/state/properties/BlockSetType;
+#?} else {
+#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z
+#accessible method net/minecraft/world/level/block/Blocks never (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/EntityType;)Ljava/lang/Boolean;
+#?}
+#? if <1.19.4 {
+#accessible method net/minecraft/world/level/block/state/properties/WoodType <init> (Ljava/lang/String;)V
+#?}
 accessible method net/minecraft/world/level/block/state/properties/WoodType register (Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/world/level/block/state/properties/WoodType;
 # recipes
 #? if >=1.21.2 {

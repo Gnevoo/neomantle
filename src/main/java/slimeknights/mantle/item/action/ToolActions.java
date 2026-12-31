@@ -1,6 +1,7 @@
 package slimeknights.mantle.item.action;
 
 import net.minecraft.world.item.AxeItem;
+//? if >=1.19.4
 import net.minecraft.world.item.BrushItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.FlintAndSteelItem;
@@ -73,6 +74,7 @@ public final class ToolActions {
     Map.entry(ShieldItem.class, Set.of(SHIELD_BLOCK)),
     Map.entry(FishingRodItem.class, Set.of(FISHING_ROD_CAST)),
     Map.entry(TridentItem.class, Set.of(TRIDENT_THROW)),
+    //? if >=1.19.4
     Map.entry(BrushItem.class, Set.of(BRUSH_BRUSH)),
     Map.entry(FlintAndSteelItem.class, Set.of(FIRESTARTER_LIGHT)),
     Map.entry(SpyglassItem.class, Set.of(SPYGLASS_SCOPE)));

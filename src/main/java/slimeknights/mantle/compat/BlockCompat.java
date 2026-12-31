@@ -15,23 +15,23 @@ public final class BlockCompat {
   private BlockCompat() {}
 
   public static DoorBlock door(BlockSetType type, Properties properties) {
-    return new DoorBlock(properties, type);
+    return new DoorBlock(properties, /^? if <1.19.4 {^//^type.doorClose(), type.doorOpen()^//^?} else {^/type/^?}^/);
   }
 
   public static TrapDoorBlock trapdoor(BlockSetType type, Properties properties) {
-    return new TrapDoorBlock(properties, type);
+    return new TrapDoorBlock(properties, /^? if <1.19.4 {^//^type.trapdoorClose(), type.trapdoorOpen()^//^?} else {^/type/^?}^/);
   }
 
   public static FenceGateBlock fenceGate(WoodType type, Properties properties) {
-    return new FenceGateBlock(properties, type);
+    return new FenceGateBlock(properties, /^? if <1.19.4 {^//^net.minecraft.sounds.SoundEvents.FENCE_GATE_CLOSE, net.minecraft.sounds.SoundEvents.FENCE_GATE_OPEN^//^?} else {^/type/^?}^/);
   }
 
   public static PressurePlateBlock pressurePlate(BlockSetType type, Properties properties) {
-    return new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, properties, type);
+    return new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, properties, /^? if <1.19.4 {^//^type.pressurePlateClickOff(), type.pressurePlateClickOn()^//^?} else {^/type/^?}^/);
   }
 
   public static ButtonBlock button(BlockSetType type, int ticksToStayPressed, Properties properties) {
-    return new ButtonBlock(properties, type, ticksToStayPressed, true);
+    return new ButtonBlock(properties, /^? if <1.19.4 {^//^ticksToStayPressed, true, type.buttonClickOff(), type.buttonClickOn()^//^?} else {^/type, ticksToStayPressed, true/^?}^/);
   }
 }
 *///?}

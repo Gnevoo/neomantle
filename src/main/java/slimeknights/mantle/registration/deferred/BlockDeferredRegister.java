@@ -218,7 +218,8 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    */
   public WoodBlockObject registerWood(String name, Function<WoodVariant,BlockBehaviour.Properties> behaviorCreator, boolean flammable) {
     BlockSetType setType = new BlockSetType(resourceName(name));
-    WoodType woodType = new WoodType(resourceName(name), setType);
+    WoodType woodType = new WoodType(resourceName(name)/*? if >=1.19.4 {*/, setType/*?}*/);
+    //? if >=1.19.4
     BlockSetType.register(setType);
     RegistrationHelper.registerWoodType(woodType);
     Item.Properties itemProps = new Item.Properties();

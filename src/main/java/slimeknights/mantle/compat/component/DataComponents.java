@@ -36,6 +36,7 @@ import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -76,7 +77,7 @@ public final class DataComponents {
     PotionUtils.TAG_CUSTOM_POTION_EFFECTS,
     BlockItem.BLOCK_ENTITY_TAG,
     EntityType.ENTITY_TAG,
-    ArmorTrim.TAG_TRIM_ID,
+    "Trim",
     TAG_ATTRIBUTE_MODIFIERS,
     TAG_UNBREAKABLE,
     TAG_MAP,
@@ -295,9 +296,9 @@ public final class DataComponents {
 
   public static final DataComponentType<Integer> MAX_STACK_SIZE = register("max_stack_size",
     DataComponentType.<Integer>builder()
-      .persistent(ExtraCodecs.intRange(1, 99))
+      .persistent(Codec.intRange(1, 99))
       .networkSynchronized(ByteBufCodecs.VAR_INT)
-      .nbtBridge(customOrDefault("minecraft:max_stack_size", ExtraCodecs.intRange(1, 99), Item::getMaxStackSize))
+      .nbtBridge(customOrDefault("minecraft:max_stack_size", Codec.intRange(1, 99), Item::getMaxStackSize))
       .build());
 
   public static final DataComponentType<ItemEnchantments> ENCHANTMENTS = register("enchantments",
@@ -428,6 +429,7 @@ public final class DataComponents {
       .nbtBridge(subCompoundBridge(EntityType.ENTITY_TAG))
       .build());
 
+  //? if >=1.19.4 {
   public static final DataComponentType<ArmorTrim> TRIM = register("trim",
     DataComponentType.<ArmorTrim>builder()
       .persistent(ArmorTrim.CODEC)
@@ -461,6 +463,7 @@ public final class DataComponents {
         }
       })
       .build());
+  //?}
 
   public static final DataComponentType<ItemAttributeModifiers> ATTRIBUTE_MODIFIERS = register("attribute_modifiers",
     DataComponentType.<ItemAttributeModifiers>builder()

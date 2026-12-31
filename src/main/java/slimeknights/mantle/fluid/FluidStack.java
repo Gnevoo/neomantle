@@ -57,7 +57,7 @@ public final class FluidStack implements DataComponentHolder {
   public static final Codec<FluidStack> OPTIONAL_CODEC = ExtraCodecs.optionalEmptyMap(CODEC).xmap(
     stack -> stack.orElse(EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
   //?} else {
-  /*private static final Codec<Fluid> NON_EMPTY_FLUID = ExtraCodecs.validate(BuiltInRegistries.FLUID.byNameCodec(),
+  /*private static final Codec<Fluid> NON_EMPTY_FLUID = /^? if <1.19.4 {^//^slimeknights.mantle.compat.CompatUtil.validate(^//^?} else {^/ExtraCodecs.validate(/^?}^/BuiltInRegistries.FLUID.byNameCodec(),
     fluid -> fluid == Fluids.EMPTY ? DataResult.error(() -> "Fluid must not be minecraft:empty") : DataResult.success(fluid));
   public static final Codec<FluidStack> CODEC = ExtraCodecs.lazyInitializedCodec(() -> RecordCodecBuilder.create(instance -> instance.group(
     NON_EMPTY_FLUID.fieldOf("id").forGetter(FluidStack::getFluid),

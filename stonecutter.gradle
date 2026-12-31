@@ -106,6 +106,24 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('<1.19.4')) {
+        replacements {
+            string(true) {
+                replace('DataResult.error(() -> ', 'DataResult.error(')
+                replace('DataResult.error(e::getMessage)', 'DataResult.error(e.getMessage())')
+                replace('import net.minecraft.world.item.ItemDisplayContext;', 'import net.minecraft.client.renderer.block.model.ItemTransforms.TransformType;')
+                replace('BlockPos.containing(', 'new BlockPos(')
+                replace('net.minecraft.world.damagesource.DamageType', 'slimeknights.mantle.compat.damage.DamageType')
+                replace('net.minecraft.tags.DamageTypeTags', 'slimeknights.mantle.compat.damage.DamageTypeTags')
+                replace('net.minecraft.world.level.block.state.properties.BlockSetType', 'slimeknights.mantle.compat.BlockSetType')
+                replace('import net.fabricmc.fabric.api.entity.FakePlayer;', '')
+                replace('ArmorItem.Type', 'slimeknights.mantle.compat.ArmorType')
+            }
+            regex(true) {
+                replace('(?<!item\\.)\\bItemDisplayContext\\b', 'TransformType', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('<1.21')) {
         replacements {
             string(true) {
