@@ -10,7 +10,11 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
+//? if >=26.4 {
+/*import net.minecraft.commands.suggestions.SuggestionContext.ElementSuggestionType;
+*///?} else
 import net.minecraft.commands.SharedSuggestionProvider.ElementSuggestionType;
+//? if <26.4
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -26,9 +30,40 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
 /** Argument that can be either a tag or a value. Like {@link net.minecraft.commands.arguments.ResourceOrTagKeyArgument} but without a required registry. */
-public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Registry<T>> registry) implements ArgumentType<Result> {
+public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Registry<T>> registry) implements /*? if >=26.4 {*//*net.minecraft.commands.arguments.SerializableArgument.ContextFree<Result>*//*?} else {*/ArgumentType<Result>/*?}*/ {
   private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012", "#skeletons", "#minecraft:skeletons");
 
+  //? if >=26.4 {
+  /*public static final net.minecraft.commands.arguments.SerializableArgument.Type<ResourceOrTagKeyArgument<?>> TYPE = createType();
+
+  /^* Creates the type that saves and sends this argument ^/
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  private static net.minecraft.commands.arguments.SerializableArgument.Type<ResourceOrTagKeyArgument<?>> createType() {
+    com.mojang.serialization.MapCodec<ResourceOrTagKeyArgument<?>> codec = ResourceLocation.CODEC.optionalFieldOf("registry").xmap(
+      name -> new ResourceOrTagKeyArgument(name.map(ResourceKey::createRegistryKey).orElse(null)),
+      argument -> java.util.Optional.ofNullable(argument.registry).map(ResourceKey::location));
+    net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, ResourceOrTagKeyArgument<?>> streamCodec = net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.map(
+      name -> new ResourceOrTagKeyArgument(name.isEmpty() ? null : ResourceKey.createRegistryKey(ResourceLocation.parse(name))),
+      argument -> argument.registry == null ? "" : argument.registry.location().toString());
+    return new net.minecraft.commands.arguments.SerializableArgument.Type<>(codec, streamCodec);
+  }
+
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  @Override
+  public net.minecraft.commands.arguments.SerializableArgument.Type<? extends net.minecraft.commands.arguments.SerializableArgument.ContextFree<Result>> type() {
+    return (net.minecraft.commands.arguments.SerializableArgument.Type) TYPE;
+  }
+
+  /^* Creates an argument ^/
+  public static ArgumentType<Result> key() {
+    return new ResourceOrTagKeyArgument<>(null).toBrigadier();
+  }
+
+  /^* Creates an argument ^/
+  public static <T> ArgumentType<Result> registry(ResourceKey<? extends Registry<T>> registry) {
+    return new ResourceOrTagKeyArgument<>(registry).toBrigadier();
+  }
+  *///?} else {
   /** Creates an argument */
   public static ResourceOrTagKeyArgument<?> key() {
     return new ResourceOrTagKeyArgument<>(null);
@@ -38,6 +73,7 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
   public static <T> ResourceOrTagKeyArgument<T> registry(ResourceKey<? extends Registry<T>> registry) {
     return new ResourceOrTagKeyArgument<>(registry);
   }
+  //?}
 
   /** Gets the result */
   public static Result get(CommandContext<CommandSourceStack> context, String key) {
@@ -60,13 +96,20 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
     return new Result(ResourceLocation.read(reader), false);
   }
 
+  //? if >=26.4 {
+  /*@Override
+  public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends net.minecraft.commands.suggestions.SuggestionContext> context, SuggestionsBuilder builder) {
+    return registry == null ? Suggestions.empty() : context.getSource().suggestRegistryElements(context, registry, ElementSuggestionType.ALL, builder);
+  }
+  *///?} else {
   @Override
   public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
     if (registry != null && context.getSource() instanceof SharedSuggestionProvider suggestions) {
-      return suggestions.suggestRegistryElements(registry, ElementSuggestionType.ALL, builder, context);
+      return suggestions.suggestRegistryElements(registry, ElementSuggestionType.ALL, builder, context/*? if >=26.3 {*//*, value -> true*//*?}*/);
     }
     return Suggestions.empty();
   }
+  //?}
 
   @Override
   public Collection<String> getExamples() {
@@ -112,6 +155,7 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
     }
   }
 
+  //? if <26.4 {
   /** Apparently you need all this to serialize argument info */
   public static class Info<T> implements ArgumentTypeInfo<ResourceOrTagKeyArgument<T>, ResourceOrTagKeyArgument.Info<T>.Template> {
     @Override
@@ -163,4 +207,5 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
       }
     }
   }
+  //?}
 }

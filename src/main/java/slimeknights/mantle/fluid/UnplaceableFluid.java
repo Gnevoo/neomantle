@@ -1,6 +1,5 @@
 package slimeknights.mantle.fluid;
 
-import lombok.AllArgsConstructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
@@ -20,7 +19,6 @@ import slimeknights.mantle.registration.FluidBuilder;
 import java.util.function.Supplier;
 
 /** Fluid with a bucket form, but no block form (hence no flowing) */
-@AllArgsConstructor
 public class UnplaceableFluid extends Fluid {
   /** Bucket form of the liquid, use a supplier to air if no bucket form */
   @Nullable
@@ -28,10 +26,16 @@ public class UnplaceableFluid extends Fluid {
   private final float explosionResistance;
   private final int tickRate;
 
+  public UnplaceableFluid(@Nullable Supplier<? extends Item> bucket, float explosionResistance, int tickRate) {
+    //? if >=26.4
+    /*super(Properties.of());*/
+    this.bucket = bucket;
+    this.explosionResistance = explosionResistance;
+    this.tickRate = tickRate;
+  }
+
   public UnplaceableFluid(FluidBuilder<?> builder) {
-    bucket = builder.getBucket();
-    explosionResistance = builder.getExplosionResistance();
-    tickRate = builder.getTickRate();
+    this(builder.getBucket(), builder.getExplosionResistance(), builder.getTickRate());
   }
 
   @SuppressWarnings("unused")  // API
@@ -45,6 +49,17 @@ public class UnplaceableFluid extends Fluid {
     return explosionResistance;
   }
 
+  //? if >=26.4 {
+  /*@Override
+  public net.minecraft.resources.ResourceKey<Item> getBucket() {
+    return net.minecraft.core.registries.BuiltInRegistries.ITEM.getResourceKey(bucket == null ? Items.AIR : bucket.get()).orElseThrow();
+  }
+
+  @Override
+  public boolean isFalling(FluidState state) {
+    return false;
+  }
+  *///?} else {
   @Override
   public Item getBucket() {
     if (bucket == null) {
@@ -52,9 +67,10 @@ public class UnplaceableFluid extends Fluid {
     }
     return bucket.get();
   }
+  //?}
 
   @Override
-  protected boolean canBeReplacedWith(FluidState state, BlockGetter world, BlockPos pos, Fluid fluid, Direction side) {
+  protected boolean canBeReplacedWith(FluidState state, BlockGetter world, BlockPos pos, /*? if >=26.4 {*//*FluidState*//*?} else {*/Fluid/*?}*/ fluid, Direction side) {
     return false;
   }
 

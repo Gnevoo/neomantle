@@ -68,11 +68,11 @@ public final class ModelBaking {
     BakedOverrides baked = overrides.isEmpty() ? BakedOverrides.EMPTY : new BakedOverrides(baker, overrides);
     UnbakedGeometry geometry = ModelExtension.find(model, ModelExtension::geometry);
     if (geometry != null) {
-      return geometry.bake(new BlockModelContext(model), baker, mat -> baker.sprites().get(mat, model), state, baked);
+      return geometry.bake(new BlockModelContext(model), baker, mat -> /^? if >=26.1 {^//^baker.materials().get(new net.minecraft.client.resources.model.sprite.Material(mat.texture()), model).sprite()^//^?} else {^/baker.sprites().get(mat, model)/^?}^/, state, baked);
     }
     TextureSlots slots = model.getTopTextureSlots();
     QuadCollection quads = model.bakeTopGeometry(slots, baker, state);
-    TextureAtlasSprite particle = model.resolveParticleSprite(slots, baker);
+    TextureAtlasSprite particle = model./^? if >=26.1 {^//^resolveParticleMaterial(slots, baker).sprite()^//^?} else {^/resolveParticleSprite(slots, baker)/^?}^/;
     BakedModel vanilla = new BakedModelBuilder.SimpleModel(quads, model.getTopAmbientOcclusion(), model.getTopGuiLight().lightLikeBlock(), true, particle, model.getTopTransforms(), BakedOverrides.EMPTY);
     return BakedModelBuilder.wrap(RenderTypeModel.wrap(vanilla, ModelExtension.find(model, ModelExtension::renderType)), baked);
   }

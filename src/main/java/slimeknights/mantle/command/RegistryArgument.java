@@ -41,7 +41,7 @@ public class RegistryArgument {
   @Internal
   static void registerSuggestions() {
     REGISTRY = register(getResource("registry"), (context, builder) ->
-      SharedSuggestionProvider.suggestResource(context.getSource().registryAccess().registries().map(entry -> entry.key().location()), builder));
+      SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/.registries().map(entry -> entry.key().location()), builder));
     // TODO 1.21: rename to "registry_tags"
     TAG = register(getResource("valid_tags"), (context, builder) -> {
       Registry<?> result = get(context);
@@ -69,7 +69,7 @@ public class RegistryArgument {
    */
   public static Registry<?> getResult(CommandContext<? extends SharedSuggestionProvider> context, String name) throws CommandSyntaxException {
     ResourceLocation id = context.getArgument(name, ResourceLocation.class);
-    return context.getSource().registryAccess()
+    return /*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/
                    .registry(ResourceKey.createRegistryKey(id))
                    .orElseThrow(() -> NOT_FOUND.create(id));
   }

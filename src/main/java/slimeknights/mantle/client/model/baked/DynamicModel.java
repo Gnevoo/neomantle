@@ -46,7 +46,17 @@ public abstract class DynamicModel extends ForwardingBakedModel {
     //?}
   }
 
-  //? if >=1.21.5 {
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
+    return new net.minecraft.client.resources.model.sprite.Material.Baked(getParticleIcon(getRenderData(blockView, pos)), false);
+  }
+
+  @Override
+  public int materialFlags(BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random) {
+    return getModel(state, getRenderData(blockView, pos)).materialFlags();
+  }
+  *///?} elif >=1.21.5 {
   /*@Override
   public TextureAtlasSprite particleSprite(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
     return getParticleIcon(getRenderData(blockView, pos));

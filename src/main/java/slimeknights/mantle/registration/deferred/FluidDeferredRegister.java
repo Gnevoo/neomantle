@@ -223,6 +223,10 @@ public class FluidDeferredRegister extends DeferredRegisterWrapper<Fluid> {
       // create fluids now that we have props
       Supplier<F> still = registerWithAttributes(name, () -> createStill.apply(props));
       stillDelayed.setSupplier(still);
+      // since 26.4 the fluid has both forms
+      //? if >=26.4 {
+      /*Supplier<F> flowing = still;
+      *///?} else
       Supplier<F> flowing = registerWithAttributes("flowing_" + name, () -> createFlowing.apply(props));
       flowingDelayed.setSupplier(flowing);
 

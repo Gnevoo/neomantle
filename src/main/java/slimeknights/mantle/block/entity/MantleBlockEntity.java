@@ -60,14 +60,49 @@ public class MantleBlockEntity extends BlockEntity {
    */
   protected void saveSynced(CompoundTag nbt, HolderLookup.Provider registries) {}
 
+  //? if >=26.4 {
+  /*@Override
+  public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
+    return getUpdateTag(registries instanceof HolderLookup.Provider lookup ? lookup : slimeknights.mantle.util.RegistryCompat.registryAccess());
+  }
+  *///?}
+
   //? if >=1.20.5 {
-  @Override
+  /*? if <26.4 {*/@Override/*?}*/
   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
     CompoundTag nbt = new CompoundTag();
     saveSynced(nbt, registries);
     return nbt;
   }
 
+  //?}
+
+  //? if >=1.21.6 {
+  /*// block entities no longer save to a tag, but ours do
+  private static final com.mojang.serialization.MapCodec<CompoundTag> TAG_CODEC = com.mojang.serialization.MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
+
+  /^* Saves the data to the tag ^/
+  public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+    saveSynced(nbt, registries);
+  }
+
+  /^* Loads the data from the tag ^/
+  public void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {}
+
+  @Override
+  protected final void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+    super.saveAdditional(output);
+    CompoundTag nbt = new CompoundTag();
+    saveAdditional(nbt, level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY));
+    output.store(TAG_CODEC, nbt);
+  }
+
+  @Override
+  protected final void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+    super.loadAdditional(input);
+    loadAdditional(input.read(TAG_CODEC).orElseGet(CompoundTag::new), /^? if >=26.4 {^//^input.lookup() instanceof HolderLookup.Provider lookup ? lookup : slimeknights.mantle.util.RegistryCompat.registryAccess()^//^?} else {^/input.lookup()/^?}^/);
+  }
+  *///?} elif >=1.20.5 {
   @Override
   public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
     super.saveAdditional(nbt, registries);

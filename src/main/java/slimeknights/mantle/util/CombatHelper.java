@@ -308,7 +308,7 @@ public class CombatHelper {
           // apply knockback
           if (knockback > 0) {
             if (targetLiving != null) {
-              targetLiving.knockback(knockback * 0.5f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN));
+              targetLiving.knockback(knockback * 0.5f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN)/*? if >=26.2 {*//*, damageSource, damage*//*?}*/);
             } else {
               target.push(-Mth.sin(player.getYRot() * TO_RADIAN) * knockback * 0.5F, 0.1D, Mth.cos(player.getYRot() * TO_RADIAN) * knockback * 0.5f);
             }
@@ -332,7 +332,7 @@ public class CombatHelper {
               /*double entityReachSq = 9.0;
               *///?}
               if (living != player && living != targetLiving && !player.isAlliedTo(living) && (!(living instanceof ArmorStand armorStand) || !armorStand.isMarker()) && player.distanceToSqr(living) < entityReachSq) {
-                living.knockback(0.4f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN));
+                living.knockback(0.4f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN)/*? if >=26.2 {*//*, damageSource, damage*//*?}*/);
                 // apply enchantment damage to swept entities and run their post attack effects, matching vanilla Player#attack
                 float sweepDamageFinal = sweepDamage;
                 //? if >=1.21 {
@@ -350,13 +350,20 @@ public class CombatHelper {
             }
 
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, player.getSoundSource(), 1.0F, 1.0F);
+            //? if >=1.21.11 {
+            /*if (player.level() instanceof ServerLevel particles) {
+              double offsetX = -Mth.sin(player.getYRot() * TO_RADIAN);
+              double offsetZ = Mth.cos(player.getYRot() * TO_RADIAN);
+              particles.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, player.getX() + offsetX, player.getY(0.5), player.getZ() + offsetZ, 0, offsetX, 0, offsetZ, 0);
+            }
+            *///?} else
             player.sweepAttack();
           }
 
           // sync player motion
-          if (target instanceof ServerPlayer serverTarget && target.hurtMarked) {
+          if (target instanceof ServerPlayer serverTarget && target./*? if >=26.3 {*//*syncVelocity*//*?} else {*/hurtMarked/*?}*/) {
             serverTarget.connection.send(new ClientboundSetEntityMotionPacket(target));
-            target.hurtMarked = false;
+            target./*? if >=26.3 {*//*syncVelocity*//*?} else {*/hurtMarked/*?}*/ = false;
             target.setDeltaMovement(movement);
           }
 

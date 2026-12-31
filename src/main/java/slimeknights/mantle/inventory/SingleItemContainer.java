@@ -101,7 +101,9 @@ public abstract class SingleItemContainer<T extends MantleBlockEntity> implement
 
   /** Writes this container to NBT */
   public CompoundTag writeToNBT(HolderLookup.Provider registries) {
-    //? if >=1.20.5 {
+    //? if >=1.21.6 {
+    /*return stack.isEmpty() ? new CompoundTag() : (CompoundTag)slimeknights.mantle.util.NbtCompat.save(registries, stack, new CompoundTag());
+    *///?} elif >=1.20.5 {
     return stack.isEmpty() ? new CompoundTag() : (CompoundTag)stack.save(registries, new CompoundTag());
     //?} else {
     /*return stack.isEmpty() ? new CompoundTag() : stack.save(new CompoundTag());

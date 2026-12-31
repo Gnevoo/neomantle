@@ -102,7 +102,13 @@ public class GeneratePackHelper {
     JsonObject meta = new JsonObject();
     JsonObject pack = new JsonObject();
     pack.addProperty("description", description);
+    //? if >=1.21.9 {
+    /*int packFormat = SharedConstants.getCurrentVersion().packVersion(packType).major();
+    pack.addProperty("min_format", packFormat);
+    pack.addProperty("max_format", packFormat);
+    *///?} else {
     pack.addProperty("pack_format", SharedConstants.getCurrentVersion().getPackVersion(packType));
+    //?}
     meta.add("pack", pack);
     saveJson(meta, path);
   }

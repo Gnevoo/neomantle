@@ -85,11 +85,18 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     Mantle.logger.info("Loaded {} fluid textures in {} ms", map.size(), (System.nanoTime() - time) / 1000000f);
   }
 
+  /** Loads the textures right away, for those that need them before the listener runs */
+  public static void reload(ResourceManager manager) {
+    INSTANCE.onReloadSafe(manager);
+  }
+
   /** Gets the texture for the given fluid, using the still fluid's texture for flowing fluids */
   public static FluidTexture getData(Fluid fluid) {
+    //? if <26.4 {
     if (fluid instanceof FlowingFluid flowing) {
       fluid = flowing.getSource();
     }
+    //?}
     return INSTANCE.textures.getOrDefault(fluid, FALLBACK);
   }
 

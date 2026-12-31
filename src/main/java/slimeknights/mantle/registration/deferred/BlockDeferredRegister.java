@@ -217,8 +217,12 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    * @return Wood object
    */
   public WoodBlockObject registerWood(String name, Function<WoodVariant,BlockBehaviour.Properties> behaviorCreator, boolean flammable) {
+    //? if >=26.4 {
+    /*BlockSetType setType = BlockSetType.DEFAULT_WOOD;
+    *///?} else
     BlockSetType setType = new BlockSetType(resourceName(name));
     WoodType woodType = new WoodType(resourceName(name), setType);
+    //? if <26.4
     BlockSetType.register(setType);
     RegistrationHelper.registerWoodType(woodType);
     Item.Properties itemProps = new Item.Properties();
@@ -238,8 +242,8 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
       Function<? super Block, ? extends BlockItem> defaultItemBlock = block -> new BlockItem(block, itemProps);
       burnableItem = burnTime -> defaultItemBlock;
       burnableTallItem = block -> new DoubleHighBlockItem(block, itemProps);
-      burnableSignItem = (standing, wall) -> /*? if >=1.21.2 {*//*new SignItem(standing, wall, signProps)*//*?} else {*/new SignItem(signProps, standing, wall)/*?}*/;
-      burnableHangingSignItem = (standing, wall) -> new HangingSignItem(standing, wall, signProps);
+      burnableSignItem = (standing, wall) -> /*? if >=26.3 {*//*new net.minecraft.world.item.StandingAndWallBlockItem(standing, wall, net.minecraft.core.Direction.DOWN, signProps.signText())*//*?} elif >=1.21.2 {*//*new SignItem(standing, wall, signProps)*//*?} else {*/new SignItem(signProps, standing, wall)/*?}*/;
+      burnableHangingSignItem = (standing, wall) -> new HangingSignItem(standing, wall, signProps/*? if >=26.3 {*//*.signText()*//*?}*/);
     }
 
     // planks

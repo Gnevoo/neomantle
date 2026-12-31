@@ -114,7 +114,7 @@ public abstract class AbstractRecipeBuilder<T extends AbstractRecipeBuilder<T>> 
         .parent(ResourceLocation.withDefaultNamespace("recipes/root"))
         .rewards(AdvancementRewards.Builder.recipe(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/))
         .requirements(/*? if >=1.20.2 {*/AdvancementRequirements.Strategy.OR/*?} else {*//*net.minecraft.advancements.RequirementsStrategy.OR*//*?}*/)
-        .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/));
+        .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(/*? if >=26.3 {*//*slimeknights.mantle.util.RegistryCompat.recipeHolder(id)*//*?} elif >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/));
     ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "recipes/" + folder + "/" + id.getPath());
     //? if >=1.20.2 {
     return this.advancementBuilder.build(advancementId);

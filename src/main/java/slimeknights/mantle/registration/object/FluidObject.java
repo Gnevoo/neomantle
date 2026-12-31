@@ -60,7 +60,7 @@ public class FluidObject<F extends Fluid> implements Supplier<F>, ItemLike, IdAw
    */
   @Nullable
   public Item getBucket() {
-    Item bucket = still.get().getBucket();
+    Item bucket = /*? if >=26.4 {*//*net.minecraft.core.registries.BuiltInRegistries.ITEM.getValueOrThrow(still.get().getBucket())*//*?} else {*/still.get().getBucket()/*?}*/;
     if (bucket == Items.AIR) {
       return null;
     }
@@ -74,7 +74,7 @@ public class FluidObject<F extends Fluid> implements Supplier<F>, ItemLike, IdAw
    */
   @Override
   public Item asItem() {
-    return still.get().getBucket();
+    return /*? if >=26.4 {*//*net.minecraft.core.registries.BuiltInRegistries.ITEM.getValueOrThrow(still.get().getBucket())*//*?} else {*/still.get().getBucket()/*?}*/;
   }
 
   /**

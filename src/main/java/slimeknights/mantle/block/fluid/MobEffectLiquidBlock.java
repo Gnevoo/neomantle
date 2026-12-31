@@ -24,7 +24,7 @@ public class MobEffectLiquidBlock extends LiquidBlock {
   }
 
   @Override
-  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity/*? if >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
+  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity/*? if >=1.21.9 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean intersects*//*?} elif >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
     if (entity instanceof LivingEntity living && EntityFluidContact.isInside(entity, level, pos)) {
       living.addEffect(this.effect.get());
     }

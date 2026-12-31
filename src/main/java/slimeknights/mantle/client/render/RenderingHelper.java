@@ -89,7 +89,11 @@ public class RenderingHelper {
     }
 
     // render the actual item
+    //? if >=1.21.9 {
+    /*SubmitBufferSource.renderItem(item, renderItem.getTransform(), light, OverlayTexture.NO_OVERLAY, matrices, buffer, Minecraft.getInstance().level, 0);
+    *///?} else {
     Minecraft.getInstance().getItemRenderer().renderStatic(item, renderItem.getTransform(), light, OverlayTexture.NO_OVERLAY, matrices, buffer, Minecraft.getInstance().level, 0);
+    //?}
     matrices.popPose();
   }
 

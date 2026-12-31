@@ -75,7 +75,7 @@ public class TextDataRenderer {
       String modifiers = "";
 
       if (item.useOldColor) {
-        ChatFormatting colFormat = ChatFormatting.getByName(item.color);
+        ChatFormatting colFormat = TextData.formatting(item.color);
         if(colFormat != null) {
           modifiers += colFormat;
         } else {
@@ -172,7 +172,7 @@ public class TextDataRenderer {
       }
 
       if (atY >= y + boxHeight) {
-        graphics.drawString(fr, "...", atX, atY, 0, item.dropshadow);
+        graphics.drawString(fr, "...", atX, atY, 0xFF000000, item.dropshadow);
         break;
       }
       y = atY;
@@ -253,7 +253,8 @@ public class TextDataRenderer {
     poseStack.translate(x, y, 0);
     poseStack.scale(scale, scale, 1F);
 
-    graphics.drawString(font, text, 0, 0, color, dropShadow);
+    // colors without alpha are not drawn since Minecraft 1.21.6
+    graphics.drawString(font, text, 0, 0, (color & 0xFC000000) == 0 ? color | 0xFF000000 : color, dropShadow);
 
     poseStack.popPose();
   }

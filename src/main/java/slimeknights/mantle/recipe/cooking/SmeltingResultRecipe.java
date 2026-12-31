@@ -33,6 +33,9 @@ public class SmeltingResultRecipe extends SmeltingRecipe implements CookingResul
   private final ItemOutput result;
   //? if >=1.20.2 {
   public SmeltingResultRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
+    //? if >=26.1 {
+    /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(true), new CookingBookInfo(category, group), ingredient, CookingResultRecipe.vanillaResult(result), experience, cookingTime);
+    *///?} else
     super(group, category, ingredient, ItemStack.EMPTY, experience, cookingTime);
     this.result = result;
   }
@@ -59,7 +62,20 @@ public class SmeltingResultRecipe extends SmeltingRecipe implements CookingResul
   }
 
   @Override
-  public ItemStack assemble(SingleRecipeInput input, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ registries) {
+  //? if >=26.1 {
+  /*public ItemStack assemble(SingleRecipeInput input) {
+  *///?} else if >=1.20.5 {
+  public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
+  //?} else {
+  /*public ItemStack assemble(SingleRecipeInput input, net.minecraft.core.RegistryAccess registries) {
+  *///?}
     return result.copy();
   }
+
+  //? if >=26.1 {
+  /*@Override
+  public java.util.List<net.minecraft.world.item.crafting.display.RecipeDisplay> display() {
+    return CookingResultRecipe.display(this, result, furnaceIcon());
+  }
+  *///?}
 }
