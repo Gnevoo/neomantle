@@ -173,8 +173,10 @@ public class TextData implements IHTML {
   public static ChatFormatting formatting(@javax.annotation.Nullable String name) {
     //? if >=26.2 {
     /*if (name != null) {
+      // "dark red" and "dark_red" are the same name, as in older versions
+      String id = name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z]", "");
       for (ChatFormatting formatting : ChatFormatting.values()) {
-        if (formatting.name().equalsIgnoreCase(name)) {
+        if (formatting.name().toLowerCase(java.util.Locale.ROOT).replace("_", "").equals(id)) {
           return formatting;
         }
       }
