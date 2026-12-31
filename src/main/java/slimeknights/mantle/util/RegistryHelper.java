@@ -60,7 +60,7 @@ public class RegistryHelper {
   /** Checks if the given tag contains the given registry object */
   public static <T> boolean contains(Registry<T> registry, TagKey<T> tag, T value) {
     int index = registry.getId(value);
-    if (index == Registry.DEFAULT) {
+    if (index == /*? if <1.18.2 {*//*-1*//*?} else {*/Registry.DEFAULT/*?}*/) {
       return false;
     }
     return registry.getHolder(index).filter(holder -> holder.is(tag)).isPresent();
@@ -107,7 +107,7 @@ public class RegistryHelper {
    * @return  Supplier for the given registry
    */
   public static <T> Supplier<T> getHolder(DefaultedRegistry<T> registry, T entry) {
-    Holder.Reference<T> reference = registry.getHolder(registry.getId(entry)).orElseThrow();
+    /*? if <1.19.3 {*//*Holder<T>*//*?} else {*/Holder.Reference<T>/*?}*/ reference = registry.getHolder(registry.getId(entry)).orElseThrow();
     return reference::value;
   }
 

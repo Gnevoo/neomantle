@@ -42,7 +42,12 @@ public class MantleCodecs {
   private static Codec<Ingredient> ingredientCodec(boolean allowEmpty) {
     return net.minecraft.util.ExtraCodecs.JSON.comapFlatMap(json -> {
       try {
-        return com.mojang.serialization.DataResult.success(Ingredient.fromJson(json, allowEmpty));
+        /^? if <1.20 {^//^if (allowEmpty && json.isJsonArray() && json.getAsJsonArray().size() == 0) {
+          return com.mojang.serialization.DataResult.success(Ingredient.EMPTY);
+        }
+        return com.mojang.serialization.DataResult.success(Ingredient.fromJson(json));^/
+        /^?} else {^/return com.mojang.serialization.DataResult.success(Ingredient.fromJson(json, allowEmpty));
+        /^?}^/
       } catch (RuntimeException e) {
         return com.mojang.serialization.DataResult.error(e::getMessage);
       }

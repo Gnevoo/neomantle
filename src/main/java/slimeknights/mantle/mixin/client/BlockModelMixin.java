@@ -68,6 +68,15 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
       geometry.resolveParents(resolver, new BlockModelContext(mantle$self(), () -> "model"));
     }
   }
+  *///?} elif <1.19.3 {
+  /*// the parents are found while collecting the textures
+  @Inject(method = "getMaterials", at = @At("RETURN"))
+  private void mantle$resolveGeometry(Function<ResourceLocation,UnbakedModel> resolver, java.util.Set<com.mojang.datafixers.util.Pair<String,String>> missing, CallbackInfoReturnable<java.util.Collection<Material>> cir) {
+    UnbakedGeometry geometry = ModelExtension.find(mantle$self(), ModelExtension::geometry);
+    if (geometry != null) {
+      geometry.resolveParents(resolver, new BlockModelContext(mantle$self()));
+    }
+  }
   *///?} elif <1.21.4 {
   @Inject(method = /*? if >=1.21.2 {*//*"resolveDependencies"*//*?} else {*/"resolveParents"/*?}*/, at = @At("RETURN"))
   private void mantle$resolveGeometry(Function<ResourceLocation,UnbakedModel> resolver, CallbackInfo ci) {
@@ -77,6 +86,9 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
     }
   }
 
+  //?}
+
+  //? if <1.21.4 {
   /** Our geometry takes priority over generating the item from its layers, so do not let the caller find the generated root */
   @Inject(method = "getRootModel", at = @At("HEAD"), cancellable = true)
   private void mantle$getRootModel(CallbackInfoReturnable<BlockModel> cir) {

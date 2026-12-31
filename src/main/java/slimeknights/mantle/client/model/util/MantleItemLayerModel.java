@@ -133,7 +133,7 @@ public class MantleItemLayerModel implements UnbakedGeometry {
     FaceData faceData = new FaceData(uMax, vMax);
     boolean translucent = false;
 
-    PrimitiveIterator.OfInt iterator = contents.getUniqueFrames().iterator();
+    PrimitiveIterator.OfInt iterator = /*? if <1.17 {*//*java.util.stream.IntStream.range(0, contents.getFrameCount()).filter(frame -> contents.framesX[frame] >= 0).iterator()*//*?} else {*/contents.getUniqueFrames().iterator()/*?}*/;
     boolean hasFrames = iterator.hasNext();
     while (iterator.hasNext()) {
       int f = iterator.nextInt();

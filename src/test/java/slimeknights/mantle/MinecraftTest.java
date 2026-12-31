@@ -8,7 +8,7 @@ import org.junit.jupiter.api.BeforeAll;
 public abstract class MinecraftTest {
   @BeforeAll
   static void bootstrap() {
-    SharedConstants.tryDetectVersion();
+    /*? if <1.17 {*//*SharedConstants.getCurrentVersion()*//*?} else {*/SharedConstants.tryDetectVersion()/*?}*/;
     Bootstrap.bootStrap();
     // item components are part of the data pack since 26.1, so nothing binds them without a world
     //? if >=26.1 {

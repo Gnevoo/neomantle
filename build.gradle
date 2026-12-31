@@ -8,7 +8,7 @@ apply plugin: isUnobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric
 
 def minecraft_version = stonecutter.current.version
 def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
-def java_version = isUnobfuscated ? 25 : isLegacy ? 17 : 21
+def java_version = isUnobfuscated ? 25 : stonecutter.eval(minecraft_version, '<1.18') ? 16 : isLegacy ? 17 : 21
 
 group = 'slimeknights.mantle'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
@@ -102,7 +102,8 @@ if (isLegacy) {
 }
 
 processResources {
-    def values = [version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
+    // Fabric API had another ID before 1.18
+    def values = [fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18') ? 'fabric' : 'fabric-api', version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
@@ -111,6 +112,19 @@ processResources {
 if (stonecutter.eval(stonecutter.current.version, '<1.20.5')) {
     processResources {
         filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter { it.replace('fog_distance(', 'fog_distance(ModelViewMat, ') } }
+    }
+}
+
+// the fog had one shape, and only the game had shaders so the names of ours have no namespace
+if (stonecutter.eval(stonecutter.current.version, '<1.18')) {
+    processResources {
+        filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter {
+            it.contains('uniform mat3 IViewRotMat') || it.contains('uniform int FogShape') ? '' : it.replaceAll(/= fog_distance\(.*/, '= length((ModelViewMat * vec4(Position, 1.0)).xyz);')
+        } }
+        filesMatching('assets/mantle/shaders/core/fluid.json') { filter {
+            it.contains('"IViewRotMat"') || it.contains('"FogShape"') ? '' : it.replace('0.0, 0.0, 0.0, 0.0 ] },', '0.0, 0.0, 0.0, 0.0 ] }')
+        } }
+        filesMatching('assets/mantle/shaders/core/*.json') { filter { it.replace('": "mantle:', '": "mantle/') } }
     }
 }
 
@@ -145,6 +159,8 @@ if (convertsResources) {
 processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
+    // the list of mixins depends on the classes
+    inputs.dir(classes)
     doLast {
         if (isUnobfuscated) {
             // there are no other names since Minecraft 26.1
@@ -154,7 +170,7 @@ processResources {
         def file = new File(destinationDir, 'mantle.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
         if (isLegacy) {
-            config.compatibilityLevel = 'JAVA_17'
+            config.compatibilityLevel = "JAVA_${java_version}".toString()
         }
         def folder = config.package.replace('.', '/')
         ['mixins', 'client'].each { side ->
@@ -165,6 +181,20 @@ processResources {
 }
 
 processResources.inputs.property('jei', project.hasProperty('jei_version'))
+
+if (stonecutter.eval(minecraft_version, '<1.19.3')) {
+    // the atlases are not made from data
+    sourceSets.main.java.exclude 'slimeknights/mantle/datagen/client/MantleSpriteSourceProvider.java'
+}
+
+if (stonecutter.eval(minecraft_version, '<1.17')) {
+    // Fabric API could not generate data yet, so this version converts what the current one generates
+    sourceSets.main.java.exclude 'slimeknights/mantle/datagen/client/**', 'slimeknights/mantle/datagen/tag/**', 'slimeknights/mantle/datagen/MantleDataGenerator.java',
+        'slimeknights/mantle/datagen/MantleFluidTransferProvider.java', 'slimeknights/mantle/datagen/MantleValues.java'
+    sourceSets.main.java.exclude 'slimeknights/mantle/compat/data/LookupTagProvider.java'
+    sourceSets.main.java.exclude 'slimeknights/mantle/client/book/structure/level/FakeEntityGetter.java'
+}
+
 if (!project.hasProperty('jei_version')) {
     sourceSets.main.java.exclude 'slimeknights/mantle/plugin/jei/**'
     processResources.doLast {
@@ -181,7 +211,38 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW', '-Xmaxwarns', '1']
 }
 
+if (stonecutter.eval(minecraft_version, '<1.17')) {
+    // there is no test server, so our own runner makes the tests in a world of the client
+    loom.runs.named('gameTest') {
+        client()
+        mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+        property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
+    }
+    tasks.named('processGametestResources') {
+        doLast {
+            def file = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(file)
+            mod.entrypoints.main << 'slimeknights.mantle.gametest.old.TestRunner'
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+        }
+    }
+    tasks.named('runGameTest') {
+        def report = layout.buildDirectory.file('junit-gametest.xml').get().asFile
+        doFirst { report.delete() }
+        doLast {
+            if (!report.exists()) {
+                throw new GradleException('The game closed before running the tests')
+            }
+        }
+        onlyIf('the client needs a screen') { !System.getenv('CI') || System.getenv('DISPLAY') }
+    }
+}
+
 test { useJUnitPlatform() }
+if (stonecutter.eval(stonecutter.current.version, '<1.18')) {
+    // Fabric Loader takes the jar with this file for a library, and then it does not find the game in it
+    sourceSets.test.resources.srcDir rootProject.file('src/test/log4j')
+}
 
 jar {
     from(rootProject.file('LICENSE'))

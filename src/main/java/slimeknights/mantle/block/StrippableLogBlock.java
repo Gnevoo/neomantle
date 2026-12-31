@@ -17,6 +17,6 @@ public class StrippableLogBlock extends RotatedPillarBlock {
 
   /** Gets the state after stripping the log */
   public BlockState getStripped(BlockState state) {
-    return stripped.get().withPropertiesOf(state);
+    return /*? if <1.17 {*//*stripped.get().defaultBlockState().setValue(AXIS, state.getValue(AXIS))*//*?} else {*/stripped.get().withPropertiesOf(state)/*?}*/;
   }
 }

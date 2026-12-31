@@ -65,7 +65,7 @@ abstract class FogRendererMixin {
   }
 
   @Inject(method = "setupFog", at = @At("TAIL"))
-  private static void mantle$fluidFog(Camera camera, FogMode mode, float farPlaneDistance, boolean createFog, float partialTick, CallbackInfo ci) {
+  private static void mantle$fluidFog(Camera camera, FogMode mode, float farPlaneDistance, boolean createFog, /*? if >=1.19 {*/float partialTick, /*?}*/CallbackInfo ci) {
     FluidCameraEffects.modifyFog(camera);
   }
   //?}

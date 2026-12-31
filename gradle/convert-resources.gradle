@@ -436,7 +436,8 @@ def downgradeData = { String path, String text ->
 }
 
 // tags only this version needs, such as the conventional ones its Fabric API does not have. Added to the generated ones
-def extraTags = rootProject.fileTree("src/compat/${project.name}") { include 'data/*/tags/**/*.json' }
+// The Fabric API of 1.19.4 has the same conventional tags as the one of 1.20.1
+def extraTags = rootProject.fileTree("src/compat/${stonecutter.eval(stonecutter.current.version, '<1.20') ? '1.20.1' : project.name}") { include 'data/*/tags/**/*.json' }
 
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))

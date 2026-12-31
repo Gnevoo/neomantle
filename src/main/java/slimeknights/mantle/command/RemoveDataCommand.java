@@ -1,5 +1,7 @@
 package slimeknights.mantle.command;
 
+// the data packs had no structure sets
+//? if >=1.18.2 {
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -87,3 +89,4 @@ public class RemoveDataCommand {
     return 1;
   }
 }
+//?}

@@ -14,7 +14,7 @@ public record DamageTypePredicate(ResourceKey<DamageType> type) implements Damag
 
   @Override
   public boolean matches(DamageSource input) {
-    return input.is(type);
+    return /*? if <1.19.4 {*//*slimeknights.mantle.compat.damage.DamageTypeManager.is(input, type)*//*?} else {*/input.is(type)/*?}*/;
   }
 
   @Override

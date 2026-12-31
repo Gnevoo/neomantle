@@ -91,6 +91,13 @@ public final class EntityFluidContact {
     return FluidAttributes.get(state.getType());
   }
 
+  //? if <1.17 {
+  /*private static boolean isInUnloadedChunk(Entity entity) {
+    AABB box = entity.getBoundingBox().inflate(1);
+    return !entity.level.hasChunksAt(Mth.floor(box.minX), 0, Mth.floor(box.minZ), Mth.ceil(box.maxX), 255, Mth.ceil(box.maxZ));
+  }
+
+  *///?}
   /** Checks if a boat keeps the entity out of the fluid */
   private static boolean isDryInBoat(Entity entity) {
     return entity.getVehicle() instanceof Boat boat && !boat.isUnderWater();
@@ -103,7 +110,7 @@ public final class EntityFluidContact {
   public boolean update(Entity entity) {
     attributes = null;
     height = 0;
-    if (entity.touchingUnloadedChunk() || isDryInBoat(entity)) {
+    if (/*? if <1.17 {*//*isInUnloadedChunk(entity)*//*?} else {*/entity.touchingUnloadedChunk()/*?}*/ || isDryInBoat(entity)) {
       return false;
     }
 

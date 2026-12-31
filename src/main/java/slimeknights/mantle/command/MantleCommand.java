@@ -57,7 +57,10 @@ public class MantleCommand {
     //? if >=1.20.5 {
     SourcesCommand.register(Registries.LOOT_TABLE.location().getPath(), (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource()./*? if >=26.4 {*//*server()*//*?} else {*/getServer()/*?}*/.reloadableRegistries()/*? if >=1.21.6 {*//*.lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(net.minecraft.resources.ResourceKey::location)*//*?} else {*/.getKeys(Registries.LOOT_TABLE)/*?}*/, builder));
-    //?} else {
+    //?} elif <1.20 {
+    /*SourcesCommand.register("loot_tables", (context, builder)
+      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getLootTables().getIds(), builder));
+    *///?} else {
     /*SourcesCommand.register("loot_tables", (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getLootData().getKeys(net.minecraft.world.level.storage.loot.LootDataType.TABLE), builder));
     *///?}
@@ -70,7 +73,11 @@ public class MantleCommand {
       -> SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*context.getSource().server().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} elif >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder));
 
     // add command listener
+    //? if <1.19 {
+    /*CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) -> registerCommand(dispatcher, CommandBuildContext.INSTANCE));
+    *///?} else {
     CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> registerCommand(dispatcher, buildContext));
+    //?}
   }
 
   /** Registers a sub command for the root Mantle command */
@@ -98,6 +105,7 @@ public class MantleCommand {
     register(builder, "remove", b -> {
       b = b.requires(sender -> sender.hasPermission(MantleCommand.PERMISSION_GAME_COMMANDS));
       register(b, "recipes", b2 -> RemoveRecipesCommand.register(b2, context));
+      //? if >=1.18.2
       RemoveDataCommand.register(b);
     });
     // sources assets is registered as a client command

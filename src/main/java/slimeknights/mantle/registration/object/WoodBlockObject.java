@@ -8,6 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ButtonBlock;
+//? if >=1.19.3
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
+//? if >=1.19.3
 import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -45,8 +47,10 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
   // signs
   private final Supplier<? extends StandingSignBlock> sign;
   private final Supplier<? extends WallSignBlock> wallSign;
+  //? if >=1.19.3 {
   private final Supplier<? extends CeilingHangingSignBlock> hangingSign;
   private final Supplier<? extends WallHangingSignBlock> wallHangingSign;
+  //?}
   // tags
   @Getter
   private final TagKey<Block> logBlockTag;
@@ -57,8 +61,8 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
                          Supplier<? extends Block> log, Supplier<? extends Block> strippedLog, Supplier<? extends Block> wood, Supplier<? extends Block> strippedWood,
                          Supplier<? extends FenceBlock> fence, Supplier<? extends FenceGateBlock> fenceGate, Supplier<? extends DoorBlock> door, Supplier<? extends TrapDoorBlock> trapdoor,
                          Supplier<? extends PressurePlateBlock> pressurePlate, Supplier<? extends ButtonBlock> button,
-                         Supplier<? extends StandingSignBlock> sign, Supplier<? extends WallSignBlock> wallSign,
-                         Supplier<? extends CeilingHangingSignBlock> hangingSign, Supplier<? extends WallHangingSignBlock> wallHangingSign) {
+                         Supplier<? extends StandingSignBlock> sign, Supplier<? extends WallSignBlock> wallSign/*? if >=1.19.3 {*/,
+                         Supplier<? extends CeilingHangingSignBlock> hangingSign, Supplier<? extends WallHangingSignBlock> wallHangingSign/*?}*/) {
     super(planks, fence);
     this.woodType = woodType;
     this.log = log;
@@ -72,8 +76,10 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
     this.button = button;
     this.sign = sign;
     this.wallSign = wallSign;
+    //? if >=1.19.3 {
     this.hangingSign = hangingSign;
     this.wallHangingSign = wallHangingSign;
+    //?}
     ResourceLocation tagName = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + "_logs");
     this.logBlockTag = TagKey.create(Registries.BLOCK, tagName);
     this.logItemTag = TagKey.create(Registries.ITEM, tagName);
@@ -84,7 +90,7 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
                          Block log, Block strippedLog, Block wood, Block strippedWood,
                          Block fence, Block fenceGate, Block door, Block trapdoor,
                          Block pressurePlate, Block button,
-                         Block sign, Block wallSign, Block hangingSign, Block wallHangingSign) {
+                         Block sign, Block wallSign/*? if >=1.19.3 {*/, Block hangingSign, Block wallHangingSign/*?}*/) {
     super(planks, fence);
     this.woodType = woodType;
     this.log = getHolder(BuiltInRegistries.BLOCK, log);
@@ -98,8 +104,10 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
     this.button = getCastedHolder(BuiltInRegistries.BLOCK, button);
     this.sign = getCastedHolder(BuiltInRegistries.BLOCK, sign);
     this.wallSign = getCastedHolder(BuiltInRegistries.BLOCK, wallSign);
+    //? if >=1.19.3 {
     this.hangingSign = getCastedHolder(BuiltInRegistries.BLOCK, hangingSign);
     this.wallHangingSign = getCastedHolder(BuiltInRegistries.BLOCK, wallHangingSign);
+    //?}
     ResourceLocation tagName = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + "_logs");
     this.logBlockTag = TagKey.create(Registries.BLOCK, tagName);
     this.logItemTag = TagKey.create(Registries.ITEM, tagName);
@@ -166,15 +174,17 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
     return wallSign.get();
   }
 
-  /* Gets the hanging sign for this wood type */
+  //? if >=1.19.3 {
+  /** Gets the hanging sign for this wood type */
   public CeilingHangingSignBlock getHangingSign() {
     return hangingSign.get();
   }
 
-  /* Gets the wall hanging sign for this wood type */
+  /** Gets the wall hanging sign for this wood type */
   public WallHangingSignBlock getWallHangingSign() {
     return wallHangingSign.get();
   }
+  //?}
 
   @Override
   public List<Block> values() {
@@ -183,7 +193,7 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
       getLog(), getStrippedLog(), getWood(), getStrippedWood(),
       getFenceGate(), getDoor(), getTrapdoor(),
       getPressurePlate(), getButton(),
-      getSign(), getWallSign(), getHangingSign(), getWallHangingSign());
+      getSign(), getWallSign()/*? if >=1.19.3 {*/, getHangingSign(), getWallHangingSign()/*?}*/);
   }
 
   @Override
@@ -199,6 +209,7 @@ public class WoodBlockObject extends FenceBuildingBlockObject {
     consumer.accept(getPressurePlate());
     consumer.accept(getButton());
     consumer.accept(getSign());
+    //? if >=1.19.3
     consumer.accept(getHangingSign());
   }
 

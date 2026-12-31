@@ -26,8 +26,13 @@ public class WrapperSlot extends Slot {
   }
 
   @Override
+  //? if <1.17 {
+  /*public ItemStack onTake(Player playerIn, ItemStack stack) {
+    return this.parent.onTake(playerIn, stack);
+  *///?} else {
   public void onTake(Player playerIn, ItemStack stack) {
     this.parent.onTake(playerIn, stack);
+  //?}
   }
 
   @Override
@@ -45,10 +50,14 @@ public class WrapperSlot extends Slot {
     return this.parent.hasItem();
   }
 
+  //? if <1.19.4 {
+  /*// 1.19.3 has no setByPlayer, vanilla calls set() when the player puts an item, which forwards below
+  *///?} else {
   @Override
   public void setByPlayer(ItemStack stack) {
     this.parent.setByPlayer(stack);
   }
+  //?}
 
   //? if >=1.20.2 {
   @Override
@@ -97,6 +106,7 @@ public class WrapperSlot extends Slot {
     return this.parent.isActive();
   }
 
+  //? if >=1.17 {
   @Override
   public Optional<ItemStack> tryRemove(int pCount, int pDecrement, Player pPlayer) {
     return this.parent.tryRemove(pCount, pDecrement, pPlayer);
@@ -116,11 +126,14 @@ public class WrapperSlot extends Slot {
   public boolean allowModification(Player pPlayer) {
     return this.parent.allowModification(pPlayer);
   }
+  //?}
 
+  //? if >=1.20 {
   @Override
   public boolean isHighlightable() {
     return this.parent.isHighlightable();
   }
+  //?}
 
   //? if >=1.20.3 {
   @Override

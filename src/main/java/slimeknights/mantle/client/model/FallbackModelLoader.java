@@ -88,7 +88,7 @@ public enum FallbackModelLoader implements GeometryLoader<FallbackModelLoader.Bl
       //? if >=1.21.5 {
       /*slimeknights.mantle.client.model.geometry.ModelBaking.resolveInline(model, modelGetter);
       *///?} else {
-      model.resolveParents(modelGetter);
+      /*? if <1.19.3 {*//*model.getMaterials(modelGetter, new java.util.HashSet<>())*//*?} else {*/model.resolveParents(modelGetter)/*?}*/;
       //?}
     }
   }

@@ -28,6 +28,9 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
   //? if <1.20.3 {
   /*private final ShapedRecipePattern pattern;
   *///?}
+  //? if <1.19.4 {
+  /*private final boolean showNotification;
+  *///?}
 
   /**
    * Main constructor, creates a recipe from all parameters
@@ -54,7 +57,18 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     *///?}
   }
 
-  //? if <1.20.2 {
+  //? if <1.19.4 {
+  /*public ShapedFallbackRecipe(ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<ResourceLocation> alternatives) {
+    super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result);
+    this.pattern = pattern;
+    this.alternatives = alternatives;
+    this.showNotification = showNotification;
+  }
+
+  private ShapedFallbackRecipe withId(ResourceLocation id) {
+    return new ShapedFallbackRecipe(id, getGroup(), category(), pattern, result, showNotification, alternatives);
+  }
+  *///?} elif <1.20.2 {
   /*public ShapedFallbackRecipe(ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<ResourceLocation> alternatives) {
     super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
     this.pattern = pattern;
@@ -102,10 +116,10 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
   public static class Serializer implements /*? if >=26.1 {*//*slimeknights.mantle.recipe.helper.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?} elif >=1.20.2 {*/RecipeSerializer<ShapedFallbackRecipe>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?}*/ {
     private static final MapCodec<ShapedFallbackRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
-      CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
+      CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(/*? if <1.19.3 {*//*recipe -> CraftingBookCategory.MISC*//*?} else {*/ShapedRecipe::category/*?}*/),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
       /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.CODEC*//*?} elif >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
-      Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
+      Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(/*? if <1.19.4 {*//*r -> r.showNotification*//*?} else {*/ShapedRecipe::showNotification/*?}*/),
       ResourceLocation.CODEC.listOf().optionalFieldOf("alternatives", List.of()).forGetter(r -> r.alternatives)
     ).apply(inst, ShapedFallbackRecipe::new));
 
@@ -176,10 +190,10 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
 
     private static void toNetwork(RegistryFriendlyByteBuf buffer, ShapedFallbackRecipe recipe) {
       buffer.writeUtf(recipe.getGroup());
-      buffer.writeEnum(recipe.category());
+      buffer.writeEnum(/*? if <1.19.3 {*//*CraftingBookCategory.MISC*//*?} else {*/recipe.category()/*?}*/);
       ShapedRecipePattern.STREAM_CODEC.encode(buffer, recipe.pattern);
       /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC*//*?} else {*/ItemStack.STREAM_CODEC/*?}*/.encode(buffer, recipe.result);
-      buffer.writeBoolean(recipe.showNotification());
+      buffer.writeBoolean(/*? if <1.19.4 {*//*recipe.showNotification*//*?} else {*/recipe.showNotification()/*?}*/);
       buffer.writeVarInt(recipe.alternatives.size());
       for (ResourceLocation alternative : recipe.alternatives) {
         buffer.writeResourceLocation(alternative);

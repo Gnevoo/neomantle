@@ -8,6 +8,9 @@ import net.minecraft.network.FriendlyByteBuf;
 
 // FriendlyByteBuf carrying a RegistryAccess, matching 1.20.5+ RegistryFriendlyByteBuf.
 public class RegistryFriendlyByteBuf extends FriendlyByteBuf {
+  //? if <1.18.2 {
+  /^private static final RegistryAccess BUILTIN_ACCESS = slimeknights.mantle.compat.registry.Holders.BUILTIN_ACCESS;
+  ^///?} else
   private static final RegistryAccess BUILTIN_ACCESS = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
   private final RegistryAccess registryAccess;
 

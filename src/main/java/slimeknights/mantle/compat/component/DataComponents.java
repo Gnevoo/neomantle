@@ -29,6 +29,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.EnchantedBookItem;
+//? if >=1.19
 import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +37,7 @@ import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+//? if >=1.19.4
 import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -76,7 +78,7 @@ public final class DataComponents {
     PotionUtils.TAG_CUSTOM_POTION_EFFECTS,
     BlockItem.BLOCK_ENTITY_TAG,
     EntityType.ENTITY_TAG,
-    ArmorTrim.TAG_TRIM_ID,
+    "Trim",
     TAG_ATTRIBUTE_MODIFIERS,
     TAG_UNBREAKABLE,
     TAG_MAP,
@@ -176,7 +178,7 @@ public final class DataComponents {
     DataComponentType.<Component>builder()
       .persistent(ComponentSerialization.CODEC)
       .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(ComponentSerialization.CODEC))
-      .nbtBridge(new DataComponentType.NbtBridge<>() {
+      .nbtBridge(new DataComponentType.NbtBridge<Component>() {
         @Nullable
         @Override
         public Component read(ItemStack stack) {
@@ -295,9 +297,9 @@ public final class DataComponents {
 
   public static final DataComponentType<Integer> MAX_STACK_SIZE = register("max_stack_size",
     DataComponentType.<Integer>builder()
-      .persistent(ExtraCodecs.intRange(1, 99))
+      .persistent(Codec.intRange(1, 99))
       .networkSynchronized(ByteBufCodecs.VAR_INT)
-      .nbtBridge(customOrDefault("minecraft:max_stack_size", ExtraCodecs.intRange(1, 99), Item::getMaxStackSize))
+      .nbtBridge(customOrDefault("minecraft:max_stack_size", Codec.intRange(1, 99), Item::getMaxStackSize))
       .build());
 
   public static final DataComponentType<ItemEnchantments> ENCHANTMENTS = register("enchantments",
@@ -428,6 +430,7 @@ public final class DataComponents {
       .nbtBridge(subCompoundBridge(EntityType.ENTITY_TAG))
       .build());
 
+  //? if >=1.19.4 {
   public static final DataComponentType<ArmorTrim> TRIM = register("trim",
     DataComponentType.<ArmorTrim>builder()
       .persistent(ArmorTrim.CODEC)
@@ -461,6 +464,7 @@ public final class DataComponents {
         }
       })
       .build());
+  //?}
 
   public static final DataComponentType<ItemAttributeModifiers> ATTRIBUTE_MODIFIERS = register("attribute_modifiers",
     DataComponentType.<ItemAttributeModifiers>builder()
@@ -704,6 +708,7 @@ public final class DataComponents {
       .nbtBridge(intTagBridge(TAG_CUSTOM_MODEL_DATA))
       .build());
 
+  //? if >=1.19 {
   public static final DataComponentType<Holder<Instrument>> INSTRUMENT = register("instrument",
     DataComponentType.<Holder<Instrument>>builder()
       .persistent(BuiltInRegistries.INSTRUMENT.holderByNameCodec())
@@ -739,6 +744,7 @@ public final class DataComponents {
         }
       })
       .build());
+  //?}
 
   public static final DataComponentType<BannerPatternLayers> BANNER_PATTERNS = register("banner_patterns",
     DataComponentType.<BannerPatternLayers>builder()
@@ -756,7 +762,12 @@ public final class DataComponents {
           BannerPatternLayers.Builder builder = new BannerPatternLayers.Builder();
           for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
+            //? if <1.19 {
+            /^BannerPattern value = BannerPattern.byHash(entry.getString(BannerBlockEntity.TAG_PATTERN));
+            Holder<BannerPattern> pattern = value == null ? null : Holder.direct(value);
+            ^///?} else {
             Holder<BannerPattern> pattern = BannerPattern.byHash(entry.getString(BannerBlockEntity.TAG_PATTERN));
+            //?}
             if (pattern != null) {
               builder.add(pattern, DyeColor.byId(entry.getInt(BannerBlockEntity.TAG_COLOR)));
             }
@@ -985,6 +996,15 @@ public final class DataComponents {
     };
   }
 
+  //? if <1.17 {
+  /^private static CompoundTag storeEnchantment(ResourceLocation id, int level) {
+    CompoundTag tag = new CompoundTag();
+    tag.putString("id", id.toString());
+    tag.putShort("lvl", (short)level);
+    return tag;
+  }
+  ^///?}
+
   private static DataComponentType.NbtBridge<ItemEnchantments> enchantmentBridge(String listKey) {
     return new DataComponentType.NbtBridge<>() {
       @Nullable
@@ -998,10 +1018,10 @@ public final class DataComponents {
         Object2IntOpenHashMap<Holder<Enchantment>> map = new Object2IntOpenHashMap<>(list.size());
         for (int i = 0; i < list.size(); i++) {
           CompoundTag entry = list.getCompound(i);
-          ResourceLocation id = EnchantmentHelper.getEnchantmentId(entry);
+          ResourceLocation id = /^? if <1.17 {^//^ResourceLocation.tryParse(entry.getString("id"))^//^?} else {^/EnchantmentHelper.getEnchantmentId(entry)/^?}^/;
           if (id != null) {
             BuiltInRegistries.ENCHANTMENT.getOptional(id).ifPresent(ench ->
-              map.put(BuiltInRegistries.ENCHANTMENT.wrapAsHolder(ench), EnchantmentHelper.getEnchantmentLevel(entry)));
+              map.put(BuiltInRegistries.ENCHANTMENT.wrapAsHolder(ench), /^? if <1.17 {^//^Math.max(0, Math.min(255, entry.getInt("lvl")))^//^?} else {^/EnchantmentHelper.getEnchantmentLevel(entry)/^?}^/));
           }
         }
         return map.isEmpty() ? ItemEnchantments.EMPTY : new ItemEnchantments(map, true);
@@ -1016,9 +1036,9 @@ public final class DataComponents {
         }
         ListTag list = new ListTag();
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : value.entrySet()) {
-          ResourceLocation id = EnchantmentHelper.getEnchantmentId(entry.getKey().value());
+          ResourceLocation id = /^? if <1.17 {^//^BuiltInRegistries.ENCHANTMENT.getKey(entry.getKey().value())^//^?} else {^/EnchantmentHelper.getEnchantmentId(entry.getKey().value())/^?}^/;
           if (id != null) {
-            list.add(EnchantmentHelper.storeEnchantment(id, entry.getIntValue()));
+            list.add(/^? if <1.17 {^//^storeEnchantment(id, entry.getIntValue())^//^?} else {^/EnchantmentHelper.storeEnchantment(id, entry.getIntValue())/^?}^/);
           }
         }
         stack.getOrCreateTag().put(listKey, list);

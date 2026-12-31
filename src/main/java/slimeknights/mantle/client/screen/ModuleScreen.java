@@ -90,7 +90,11 @@ public abstract class ModuleScreen<P extends MultiModuleScreen<?>, C extends Abs
    * Callback to draw background elements
    */
   public void handleDrawGuiContainerBackgroundLayer(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    //? if <1.20 {
+    /*this.renderBg(graphics.pose(), partialTicks, mouseX, mouseY);
+    *///?} else {
     this.renderBg(graphics, partialTicks, mouseX, mouseY);
+    //?}
   }
 
   /**
@@ -99,8 +103,11 @@ public abstract class ModuleScreen<P extends MultiModuleScreen<?>, C extends Abs
   public void handleDrawGuiContainerForegroundLayer(GuiGraphics graphics, int mouseX, int mouseY) {
     //? if >=26.4 {
     /*this.extractLabels(graphics);
-    *///?} else
+    *///?} elif <1.20 {
+    /*this.renderLabels(graphics.pose(), mouseX, mouseY);
+    *///?} else {
     this.renderLabels(graphics, mouseX, mouseY);
+    //?}
   }
 
   /**
@@ -108,8 +115,11 @@ public abstract class ModuleScreen<P extends MultiModuleScreen<?>, C extends Abs
    */
   public void handleRenderHoveredTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
     // since 26.4 each slot draws its own
-    //? if <26.4
+    //? if <1.20 {
+    /*this.renderTooltip(graphics.pose(), mouseX, mouseY);
+    *///?} elif <26.4 {
     this.renderTooltip(graphics, mouseX, mouseY);
+    //?}
   }
 
   /**

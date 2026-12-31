@@ -123,7 +123,7 @@ public class ContentSmelting extends PageContent {
       if (recipe instanceof AbstractCookingRecipe) {
         this.input = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.getItems(slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe).get(0))*//*?} else {*/recipe.getIngredients().get(0).getItems()/*?}*/));
         this.cookTime = ((AbstractCookingRecipe) recipe)./*? if >=1.21.2 {*//*cookingTime()*//*?} else {*/getCookingTime()/*?}*/;
-        this.result = IngredientData.getItemStackData(/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, level.registryAccess())*//*?} else {*/recipe.getResultItem(level.registryAccess())/*?}*/);
+        this.result = IngredientData.getItemStackData(/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, level.registryAccess())*//*?} elif <1.19.4 {*//*recipe.getResultItem()*//*?} else {*/recipe.getResultItem(level.registryAccess())/*?}*/);
       }
     }
   }

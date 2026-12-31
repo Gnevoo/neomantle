@@ -6,13 +6,20 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Block entity renderer that draws from the block entity itself in all Minecraft versions */
+//? if <1.17 {
+/*public abstract class DirectBlockEntityRenderer<T extends BlockEntity> extends BlockEntityRenderer<T> {
+  protected DirectBlockEntityRenderer() {
+    super(net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher.instance);
+  }
+*///?} else {
 public interface DirectBlockEntityRenderer<T extends BlockEntity> extends BlockEntityRenderer<T/*? if >=1.21.9 {*//*, DirectBlockEntityRenderer.State<T>*//*?}*/> {
+//?}
   //? if >=1.21.5 {
   /*/^* Draws the block entity ^/
   void render(T blockEntity, float partialTicks, PoseStack pose, MultiBufferSource buffer, int light, int overlay, net.minecraft.world.phys.Vec3 cameraPos);
   *///?} else {
   @Override
-  void render(T blockEntity, float partialTicks, PoseStack pose, MultiBufferSource buffer, int light, int overlay);
+  /*? if <1.17 {*//*public abstract *//*?}*/void render(T blockEntity, float partialTicks, PoseStack pose, MultiBufferSource buffer, int light, int overlay);
   //?}
 
   //? if >=1.21.9 {

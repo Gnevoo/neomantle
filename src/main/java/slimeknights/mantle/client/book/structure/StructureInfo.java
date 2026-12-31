@@ -26,7 +26,7 @@ public class StructureInfo implements Predicate<BlockPos> {
     int structureLength = 0;
 
     for (StructureBlockInfo block : structure) {
-      BlockPos pos = block.pos();
+      BlockPos pos = /*? if <1.20 {*//*block.pos*//*?} else {*/block.pos()/*?}*/;
       structureHeight = Math.max(structureHeight, pos.getY() + 1);
       structureWidth = Math.max(structureWidth, pos.getZ() + 1);
       structureLength = Math.max(structureLength, pos.getX() + 1);

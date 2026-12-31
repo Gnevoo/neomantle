@@ -111,10 +111,10 @@ public class Loadables {
   public static final StringLoadable<TagKey<Item>> ITEM_TAG = tagKey(Registries.ITEM);
   public static final StringLoadable<TagKey<Potion>> POTION_TAG = tagKey(Registries.POTION);
   public static final StringLoadable<TagKey<BlockEntityType<?>>> BLOCK_ENTITY_TYPE_TAG = tagKey(Registries.BLOCK_ENTITY_TYPE);
-  public static final StringLoadable<TagKey<DamageType>> DAMAGE_TYPE_TAG = tagKey(Registries.DAMAGE_TYPE);
+  public static final StringLoadable<TagKey<DamageType>> DAMAGE_TYPE_TAG = tagKey(/*? if <1.19.4 {*//*DamageType.REGISTRY*//*?} else {*/Registries.DAMAGE_TYPE/*?}*/);
 
   /* Resource keys */
-  public static final StringLoadable<ResourceKey<DamageType>> DAMAGE_TYPE_KEY = resourceKey(Registries.DAMAGE_TYPE);
+  public static final StringLoadable<ResourceKey<DamageType>> DAMAGE_TYPE_KEY = resourceKey(/*? if <1.19.4 {*//*DamageType.REGISTRY*//*?} else {*/Registries.DAMAGE_TYPE/*?}*/);
 
   /* Loot tables */
   /** Loadable for a loot entry instance */

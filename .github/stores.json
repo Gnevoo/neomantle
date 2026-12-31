@@ -4,6 +4,12 @@
   "curseforge": 1900147,
   "environment": "client_and_server",
   "jars": {
+    "1.16.5": { "minecraft": ["1.16.5"], "java": 16 },
+    "1.17.1": { "minecraft": ["1.17.1"], "java": 16 },
+    "1.18.2": { "minecraft": ["1.18.2"], "java": 17 },
+    "1.19.2": { "minecraft": ["1.19.2"], "java": 17 },
+    "1.19.3": { "minecraft": ["1.19.3"], "java": 17 },
+    "1.19.4": { "minecraft": ["1.19.4"], "java": 17 },
     "1.20.1": { "minecraft": ["1.20", "1.20.1"], "java": 17 },
     "1.20.2": { "minecraft": ["1.20.2"], "java": 17 },
     "1.20.4": { "minecraft": ["1.20.3", "1.20.4"], "java": 17 },

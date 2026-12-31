@@ -32,7 +32,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegisterWrapper<Blo
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> RegistryEntry<BlockEntityType<?>, BlockEntityType<T>> register(String name, BlockEntitySupplier<? extends T> factory, Supplier<? extends Block> block) {
-    return register.register(name, () ->  new BlockEntityType<>(factory, ImmutableSet.of(block.get())/*? if <1.21.2 {*/, null/*?}*/));
+    return register.register(name, () ->  new BlockEntityType<>(/*? if <1.17 {*//*slimeknights.mantle.compat.block.BlockEntityCreation.supplier(factory, ImmutableSet.of(block.get()))*//*?} else {*/factory/*?}*/, ImmutableSet.of(block.get())/*? if <1.21.2 {*/, null/*?}*/));
   }
 
   /**
@@ -45,7 +45,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegisterWrapper<Blo
    */
   @SuppressWarnings("ConstantConditions")
   public <T extends BlockEntity> RegistryEntry<BlockEntityType<?>, BlockEntityType<T>> register(String name, BlockEntitySupplier<? extends T> factory, EnumObject<?, ? extends Block> blocks) {
-    return register.register(name, () ->  new BlockEntityType<>(factory, ImmutableSet.copyOf(blocks.values())/*? if <1.21.2 {*/, null/*?}*/));
+    return register.register(name, () ->  new BlockEntityType<>(/*? if <1.17 {*//*slimeknights.mantle.compat.block.BlockEntityCreation.supplier(factory, ImmutableSet.copyOf(blocks.values()))*//*?} else {*/factory/*?}*/, ImmutableSet.copyOf(blocks.values())/*? if <1.21.2 {*/, null/*?}*/));
   }
 
   /**
@@ -61,7 +61,7 @@ public class BlockEntityTypeDeferredRegister extends DeferredRegisterWrapper<Blo
     return register.register(name, () ->  {
       ImmutableSet.Builder<Block> blocks = ImmutableSet.builder();
       blockCollector.accept(blocks);
-      return new BlockEntityType<>(factory, blocks.build()/*? if <1.21.2 {*/, null/*?}*/);
+      return new BlockEntityType<>(/*? if <1.17 {*//*slimeknights.mantle.compat.block.BlockEntityCreation.supplier(factory, blocks.build())*//*?} else {*/factory/*?}*/, blocks.build()/*? if <1.21.2 {*/, null/*?}*/);
     });
   }
 }

@@ -18,11 +18,18 @@ import java.util.Map;
 public enum DisplayContextLoadable implements ResourceLocationLoadable<ItemDisplayContext> {
   INSTANCE;
 
+  //? if <1.19.4 {
+  /*/^* Gets the name that later versions give to the context, for example thirdperson_lefthand ^/
+  public static String getSerializedName(TransformType context) {
+    return context.name().toLowerCase(java.util.Locale.ROOT).replace("_person", "person").replace("_hand", "hand");
+  }
+  *///?}
+
   @Override
   public ItemDisplayContext fromKey(ResourceLocation name, String key, TypedMap context) {
     // values are keyed by their serialized name; vanilla contexts resolve to the minecraft namespace, addon contexts may be namespaced (e.g. tconstruct:melter)
     for (ItemDisplayContext value : ItemDisplayContext.values()) {
-      if (ResourceLocation.parse(value.getSerializedName()).equals(name)) {
+      if (ResourceLocation.parse(/*? if <1.19.4 {*//*getSerializedName(value)*//*?} else {*/value.getSerializedName()/*?}*/).equals(name)) {
         return value;
       }
     }
@@ -32,17 +39,17 @@ public enum DisplayContextLoadable implements ResourceLocationLoadable<ItemDispl
   @Override
   public ResourceLocation getKey(ItemDisplayContext object) {
     // parse handles both bare vanilla names (e.g. "fixed" -> minecraft:fixed) and namespaced addon names (e.g. "tconstruct:melter")
-    return ResourceLocation.parse(object.getSerializedName());
+    return ResourceLocation.parse(/*? if <1.19.4 {*//*getSerializedName(object)*//*?} else {*/object.getSerializedName()/*?}*/);
   }
 
   @Override
   public ItemDisplayContext decode(FriendlyByteBuf buffer, TypedMap context) {
-    return ItemDisplayContext.BY_ID.apply(buffer.readVarInt());
+    return /*? if <1.19.4 {*//*buffer.readEnum(TransformType.class)*//*?} else {*/ItemDisplayContext.BY_ID.apply(buffer.readVarInt())/*?}*/;
   }
 
   @Override
   public void encode(FriendlyByteBuf buffer, ItemDisplayContext value) {
-    buffer.writeVarInt(value.getId());
+    /*? if <1.19.4 {*//*buffer.writeEnum(value)*//*?} else {*/buffer.writeVarInt(value.getId())/*?}*/;
   }
 
   @Override

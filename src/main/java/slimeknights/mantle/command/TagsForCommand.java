@@ -180,7 +180,7 @@ public class TagsForCommand {
   private static int heldFluid(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
-    Fluid fluid = getStoredFluid(ContainerItemContext.withConstant(stack).find(FluidStorage.ITEM));
+    Fluid fluid = getStoredFluid(ContainerItemContext./*? if <1.19 {*//*withInitial*//*?} else {*/withConstant/*?}*/(stack).find(FluidStorage.ITEM));
     if (fluid != null) {
       return printOwningTags(context, BuiltInRegistries.FLUID, fluid);
     }
@@ -302,12 +302,23 @@ public class TagsForCommand {
    */
   @Nullable
   private static Fluid getStoredFluid(@Nullable Storage<FluidVariant> storage) {
+    //? if <1.19.4 {
+    /*if (storage != null) {
+      for (StorageView<FluidVariant> view : slimeknights.mantle.compat.CompatUtil.views(storage)) {
+        if (!view.isResourceBlank() && view.getAmount() > 0) {
+          return view.getResource().getFluid();
+        }
+      }
+    }
+    return null;
+    *///?} else {
     if (storage != null) {
-      for (StorageView<FluidVariant> view : storage.nonEmptyViews()) {
+      for (StorageView<FluidVariant> view : /*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.nonEmptyViews(storage)*//*?} else {*/storage.nonEmptyViews()/*?}*/) {
         return view.getResource().getFluid();
       }
     }
     return null;
+    //?}
   }
 
   /**

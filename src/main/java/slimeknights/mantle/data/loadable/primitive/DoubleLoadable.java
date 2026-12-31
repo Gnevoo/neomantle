@@ -47,9 +47,18 @@ public record DoubleLoadable(double min, double max) implements Loadable<Double>
     throw new JsonSyntaxException(key + " must be between " + min + " and " + max);
   }
 
+  //? if <1.17 {
+  /*private static double number(JsonElement element, String key) {
+    if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+      return element.getAsDouble();
+    }
+    throw new JsonSyntaxException("Expected " + key + " to be a Double, was " + GsonHelper.getType(element));
+  }
+
+  *///?}
   @Override
   public Double convert(JsonElement element, String key, TypedMap context) {
-    return validate(GsonHelper.convertToDouble(element, key), key);
+    return validate(/*? if <1.17 {*//*number(element, key)*//*?} else {*/GsonHelper.convertToDouble(element, key)/*?}*/, key);
   }
 
   @Override

@@ -174,7 +174,7 @@ public class ConfigFileTest {
       JsonObject outer = root.getAsJsonObject("outer");
       assertTrue(outer.get("outerFlag").getAsBoolean());
       JsonObject inner = outer.getAsJsonObject("inner");
-      List<String> names = inner.getAsJsonArray("names").asList().stream().map(JsonElement::getAsString).toList();
+      List<String> names = java.util.stream.StreamSupport.stream(inner.getAsJsonArray("names").spliterator(), false).map(JsonElement::getAsString).toList();
       assertEquals(List.of("a", "b"), names);
     }
 

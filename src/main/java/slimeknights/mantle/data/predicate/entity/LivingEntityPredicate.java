@@ -42,11 +42,11 @@ public interface LivingEntityPredicate extends IJsonPredicate<LivingEntity> {
   /** Predicate that matches fire immune entities */
   LivingEntityPredicate ON_FIRE = simple(Entity::isOnFire);
   /** Predicate that matches entities that can freeze */
-  LivingEntityPredicate CAN_FREEZE = simple(Entity::canFreeze);
+  LivingEntityPredicate CAN_FREEZE = simple(/*? if <1.17 {*//*entity -> false*//*?} else {*/Entity::canFreeze/*?}*/);
   /** Predicate that matches entities that are freezing */
-  LivingEntityPredicate IS_FREEZING = simple(entity -> entity.getTicksFrozen() >= entity.getTicksRequiredToFreeze());
+  LivingEntityPredicate IS_FREEZING = simple(/*? if <1.17 {*//*entity -> false*//*?} else {*/entity -> entity.getTicksFrozen() >= entity.getTicksRequiredToFreeze()/*?}*/);
   /** Predicate that matches entities that are freezing */
-  LivingEntityPredicate IS_IN_POWDERED_SNOW = simple(Entity::isFreezing);
+  LivingEntityPredicate IS_IN_POWDERED_SNOW = simple(/*? if <1.17 {*//*entity -> false*//*?} elif <1.18 {*//*entity -> entity.isInPowderSnow || entity.wasInPowderSnow*//*?} else {*/Entity::isFreezing/*?}*/);
   /** Checks if the entity is on the ground */
   LivingEntityPredicate ON_GROUND = simple(Entity::onGround);
   /** Entities that are in the air */

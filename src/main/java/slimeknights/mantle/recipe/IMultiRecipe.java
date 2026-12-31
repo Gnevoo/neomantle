@@ -51,7 +51,7 @@ public interface IMultiRecipe<T> {
         List<?> recipes = multi.getRecipes(access);
         return IntStream.range(0, recipes.size())
           .filter(i -> clazz.isInstance(recipes.get(i)))
-          .mapToObj(i -> new RecipeHolder<>(recipe.getId().withSuffix("/" + i), clazz.cast(recipes.get(i))));
+          .mapToObj(i -> new RecipeHolder<>(/^? if <1.19.4 {^//^slimeknights.mantle.compat.CompatUtil.withSuffix(recipe.getId(), "/" + i)^//^?} else {^/recipe.getId().withSuffix("/" + i)/^?}^/, clazz.cast(recipes.get(i))));
       }
       return Stream.empty();
     });

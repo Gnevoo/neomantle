@@ -32,7 +32,7 @@ public class ArmorTooltipItem extends ArmorItem {
   }
   //?} else {
   /*public ArmorTooltipItem(ArmorMaterial armorMaterial, ArmorItem.Type type, Properties builder) {
-    super(armorMaterial, type, builder);
+    super(armorMaterial, /^? if <1.19.4 {^//^type.getSlot()^//^?} else {^/type/^?}^/, builder);
   }
 
   @Override

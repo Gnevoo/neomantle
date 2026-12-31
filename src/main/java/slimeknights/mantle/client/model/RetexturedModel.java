@@ -178,7 +178,7 @@ public class RetexturedModel implements UnbakedGeometry {
     @Override
     protected BakedModel getModel(@Nullable BlockState state, TypedMap data) {
       Block block = data.get(RetexturedHelper.BLOCK_PROPERTY);
-      return block == null ? getWrappedModel() : getCachedModel(block);
+      return block == null ? /*? if <1.19 {*//*wrapped*//*?} else {*/getWrappedModel()/*?}*/ : getCachedModel(block);
     }
 
     @Override
@@ -187,7 +187,7 @@ public class RetexturedModel implements UnbakedGeometry {
       if (retextured.contains("particle")) {
         return super.getParticleIcon(data);
       }
-      return getWrappedModel().getParticleIcon();
+      return /*? if <1.19 {*//*wrapped*//*?} else {*/getWrappedModel()/*?}*/.getParticleIcon();
     }
 
     @Override
@@ -199,7 +199,7 @@ public class RetexturedModel implements UnbakedGeometry {
     private class RetexturedOverride extends ItemOverrides {
       @Nullable
       @Override
-      public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity, int pSeed) {
+      public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity/*? if >=1.17 {*/, int pSeed/*?}*/) {
         if (stack.isEmpty()) {
           return originalModel;
         }

@@ -36,9 +36,9 @@ public interface BlockPredicate extends IJsonPredicate<BlockState> {
   /** Predicate that matches blocks with no harvest tool */
   BlockPredicate REQUIRES_TOOL = simple(BlockStateBase::requiresCorrectToolForDrops);
   /** Predicate matching blocks that block motion */
-  BlockPredicate BLOCKS_MOTION = simple(/*? if >=26.3 {*//*state -> state.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION)*//*?} else {*/BlockStateBase::blocksMotion/*?}*/);
+  BlockPredicate BLOCKS_MOTION = simple(/*? if <1.20 {*//*state -> state.getMaterial().blocksMotion()*//*?} elif >=26.3 {*//*state -> state.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION)*//*?} else {*/BlockStateBase::blocksMotion/*?}*/);
   /** Predicate matching blocks that can be replaced when placing blocks */
-  BlockPredicate CAN_BE_REPLACED = simple(BlockStateBase::canBeReplaced);
+  BlockPredicate CAN_BE_REPLACED = simple(/*? if <1.19.3 {*//*state -> state.getMaterial().isReplaceable()*//*?} else {*/BlockStateBase::canBeReplaced/*?}*/);
 
   /** Creates a new simple predicate */
   static BlockPredicate simple(Predicate<BlockState> predicate) {

@@ -36,7 +36,7 @@ public final class OffhandCooldownIndicator {
     if (cooldown >= 1.0f) {
       return;
     }
-    switch (settings.attackIndicator().get()) {
+    switch (/*? if <1.19 {*//*settings.attackIndicator*//*?} else {*/settings.attackIndicator().get()/*?}*/) {
       case CROSSHAIR -> renderCrosshair(graphics, minecraft, cooldown);
       case HOTBAR -> renderHotbar(graphics, minecraft, cooldown);
     }
@@ -44,7 +44,7 @@ public final class OffhandCooldownIndicator {
 
   private static void renderCrosshair(GuiGraphics graphics, Minecraft minecraft, float cooldown) {
     // the crosshair is not visible in these cases
-    if (!minecraft.options.getCameraType().isFirstPerson() || /*? if >=1.20.2 {*/minecraft.getDebugOverlay().showDebugScreen()/*?} else {*//*minecraft.options.renderDebug*//*?}*/ && !minecraft.player.isReducedDebugInfo() && !minecraft.options.reducedDebugInfo().get()) {
+    if (!minecraft.options.getCameraType().isFirstPerson() || /*? if >=1.20.2 {*/minecraft.getDebugOverlay().showDebugScreen()/*?} else {*//*minecraft.options.renderDebug*//*?}*/ && !minecraft.player.isReducedDebugInfo() && !/*? if <1.19 {*//*minecraft.options.reducedDebugInfo*//*?} else {*/minecraft.options.reducedDebugInfo().get()/*?}*/) {
       return;
     }
     int scaledHeight = graphics.guiHeight();

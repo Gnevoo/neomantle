@@ -81,7 +81,7 @@ public class GaugeBlock extends Block {
         Storage<FluidVariant> storage = FluidStorage.SIDED.find(world, neighbor, side);
         if (storage != null) {
           // only the first tank
-          Iterator<StorageView<FluidVariant>> tanks = storage.iterator();
+          Iterator<StorageView<FluidVariant>> tanks = /*? if <1.19 {*//*slimeknights.mantle.compat.CompatUtil.views(storage).iterator()*//*?} else {*/storage.iterator()/*?}*/;
           if (tanks.hasNext()) {
             StorageView<FluidVariant> tank = tanks.next();
             int capacity = FluidStack.fromDroplets(tank.getCapacity());

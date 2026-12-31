@@ -339,7 +339,7 @@ public final class ByteBufCodecs {
   }
 
   public static <T> StreamCodec<ByteBuf, T> idMapper(IdMap<T> idMap) {
-    return idMapper(idMap::byIdOrThrow, idMap::getId);
+    return idMapper(/^? if <1.18.2 {^//^index -> slimeknights.mantle.compat.CompatUtil.byIdOrThrow(idMap, index)^//^?} else {^/idMap::byIdOrThrow/^?}^/, idMap::getId);
   }
 
   public static <T> StreamCodec<RegistryFriendlyByteBuf, T> registry(ResourceKey<? extends Registry<T>> registryKey) {

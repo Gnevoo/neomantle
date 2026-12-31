@@ -1,5 +1,7 @@
 package slimeknights.mantle.util;
 
+//? if <1.20.5
+/*import net.minecraft.core.registries.BuiltInRegistries;*/
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
@@ -109,7 +111,7 @@ public class CombatHelper {
 
   //? if <1.20.5 {
   /*public static float getOffhandAttribute(ItemStack stack, LivingEntity entity, Attribute attribute) {
-    return getOffhandAttribute(stack, entity, net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
+    return getOffhandAttribute(stack, entity, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute));
   }
   *///?}
 
@@ -190,7 +192,7 @@ public class CombatHelper {
    * @param hand          Hand used for attacking.
    */
   public static boolean attack(ItemStack stack, Player player, Entity target, @Nullable LivingEntity targetLiving, InteractionHand hand) {
-    return attack(stack, player, target, targetLiving, hand, player.damageSources().playerAttack(player));
+    return attack(stack, player, target, targetLiving, hand, /*? if <1.19.4 {*//*DamageSource.playerAttack(player)*//*?} else {*/player.damageSources().playerAttack(player)/*?}*/);
   }
 
   /**
@@ -444,26 +446,26 @@ public class CombatHelper {
 
   /** Makes a damage source from the given key */
   public static Holder<DamageType> damageType(RegistryAccess access, ResourceKey<DamageType> key) {
-    return access.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key);
+    return /*? if <1.19.4 {*//*Holder.direct(slimeknights.mantle.compat.damage.DamageTypeManager.get(key))*//*?} else {*/access.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key)/*?}*/;
   }
 
   /** Makes a damage source from the given key */
   public static DamageSource damageSource(RegistryAccess access, ResourceKey<DamageType> key) {
-    return new DamageSource(damageType(access, key));
+    return /*? if <1.19.4 {*//*new slimeknights.mantle.compat.damage.TypedDamageSource(key, null, null)*//*?} else {*/new DamageSource(damageType(access, key))/*?}*/;
   }
 
   /** Makes a damage source from the given key */
   public static DamageSource damageSource(Level level, ResourceKey<DamageType> key) {
-    return new DamageSource(damageType(level.registryAccess(), key));
+    return /*? if <1.19.4 {*//*new slimeknights.mantle.compat.damage.TypedDamageSource(key, null, null)*//*?} else {*/new DamageSource(damageType(level.registryAccess(), key))/*?}*/;
   }
 
   /** Makes a damage source from the given key for direct damage from an entity. */
   public static DamageSource damageSource(ResourceKey<DamageType> key, Entity entity) {
-    return new DamageSource(damageType(entity.level().registryAccess(), key), entity);
+    return /*? if <1.19.4 {*//*new slimeknights.mantle.compat.damage.TypedDamageSource(key, entity, entity)*//*?} else {*/new DamageSource(damageType(entity.level().registryAccess(), key), entity)/*?}*/;
   }
 
   /** Makes a damage source from the given key for indirect damage, such as from a projectile. */
   public static DamageSource damageSource(ResourceKey<DamageType> key, Entity direct, @Nullable Entity causing) {
-    return new DamageSource(damageType(direct.level().registryAccess(), key), direct, causing);
+    return /*? if <1.19.4 {*//*new slimeknights.mantle.compat.damage.TypedDamageSource(key, direct, causing)*//*?} else {*/new DamageSource(damageType(direct.level().registryAccess(), key), direct, causing)/*?}*/;
   }
 }

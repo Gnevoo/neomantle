@@ -39,7 +39,11 @@ public abstract class DynamicModel extends ForwardingBakedModel {
 
   /** Gets the render data of the block entity at the position */
   public static TypedMap getRenderData(BlockAndTintGetter level, BlockPos pos) {
+    //? if <1.20 {
+    /*return ((net.fabricmc.fabric.api.rendering.data.v1.RenderAttachedBlockView) level).getBlockEntityRenderAttachment(pos) instanceof TypedMap data ? data : TypedMap.empty();
+    *///?} else {
     return level.getBlockEntityRenderData(pos) instanceof TypedMap data ? data : TypedMap.empty();
+    //?}
   }
 
   //? if >=26.1 {
@@ -72,7 +76,7 @@ public abstract class DynamicModel extends ForwardingBakedModel {
   *///?} else {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
-    getModel(state, getRenderData(blockView, pos)).emitBlockQuads(blockView, state, pos, randomSupplier, context);
+    /*? if <1.19.4 {*//*((net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel) getModel(state, getRenderData(blockView, pos))).emitBlockQuads(blockView, state, pos, randomSupplier, context)*//*?} else {*/getModel(state, getRenderData(blockView, pos)).emitBlockQuads(blockView, state, pos, randomSupplier, context)/*?}*/;
   }
   //?}
 }

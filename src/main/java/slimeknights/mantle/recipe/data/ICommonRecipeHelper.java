@@ -176,10 +176,10 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
     if (addStonecutter) {
       Ingredient ingredient = Ingredient.of(item);
       SingleItemRecipeBuilder.stonecutting(ingredient, RecipeCategory.BUILDING_BLOCKS, slab, 2)
-                             .unlockedBy("has_item", hasBlock)
+                             ./*? if <1.17 {*//*unlocks*//*?} else {*/unlockedBy/*?}*/("has_item", hasBlock)
                              .save(consumer, wrap(itemId, folder, "_slab_stonecutter"));
       SingleItemRecipeBuilder.stonecutting(ingredient, RecipeCategory.BUILDING_BLOCKS, stairs)
-                             .unlockedBy("has_item", hasBlock)
+                             ./*? if <1.17 {*//*unlocks*//*?} else {*/unlockedBy/*?}*/("has_item", hasBlock)
                              .save(consumer, wrap(itemId, folder, "_stairs_stonecutter"));
     }
   }
@@ -207,7 +207,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
     if (addStonecutter) {
       Ingredient ingredient = Ingredient.of(item);
       SingleItemRecipeBuilder.stonecutting(ingredient, RecipeCategory.BUILDING_BLOCKS, wall)
-                             .unlockedBy("has_item", hasBlock)
+                             ./*? if <1.17 {*//*unlocks*//*?} else {*/unlockedBy/*?}*/("has_item", hasBlock)
                              .save(consumer, wrap(itemId, folder, "_wall_stonecutter"));
     }
   }
@@ -302,6 +302,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
                        .pattern("###").pattern("###").pattern(" X ")
                        .unlockedBy("has_planks", hasItem(wood))
                        .save(consumer, location(folder + "sign"));
+    //? if >=1.19.3 {
     ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, wood.getHangingSign(), 6)
                        .group("hanging_sign")
                        .define('#', wood.getStrippedLog())
@@ -309,5 +310,6 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
                        .pattern("X X").pattern("###").pattern("###")
                        .unlockedBy("has_stripped_logs", hasItem(wood.getStrippedLog()))
                        .save(consumer, location(folder + "hanging_sign"));
+    //?}
   }
 }

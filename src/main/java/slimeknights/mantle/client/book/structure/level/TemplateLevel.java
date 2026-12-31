@@ -15,6 +15,7 @@ import net.minecraft.world.TickRateManager;
 //?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.19.3
 import net.minecraft.world.flag.FeatureFlagSet;
 //? if >=1.20.5 <26.3
 import net.minecraft.world.item.alchemy.PotionBrewing;
@@ -26,8 +27,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+//? if >=1.17
 import net.minecraft.world.level.entity.LevelEntityGetter;
+//? if >=1.17
 import net.minecraft.world.level.gameevent.GameEvent;
+//? if >=1.19
 import net.minecraft.world.level.gameevent.GameEvent.Context;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.material.Fluid;
@@ -36,7 +40,9 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
+//? if >=1.18
 import net.minecraft.world.ticks.BlackholeTickAccess;
+//? if >=1.18
 import net.minecraft.world.ticks.LevelTickAccess;
 
 import javax.annotation.Nonnull;
@@ -148,9 +154,17 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
 
   public TemplateLevel(List<StructureBlockInfo> blocks, Predicate<BlockPos> shouldShow) {
     super(
-      new FakeLevelData(), Level.OVERWORLD, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
+      new FakeLevelData(), Level.OVERWORLD,
+      //? if <1.19.4 {
+      /*// 1.19.3 levels take no registry access in the constructor
+      *///?} else {
+      Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
+      //?}
+      //? if <1.18.2 {
+      /*Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getOrThrow(net.minecraft.world.level.dimension.DimensionType.OVERWORLD_LOCATION),
+      *///?} else
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD),
-      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <26.4 {*/false, 0, /*?}*/0
+      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <1.19 {*//*false, *//*?} elif <26.4 {*/false, 0, /*?}*/0
     );
 
     // RecipeManager now requires a registry lookup, reuse the client level's registries
@@ -165,11 +179,19 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   public void sendBlockUpdated(@Nonnull BlockPos pos, @Nonnull BlockState oldState, @Nonnull BlockState newState, int flags) {}
 
-  @Override
-  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, double pX, double pY, double pZ, Holder<SoundEvent> pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
+  //? if <1.19 {
+  /*@Override
+  public void playSound(@Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch) {}
 
   @Override
-  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, Holder<SoundEvent> pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
+  public void playSound(@Nullable Player player, Entity entity, SoundEvent sound, SoundSource source, float volume, float pitch) {}
+  *///?} else {
+  @Override
+  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, double pX, double pY, double pZ, /*? if <1.19.3 {*//*SoundEvent*//*?} else {*/Holder<SoundEvent>/*?}*/ pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
+
+  @Override
+  public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, /*? if <1.19.3 {*//*SoundEvent*//*?} else {*/Holder<SoundEvent>/*?}*/ pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
+  //?}
 
   /*? if <26.4 {*/@Override/*?}*/
   public String gatherChunkSourceStats() {
@@ -208,8 +230,8 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   }
 
   @Override
-  public void setMapData(String mapId, MapItemSavedData mapDataIn) {
-    this.maps.put(mapId, mapDataIn);
+  public void setMapData(/^? if >=1.17 {^/String mapId, /^?}^/MapItemSavedData mapDataIn) {
+    this.maps.put(/^? if <1.17 {^//^mapDataIn.getId()^//^?} else {^/mapId/^?}^/, mapDataIn);
   }
 
   @Override
@@ -271,11 +293,29 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   }
   //?}
 
+  //? if >=1.17 {
   @Override
   protected LevelEntityGetter<Entity> getEntities() {
     return FakeEntityGetter.INSTANCE;
   }
+  //?}
 
+  //? if <1.18 {
+  /*@Override
+  public net.minecraft.world.level.TickList<Block> getBlockTicks() {
+    return net.minecraft.world.level.EmptyTickList.empty();
+  }
+
+  @Override
+  public net.minecraft.world.level.TickList<Fluid> getLiquidTicks() {
+    return net.minecraft.world.level.EmptyTickList.empty();
+  }
+
+  @Override
+  public net.minecraft.tags.TagContainer getTagManager() {
+    return net.minecraft.tags.SerializationTags.getInstance();
+  }
+  *///?} else {
   @Nonnull
   @Override
   public LevelTickAccess<Block> getBlockTicks() {
@@ -288,6 +328,8 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
     return BlackholeTickAccess.emptyLevelList();
   }
 
+  //?}
+
   @Nonnull
   @Override
   public ChunkSource getChunkSource() {
@@ -297,17 +339,23 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   public void levelEvent(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ player, int type, @Nonnull BlockPos pos, int data) {}
 
+  //? if >=1.17 {
   @Override
   //? if >=1.20.5 {
   public void gameEvent(Holder<GameEvent> pEvent, Vec3 pPosition, Context pContext) {}
-  //?} else {
+  //?} elif <1.19 {
+  /*public void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {}
+  *///?} else {
   /*public void gameEvent(GameEvent pEvent, Vec3 pPosition, Context pContext) {}
   *///?}
+  //?}
 
+  //? if >=1.19.3 {
   @Override
   public FeatureFlagSet enabledFeatures() {
     return FeatureFlagSet.of();
   }
+  //?}
 
   /*? if <26.1 {*/@Override/*?}*/
   public float getShade(@Nonnull Direction p_230487_1_, boolean p_230487_2_) {
@@ -320,11 +368,18 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
     return List.of();
   }
 
+  //? if <1.18.2 {
+  /*@Override
+  public Biome getUncachedNoiseBiome(int x, int y, int z) {
+    return registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+  }
+  *///?} else {
   @Nonnull
   @Override
   public Holder<Biome> /*? if >=26.4 {*//*getUncachedBiome*//*?} else {*/getUncachedNoiseBiome/*?}*/(int x, int y, int z) {
     return registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
   }
+  //?}
 
   //? if >=1.21.9 {
   /*@Override
@@ -335,6 +390,14 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   public net.minecraft.world.level.storage.LevelData.RespawnData getRespawnData() {
     return this.levelData.getRespawnData();
+  }
+  *///?}
+
+  //? if <1.19.4 {
+  /*@Nonnull
+  @Override
+  public net.minecraft.core.RegistryAccess registryAccess() {
+    return Objects.requireNonNull(Minecraft.getInstance().level).registryAccess();
   }
   *///?}
 }

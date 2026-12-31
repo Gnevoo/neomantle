@@ -112,7 +112,7 @@ public record BlockPropertiesPredicate(Block block, List<Matcher> properties) im
   };
 
   /** Interface of nested matcher classes */
-  public sealed interface Matcher {
+  public /*? if >=1.18 {*/sealed /*?}*/interface Matcher {
     /** Returns true if the given block matches the given property */
     boolean matches(BlockState state);
 

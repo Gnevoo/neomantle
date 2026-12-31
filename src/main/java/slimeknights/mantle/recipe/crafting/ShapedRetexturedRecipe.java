@@ -31,6 +31,9 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   //? if <1.20.3 {
   /*private final ShapedRecipePattern pattern;
   *///?}
+  //? if <1.19.4 {
+  /*private final boolean showNotification;
+  *///?}
 
   /** Creates a new recipe using the passed parameters */
   protected ShapedRetexturedRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate*//*?} else {*/ItemStack/*?}*/ result, boolean showNotification, Ingredient texture, boolean matchAll) {
@@ -52,7 +55,19 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
     *///?}
   }
 
-  //? if <1.20.2 {
+  //? if <1.19.4 {
+  /*protected ShapedRetexturedRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Ingredient texture, boolean matchAll) {
+    super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result);
+    this.pattern = pattern;
+    this.showNotification = showNotification;
+    this.texture = texture;
+    this.matchAll = matchAll;
+  }
+
+  private ShapedRetexturedRecipe withId(net.minecraft.resources.ResourceLocation id) {
+    return new ShapedRetexturedRecipe(id, getGroup(), category(), pattern, result, showNotification, texture, matchAll);
+  }
+  *///?} elif <1.20.2 {
   /*protected ShapedRetexturedRecipe(net.minecraft.resources.ResourceLocation id, String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, Ingredient texture, boolean matchAll) {
     super(id, group, category, pattern.width(), pattern.height(), pattern.ingredients(), result, showNotification);
     this.pattern = pattern;
@@ -74,16 +89,26 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
     return RetexturedHelper.setTexture(this.result/*? if >=26.1 {*//*.create()*//*?} else {*/.copy()/*?}*/, Block.byItem(texture));
   }
 
-  @Override
+  //? if <1.19.4 {
+  /*@Override
+  public ItemStack assemble(CraftingContainer input) {
+    return assemble(input, (net.minecraft.core.RegistryAccess) null);
+  }
+
+  *///?}
+  /*? if >=1.19.4 {*/@Override/*?}*/
   //? if >=26.1 {
   /*public ItemStack assemble(CraftingInput input) {
     ItemStack result = super.assemble(input);
   *///?} else if >=1.20.5 {
   public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
     ItemStack result = super.assemble(input, registries);
-  //?} else {
+  //?} else if >=1.19.4 {
   /*public ItemStack assemble(CraftingInput input, net.minecraft.core.RegistryAccess registries) {
     ItemStack result = super.assemble(input, registries);
+  *///?} else {
+  /*public ItemStack assemble(CraftingInput input, net.minecraft.core.RegistryAccess registries) {
+    ItemStack result = super.assemble(input);
   *///?}
     Block currentTexture = null;
     //? if >=1.21 {
@@ -135,10 +160,10 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
   public static class Serializer implements LoggingRecipeSerializer<ShapedRetexturedRecipe> {
     private static final MapCodec<ShapedRetexturedRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
-      CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
+      CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(/*? if <1.19.3 {*//*recipe -> CraftingBookCategory.MISC*//*?} else {*/ShapedRecipe::category/*?}*/),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
       /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.CODEC*//*?} elif >=1.20.5 {*/ItemStack.STRICT_CODEC/*?} elif >=1.20.3 {*//*ItemStack.ITEM_WITH_COUNT_CODEC*//*?} else {*//*slimeknights.mantle.compat.recipe.ShapedRecipePattern.ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
-      Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
+      Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(/*? if <1.19.4 {*//*r -> r.showNotification*//*?} else {*/ShapedRecipe::showNotification/*?}*/),
       /*? if >=1.20.2 {*/Ingredient.CODEC/*?} else {*//*slimeknights.mantle.data.MantleCodecs.INGREDIENT*//*?}*/.fieldOf("texture").forGetter(r -> r.texture),
       Codec.BOOL.optionalFieldOf("match_all", false).forGetter(r -> r.matchAll)
     ).apply(inst, ShapedRetexturedRecipe::new));
@@ -187,10 +212,10 @@ public class ShapedRetexturedRecipe extends ShapedRecipe {
     @Override
     public void toNetworkSafe(RegistryFriendlyByteBuf buffer, ShapedRetexturedRecipe recipe) {
       buffer.writeUtf(recipe.getGroup());
-      buffer.writeEnum(recipe.category());
+      buffer.writeEnum(/*? if <1.19.3 {*//*CraftingBookCategory.MISC*//*?} else {*/recipe.category()/*?}*/);
       ShapedRecipePattern.STREAM_CODEC.encode(buffer, recipe.pattern);
       /*? if >=26.1 {*//*net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC*//*?} else {*/ItemStack.STREAM_CODEC/*?}*/.encode(buffer, recipe.result);
-      buffer.writeBoolean(recipe.showNotification());
+      buffer.writeBoolean(/*? if <1.19.4 {*//*recipe.showNotification*//*?} else {*/recipe.showNotification()/*?}*/);
       Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.texture);
       buffer.writeBoolean(recipe.matchAll);
     }

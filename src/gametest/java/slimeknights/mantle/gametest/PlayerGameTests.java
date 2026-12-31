@@ -40,7 +40,15 @@ public class PlayerGameTests implements FabricGameTest {
 
   @SuppressWarnings("removal")  // the only mock with a real inventory and connection
   private static ServerPlayer makePlayer(GameTestHelper helper) {
+    //? if <1.20 {
+    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-player")/^? if >=1.19 <1.19.3 {^//^, null^//^?} elif <1.17 {^//^, new net.minecraft.server.level.ServerPlayerGameMode(helper.getLevel())^//^?}^/);
+    net.minecraft.network.Connection connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+    new io.netty.channel.embedded.EmbeddedChannel(connection);
+    // the server of the tests has no profile cache, which placeNewPlayer needs
+    new net.minecraft.server.network.ServerGamePacketListenerImpl(helper.getLevel().getServer(), connection, player);
+    *///?} else {
     ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    //?}
     player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
     return player;
   }
@@ -52,10 +60,10 @@ public class PlayerGameTests implements FabricGameTest {
     player.getInventory().setItem(4, new ItemStack(Items.EMERALD));
     player.getInventory().offhand.set(0, mark(new ItemStack(Items.SHIELD)));
     player.getInventory().dropAll();
-    helper.assertTrue(player.getInventory().getItem(3).is(Items.DIAMOND), "The soulbound item dropped");
-    helper.assertTrue(player.getOffhandItem().is(Items.SHIELD), "The soulbound offhand item dropped");
+    helper.assertTrue(player.getInventory().getItem(3).getItem() == Items.DIAMOND, "The soulbound item dropped");
+    helper.assertTrue(player.getOffhandItem().getItem() == Items.SHIELD, "The soulbound offhand item dropped");
     helper.assertTrue(player.getInventory().getItem(4).isEmpty(), "The normal item did not drop");
-    player.discard();
+    player./*? if <1.17 {*//*remove*//*?} else {*/discard/*?}*/();
     helper.succeed();
   }
 
@@ -71,7 +79,7 @@ public class PlayerGameTests implements FabricGameTest {
     float criticalDamage = critical.getMaxHealth() - critical.getHealth();
     helper.assertTrue(normalDamage > 0, "The normal attack did no damage");
     helper.assertTrue(criticalDamage > normalDamage, "The critical attack did " + criticalDamage + " and the normal one " + normalDamage);
-    player.discard();
+    player./*? if <1.17 {*//*remove*//*?} else {*/discard/*?}*/();
     helper.succeed();
   }
 
@@ -86,14 +94,61 @@ public class PlayerGameTests implements FabricGameTest {
     stack.getOrCreateTag().putBoolean("other", true);
     helper.assertFalse(data.contains("other"), "The component changed with the stack");
 
-    var registries = helper.getLevel().registryAccess();
+    /^? if >=1.19.4 {^/var registries = helper.getLevel().registryAccess();
     var trim = new net.minecraft.world.item.armortrim.ArmorTrim(
       registries.registryOrThrow(net.minecraft.core.registries.Registries.TRIM_MATERIAL).holders().findFirst().orElseThrow(),
       registries.registryOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN).holders().findFirst().orElseThrow());
     stack.set(DataComponents.TRIM, trim);
     helper.assertTrue(trim.equals(stack.get(DataComponents.TRIM)), "The armor trim was lost");
-    helper.assertTrue(net.minecraft.world.item.armortrim.ArmorTrim.getTrim(registries, stack, true).isPresent(), "Minecraft does not see the armor trim");
+    helper.assertTrue(net.minecraft.world.item.armortrim.ArmorTrim.getTrim(registries, stack, true).isPresent(), "Minecraft does not see the armor trim");/^?}^/
     helper.succeed();
+  }
+  *///?}
+
+  //? if <1.19.4 {
+  /*// Mantle adds the damage types and their tags there, they have to match what the game says about its sources
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void damageSourcesHaveTags(GameTestHelper helper) {
+    java.util.List<String> errors = new java.util.ArrayList<>();
+    java.util.List<net.minecraft.world.damagesource.DamageSource> sources = new java.util.ArrayList<>();
+    sources.add(net.minecraft.world.damagesource.DamageSource.thrown(helper.spawn(net.minecraft.world.entity.EntityType.SNOWBALL, new net.minecraft.core.BlockPos(1, 2, 1)), null));
+    sources.add(net.minecraft.world.damagesource.DamageSource.explosion((net.minecraft.world.level.Explosion)null));
+    // all the constants of the game
+    for (java.lang.reflect.Field field : net.minecraft.world.damagesource.DamageSource.class.getFields()) {
+      if (field.getType() == net.minecraft.world.damagesource.DamageSource.class) {
+        try {
+          sources.add((net.minecraft.world.damagesource.DamageSource)field.get(null));
+        } catch (IllegalAccessException e) {
+          throw new IllegalStateException(e);
+        }
+      }
+    }
+    for (net.minecraft.world.damagesource.DamageSource source : sources) {
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_FIRE, source.isFire());
+      //? if >=1.17
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_FALL, source.isFall());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_PROJECTILE, source.isProjectile());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_EXPLOSION, source.isExplosion());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_ARMOR, source.isBypassArmor());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_INVULNERABILITY, source.isBypassInvul());
+      //? if >=1.17
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.DAMAGES_HELMET, source.isDamageHelmet());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_EFFECTS, source.isBypassMagic());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.WITCH_RESISTANT_TO, source.isMagic());
+      //? if >=1.17
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.NO_ANGER, source.isNoAggro());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_LIGHTNING, source == net.minecraft.world.damagesource.DamageSource.LIGHTNING_BOLT);
+    }
+    if (!errors.isEmpty()) {
+      helper.fail("Wrong tags: " + errors);
+    }
+    helper.succeed();
+  }
+
+  private static void checkTag(java.util.List<String> errors, net.minecraft.world.damagesource.DamageSource source, net.minecraft.tags.TagKey<slimeknights.mantle.compat.damage.DamageType> tag, boolean expected) {
+    if (slimeknights.mantle.compat.damage.DamageTypeManager.is(source, tag) != expected) {
+      errors.add(source.getMsgId() + " " + tag.location());
+    }
   }
   *///?}
 }

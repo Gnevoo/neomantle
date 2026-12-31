@@ -16,16 +16,23 @@ import javax.annotation.Nonnull;
 /**
  * Standard implementation for {@link IRetexturedBlockEntity}, use alongside {@link RetexturedBlock} and {@link slimeknights.mantle.item.RetexturedBlockItem}
  */
-public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements IRetexturedBlockEntity {
+public class DefaultRetexturedBlockEntity extends MantleBlockEntity implements IRetexturedBlockEntity/*? if <1.20 {*//*, net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
   private final BlockTexture texture = new BlockTexture(this);
   public DefaultRetexturedBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
     super(type, pos, state);
   }
 
+  //? if <1.20 {
+  /*@Override
+  public Object getRenderAttachmentData() {
+    return RetexturedHelper.getRenderData(getTexture());
+  }
+  *///?} else {
   @Override
   public TypedMap getRenderData() {
     return RetexturedHelper.getRenderData(getTexture());
   }
+  //?}
 
   @Nonnull
   @Override

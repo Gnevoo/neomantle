@@ -76,7 +76,7 @@ public class RenderItem {
    */
   public Vector3f getCenterScaled() {
     if (centerScaled == null) {
-      centerScaled = new Vector3f(center);
+      centerScaled = /*? if <1.19.3 {*//*center.copy()*//*?} else {*/new Vector3f(center)/*?}*/;
       centerScaled.mul(1f / 16f);
     }
     return centerScaled;

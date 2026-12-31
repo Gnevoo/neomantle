@@ -128,7 +128,7 @@ public class TextureColorHelper {
     }
     return getAverageColor(model.getParticleIcon());
     *///?} else {
-    BakedModel model = mc.getItemRenderer().getModel(new ItemStack(item), null, null, 0);
+    BakedModel model = mc.getItemRenderer().getModel(new ItemStack(item), null, null/*? if >=1.17 {*/, 0/*?}*/);
     if (model == mc.getModelManager().getMissingModel()) {
       return -1;
     }

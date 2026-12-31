@@ -79,13 +79,17 @@ public abstract class MantleFlowingFluid extends FlowingFluid {
   }
   //?}
 
-  @Override
+  /*? if >=1.17 {*/@Override/*?}*/
   public Optional<SoundEvent> getPickupSound() {
     return properties.attributes.getFillSound(FluidVariant.of(/*? if >=26.4 {*//*getStill()*//*?} else {*/getSource()/*?}*/));
   }
 
   @Override
+  //? if <1.19.3 {
+  /*protected boolean canConvertToSource() {
+  *///?} else {
   protected boolean canConvertToSource(Level level) {
+  //?}
     return properties.attributes.canConvertToSource();
   }
 

@@ -55,12 +55,22 @@ public final class ModRegistrar {
     whenRegistering(registry, target -> {
       //? if >=1.21.2
       /*slimeknights.mantle.util.RegistryCompat.setCreating(key);*/
-      entry.bind(Registry.registerForHolder(target, key, factory.get()));
+      entry.bind(/*? if <1.19.3 {*//*registerForHolder(target, key, factory.get())*//*?} else {*/Registry.registerForHolder(target, key, factory.get())/*?}*/);
       //? if >=1.21.2
       /*slimeknights.mantle.util.RegistryCompat.setCreating(null);*/
     });
     return entry;
   }
+
+  //? if <1.19.3 {
+  /*private static <R> net.minecraft.core.Holder.Reference<R> registerForHolder(Registry<R> registry, ResourceKey<R> key, R value) {
+    //? if <1.18.2 {
+    /^Registry.register(registry, key.location(), value);
+    ^///?} else
+    Registry.register(registry, key, value);
+    return (net.minecraft.core.Holder.Reference<R>) registry.getHolderOrThrow(key);
+  }
+  *///?}
 
   /** Queues an action that runs when it is the turn of the given registry, after the objects queued before it */
   public synchronized <R> void whenRegistering(ResourceKey<? extends Registry<R>> registry, RegistryAction<R> action) {
