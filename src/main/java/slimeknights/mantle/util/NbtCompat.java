@@ -31,7 +31,10 @@ public final class NbtCompat {
 
   /** Parses an item stack from a compound tag, returning {@link ItemStack#EMPTY} when empty or invalid. */
   public static ItemStack parseOptional(HolderLookup.Provider registries, CompoundTag tag) {
-    //? if >=1.21.5 {
+    //? if >=1.21.6 {
+    /*return tag.isEmpty() ? ItemStack.EMPTY : ItemStack.CODEC.parse(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag)
+      .resultOrPartial(error -> slimeknights.mantle.Mantle.logger.error("Tried to load invalid item: '{}'", error)).orElse(ItemStack.EMPTY);
+    *///?} elif >=1.21.5 {
     /*return tag.isEmpty() ? ItemStack.EMPTY : ItemStack.parse(registries, tag).orElse(ItemStack.EMPTY);
     *///?} elif >=1.20.5 {
     return ItemStack.parseOptional(registries, tag);
@@ -39,4 +42,11 @@ public final class NbtCompat {
     /*return slimeknights.mantle.compat.CompatUtil.parseOptionalItem(registries, tag);
     *///?}
   }
+
+  //? if >=1.21.6 {
+  /*/^* Adds the item stack, which cannot be empty, to a copy of the tag ^/
+  public static Tag save(HolderLookup.Provider registries, ItemStack stack, CompoundTag tag) {
+    return ItemStack.CODEC.encode(stack, registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag).getOrThrow();
+  }
+  *///?}
 }

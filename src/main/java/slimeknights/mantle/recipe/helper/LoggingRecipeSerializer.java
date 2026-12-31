@@ -15,7 +15,7 @@ import slimeknights.mantle.Mantle;
  * directions in logging.
  * @param <T>  Recipe class
  */
-public interface LoggingRecipeSerializer<T extends Recipe<?>> extends /*? if >=1.20.2 {*/RecipeSerializer<T>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<T>*//*?}*/ {
+public interface LoggingRecipeSerializer<T extends Recipe<?>> extends /*? if >=26.1 {*//*CodecRecipeSerializer<T>*//*?} elif >=1.20.2 {*/RecipeSerializer<T>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<T>*//*?}*/ {
   /**
    * Read the recipe from the packet
    * @param buffer  Buffer instance

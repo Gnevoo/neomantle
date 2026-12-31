@@ -43,6 +43,9 @@ public class FluidRenderer {
     @Nullable
     private static FluidRenderInfo of(FluidStack fluid) {
       FluidVariant variant = fluid.toVariant();
+      //? if >=26.1 {
+      /*TextureAtlasSprite[] sprites = MantleFluidRenderHandler.getSprites(variant.getFluid());
+      *///?} else
       TextureAtlasSprite[] sprites = FluidVariantRendering.getSprites(variant);
       if (sprites == null) {
         return null;
@@ -449,7 +452,7 @@ public class FluidRenderer {
   }
 
   /** Same as {@link net.minecraft.client.renderer.ScreenEffectRenderer#renderFluid(Minecraft, PoseStack, ResourceLocation)} but with opacity and color control */
-  public static void renderCamera(Minecraft minecraft, PoseStack poseStack, ResourceLocation texture, float opacity, int color) {
+  public static void renderCamera(Minecraft minecraft, PoseStack poseStack, /*? if >=26.2 {*//*net.minecraft.client.renderer.SubmitNodeCollector collector, *//*?}*/ResourceLocation texture, float opacity, int color) {
     assert minecraft.player != null;
     BlockPos pos = BlockPos.containing(minecraft.player.getX(), minecraft.player.getEyeY(), minecraft.player.getZ());
     Level level = minecraft.player.level();
@@ -467,6 +470,14 @@ public class FluidRenderer {
     }
     int argb = net.minecraft.util.ARGB.colorFromFloat(a, r, g, b);
     net.minecraft.client.renderer.RenderType renderType = net.minecraft.client.renderer.RenderType.blockScreenEffect(texture);
+    //? if >=26.2 {
+    /^collector.submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
+      buffer.addVertex(pose, -1, -1, -0.5f).setUv(4 + yRot, 4 + xRot).setColor(argb);
+      buffer.addVertex(pose,  1, -1, -0.5f).setUv(0 + yRot, 4 + xRot).setColor(argb);
+      buffer.addVertex(pose,  1,  1, -0.5f).setUv(0 + yRot, 0 + xRot).setColor(argb);
+      buffer.addVertex(pose, -1,  1, -0.5f).setUv(4 + yRot, 0 + xRot).setColor(argb);
+    });
+    ^///?} else {
     MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
     VertexConsumer buffer = bufferSource.getBuffer(renderType);
     buffer.addVertex(matrix, -1, -1, -0.5f).setUv(4 + yRot, 4 + xRot).setColor(argb);
@@ -474,6 +485,7 @@ public class FluidRenderer {
     buffer.addVertex(matrix,  1,  1, -0.5f).setUv(0 + yRot, 0 + xRot).setColor(argb);
     buffer.addVertex(matrix, -1,  1, -0.5f).setUv(4 + yRot, 0 + xRot).setColor(argb);
     bufferSource.endBatch(renderType);
+    //?}
     *///?} elif >=1.21 {
     RenderSystem.setShader(GameRenderer::getPositionTexShader);
     RenderSystem.setShaderTexture(0, texture);

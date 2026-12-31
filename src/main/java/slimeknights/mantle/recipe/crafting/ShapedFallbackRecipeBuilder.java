@@ -64,7 +64,7 @@ public class ShapedFallbackRecipeBuilder {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
-      ShapedFallbackRecipe fallback = new ShapedFallbackRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result, shaped.showNotification(), alternatives);
+      ShapedFallbackRecipe fallback = new ShapedFallbackRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result/*? if >=26.1 {*//*.create()*//*?}*/, shaped.showNotification(), alternatives);
       parent.accept(id, fallback, advancement);
     }
     //?} elif >=1.20.2 {
@@ -142,7 +142,17 @@ public class ShapedFallbackRecipeBuilder {
       return parent.advancement();
     }
 
-    //? if >=1.21.2 {
+    //? if >=26.3 {
+    /*@Override
+    public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return parent.lookup(key);
+    }
+
+    @Override
+    public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return parent.listContextElements(key);
+    }
+    *///?} elif >=1.21.2 {
     /*@Override
     public void includeRootAdvancement() {
       parent.includeRootAdvancement();

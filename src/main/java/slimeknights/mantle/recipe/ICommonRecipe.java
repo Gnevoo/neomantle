@@ -10,7 +10,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
  * @param <C>  Inventory type
  */
 public interface ICommonRecipe<C extends RecipeInput> extends Recipe<C> {
-  @Override
+  /*? if <26.1 {*/@Override/*?}*/
   default ItemStack assemble(C inv, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ access) {
     return getResultItem(access).copy();
   }
@@ -57,4 +57,21 @@ public interface ICommonRecipe<C extends RecipeInput> extends Recipe<C> {
   default boolean isSpecial() {
     return true;
   }
+
+  //? if >=26.1 {
+  /*@Override
+  default ItemStack assemble(C inv) {
+    return assemble(inv, slimeknights.mantle.util.RegistryCompat.registryAccess());
+  }
+
+  /^* Group to show, empty as our recipes are not in the recipe book ^/
+  default String getGroup() {
+    return "";
+  }
+
+  @Override
+  default String group() {
+    return getGroup();
+  }
+  *///?}
 }

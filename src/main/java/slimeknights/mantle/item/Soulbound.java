@@ -55,7 +55,7 @@ public final class Soulbound {
       if (inventory.getItem(i).isEmpty()) {
         inventory.setItem(i, stack);
       } else if (!inventory.add(stack)) {
-        player.drop(stack, false);
+        player.drop(stack, false/*? if >=26.3 {*//*, net.minecraft.util.Prediction.SERVER_ONLY*//*?}*/);
       }
     }
   }

@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 public class OutSlot extends Slot {
 
   public OutSlot(Container inventoryIn, int index, int xPosition, int yPosition) {
-    super(inventoryIn, index, xPosition, yPosition);
+    super(inventoryIn, index, xPosition, yPosition/*? if >=26.4 {*//*, Slot.Section.RESULT*//*?}*/);
   }
 
   @Override

@@ -28,7 +28,7 @@ abstract class InventoryMixin {
     for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.VALUES) {
       ItemStack stack = equipment.get(slot);
       if (!stack.isEmpty() && !Soulbound.keepOnDeath(player, stack)) {
-        living.drop(stack, true, false);
+        living.drop(stack, true, /^? if >=26.3 {^//^net.minecraft.util.Prediction.SERVER_ONLY^//^?} else {^/false/^?}^/);
         equipment.set(slot, ItemStack.EMPTY);
       }
     }

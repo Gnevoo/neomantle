@@ -16,6 +16,7 @@ import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
+//? if >=1.20.5 <26.3
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
@@ -49,7 +50,7 @@ import java.util.function.Predicate;
 /**
  * World implementation for the book structures
  */
-public class TemplateLevel extends Level {
+public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minecraft.client.renderer.block.BlockAndTintGetter *//*?}*/{
 
   //? if >=1.20.5 {
   private final Map<MapId, MapItemSavedData> maps = new HashMap<>();
@@ -59,11 +60,85 @@ public class TemplateLevel extends Level {
   private final Scoreboard scoreboard = new Scoreboard();
   //? if >=1.20.3 {
   private final TickRateManager tickRateManager = new TickRateManager();
+  //? if >=1.21.9 {
+  /*private final net.minecraft.world.level.border.WorldBorder worldBorder = new net.minecraft.world.level.border.WorldBorder();
+
+  @Override
+  public net.minecraft.world.level.border.WorldBorder getWorldBorder() {
+    return this.worldBorder;
+  }
+  *///?}
+  //? if >=26.1 {
+  /*/^* The structures are drawn without shade ^/
+  private static final net.minecraft.world.level.CardinalLighting NO_SHADE = new net.minecraft.world.level.CardinalLighting(1, 1, 1, 1, 1, 1);
+  private net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes;
+
+  @Override
+  public net.minecraft.world.level.CardinalLighting cardinalLighting() {
+    return NO_SHADE;
+  }
+
+  @Override
+  public int getBlockTint(BlockPos pos, net.minecraft.world.level.ColorResolver resolver) {
+    return resolver.getColor(getBiome(pos).value(), pos.getX(), pos.getZ());
+  }
+
+  @Override
+  public net.minecraft.world.clock.ClockManager clockManager() {
+    /^? if >=26.3 {^/
+    /^return clock -> new net.minecraft.world.clock.ClockInstance() {
+      @Override
+      public long totalTicks() {
+        return 0;
+      }
+
+      @Override
+      public float partialTick() {
+        return 0;
+      }
+
+      @Override
+      public float rate() {
+        return 0;
+      }
+
+      @Override
+      public boolean isPaused() {
+        return true;
+      }
+    };
+    ^//^?} else {^/
+    return clock -> 0;
+    /^?}^/
+  }
+
+  @Override
+  public net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes() {
+    if (this.environmentAttributes == null) {
+      this.environmentAttributes = net.minecraft.world.attribute.EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
+    }
+    return this.environmentAttributes;
+  }
+  *///?}
   //?}
   //? if >=1.21.4 {
   /*@Override
   public java.util.Collection<net.minecraft.world.entity.boss.EnderDragonPart> dragonParts() {
     return List.of();
+  }
+  *///?}
+
+  //? if >=1.21.11 <26.1 {
+  /*@Nullable
+  private net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes;
+
+  @Override
+  public net.minecraft.world.attribute.EnvironmentAttributeSystem environmentAttributes() {
+    // the constructor of the level may already ask for it
+    if (this.environmentAttributes == null) {
+      this.environmentAttributes = net.minecraft.world.attribute.EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
+    }
+    return this.environmentAttributes;
   }
   *///?}
 
@@ -75,7 +150,7 @@ public class TemplateLevel extends Level {
     super(
       new FakeLevelData(), Level.OVERWORLD, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD),
-      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, false, 0, 0
+      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <26.4 {*/false, 0, /*?}*/0
     );
 
     // RecipeManager now requires a registry lookup, reuse the client level's registries
@@ -96,7 +171,7 @@ public class TemplateLevel extends Level {
   @Override
   public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, Holder<SoundEvent> pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
 
-  @Override
+  /*? if <26.4 {*/@Override/*?}*/
   public String gatherChunkSourceStats() {
     return chunkSource.gatherStats();
   }
@@ -164,21 +239,23 @@ public class TemplateLevel extends Level {
     return 63;
   }
 
+  /^? if <26.3 {^/
   @Nonnull
   @Override
   public net.minecraft.world.level.block.entity.FuelValues fuelValues() {
     return Objects.requireNonNull(Minecraft.getInstance().level).fuelValues();
   }
+  /^?}^/
 
   @Override
-  public void explode(@Nullable Entity source, @Nullable net.minecraft.world.damagesource.DamageSource damage, @Nullable net.minecraft.world.level.ExplosionDamageCalculator calculator, double x, double y, double z, float radius, boolean fire, ExplosionInteraction interaction, net.minecraft.core.particles.ParticleOptions smallParticles, net.minecraft.core.particles.ParticleOptions largeParticles, Holder<SoundEvent> sound) {}
+  public void explode(@Nullable Entity source, @Nullable net.minecraft.world.damagesource.DamageSource damage, @Nullable net.minecraft.world.level.ExplosionDamageCalculator calculator, double x, double y, double z, float radius, boolean fire, ExplosionInteraction interaction, net.minecraft.core.particles.ParticleOptions smallParticles, net.minecraft.core.particles.ParticleOptions largeParticles, /^? if >=1.21.9 {^//^net.minecraft.util.random.WeightedList<net.minecraft.core.particles.ExplosionParticleInfo> blockParticles, ^//^?}^/Holder<SoundEvent> sound) {}
   *///?} else {
   public RecipeManager getRecipeManager() {
     return this.recipeManager;
   }
   //?}
 
-  //? if >=1.20.5 {
+  //? if >=1.20.5 <26.3 {
   @Nonnull
   @Override
   public PotionBrewing potionBrewing() {
@@ -232,7 +309,7 @@ public class TemplateLevel extends Level {
     return FeatureFlagSet.of();
   }
 
-  @Override
+  /*? if <26.1 {*/@Override/*?}*/
   public float getShade(@Nonnull Direction p_230487_1_, boolean p_230487_2_) {
     return 1;
   }
@@ -245,7 +322,19 @@ public class TemplateLevel extends Level {
 
   @Nonnull
   @Override
-  public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
+  public Holder<Biome> /*? if >=26.4 {*//*getUncachedBiome*//*?} else {*/getUncachedNoiseBiome/*?}*/(int x, int y, int z) {
     return registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
   }
+
+  //? if >=1.21.9 {
+  /*@Override
+  public void setRespawnData(net.minecraft.world.level.storage.LevelData.RespawnData respawnData) {
+    this.levelData.setSpawn(respawnData);
+  }
+
+  @Override
+  public net.minecraft.world.level.storage.LevelData.RespawnData getRespawnData() {
+    return this.levelData.getRespawnData();
+  }
+  *///?}
 }

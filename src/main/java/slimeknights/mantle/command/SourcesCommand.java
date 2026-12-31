@@ -75,20 +75,20 @@ public class SourcesCommand {
 
   /** Creates a suggestion provider that suggests any value in a data pack folder */
   public static SuggestionProvider<CommandSourceStack> suggestFolder(FileToIdConverter converter) {
-    return (context, builder) -> SharedSuggestionProvider.suggestResource(
-      converter.listMatchingResources(context.getSource().getServer().getResourceManager()).keySet().stream().map(converter::fileToId), builder);
+    return /*? if >=26.4 {*//*slimeknights.mantle.command.argument.SuggestionCompat.server(*//*?}*/(context, builder) -> SharedSuggestionProvider.suggestResource(
+      converter.listMatchingResources(context.getSource()./*? if >=26.4 {*//*server()*//*?} else {*/getServer()/*?}*/.getResourceManager()).keySet().stream().map(converter::fileToId), builder)/*? if >=26.4 {*//*)*//*?}*/;
   }
 
   /** Helper to allow adding custom folders to the sources command */
   public record SourceFolder<S>(String argument, String folder, String extension, SuggestionProvider<S> suggestionProvider) {}
 
   /** Suggests value for the given folder */
-  public static void register(String argument, String folder, String extension, SuggestionProvider<CommandSourceStack> suggestionProvider) {
-    FOLDERS.add(new SourceFolder<>(argument, folder, extension, suggestionProvider));
+  public static void register(String argument, String folder, String extension, SuggestionProvider</*? if >=26.4 {*//*net.minecraft.commands.suggestions.SuggestionContext*//*?} else {*/CommandSourceStack/*?}*/> suggestionProvider) {
+    FOLDERS.add(new SourceFolder<>(argument, folder, extension, /*? if >=26.4 {*//*slimeknights.mantle.command.argument.SuggestionCompat.server(suggestionProvider)*//*?} else {*/suggestionProvider/*?}*/));
   }
 
   /** Suggests values using the passed suggestion provider */
-  public static void register(String folder, SuggestionProvider<CommandSourceStack> suggestionProvider) {
+  public static void register(String folder, SuggestionProvider</*? if >=26.4 {*//*net.minecraft.commands.suggestions.SuggestionContext*//*?} else {*/CommandSourceStack/*?}*/> suggestionProvider) {
     register(folder, folder, ".json", suggestionProvider);
   }
 }

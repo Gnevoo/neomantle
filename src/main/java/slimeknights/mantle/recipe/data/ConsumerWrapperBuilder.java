@@ -81,7 +81,17 @@ public class ConsumerWrapperBuilder {
         return output.advancement();
       }
 
-      //? if >=1.21.2 {
+      //? if >=26.3 {
+      /*@Override
+      public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+        return output.lookup(key);
+      }
+  
+      @Override
+      public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+        return output.listContextElements(key);
+      }
+      *///?} elif >=1.21.2 {
       /*@Override
       public void includeRootAdvancement() {
         output.includeRootAdvancement();

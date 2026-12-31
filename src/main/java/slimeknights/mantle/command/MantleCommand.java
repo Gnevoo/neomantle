@@ -27,6 +27,13 @@ public class MantleCommand {
   public static final int PERMISSION_PLAYER_COMMANDS = 3;
   /** Permission level for the server owner, server console, or the player in single player */
   public static final int PERMISSION_OWNER = 4;
+  //? if >=1.21.11 <26.1 {
+  /*
+  /^* The permissions are a set since this version, which still knows the levels ^/
+  public static boolean hasPermission(net.minecraft.commands.CommandSourceStack source, int level) {
+    return source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.byId(level)));
+  }
+  *///?}
 
   /** @deprecated use {@link RegistryArgument#TAG} or {@link TagSourceArgument#TAG} */
   @Deprecated(forRemoval = true)
@@ -49,7 +56,7 @@ public class MantleCommand {
     // register interesting sources
     //? if >=1.20.5 {
     SourcesCommand.register(Registries.LOOT_TABLE.location().getPath(), (context, builder)
-      -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().reloadableRegistries().getKeys(Registries.LOOT_TABLE), builder));
+      -> SharedSuggestionProvider.suggestResource(context.getSource()./*? if >=26.4 {*//*server()*//*?} else {*/getServer()/*?}*/.reloadableRegistries()/*? if >=1.21.6 {*//*.lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(net.minecraft.resources.ResourceKey::location)*//*?} else {*/.getKeys(Registries.LOOT_TABLE)/*?}*/, builder));
     //?} elif <1.20 {
     /*SourcesCommand.register("loot_tables", (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().getLootTables().getIds(), builder));
@@ -63,7 +70,7 @@ public class MantleCommand {
     //?} else {
     /*SourcesCommand.register("recipes", "recipes", ".json", (context, builder)
     *///?}
-      -> SharedSuggestionProvider.suggestResource(/*? if >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder));
+      -> SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*context.getSource().server().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} elif >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder));
 
     // add command listener
     CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> registerCommand(dispatcher, buildContext));
@@ -116,6 +123,7 @@ public class MantleCommand {
    * @return  True if the command can be run
    */
   public static boolean requiresDebugInfoOrOp(CommandSourceStack source, int reducedDebugLevel) {
-    return !source.getLevel().getGameRules().getBoolean(GameRules.RULE_REDUCEDDEBUGINFO) || source.hasPermission(reducedDebugLevel);
+    // the level is missing while the command tree is sent to a player that has not joined it yet
+    return source.getLevel() != null && !source.getLevel().getGameRules().getBoolean(GameRules.RULE_REDUCEDDEBUGINFO) || source.hasPermission(reducedDebugLevel);
   }
 }

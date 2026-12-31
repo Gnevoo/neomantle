@@ -1,5 +1,24 @@
 package slimeknights.mantle.registration.deferred;
 
+//? if >=26.4 {
+/*import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.core.registries.Registries;
+import slimeknights.mantle.registration.RegistryEntry;
+
+import java.util.function.Supplier;
+
+/^* Register for argument types ^/
+public class ArgumentTypeDeferredRegister extends DeferredRegisterWrapper<SerializableArgument.Type<?>> {
+  public ArgumentTypeDeferredRegister(String modID) {
+    super(Registries.COMMAND_ARGUMENT_TYPE, modID);
+  }
+
+  /^* Registers an argument type, the argument has to return it in {@link SerializableArgument#type()} ^/
+  public <A extends SerializableArgument<?>> RegistryEntry<SerializableArgument.Type<?>, SerializableArgument.Type<A>> register(String name, Supplier<SerializableArgument.Type<A>> supplier) {
+    return register.register(name, supplier);
+  }
+}
+*///?} else {
 import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
@@ -46,3 +65,4 @@ public class ArgumentTypeDeferredRegister extends DeferredRegisterWrapper<Argume
     return register(name, argumentClass, () -> SingletonArgumentInfo.contextFree(supplier));
   }
 }
+//?}

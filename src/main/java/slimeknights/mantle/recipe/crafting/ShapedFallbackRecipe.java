@@ -25,6 +25,10 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
   /** Recipes to skip if they match */
   private final List<ResourceLocation> alternatives;
   private List<CraftingRecipe> alternativeCache;
+  //? if >=26.1 {
+  /*/^* Copy of the result, Minecraft only has a template ^/
+  private final ItemStack result;
+  *///?}
   //? if <1.20.3 {
   /*private final ShapedRecipePattern pattern;
   *///?}
@@ -39,7 +43,11 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
    * @param alternatives      List of recipe names to fail this match if they match
    */
   public ShapedFallbackRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, boolean showNotification, List<ResourceLocation> alternatives) {
-    //? if >=1.20.3 {
+    //? if >=26.1 {
+    /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(showNotification), new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(category, group), pattern, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result));
+    this.result = result;
+    this.alternatives = alternatives;
+    *///?} elif >=1.20.3 {
     super(group, category, pattern, result, showNotification);
     this.alternatives = alternatives;
     //?} elif >=1.20.2 {
@@ -96,7 +104,7 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     return MantleRecipes.CRAFTING_SHAPED_FALLBACK.get();
   }
 
-  public static class Serializer implements /*? if >=1.20.2 {*/RecipeSerializer<ShapedFallbackRecipe>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?}*/ {
+  public static class Serializer implements /*? if >=26.1 {*//*slimeknights.mantle.recipe.helper.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?} elif >=1.20.2 {*/RecipeSerializer<ShapedFallbackRecipe>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<ShapedFallbackRecipe>*//*?}*/ {
     private static final MapCodec<ShapedFallbackRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),

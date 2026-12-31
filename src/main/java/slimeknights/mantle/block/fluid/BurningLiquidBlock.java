@@ -27,7 +27,7 @@ public class BurningLiquidBlock extends LiquidBlock {
   }
 
   @Override
-  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity/*? if >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
+  public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity/*? if >=1.21.9 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean intersects*//*?} elif >=1.21.5 {*//*, net.minecraft.world.entity.InsideBlockEffectApplier applier*//*?}*/) {
     if (!entity.fireImmune() && EntityFluidContact.isInside(entity, level, pos)) {
       entity.igniteForSeconds(burnTime);
       if (entity.hurt(/*? if <1.19.4 {*//*net.minecraft.world.damagesource.DamageSource.LAVA*//*?} else {*/entity.damageSources().lava()/*?}*/, damage)) {

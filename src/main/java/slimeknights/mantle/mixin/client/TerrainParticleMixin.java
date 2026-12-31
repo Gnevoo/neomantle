@@ -3,7 +3,11 @@ package slimeknights.mantle.mixin.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.TerrainParticle;
+//? if >=1.21.9 {
+/*import net.minecraft.client.particle.SingleQuadParticle;
+*///?} else {
 import net.minecraft.client.particle.TextureSheetParticle;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,9 +18,9 @@ import slimeknights.mantle.client.model.baked.DynamicModel;
 
 /** Uses the texture of the block entity for the particles of blocks with a {@link DynamicModel} */
 @Mixin(TerrainParticle.class)
-abstract class TerrainParticleMixin extends TextureSheetParticle {
+abstract class TerrainParticleMixin extends /*? if >=1.21.9 {*//*SingleQuadParticle*//*?} else {*/TextureSheetParticle/*?}*/ {
   private TerrainParticleMixin(ClientLevel level, double x, double y, double z) {
-    super(level, x, y, z);
+    super(level, x, y, z/*? if >=1.21.9 {*//*, null*//*?}*/);
   }
 
   @Inject(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V", at = @At("TAIL"))

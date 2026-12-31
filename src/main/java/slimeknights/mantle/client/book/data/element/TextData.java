@@ -89,8 +89,8 @@ public class TextData implements IHTML {
       if (underlined) element.classes("underline");
       if (dropshadow) element.classes("shadow");
       if (hasColor) {
-        ChatFormatting formatting = ChatFormatting.getByName(color);
-        element.color(formatting != null ? formatting.getColor() : rgbColor);
+        ChatFormatting formatting = formatting(color);
+        element.color(formatting != null ? /*? if >=26.2 {*//*java.util.Objects.requireNonNull(net.minecraft.network.chat.TextColor.fromLegacyFormat(formatting)).getValue()*//*?} else {*/formatting.getColor()/*?}*/ : rgbColor);
       }
       if (bold) element.style("font-weight", "bold");
       if (italic) element.style("font-style", "italic");
@@ -166,5 +166,21 @@ public class TextData implements IHTML {
       }
     }
     return group;
+  }
+
+  /** Gets the formatting with the given name, or null if there is none */
+  @javax.annotation.Nullable
+  public static ChatFormatting formatting(@javax.annotation.Nullable String name) {
+    //? if >=26.2 {
+    /*if (name != null) {
+      for (ChatFormatting formatting : ChatFormatting.values()) {
+        if (formatting.name().equalsIgnoreCase(name)) {
+          return formatting;
+        }
+      }
+    }
+    return null;
+    *///?} else
+    return ChatFormatting.getByName(name);
   }
 }

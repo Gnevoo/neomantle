@@ -1,16 +1,19 @@
 package slimeknights.mantle.item.action;
 
+//? if <26.3
 import net.minecraft.world.item.AxeItem;
 //? if >=1.19.4
 import net.minecraft.world.item.BrushItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.FlintAndSteelItem;
+//? if <26.3
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 //? if <1.21.5
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
+//? if <26.3
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpyglassItem;
 //? if <1.21.5
@@ -63,10 +66,13 @@ public final class ToolActions {
 
   /** Actions of each vanilla item class, items that extend them get the same */
   private static final Map<Class<? extends Item>,Set<ToolAction>> DEFAULTS = Map.ofEntries(
+    //? if <26.3
     Map.entry(AxeItem.class, Set.of(AXE_DIG, AXE_STRIP, AXE_SCRAPE, AXE_WAX_OFF)),
     //? if <1.21.5
     Map.entry(PickaxeItem.class, Set.of(PICKAXE_DIG)),
+    //? if <26.3
     Map.entry(ShovelItem.class, Set.of(SHOVEL_DIG, SHOVEL_FLATTEN, SHOVEL_DOUSE)),
+    //? if <26.3
     Map.entry(HoeItem.class, Set.of(HOE_DIG, HOE_TILL)),
     //? if <1.21.5
     Map.entry(SwordItem.class, Set.of(SWORD_DIG, SWORD_SWEEP)),
@@ -86,6 +92,17 @@ public final class ToolActions {
       return true;
     }
     if ((action == SWORD_DIG || action == SWORD_SWEEP) && item.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.SWORDS)) {
+      return true;
+    }
+    *///?}
+    //? if >=26.3 {
+    /*if ((action == AXE_DIG || action == AXE_STRIP || action == AXE_SCRAPE || action == AXE_WAX_OFF) && item.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.AXES)) {
+      return true;
+    }
+    if ((action == SHOVEL_DIG || action == SHOVEL_FLATTEN || action == SHOVEL_DOUSE) && item.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.SHOVELS)) {
+      return true;
+    }
+    if ((action == HOE_DIG || action == HOE_TILL) && item.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.HOES)) {
       return true;
     }
     *///?}

@@ -109,7 +109,7 @@ public class TagSourceArgument {
   /** Gets a stream of all tag source keys */
   public static Stream<TagSource<?>> allSources(CommandContext<? extends SharedSuggestionProvider> context) {
     return Stream.concat(
-      context.getSource().registryAccess().registries().map(entry -> new RegistryTagSource<>(entry.value())),
+      /*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/.registries().map(entry -> new RegistryTagSource<>(entry.value())),
       CUSTOM_TAG_SOURCES.values().stream()
     );
   }
@@ -117,7 +117,7 @@ public class TagSourceArgument {
   /** Gets a stream of all tag source keys */
   public static Stream<ResourceKey<? extends Registry<?>>> allKeys(CommandContext<? extends SharedSuggestionProvider> context) {
     return Stream.concat(
-      context.getSource().registryAccess().registries().map(RegistryEntry::key),
+      /*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/.registries().map(RegistryEntry::key),
       CUSTOM_TAG_SOURCES.keySet().stream()
     );
   }
@@ -134,7 +134,7 @@ public class TagSourceArgument {
     if (custom != null) {
       return custom;
     }
-    return new RegistryTagSource<>(context.getSource().registryAccess()
+    return new RegistryTagSource<>(/*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/
       .registry(key)
       .orElseThrow(() -> NOT_FOUND.create(id)));
   }

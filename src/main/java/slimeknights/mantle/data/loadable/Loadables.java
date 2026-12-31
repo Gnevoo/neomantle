@@ -62,7 +62,7 @@ public class Loadables {
   public static final ResourceLocationLoadable<Holder<Enchantment>> ENCHANTMENT = new ResourceLocationLoadable<>() {
     @Override
     public ResourceLocation getKey(Holder<Enchantment> object) {
-      return object.unwrapKey().orElseThrow(() -> new RuntimeException("Cannot serialize unregistered enchantment holder " + object)).location();
+      return object.unwrapKey().orElseThrow(() -> new RuntimeException("Cannot serialize unregistered enchantment holder " + object))./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/();
     }
 
     @Override

@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+/*? if <26.1 {*/import net.minecraft.client.renderer.block.BlockRenderDispatcher;/*?}*/
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -62,6 +62,17 @@ public class StructureElement extends SizedBookElement {
 
   @Override
   public void draw(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, Font fontRenderer) {
+    //? if >=1.21.6 {
+    /*updateStep();
+    // a sphere around the structure, so it fits with any rotation
+    int length = this.renderInfo.structureLength;
+    int height = this.renderInfo.structureHeight;
+    int width = this.renderInfo.structureWidth;
+    int radius = net.minecraft.util.Mth.ceil(this.scale * Math.sqrt(length * length + height * height + width * width) / 2) + 1;
+    int x = Math.round(this.transX);
+    int y = Math.round(this.transY);
+    graphics.guiRenderState.submitPicturesInPictureState(new slimeknights.mantle.client.render.StructureRenderer.State(this, x - radius, y - radius, x + radius, y + radius, new org.joml.Matrix3x2f(graphics.pose()), graphics.scissorStack.peek()));
+    *///?} else {
     //? if >=1.21 {
     // 1.21: ByteBufferBuilder owns native memory and must be closed, else it leaks every frame this page renders
     ByteBufferBuilder byteBuffer = new ByteBufferBuilder(256);
@@ -74,18 +85,7 @@ public class StructureElement extends SizedBookElement {
     PoseStack.Pose lastEntryBeforeTry = transform.last();
 
     try {
-      long currentTime = System.currentTimeMillis();
-
-      if (this.lastStep < 0)
-        this.lastStep = currentTime;
-      else if (this.canTick && currentTime - this.lastStep > 200) {
-        this.renderInfo.step();
-        this.lastStep = currentTime;
-      }
-
-      if (!this.canTick) {
-        this.renderInfo.reset();
-      }
+      updateStep();
 
       int structureLength = this.renderInfo.structureLength;
       int structureWidth = this.renderInfo.structureWidth;
@@ -152,6 +152,23 @@ public class StructureElement extends SizedBookElement {
     //?} else if >=1.20.3 {
     /*byteBuffer.release();
     *///?}
+    //?}
+  }
+
+  /** Shows the next block if the animation is on */
+  private void updateStep() {
+    long currentTime = System.currentTimeMillis();
+
+    if (this.lastStep < 0)
+      this.lastStep = currentTime;
+    else if (this.canTick && currentTime - this.lastStep > 200) {
+      this.renderInfo.step();
+      this.lastStep = currentTime;
+    }
+
+    if (!this.canTick) {
+      this.renderInfo.reset();
+    }
   }
 
   @Override

@@ -24,8 +24,8 @@ public class MantleRecipes {
 
 
   // crafting
-  public static final RegistryEntry<RecipeSerializer<?>, ShapedFallbackRecipe.Serializer> CRAFTING_SHAPED_FALLBACK = RECIPES.register("crafting_shaped_fallback", ShapedFallbackRecipe.Serializer::new);
-  public static final RegistryEntry<RecipeSerializer<?>, ShapedRetexturedRecipe.Serializer> CRAFTING_SHAPED_RETEXTURED = RECIPES.register("crafting_shaped_retextured", ShapedRetexturedRecipe.Serializer::new);
+  public static final RegistryEntry<RecipeSerializer<?>, /*? if >=26.1 {*//*RecipeSerializer<ShapedFallbackRecipe>*//*?} else {*/ShapedFallbackRecipe.Serializer/*?}*/> CRAFTING_SHAPED_FALLBACK = RECIPES.register("crafting_shaped_fallback", /*? if >=26.1 {*//*() -> new ShapedFallbackRecipe.Serializer().toSerializer()*//*?} else {*/ShapedFallbackRecipe.Serializer::new/*?}*/);
+  public static final RegistryEntry<RecipeSerializer<?>, /*? if >=26.1 {*//*RecipeSerializer<ShapedRetexturedRecipe>*//*?} else {*/ShapedRetexturedRecipe.Serializer/*?}*/> CRAFTING_SHAPED_RETEXTURED = RECIPES.register("crafting_shaped_retextured", /*? if >=26.1 {*//*() -> new ShapedRetexturedRecipe.Serializer().toSerializer()*//*?} else {*/ShapedRetexturedRecipe.Serializer::new/*?}*/);
   // cooking
   public static final RegistryEntry<RecipeSerializer<?>, RecipeSerializer<SmeltingResultRecipe>> SMELTING = RECIPES.register("smelting", () -> LoadableRecipeSerializer.of(SmeltingResultRecipe.LOADABLE));
   public static final RegistryEntry<RecipeSerializer<?>, RecipeSerializer<BlastingResultRecipe>> BLASTING = RECIPES.register("blasting", () -> LoadableRecipeSerializer.of(BlastingResultRecipe.LOADABLE));

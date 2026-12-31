@@ -9,7 +9,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import java.util.function.Supplier;
 
 /** Simple implementation of a recipe serializer with no properties. */
-public record SimpleRecipeSerializer<T extends Recipe<?>>(Supplier<T> constructor) implements /*? if >=1.20.2 {*/RecipeSerializer<T>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<T>*//*?}*/ {
+public record SimpleRecipeSerializer<T extends Recipe<?>>(Supplier<T> constructor) implements /*? if >=26.1 {*//*CodecRecipeSerializer<T>*//*?} elif >=1.20.2 {*/RecipeSerializer<T>/*?} else {*//*slimeknights.mantle.compat.recipe.CodecRecipeSerializer<T>*//*?}*/ {
   //? if <1.20.2 {
   /*private static final ThreadLocal<net.minecraft.resources.ResourceLocation> LOADING = new ThreadLocal<>();
 

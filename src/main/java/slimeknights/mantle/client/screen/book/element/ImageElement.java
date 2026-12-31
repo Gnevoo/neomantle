@@ -77,7 +77,7 @@ public class ImageElement extends SizedBookElement {
     graphics.setColor(r, g, b, 1f);
 
     if (this.image.item == null) {
-      ResourceLocation texture = requireNonNullElse(this.image.location, TextureManager.INTENTIONAL_MISSING_TEXTURE);
+      ResourceLocation texture = requireNonNullElse(this.image.location, /*? if >=26.3 {*//*net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()*//*?} else {*/TextureManager.INTENTIONAL_MISSING_TEXTURE/*?}*/);
       graphics.blit(texture, this.x, this.y, this.width, this.height, this.image.u, this.image.v, this.image.uw, this.image.vh, this.image.texWidth, this.image.texHeight);
     }
     else {
