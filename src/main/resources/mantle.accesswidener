@@ -223,7 +223,8 @@ accessible method net/minecraft/client/renderer/block/model/BlockModel bakeFace 
 accessible field net/minecraft/tags/TagEntry id Lnet/minecraft/resources/ResourceLocation;
 accessible field net/minecraft/tags/TagEntry tag Z
 accessible field net/minecraft/tags/TagEntry required Z
-#? if <26.4 {
+#?}
+#? if >=1.19 <26.4 {
 accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
 #?}
 accessible method net/minecraft/world/item/Item getPlayerPOVHitResult (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/ClipContext$Fluid;)Lnet/minecraft/world/phys/BlockHitResult;
