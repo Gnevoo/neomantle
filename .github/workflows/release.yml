@@ -118,6 +118,8 @@ jobs:
           gradle ":$v:build"
           if [ "$v" = 1.16.5 ]; then
             # this version has no test server, its tests run in the client
+            # the downloads of its resources get cut sometimes: what is already there is kept, so trying again is quick
+            for i in 1 2 3 4; do gradle ":$v:downloadAssets" && break; sleep 15; done
             xvfb-run -a ./gradlew ":$v:runGameTest" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
           else
             gradle ":$v:runGameTest"
