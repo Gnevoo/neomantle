@@ -41,6 +41,6 @@
     "${fabric_api_id}": ">=${fabric_api}"
   },
   "breaks": {
-    "tconstruct": "<${minecraft_version}-3.12.1-v42-fabric.0.1.0"
+    "tconstruct": "<${minecraft_version}-3.12.1-v42-fabric.0.2.0"
   }
 }
