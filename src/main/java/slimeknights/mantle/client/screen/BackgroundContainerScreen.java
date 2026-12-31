@@ -67,9 +67,12 @@ public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends 
 		/*? if <1.20 {*//*this.renderBackground(graphics.pose());*//*?} elif <1.20.2 {*//*this.renderBackground(graphics);*//*?}*/
 		//? if >=26.4 {
 		/*super.extractRenderState(graphics);
-		*///?} else
-		super.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY, partialTicks);
-		/*? if <26.1 {*/this.renderTooltip(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY);/*?}*/
+		*///?} elif >=1.20 {
+		super.render(graphics, mouseX, mouseY, partialTicks);
+		//?} else {
+		/*super.render(graphics.pose(), mouseX, mouseY, partialTicks);
+		*///?}
+		/*? if <1.20 {*//*this.renderTooltip(graphics.pose(), mouseX, mouseY);*//*?} elif <26.1 {*/this.renderTooltip(graphics, mouseX, mouseY);/*?}*/
 	}
 
 	//? if >=26.4 {

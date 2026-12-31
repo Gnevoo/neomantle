@@ -233,8 +233,11 @@ public class BookScreen extends Screen {
     for (net.minecraft.client.gui.components.Renderable renderable : this.renderables) {
       //? if >=26.4 {
       /*renderable.extractRenderState(graphics);
-      *///?} else
-      renderable.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY, partialTicks);
+      *///?} elif >=1.20 {
+      renderable.render(graphics, mouseX, mouseY, partialTicks);
+      //?} else {
+      /*renderable.render(graphics.pose(), mouseX, mouseY, partialTicks);
+      *///?}
     }
   }
 

@@ -160,8 +160,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 
   /*? if >=1.20 <26.4 {*/@Override/*?}*/
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-    //? if <26.4
-    super.renderTooltip(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY);
+    /*? if <1.20 {*//*super.renderTooltip(graphics.pose(), mouseX, mouseY);*//*?} elif <26.4 {*/super.renderTooltip(graphics, mouseX, mouseY);/*?}*/
 
     for (ModuleScreen<?,?> module : this.modules) {
       module.handleRenderHoveredTooltip(graphics, mouseX, mouseY);
@@ -248,8 +247,11 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     //? if >=26.4 {
     /*super.extractRenderState(graphics);
     this.renderTooltip(graphics, mouseX, mouseY);
-    *///?} else
-    super.render(/*? if <1.20 {*//*graphics.pose()*//*?} else {*/graphics/*?}*/, mouseX, mouseY, partialTicks);
+    *///?} elif >=1.20 {
+    super.render(graphics, mouseX, mouseY, partialTicks);
+    //?} else {
+    /*super.render(graphics.pose(), mouseX, mouseY, partialTicks);
+    *///?}
     /*? if <26.1 {*/this.renderTooltip(graphics, mouseX, mouseY);/*?}*/
     this.leftPos = oldX;
     this.topPos = oldY;
