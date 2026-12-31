@@ -103,7 +103,7 @@ public record FaucetFluid(List<FluidCuboid> side, List<FluidCuboid> center, bool
       }
       return def.stream().map(cuboid -> {
         Vector3f from = /*? if <1.19.3 {*//*cuboid.getFrom().copy()*//*?} else {*/new Vector3f(cuboid.getFrom())/*?}*/;
-        from.y = value;
+        from.set(from.x(), value, from.z());
         return cuboid.withFrom(from);
       }).collect(Collectors.toList());
     } else {

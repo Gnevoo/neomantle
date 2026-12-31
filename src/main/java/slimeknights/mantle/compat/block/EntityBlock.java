@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-// Block with a block entity, with the methods that the game has since 1.17. MantleBlockEntity calls the ticker
+// Block with a block entity, with the methods that the game has since 1.17. TickingBlockEntity calls the ticker
 public interface EntityBlock extends net.minecraft.world.level. block.EntityBlock {
   @Nullable
   BlockEntity newBlockEntity(BlockPos pos, BlockState state);

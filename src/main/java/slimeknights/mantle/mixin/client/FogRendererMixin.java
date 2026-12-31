@@ -59,9 +59,9 @@ abstract class FogRendererMixin {
   private static void mantle$fluidFogColor(Camera camera, float partialTicks, ClientLevel level, int renderDistance, float darkness, CallbackInfo ci) {
     Vector3f color = new Vector3f(fogRed, fogGreen, fogBlue);
     FluidCameraEffects.modifyFogColor(camera, color);
-    fogRed = color.x;
-    fogGreen = color.y;
-    fogBlue = color.z;
+    fogRed = color.x();
+    fogGreen = color.y();
+    fogBlue = color.z();
   }
 
   @Inject(method = "setupFog", at = @At("TAIL"))
