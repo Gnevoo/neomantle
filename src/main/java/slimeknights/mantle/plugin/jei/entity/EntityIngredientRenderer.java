@@ -46,7 +46,7 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
 
   @SuppressWarnings("removal")
   @Override
-  public List<Component> getTooltip(EntityIngredient.EntityInput ingredient, TooltipFlag flag) {
+  public List<Component> getTooltip(EntityIngredient.EntityInput ingredient, /*? if >=26.4 {*//*net.minecraft.world.item.Item.TooltipContext context, @Nullable net.minecraft.world.entity.player.Player player, *//*?}*/TooltipFlag flag) {
     EntityType<?> type = ingredient.type();
     List<Component> tooltip = new ArrayList<>();
     tooltip.add(type.getDescription());
@@ -56,7 +56,7 @@ public class EntityIngredientRenderer implements IIngredientRenderer<EntityIngre
     return tooltip;
   }
 
-  //? if >=1.21 {
+  //? if >=1.21 <26.4 {
   @SuppressWarnings("removal")
   @Override
   public void getTooltip(ITooltipBuilder tooltip, EntityInput ingredient, TooltipFlag flag) {

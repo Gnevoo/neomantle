@@ -164,6 +164,7 @@ processResources {
     }
 }
 
+processResources.inputs.property('jei', project.hasProperty('jei_version'))
 if (!project.hasProperty('jei_version')) {
     sourceSets.main.java.exclude 'slimeknights/mantle/plugin/jei/**'
     processResources.doLast {
