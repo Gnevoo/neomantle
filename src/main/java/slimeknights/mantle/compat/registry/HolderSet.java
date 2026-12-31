@@ -23,6 +23,10 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
     return contents().get(index);
   }
 
+  default java.util.Optional<Holder<T>> getRandomElement(java.util.Random random) {
+    return size() == 0 ? java.util.Optional.empty() : java.util.Optional.of(get(random.nextInt(size())));
+  }
+
   default boolean contains(Holder<T> holder) {
     return contents().contains(holder);
   }
