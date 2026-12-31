@@ -73,7 +73,11 @@ public class MantleCommand {
       -> SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*context.getSource().server().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} elif >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder));
 
     // add command listener
+    //? if <1.19 {
+    /*CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) -> registerCommand(dispatcher, CommandBuildContext.INSTANCE));
+    *///?} else {
     CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, environment) -> registerCommand(dispatcher, buildContext));
+    //?}
   }
 
   /** Registers a sub command for the root Mantle command */

@@ -28,13 +28,32 @@ public record BannerPatternLayers(List<Layer> layers) {
   }
 
   public record Layer(Holder<BannerPattern> pattern, DyeColor color) {
+    //? if <1.19 {
+    /^// the patterns had no registry, use the names that they got in it
+    private static final Codec<Holder<BannerPattern>> PATTERN_CODEC = net.minecraft.resources.ResourceLocation.CODEC.comapFlatMap(name -> {
+      for (BannerPattern pattern : BannerPattern.values()) {
+        if (name.getNamespace().equals("minecraft") && pattern.getFilename().equals(name.getPath())) {
+          return com.mojang.serialization.DataResult.success(Holder.direct(pattern));
+        }
+      }
+      return com.mojang.serialization.DataResult.error("Unknown banner pattern " + name);
+    }, pattern -> new net.minecraft.resources.ResourceLocation(pattern.value().getFilename()));
+    ^///?}
     public static final Codec<Layer> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+      //? if <1.19 {
+      /^PATTERN_CODEC.fieldOf("pattern").forGetter(Layer::pattern),
+      ^///?} else {
       BuiltInRegistries.BANNER_PATTERN.holderByNameCodec().fieldOf("pattern").forGetter(Layer::pattern),
+      //?}
       /^? if <1.19.3 {^//^slimeknights.mantle.compat.CompatCodecs.DYE_COLOR^//^?} else {^/DyeColor.CODEC/^?}^/.fieldOf("color").forGetter(Layer::color)
     ).apply(instance, Layer::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Layer> STREAM_CODEC = StreamCodec.composite(
+      //? if <1.19 {
+      /^ByteBufCodecs.VAR_INT.map(index -> Holder.direct(BannerPattern.values()[index]), pattern -> pattern.value().ordinal()), Layer::pattern,
+      ^///?} else {
       ByteBufCodecs.holderRegistry(Registries.BANNER_PATTERN), Layer::pattern,
+      //?}
       ByteBufCodecs.VAR_INT.map(DyeColor::byId, DyeColor::getId), Layer::color,
       Layer::new
     );

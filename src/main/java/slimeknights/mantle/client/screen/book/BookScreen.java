@@ -150,7 +150,7 @@ public class BookScreen extends Screen {
       }
     });
     *///?} else {
-    return new Font(rl -> base.getFontSet(font), false);
+    return new Font(rl -> base.getFontSet(font)/*? if >=1.19 {*/, false/*?}*/);
     //?}
   }
 

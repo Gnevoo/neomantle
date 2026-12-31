@@ -475,9 +475,9 @@ public class FluidTransferHelper {
   @SuppressWarnings("deprecation")
   public static void playUISound(Player player, SoundEvent sound) {
     if (player.level().isClientSide) {
-      player.playSound(sound);
+      player.playSound(sound/*? if <1.19 {*//*, 1, 1*//*?}*/);
     } else if (player instanceof ServerPlayer serverPlayer) {
-      serverPlayer.connection.send(new ClientboundSoundPacket(/*? if <1.19.3 {*//*sound*//*?} else {*/BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound)/*?}*/, player.getSoundSource(), player.getX(), player.getY(), player.getZ(), 1, 1, player.getRandom().nextLong()));
+      serverPlayer.connection.send(new ClientboundSoundPacket(/*? if <1.19.3 {*//*sound*//*?} else {*/BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound)/*?}*/, player.getSoundSource(), player.getX(), player.getY(), player.getZ(), 1, 1/*? if >=1.19 {*/, player.getRandom().nextLong()/*?}*/));
     }
   }
 

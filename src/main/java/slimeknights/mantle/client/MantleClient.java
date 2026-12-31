@@ -81,8 +81,7 @@ public class MantleClient implements ClientModInitializer {
     net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback.event(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).register((atlas, registry) -> {
       slimeknights.mantle.compat.resource.FileToIdConverter textures = new slimeknights.mantle.compat.resource.FileToIdConverter("textures", ".png");
       for (String folder : new String[] {"textures/block", "textures/item", "textures/fluid"}) {
-        net.minecraft.client.Minecraft.getInstance().getResourceManager()
-          .listResources(folder, file -> file.getPath().endsWith(".png")).keySet()
+        net.minecraft.client.Minecraft.getInstance().getResourceManager().listResources(folder, file -> file.getPath().endsWith(".png")).keySet()
           .forEach(file -> registry.register(textures.fileToId(file)));
       }
     });

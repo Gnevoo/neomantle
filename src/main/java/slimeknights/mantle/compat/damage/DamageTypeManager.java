@@ -83,6 +83,7 @@ public final class DamageTypeManager implements SimpleSynchronousResourceReloadL
     Map.entry(DamageTypeTags.BYPASSES_INVULNERABILITY, DamageSource::isBypassInvul),
     Map.entry(DamageTypeTags.BYPASSES_RESISTANCE, DamageSource::isBypassMagic),
     Map.entry(DamageTypeTags.BYPASSES_EFFECTS, DamageSource::isBypassMagic),
+    //? if >=1.19
     Map.entry(DamageTypeTags.BYPASSES_ENCHANTMENTS, DamageSource::isBypassEnchantments),
     Map.entry(DamageTypeTags.IS_FIRE, DamageSource::isFire),
     Map.entry(DamageTypeTags.NO_ANGER, DamageSource::isNoAggro),

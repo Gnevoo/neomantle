@@ -19,5 +19,22 @@ final class OldChecks {
   static ItemEntity spawnItem(GameTestHelper helper, Item item, BlockPos pos) {
     return helper.spawnItem(item, pos.getX(), pos.getY(), pos.getZ());
   }
+
+  //? if <1.19 {
+  /^// Makes a tank for any fluid
+  static net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage<net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant> tank(long capacity) {
+    return new net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage<>() {
+      @Override
+      protected net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant getBlankVariant() {
+        return net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.blank();
+      }
+
+      @Override
+      protected long getCapacity(net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant variant) {
+        return capacity;
+      }
+    };
+  }
+  ^///?}
 }
 *///?}

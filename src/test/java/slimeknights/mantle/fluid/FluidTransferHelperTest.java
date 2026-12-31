@@ -17,6 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FluidTransferHelperTest extends MinecraftTest {
   /** Creates an empty tank with a capacity of four buckets */
   private static SingleFluidStorage tank() {
+    //? if <1.19 {
+    /*return new SingleFluidStorage() {
+      @Override
+      protected long getCapacity(net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant variant) {
+        return FluidConstants.BUCKET * 4;
+      }
+    };
+    *///?} else
     return SingleFluidStorage.withFixedCapacity(FluidConstants.BUCKET * 4, () -> {});
   }
 

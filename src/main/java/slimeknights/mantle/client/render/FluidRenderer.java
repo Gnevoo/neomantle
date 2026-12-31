@@ -456,7 +456,7 @@ public class FluidRenderer {
     assert minecraft.player != null;
     BlockPos pos = BlockPos.containing(minecraft.player.getX(), minecraft.player.getEyeY(), minecraft.player.getZ());
     Level level = minecraft.player.level();
-    float brightness = LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(pos));
+    float brightness = /*? if <1.19 {*//*level.dimensionType().brightness(level.getMaxLocalRawBrightness(pos))*//*?} else {*/LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(pos))/*?}*/;
     float yRot = -minecraft.player.getYRot() / 64;
     float xRot = minecraft.player.getXRot() / 64;
     Matrix4f matrix = poseStack.last().pose();

@@ -122,7 +122,7 @@ stonecutter.parameters {
                 replace('import net.minecraft.client.renderer.texture.SpriteContents;', 'import net.minecraft.client.renderer.texture.TextureAtlasSprite;')
                 replace('implements DataProvider', 'implements slimeknights.mantle.compat.data.AsyncDataProvider')
                 replace('DataProvider.saveStable(', 'slimeknights.mantle.compat.data.AsyncDataProvider.saveStable(')
-                replace('CompletableFuture<?> run(CachedOutput', 'CompletableFuture<?> runAsync(CachedOutput')
+                replace('CompletableFuture<?> run(CachedOutput', current.parsed.matches('<1.19') ? 'CompletableFuture<?> runAsync(HashCache' : 'CompletableFuture<?> runAsync(CachedOutput')
                 replace('net.minecraft.Util.getOrThrow(', 'slimeknights.mantle.compat.CompatUtil.getOrThrow(')
                 replace('net.minecraft.client.gui.components.Renderable', 'net.minecraft.client.gui.components.Widget')
                 replace('TooltipFlag.NORMAL', 'TooltipFlag.Default.NORMAL')
@@ -134,7 +134,7 @@ stonecutter.parameters {
                 replace('getGroup(), category(), pattern', 'getGroup(), CraftingBookCategory.MISC, pattern')
             }
             regex(true) {
-                replace('\\bPackOutput\\b', 'DataGenerator', '', '')
+                replace('\\bPackOutput\\b' + (current.parsed.matches('<1.19') ? '(?!\\.(?:PathProvider|Target)\\b)' : ''), 'DataGenerator', '', '')
                 replace('\\bFabricDataOutput\\b', 'FabricDataGenerator', '', '')
                 replace('\\bModelBaker\\b', 'ModelBakery', '', '')
                 replace('\\bQuaternionf\\b', 'Quaternion', '', '')
@@ -156,6 +156,53 @@ stonecutter.parameters {
                 // the recipe builders had no category
                 replace('\\bRecipeCategory(\\.[A-Z_]+| \\w+), ', '', '', '')
                 replace('\\.(shaped|shapeless|stonecutting)\\(category, ', '.$1(', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('<1.19')) {
+        replacements {
+            string(true) {
+                replace('Component.literal(', 'slimeknights.mantle.compat.text.Components.literal(')
+                replace('Component.translatable(', 'slimeknights.mantle.compat.text.Components.translatable(')
+                replace('Component.keybind(', 'slimeknights.mantle.compat.text.Components.keybind(')
+                replace('Component.empty()', 'slimeknights.mantle.compat.text.Components.empty()')
+                replace('Component::literal', 'slimeknights.mantle.compat.text.Components::literal')
+                replace('import net.minecraft.util.RandomSource;', 'import java.util.Random;')
+                replace('net.fabricmc.fabric.api.recipe.v1.ingredient', 'slimeknights.mantle.compat.ingredient')
+                replace('import net.minecraft.server.packs.resources.Resource;', 'import slimeknights.mantle.compat.resource.Resource;')
+                replace('import net.minecraft.tags.TagEntry;', 'import slimeknights.mantle.compat.tag.TagEntry;')
+                replace('import net.minecraft.tags.TagFile;', 'import slimeknights.mantle.compat.tag.TagFile;')
+                replace('import net.minecraft.tags.TagLoader', 'import slimeknights.mantle.compat.tag.TagLoader')
+                replace('net.minecraft.commands.CommandBuildContext', 'slimeknights.mantle.compat.command.CommandBuildContext')
+                replace('net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback', 'net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback')
+                replace('net.fabricmc.fabric.api.client.command.v2.ClientCommandManager', 'net.fabricmc.fabric.api.client.command.v1.ClientCommandManager')
+                replace('net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource', 'net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource')
+                replace('import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;', '')
+                replace('GsonHelper.writeValue(', 'slimeknights.mantle.compat.data.StableJson.writeValue(')
+                replace('cache.writeIfNeeded(', 'slimeknights.mantle.compat.data.StableJson.writeIfNeeded(cache, ')
+                replace('DataProvider.KEY_COMPARATOR', 'slimeknights.mantle.compat.data.StableJson.KEY_COMPARATOR')
+                replace('BufferUploader.drawWithShader(buffer.end())', 'slimeknights.mantle.compat.CompatUtil.draw(buffer)')
+                replace('LandPathNodeTypesRegistry', 'BlockPathTypeRegistry')
+                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'slimeknights.mantle.compat.BlockPathTypeRegistry')
+                replace('.noLootTable()', '.noDrops()')
+                replace('BuiltinDimensionTypes.OVERWORLD', 'DimensionType.OVERWORLD_LOCATION')
+                replace('import net.minecraft.world.level.dimension.BuiltinDimensionTypes;', 'import net.minecraft.world.level.dimension.DimensionType;')
+            }
+            regex(true) {
+                replace('(?:net\\.minecraft\\.data\\.)?\\bPackOutput\\.(PathProvider|Target)\\b', 'slimeknights.mantle.compat.data.$1', '', '')
+                replace('\\b(\\w+)\\.createPathProvider\\(', 'new slimeknights.mantle.compat.data.PathProvider($1, ', '', '')
+                replace('(?<! run\\()\\bCachedOutput\\b', 'HashCache', '', '')
+                replace('(?:net\\.minecraft\\.util\\.)?\\bRandomSource\\.create\\(', 'new java.util.Random(', '', '')
+                replace('(?<![./])\\bRandomSource\\b(?!\\.)', 'Random', '', '')
+                replace('((?:\\w+(?:\\(\\))?\\.)*\\w*[mM]anager(?:\\(\\))?)\\.getResource\\(', 'slimeknights.mantle.compat.resource.Resources.get($1, ', '', '')
+                replace('((?:\\w+(?:\\(\\))?\\.)*\\w*[mM]anager(?:\\(\\))?)\\.getResourceStack\\(', 'slimeknights.mantle.compat.resource.Resources.getStack($1, ', '', '')
+                replace('((?:\\w+(?:\\(\\))?\\.)*\\w*[mM]anager(?:\\(\\))?)\\.listResources\\(', 'slimeknights.mantle.compat.resource.Resources.list($1, ', '', '')
+                replace('((?:\\w+(?:\\(\\))?\\.)*\\w*[mM]anager(?:\\(\\))?)\\.listResourceStacks\\(', 'slimeknights.mantle.compat.resource.Resources.listStacks($1, ', '', '')
+                replace('\\bresources\\.open\\(', 'slimeknights.mantle.compat.resource.Resources.open(resources, ', '', '')
+                replace('StringRepresentable\\.fromEnum\\((\\w+)::values\\)', 'slimeknights.mantle.compat.EnumCodec.of($1::values)', '', '')
+                replace('(?<!\\.)\\bEnumCodec<(\\w+BookCategory)>', 'slimeknights.mantle.compat.EnumCodec<$1>', '', '')
+                replace('\\bUUIDUtil\\b', 'SerializableUUID', '', '')
+                replace('\\b(\\w+)\\.getCustomIngredient\\(\\)', 'slimeknights.mantle.compat.ingredient.VanillaIngredient.getCustom($1)', '', '')
             }
         }
     }

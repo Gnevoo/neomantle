@@ -2,6 +2,7 @@ package slimeknights.mantle;
 
 import net.fabricmc.api.ModInitializer;
 //? if <26.4
+//? if >=1.19
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.Util;
@@ -59,6 +60,10 @@ public class Mantle implements ModInitializer {
     MantleLoot.init();
     //? if >=26.4 {
     /*net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.COMMAND_ARGUMENT_TYPE, getResource("resource_or_tag_key"), ResourceOrTagKeyArgument.TYPE);
+    *///?} elif <1.19 {
+    /*net.minecraft.commands.synchronization.ArgumentTypes.register(getResource("resource_or_tag_key").toString(), RegistrationHelper.genericArgumentType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info<>());
+    // the types of ingredient that the Fabric API has since 1.19
+    slimeknights.mantle.compat.ingredient.DefaultCustomIngredients.init();
     *///?} else
     ArgumentTypeRegistry.registerArgumentType(getResource("resource_or_tag_key"), RegistrationHelper.genericArgumentType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info<>());
     ModRegistrar.of(modId).registerAll();

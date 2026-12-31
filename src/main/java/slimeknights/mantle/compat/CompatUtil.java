@@ -42,7 +42,7 @@ public final class CompatUtil {
 
   public static <T> java.util.List<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T>> nonEmptyViews(net.fabricmc.fabric.api.transfer.v1.storage.Storage<T> storage) {
     java.util.List<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T>> views = new java.util.ArrayList<>();
-    for (net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T> view : storage) {
+    for (net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T> view : views(storage)) {
       if (!view.isResourceBlank() && view.getAmount() > 0) {
         views.add(view);
       }
@@ -52,6 +52,30 @@ public final class CompatUtil {
 
   public static <T> com.mojang.serialization.Codec<T> validate(com.mojang.serialization.Codec<T> codec, java.util.function.Function<T,com.mojang.serialization.DataResult<T>> check) {
     return codec.flatXmap(check, check);
+  }
+  ^///?}
+
+  //? if <1.19 {
+  /^// Draws the contents of a buffer
+  public static void draw(com.mojang.blaze3d.vertex.BufferBuilder buffer) {
+    buffer.end();
+    com.mojang.blaze3d.vertex.BufferUploader.end(buffer);
+  }
+
+  // Joins the views of a storage, only valid until something changes in it
+  public static <T> java.util.List<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T>> views(net.fabricmc.fabric.api.transfer.v1.storage.Storage<T> storage) {
+    java.util.List<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T>> views = new java.util.ArrayList<>();
+    try (net.fabricmc.fabric.api.transfer.v1.transaction.Transaction transaction = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openNested(net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.getCurrentUnsafe())) {
+      for (net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T> view : storage.iterable(transaction)) {
+        views.add(view);
+      }
+    }
+    return views;
+  }
+  ^///?} elif <1.19.4 {
+  /^// The views of a storage
+  public static <T> Iterable<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<T>> views(net.fabricmc.fabric.api.transfer.v1.storage.Storage<T> storage) {
+    return storage;
   }
   ^///?}
 
@@ -144,10 +168,29 @@ public final class CompatUtil {
   }
 
   public static <T> EntityDataSerializer<T> dataSerializer(StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+    //? if <1.19 {
+    /^return new EntityDataSerializer<>() {
+      @Override
+      public void write(net.minecraft.network.FriendlyByteBuf buffer, T value) {
+        codec.encode(RegistryFriendlyByteBuf.wrap(buffer), value);
+      }
+
+      @Override
+      public T read(net.minecraft.network.FriendlyByteBuf buffer) {
+        return codec.decode(RegistryFriendlyByteBuf.wrap(buffer));
+      }
+
+      @Override
+      public T copy(T value) {
+        return value;
+      }
+    };
+    ^///?} else {
     return EntityDataSerializer.simple(
       (buf, val) -> codec.encode(RegistryFriendlyByteBuf.wrap(buf), val),
       buf -> codec.decode(RegistryFriendlyByteBuf.wrap(buf))
     );
+    //?}
   }
 }
 *///?}

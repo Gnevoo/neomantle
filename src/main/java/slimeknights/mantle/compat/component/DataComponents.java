@@ -29,6 +29,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.EnchantedBookItem;
+//? if >=1.19
 import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -707,6 +708,7 @@ public final class DataComponents {
       .nbtBridge(intTagBridge(TAG_CUSTOM_MODEL_DATA))
       .build());
 
+  //? if >=1.19 {
   public static final DataComponentType<Holder<Instrument>> INSTRUMENT = register("instrument",
     DataComponentType.<Holder<Instrument>>builder()
       .persistent(BuiltInRegistries.INSTRUMENT.holderByNameCodec())
@@ -742,6 +744,7 @@ public final class DataComponents {
         }
       })
       .build());
+  //?}
 
   public static final DataComponentType<BannerPatternLayers> BANNER_PATTERNS = register("banner_patterns",
     DataComponentType.<BannerPatternLayers>builder()
@@ -759,7 +762,12 @@ public final class DataComponents {
           BannerPatternLayers.Builder builder = new BannerPatternLayers.Builder();
           for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
+            //? if <1.19 {
+            /^BannerPattern value = BannerPattern.byHash(entry.getString(BannerBlockEntity.TAG_PATTERN));
+            Holder<BannerPattern> pattern = value == null ? null : Holder.direct(value);
+            ^///?} else {
             Holder<BannerPattern> pattern = BannerPattern.byHash(entry.getString(BannerBlockEntity.TAG_PATTERN));
+            //?}
             if (pattern != null) {
               builder.add(pattern, DyeColor.byId(entry.getInt(BannerBlockEntity.TAG_COLOR)));
             }

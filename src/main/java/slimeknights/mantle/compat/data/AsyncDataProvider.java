@@ -15,10 +15,16 @@ public interface AsyncDataProvider extends DataProvider {
   CompletableFuture<?> runAsync(CachedOutput output);
 
   @Override
-  default void run(CachedOutput output) throws IOException {
+  default void run(/^? if <1.19 {^//^net.minecraft.data.HashCache^//^?} else {^/CachedOutput/^?}^/ output) throws IOException {
     runAsync(output).join();
   }
 
+  //? if <1.19 {
+  /^static CompletableFuture<?> saveStable(CachedOutput output, JsonElement json, Path path) {
+    return slimeknights.mantle.data.GenericDataProvider
+      .saveStable(output, json, path, StableJson.KEY_COMPARATOR);
+  }
+  ^///?} else {
   static CompletableFuture<?> saveStable(CachedOutput output, JsonElement json, Path path) {
     try {
       // on two lines, so the rules for the calls of the mod leave it
@@ -29,5 +35,6 @@ public interface AsyncDataProvider extends DataProvider {
     }
     return CompletableFuture.completedFuture(null);
   }
+  //?}
 }
 *///?}

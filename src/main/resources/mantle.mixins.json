@@ -6,6 +6,7 @@
   "mixins": [
     "AxeItemMixin",
     "BlockBehaviourMixin",
+    "CustomIngredientMixin",
     "EntityMixin",
     "IngredientMixin",
     "InventoryMixin",
@@ -19,7 +20,9 @@
     "MappedRegistryMixin",
     "PlayerMixin",
     "RecipeResultMixin",
-    "ReloadableServerResourcesMixin"
+    "ReloadableServerResourcesMixin",
+    "ShapelessRecipeMixin",
+    "WalkNodeEvaluatorMixin"
   ],
   "client": [
     "client.BakedQuadMixin",

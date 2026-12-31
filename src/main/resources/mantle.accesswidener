@@ -207,10 +207,12 @@ accessible method net/minecraft/client/renderer/block/model/BlockModel bakeFace 
 #accessible field net/minecraft/resources/RegistryOps lookupProvider Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;
 #?}
 # commands
+#? if >=1.19 {
 accessible field net/minecraft/tags/TagEntry id Lnet/minecraft/resources/ResourceLocation;
 accessible field net/minecraft/tags/TagEntry tag Z
 accessible field net/minecraft/tags/TagEntry required Z
 accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
+#?}
 accessible method net/minecraft/world/item/Item getPlayerPOVHitResult (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/ClipContext$Fluid;)Lnet/minecraft/world/phys/BlockHitResult;
 # registration
 #? if >=1.21.2 {
@@ -318,5 +320,17 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible class net/minecraft/client/renderer/RenderType$CompositeRenderType
 #accessible class net/minecraft/client/renderer/RenderType$CompositeState
 #accessible method net/minecraft/client/renderer/RenderType create (Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/blaze3d/vertex/VertexFormat$Mode;IZZLnet/minecraft/client/renderer/RenderType$CompositeState;)Lnet/minecraft/client/renderer/RenderType$CompositeRenderType;
+#?}
+#? if >=1.19 <1.19.3 {
 #extendable method net/minecraft/data/tags/TagsProvider getName ()Ljava/lang/String;
+#?}
+
+#? if <1.19 {
+#extendable class net/minecraft/world/item/crafting/Ingredient
+#accessible method net/minecraft/world/item/crafting/Ingredient <init> (Ljava/util/stream/Stream;)V
+#accessible field net/minecraft/world/item/crafting/Ingredient itemStacks [Lnet/minecraft/world/item/ItemStack;
+#extendable method net/minecraft/world/item/crafting/Ingredient dissolve ()V
+#accessible class net/minecraft/world/item/crafting/SimpleCookingSerializer$CookieBaker
+#accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
+#accessible method net/minecraft/client/renderer/blockentity/BlockEntityRenderers register (Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
 #?}

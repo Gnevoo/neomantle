@@ -74,10 +74,18 @@ public class GuiGraphics {
   }
 
   public void enableScissor(int x1, int y1, int x2, int y2) {
+    //? if <1.19 {
+    /^com.mojang.blaze3d.platform.Window window = Minecraft.getInstance().getWindow();
+    double scale = window.getGuiScale();
+    RenderSystem.enableScissor((int) (x1 * scale), (int) (window.getHeight() - y2 * scale), (int) ((x2 - x1) * scale), (int) ((y2 - y1) * scale));
+    ^///?} else
     GuiComponent.enableScissor(x1, y1, x2, y2);
   }
 
   public void disableScissor() {
+    //? if <1.19 {
+    /^RenderSystem.disableScissor();
+    ^///?} else
     GuiComponent.disableScissor();
   }
 

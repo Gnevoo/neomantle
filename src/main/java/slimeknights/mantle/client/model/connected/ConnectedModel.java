@@ -380,7 +380,7 @@ public class ConnectedModel implements UnbakedGeometry {
 
     @Override
     protected BakedModel getModel(@Nullable BlockState state, TypedMap data) {
-      return getWrappedModel();
+      return /*? if <1.19 {*//*wrapped*//*?} else {*/getWrappedModel()/*?}*/;
     }
 
     @Override

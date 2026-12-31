@@ -87,10 +87,12 @@ public class TypedDamageSource extends DamageSource {
     return super.isBypassMagic() || is(DamageTypeTags.BYPASSES_EFFECTS);
   }
 
+  //? if >=1.19 {
   @Override
   public boolean isBypassEnchantments() {
     return super.isBypassEnchantments() || is(DamageTypeTags.BYPASSES_ENCHANTMENTS);
   }
+  //?}
 
   @Override
   public boolean isFire() {

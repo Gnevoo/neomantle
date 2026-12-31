@@ -29,6 +29,7 @@ import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.entity.LevelEntityGetter;
 import net.minecraft.world.level.gameevent.GameEvent;
+//? if >=1.19
 import net.minecraft.world.level.gameevent.GameEvent.Context;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.level.material.Fluid;
@@ -156,7 +157,7 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
       //?}
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD),
-      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <26.4 {*/false, 0, /*?}*/0
+      /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <1.19 {*//*false, *//*?} elif <26.4 {*/false, 0, /*?}*/0
     );
 
     // RecipeManager now requires a registry lookup, reuse the client level's registries
@@ -171,11 +172,19 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   public void sendBlockUpdated(@Nonnull BlockPos pos, @Nonnull BlockState oldState, @Nonnull BlockState newState, int flags) {}
 
+  //? if <1.19 {
+  /*@Override
+  public void playSound(@Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch) {}
+
+  @Override
+  public void playSound(@Nullable Player player, Entity entity, SoundEvent sound, SoundSource source, float volume, float pitch) {}
+  *///?} else {
   @Override
   public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, double pX, double pY, double pZ, /*? if <1.19.3 {*//*SoundEvent*//*?} else {*/Holder<SoundEvent>/*?}*/ pSound, SoundSource pSource, float pVolume, float pPitch, long pSeed) {}
 
   @Override
   public void playSeededSound(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ pPlayer, Entity pEntity, /*? if <1.19.3 {*//*SoundEvent*//*?} else {*/Holder<SoundEvent>/*?}*/ pSound, SoundSource pCategory, float pVolume, float pPitch, long pSeed) {}
+  //?}
 
   /*? if <26.4 {*/@Override/*?}*/
   public String gatherChunkSourceStats() {
@@ -306,7 +315,9 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   //? if >=1.20.5 {
   public void gameEvent(Holder<GameEvent> pEvent, Vec3 pPosition, Context pContext) {}
-  //?} else {
+  //?} elif <1.19 {
+  /*public void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {}
+  *///?} else {
   /*public void gameEvent(GameEvent pEvent, Vec3 pPosition, Context pContext) {}
   *///?}
 

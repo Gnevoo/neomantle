@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+//? if >=1.19
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -15,6 +16,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 *///?} else
 import net.minecraft.commands.SharedSuggestionProvider.ElementSuggestionType;
 //? if <26.4
+//? if >=1.19
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -155,7 +157,28 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
     }
   }
 
-  //? if <26.4 {
+  //? if <1.19 {
+  /*// Saves and sends the argument
+  public static class Info<T> implements net.minecraft.commands.synchronization.ArgumentSerializer<ResourceOrTagKeyArgument<T>> {
+    @Override
+    public void serializeToJson(ResourceOrTagKeyArgument<T> argument, JsonObject json) {
+      if (argument.registry != null) {
+        json.addProperty("registry", argument.registry.location().toString());
+      }
+    }
+
+    @Override
+    public void serializeToNetwork(ResourceOrTagKeyArgument<T> argument, FriendlyByteBuf buffer) {
+      buffer.writeUtf(argument.registry == null ? "" : argument.registry.location().toString());
+    }
+
+    @Override
+    public ResourceOrTagKeyArgument<T> deserializeFromNetwork(FriendlyByteBuf buffer) {
+      String name = buffer.readUtf(Short.MAX_VALUE);
+      return new ResourceOrTagKeyArgument<>(name.isEmpty() ? null : ResourceKey.createRegistryKey(new ResourceLocation(name)));
+    }
+  }
+  *///?} elif <26.4 {
   /** Apparently you need all this to serialize argument info */
   public static class Info<T> implements ArgumentTypeInfo<ResourceOrTagKeyArgument<T>, ResourceOrTagKeyArgument.Info<T>.Template> {
     @Override

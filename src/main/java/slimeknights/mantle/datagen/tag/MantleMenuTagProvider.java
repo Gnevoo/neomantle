@@ -18,6 +18,13 @@ public class MantleMenuTagProvider extends BuiltinRegistryTagProvider<MenuType<?
     super(packOutput, BuiltInRegistries.MENU, lookupProvider);
   }
 
+  //? if <1.19 {
+  /*@Override
+  public String getName() {
+    return "Mantle menu type tags";
+  }
+  *///?}
+
   @Override
   protected void addTags(HolderLookup.Provider provider) {
     addValues(MantleTags.MenuTypes.REPLACEABLE,

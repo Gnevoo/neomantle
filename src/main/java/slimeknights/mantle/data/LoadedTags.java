@@ -72,8 +72,8 @@ public final class LoadedTags {
       for (LoadResult<?> result : manager.getResult()) {
         if (result.key() == tag.registry()) {
           @SuppressWarnings("unchecked")  // the key of the registry ensures the type
-          Collection<Holder<T>> contents = ((LoadResult<T>)result).tags().get(tag.location());
-          return contents == null ? List.of() : contents;
+          /*? if <1.19 {*//*net.minecraft.tags.Tag*//*?} else {*/Collection/*?}*/<Holder<T>> contents = ((LoadResult<T>)result).tags().get(tag.location());
+          return contents == null ? List.of() : contents/*? if <1.19 {*//*.getValues()*//*?}*/;
         }
       }
     }

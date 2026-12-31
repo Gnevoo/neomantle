@@ -96,13 +96,13 @@ public class RemoveRecipesCommand {
           .executes(RemoveRecipesCommand::runPreset)))
       .then(Commands.literal("result")
         .then(Commands.argument("recipe_type", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.ResourceKeyArgument.key(Registries.RECIPE_TYPE)*//*?} elif >=26.4 {*//*ResourceArgument.resource(Registries.RECIPE_TYPE)*//*?} else {*/ResourceArgument.resource(context, Registries.RECIPE_TYPE)/*?}*/)
-          .then(Commands.argument("result", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
+          .then(Commands.argument("result", /*? if <1.19 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate()*//*?} elif <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
             .executes(RemoveRecipesCommand::runByResult)
-            .then(Commands.argument("input", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
+            .then(Commands.argument("input", /*? if <1.19 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate()*//*?} elif <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
               .executes(RemoveRecipesCommand::runResultInput)))))
       .then(Commands.literal("input")
         .then(Commands.argument("recipe_type", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.ResourceKeyArgument.key(Registries.RECIPE_TYPE)*//*?} elif >=26.4 {*//*ResourceArgument.resource(Registries.RECIPE_TYPE)*//*?} else {*/ResourceArgument.resource(context, Registries.RECIPE_TYPE)/*?}*/)
-          .then(Commands.argument("input", /*? if <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
+          .then(Commands.argument("input", /*? if <1.19 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate()*//*?} elif <1.19.3 {*//*net.minecraft.commands.arguments.item.ItemPredicateArgument.itemPredicate(context)*//*?} elif >=26.4 {*//*ResourceOrTagKeyArgument.registry(Registries.ITEM)*//*?} else {*/ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM)/*?}*/)
             .executes(RemoveRecipesCommand::runByInput))))
       .then(Commands.literal("id")
         .then(Commands.argument("recipe", ResourceLocationArgument.id()).suggests(SUGGESTS_RECIPES)
@@ -133,7 +133,7 @@ public class RemoveRecipesCommand {
   private static RecipeType<?> getRecipeType(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     //? if <1.19.3 {
     /*ResourceLocation name = context.getArgument("recipe_type", ResourceKey.class).location();
-    return net.minecraft.core.Registry.RECIPE_TYPE.getOptional(name).orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(net.minecraft.network.chat.Component.literal("Unknown recipe type " + name)).create());
+    return net.minecraft.core.Registry.RECIPE_TYPE.getOptional(name).orElseThrow(() -> new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.literal("Unknown recipe type " + name)).create());
     *///?} else
     return ResourceArgument.getResource(context, "recipe_type", Registries.RECIPE_TYPE).value();
   }
