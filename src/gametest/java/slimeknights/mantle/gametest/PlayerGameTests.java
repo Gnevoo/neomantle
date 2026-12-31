@@ -104,4 +104,48 @@ public class PlayerGameTests implements FabricGameTest {
     helper.succeed();
   }
   *///?}
+
+  //? if <1.19.4 {
+  /*// Mantle adds the damage types and their tags there, they have to match what the game says about its sources
+  @GameTest(template = EMPTY_STRUCTURE)
+  public void damageSourcesHaveTags(GameTestHelper helper) {
+    java.util.List<String> errors = new java.util.ArrayList<>();
+    java.util.List<net.minecraft.world.damagesource.DamageSource> sources = new java.util.ArrayList<>();
+    sources.add(net.minecraft.world.damagesource.DamageSource.thrown(helper.spawn(net.minecraft.world.entity.EntityType.SNOWBALL, new net.minecraft.core.BlockPos(1, 2, 1)), null));
+    sources.add(net.minecraft.world.damagesource.DamageSource.explosion((net.minecraft.world.level.Explosion)null));
+    // all the constants of the game
+    for (java.lang.reflect.Field field : net.minecraft.world.damagesource.DamageSource.class.getFields()) {
+      if (field.getType() == net.minecraft.world.damagesource.DamageSource.class) {
+        try {
+          sources.add((net.minecraft.world.damagesource.DamageSource)field.get(null));
+        } catch (IllegalAccessException e) {
+          throw new IllegalStateException(e);
+        }
+      }
+    }
+    for (net.minecraft.world.damagesource.DamageSource source : sources) {
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_FIRE, source.isFire());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_FALL, source.isFall());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_PROJECTILE, source.isProjectile());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_EXPLOSION, source.isExplosion());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_ARMOR, source.isBypassArmor());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_INVULNERABILITY, source.isBypassInvul());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.DAMAGES_HELMET, source.isDamageHelmet());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_EFFECTS, source.isBypassMagic());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.WITCH_RESISTANT_TO, source.isMagic());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.NO_ANGER, source.isNoAggro());
+      checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_LIGHTNING, source == net.minecraft.world.damagesource.DamageSource.LIGHTNING_BOLT);
+    }
+    if (!errors.isEmpty()) {
+      helper.fail("Wrong tags: " + errors);
+    }
+    helper.succeed();
+  }
+
+  private static void checkTag(java.util.List<String> errors, net.minecraft.world.damagesource.DamageSource source, net.minecraft.tags.TagKey<slimeknights.mantle.compat.damage.DamageType> tag, boolean expected) {
+    if (slimeknights.mantle.compat.damage.DamageTypeManager.is(source, tag) != expected) {
+      errors.add(source.getMsgId() + " " + tag.location());
+    }
+  }
+  *///?}
 }

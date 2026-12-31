@@ -221,7 +221,31 @@ public final class DamageTypeManager implements SimpleSynchronousResourceReloadL
 
   private static Map<String,List<String>> vanillaTags() {
     Map<String,List<String>> vanilla = new LinkedHashMap<>();
-
+    vanilla.put("always_hurts_ender_dragons", List.of("#is_explosion"));
+    vanilla.put("always_most_significant_fall", List.of("out_of_world"));
+    vanilla.put("always_triggers_silverfish", List.of("magic"));
+    vanilla.put("avoids_guardian_thorns", List.of("magic", "thorns", "#is_explosion"));
+    vanilla.put("burns_armor_stands", List.of("on_fire"));
+    // the fire block only stopped at the armor since 1.19.4
+    vanilla.put("bypasses_armor", List.of("in_fire", "on_fire", "in_wall", "cramming", "drown", "fly_into_wall", "generic", "wither", "dragon_breath", "starve", "fall", "freeze", "stalagmite", "magic", "indirect_magic", "out_of_world", "sonic_boom"));
+    vanilla.put("bypasses_effects", List.of("starve"));
+    vanilla.put("bypasses_enchantments", List.of("sonic_boom"));
+    vanilla.put("bypasses_invulnerability", List.of("out_of_world"));
+    vanilla.put("bypasses_resistance", List.of("out_of_world"));
+    vanilla.put("bypasses_shield", List.of("#bypasses_armor", "falling_anvil", "falling_stalactite"));
+    vanilla.put("damages_helmet", List.of("falling_anvil", "falling_block", "falling_stalactite"));
+    vanilla.put("ignites_armor_stands", List.of("in_fire"));
+    vanilla.put("is_drowning", List.of("drown"));
+    vanilla.put("is_explosion", List.of("fireworks", "explosion", "player_explosion", "bad_respawn_point"));
+    vanilla.put("is_fall", List.of("fall", "stalagmite"));
+    vanilla.put("is_fire", List.of("in_fire", "on_fire", "lava", "hot_floor", "unattributed_fireball", "fireball"));
+    vanilla.put("is_freezing", List.of("freeze"));
+    vanilla.put("is_lightning", List.of("lightning_bolt"));
+    vanilla.put("is_projectile", List.of("arrow", "trident", "mob_projectile", "unattributed_fireball", "fireball", "wither_skull", "thrown"));
+    vanilla.put("no_anger", List.of("mob_attack_no_aggro"));
+    vanilla.put("no_impact", List.of("drown"));
+    vanilla.put("witch_resistant_to", List.of("magic", "indirect_magic", "sonic_boom", "thorns"));
+    vanilla.put("wither_immune_to", List.of("drown"));
     return vanilla;
   }
 }
