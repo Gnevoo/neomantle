@@ -77,6 +77,10 @@ stonecutter.parameters {
     }
     if (current.parsed.matches('<1.20.2')) {
         replacements {
+            regex(true) {
+                // places in a sprite went from 0 to 16 in place of from 0 to 1
+                replace('\\bsprite\\.get([UV])\\(((?:[^()]|\\([^()]*\\))+)\\)', 'sprite.get$1(($2) * 16)', '', '')
+            }
             string(true) {
                 replace('ArmorTrim.getTrim(registries, stack, true)', 'ArmorTrim.getTrim(registries, stack)')
                 replace('net.minecraft.world.item.crafting.RecipeHolder', 'slimeknights.mantle.compat.recipe.RecipeHolder')
