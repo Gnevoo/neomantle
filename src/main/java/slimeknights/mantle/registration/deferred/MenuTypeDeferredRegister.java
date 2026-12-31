@@ -26,6 +26,7 @@ public class MenuTypeDeferredRegister extends DeferredRegisterWrapper<MenuType<?
    * @param <C>      Menu type
    * @return  Handle to the menu type
    */
+  //? if >=1.20.5 {
   public <C extends AbstractContainerMenu> RegistryEntry<MenuType<?>, MenuType<C>> register(String name, ExtendedScreenHandlerType.ExtendedFactory<C,BlockPos> factory) {
     return register(name, factory, BlockPos.STREAM_CODEC);
   }
@@ -42,4 +43,21 @@ public class MenuTypeDeferredRegister extends DeferredRegisterWrapper<MenuType<?
   public <C extends AbstractContainerMenu, D> RegistryEntry<MenuType<?>, MenuType<C>> register(String name, ExtendedScreenHandlerType.ExtendedFactory<C,D> factory, StreamCodec<? super RegistryFriendlyByteBuf,D> codec) {
     return register.register(name, () -> new ExtendedScreenHandlerType<>(factory, codec));
   }
+  //?} else {
+  /*@FunctionalInterface
+  public interface ExtendedFactory<C extends AbstractContainerMenu, D> {
+    C create(int syncId, net.minecraft.world.entity.player.Inventory inventory, D data);
+  }
+
+  public <C extends AbstractContainerMenu> RegistryEntry<MenuType<?>, MenuType<C>> register(String name, ExtendedFactory<C, BlockPos> factory) {
+    return register(name, factory, BlockPos.STREAM_CODEC);
+  }
+
+  public <C extends AbstractContainerMenu, D> RegistryEntry<MenuType<?>, MenuType<C>> register(String name, ExtendedFactory<C, D> factory, StreamCodec<? super RegistryFriendlyByteBuf, D> codec) {
+    return register.register(name, () -> new ExtendedScreenHandlerType<>((syncId, inv, buf) -> {
+      RegistryFriendlyByteBuf regBuf = RegistryFriendlyByteBuf.wrap(buf, inv.player.level().registryAccess());
+      return factory.create(syncId, inv, codec.decode(regBuf));
+    }));
+  }
+  *///?}
 }

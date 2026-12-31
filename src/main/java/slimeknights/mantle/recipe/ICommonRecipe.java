@@ -11,7 +11,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
  */
 public interface ICommonRecipe<C extends RecipeInput> extends Recipe<C> {
   @Override
-  default ItemStack assemble(C inv, HolderLookup.Provider access) {
+  default ItemStack assemble(C inv, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ access) {
     return getResultItem(access).copy();
   }
 

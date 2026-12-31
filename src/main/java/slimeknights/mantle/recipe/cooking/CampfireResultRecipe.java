@@ -40,12 +40,12 @@ public class CampfireResultRecipe extends CampfireCookingRecipe implements Cooki
 
   //? if <1.21.2
   @Override
-  public ItemStack getResultItem(HolderLookup.Provider registries) {
+  public ItemStack getResultItem(/*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ registries) {
     return result.get();
   }
 
   @Override
-  public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
+  public ItemStack assemble(SingleRecipeInput input, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ registries) {
     return result.copy();
   }
 }

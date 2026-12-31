@@ -1,7 +1,12 @@
 // Resources are generated with the version in version control, this changes them to the format of the current one.
-// Each step upgrades the resources to the version in its condition.
+// Each step converts the resources for the version range in its condition.
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
+
+def isUpgrade = stonecutter.eval(stonecutter.current.version, '>=1.21.2')
+def isDowngrade = stonecutter.eval(stonecutter.current.version, '<1.20.5')
+def isPreShortGrass = stonecutter.eval(stonecutter.current.version, '<1.20.3')
+def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
 
 /** Turns ingredients such as {"tag": "c:ingots"} into "#c:ingots" */
 def ingredient
@@ -65,7 +70,297 @@ def itemFile = { String id, String text ->
         : [type: 'mantle:item', model: id.replace(':', ':item/')]
     return JsonOutput.toJson([model: model])
 }
-def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
+
+// --- Downgrade (<1.20.5) ---
+// Vanilla ids absent in 1.20.4 compared with 1.21.1 (turtle_scute and sweeping_edge are renamed instead)
+def missingItems = [
+    'armadillo_scute', 'armadillo_spawn_egg', 'bogged_spawn_egg', 'bolt_armor_trim_smithing_template',
+    'breeze_rod', 'flow_armor_trim_smithing_template', 'flow_banner_pattern', 'flow_pottery_sherd',
+    'guster_banner_pattern', 'guster_pottery_sherd', 'handheld_mace', 'heavy_core', 'mace',
+    'music_disc_creator', 'music_disc_creator_music_box', 'music_disc_precipice', 'ominous_bottle',
+    'ominous_trial_key', 'scrape_pottery_sherd', 'vault', 'wind_charge', 'wolf_armor'
+] as Set
+def missingBlocks = ['heavy_core', 'vault'] as Set
+def missingEntities = ['armadillo', 'bogged', 'breeze_wind_charge', 'ominous_item_spawner'] as Set
+def missingEnchantments = ['breach', 'density', 'wind_burst'] as Set
+def missingIds = (missingItems + missingBlocks + missingEntities + missingEnchantments).collect { "minecraft:$it".toString() } as Set
+if (isPreShortGrass) {
+    // Experimental 1.21 items/blocks/entities present in 1.20.4 but absent in 1.20.2 and 1.20.1
+    def copperVariants = ['chiseled_copper', 'copper_bulb', 'copper_door', 'copper_grate', 'copper_trapdoor']
+    def copperPrefixes = ['', 'exposed_', 'weathered_', 'oxidized_', 'waxed_', 'waxed_exposed_', 'waxed_weathered_', 'waxed_oxidized_']
+    def missing1202Items = [
+        'breeze_spawn_egg', 'chiseled_tuff', 'chiseled_tuff_bricks', 'crafter',
+        'polished_tuff', 'polished_tuff_slab', 'polished_tuff_stairs', 'polished_tuff_wall',
+        'trial_key', 'trial_spawner', 'tuff_brick_slab', 'tuff_brick_stairs', 'tuff_brick_wall',
+        'tuff_bricks', 'tuff_slab', 'tuff_stairs', 'tuff_wall'
+    ] + copperPrefixes.collectMany { p -> copperVariants.collect { p + it } }
+    def missing1202Entities = ['breeze', 'wind_charge']
+    missingIds.addAll((missing1202Items + missing1202Entities).collect { "minecraft:$it".toString() })
+}
+
+def renameIds = { String text ->
+    // attributes that Neo Tinkers' adds where Minecraft does not have them
+    text = text.replaceAll(/"minecraft:(generic\.(?:gravity|step_height)|player\.(?:block|entity)_interaction_range)"/, '"tconstruct:$1"')
+    text = text.replaceAll(/(?<=["#])minecraft:turtle_scute(?=["']|\b)/, 'minecraft:scute')
+    text = text.replaceAll(/(?<=["#])minecraft:sweeping_edge(?=["']|\b)/, 'minecraft:sweeping')
+    if (isPreShortGrass) {
+        // 1.20.3 renamed grass to short_grass
+        text = text.replaceAll(/(?<=["#])minecraft:short_grass(?=["']|\b)/, 'minecraft:grass')
+    }
+    return text
+}
+
+def cookingTypes = ['minecraft:smelting', 'minecraft:blasting', 'minecraft:smoking', 'minecraft:campfire_cooking'] as Set
+
+// components were plain NBT. Those of mods are kept by Mantle in a compound
+def downgradeComponents
+downgradeComponents = { node ->
+    if (node instanceof Map) {
+        if (node.components instanceof Map && (node.item || node.items || node.tag)) {
+            def nbt = new LinkedHashMap()
+            node.remove('components').each { id, value ->
+                if (id == 'minecraft:custom_data') {
+                    nbt.putAll(value)
+                } else if (id == 'minecraft:custom_name') {
+                    nbt.computeIfAbsent('display') { new LinkedHashMap() }.Name = value
+                } else if (!id.startsWith('minecraft:')) {
+                    nbt.computeIfAbsent('mantle:components') { new LinkedHashMap() }[id] = value
+                } else if (id != 'minecraft:max_stack_size') {
+                    // that one is set from the contents of our tanks
+                    throw new GradleException("Cannot convert the component $id")
+                }
+            }
+            node.nbt = JsonOutput.toJson(nbt)
+        }
+        node.values().each { downgradeComponents(it) }
+    } else if (node instanceof List) {
+        node.each { downgradeComponents(it) }
+    }
+}
+
+def downgradeRecipe = { Map recipe ->
+    def type = recipe.type
+    // our recipe types without a vanilla result read items with the names of 1.21 in every version
+    if (!(type ==~ vanillaRecipe)) {
+        return recipe
+    }
+    def result = recipe.result
+    if (result instanceof Map && result.id) {
+        if (type in cookingTypes) {
+            recipe.result = result.id
+        } else if (type == 'minecraft:stonecutting') {
+            recipe.count = result.count ?: 1
+            recipe.result = result.id
+        } else {
+            result.item = result.remove('id')
+            // Mantle reads the NBT of the results
+            downgradeComponents(result)
+        }
+    }
+    return recipe
+}
+
+// the types of entity predicates had no namespace
+def downgradeEntityPredicates
+downgradeEntityPredicates = { node ->
+    if (node instanceof Map) {
+        // places only match one structure or biome. Keys that the game does not know are ignored without an error
+        [structures: 'structure', biomes: 'biome'].each { plural, single ->
+            if (node[plural] instanceof String && !node[plural].startsWith('#')) {
+                node[single] = node.remove(plural)
+            }
+        }
+        if (node.type_specific instanceof Map && node.type_specific.type instanceof String) {
+            node.type_specific.type = node.type_specific.type - 'minecraft:'
+        }
+        node.values().each { downgradeEntityPredicates(it) }
+    } else if (node instanceof List) {
+        node.each { downgradeEntityPredicates(it) }
+    }
+}
+
+def downgradeLootNode
+downgradeLootNode = { node ->
+    if (node instanceof List) {
+        node.each { downgradeLootNode(it) }
+        return
+    }
+    if (!(node instanceof Map)) {
+        return
+    }
+    if (node.function == 'minecraft:enchanted_count_increase') {
+        node.function = 'minecraft:looting_enchant'
+        node.remove('enchantment')
+    } else if (node.function == 'minecraft:copy_custom_data') {
+        node.function = 'minecraft:copy_nbt'
+    } else if (node.function == 'minecraft:copy_components' && node.include == ['minecraft:dyed_color']) {
+        node.function = 'minecraft:copy_nbt'
+        node.remove('include')
+        node.ops = [[op: 'replace', source: 'Color', target: 'display.color']]
+    }
+    if (node.condition == 'minecraft:random_chance_with_enchanted_bonus') {
+        node.condition = 'minecraft:random_chance_with_looting'
+        def ec = node.remove('enchanted_chance')
+        def uc = node.remove('unenchanted_chance')
+        node.remove('enchantment')
+        if (uc != null) {
+            node.chance = uc
+        } else if (ec instanceof Map && ec.base != null) {
+            node.chance = ec.base
+        }
+        if (ec instanceof Map && ec.per_level_above_first != null) {
+            node.looting_multiplier = ec.per_level_above_first
+        }
+    }
+    // item and block predicates: items/blocks string -> list or tag
+    ['items', 'blocks'].each { key ->
+        if (node[key] instanceof String) {
+            if (node[key].startsWith('#')) {
+                node.tag = node.remove(key).substring(1)
+            } else {
+                node[key] = [node[key]]
+            }
+        }
+    }
+    // item predicate: predicates.minecraft:custom_data -> nbt
+    if (node.predicates instanceof Map && node.predicates['minecraft:custom_data'] instanceof String) {
+        node.nbt = node.predicates.remove('minecraft:custom_data')
+        if (node.predicates.isEmpty()) {
+            node.remove('predicates')
+        }
+    }
+    // item predicate: predicates.minecraft:enchantments -> enchantments
+    if (node.predicates instanceof Map && node.predicates['minecraft:enchantments'] instanceof List) {
+        def list = node.predicates.remove('minecraft:enchantments').collect { entry ->
+            if (entry instanceof Map && entry.enchantments instanceof String) {
+                def copy = new LinkedHashMap(entry)
+                copy.enchantment = copy.remove('enchantments')
+                return copy
+            }
+            return entry
+        }
+        node.enchantments = list
+        if (node.predicates.isEmpty()) {
+            node.remove('predicates')
+        }
+    }
+    node.values().each { downgradeLootNode(it) }
+}
+
+def downgradeAdvancement = { Map adv ->
+    def icon = adv.display?.icon
+    if (icon instanceof Map && icon.id) {
+        icon.item = icon.remove('id')
+        icon.remove('count')
+    }
+    downgradeLootNode(adv)
+    return adv
+}
+
+def downgradeTrimMaterial = { Map trim ->
+    if (trim.override_armor_materials instanceof Map) {
+        def mapped = new LinkedHashMap()
+        trim.override_armor_materials.each { k, v -> mapped[k.toString().replaceFirst(/^minecraft:/, '')] = v }
+        trim.override_armor_materials = mapped
+    }
+    return trim
+}
+
+def downgradeTag = { Map tag ->
+    if (tag.values instanceof List) {
+        tag.values = tag.values.findAll { entry ->
+            def id = entry instanceof Map ? entry.id : entry
+            return !(id instanceof String && id in missingIds)
+        }
+    }
+    return tag
+}
+
+def isMissingEntry = { value ->
+    if (value instanceof String) {
+        return value in missingIds
+    }
+    if (value instanceof Map) {
+        return (value.id in missingIds) || (value.item in missingIds)
+    }
+    return false
+}
+
+def shouldDeleteDowngraded = { String path, Map data ->
+    if (path ==~ /data\/[^\/]+\/recipes?\/.*/) {
+        if (isMissingEntry(data.result)) {
+            return true
+        }
+        def ings = data.ingredients instanceof List ? data.ingredients : (data.ingredient != null ? [data.ingredient] : null)
+        if (ings != null && ings.size() == 1 && isMissingEntry(ings[0])) {
+            return true
+        }
+    }
+    if (path ==~ /data\/[^\/]+\/advancements?\/.*/) {
+        if (isMissingEntry(data.display?.icon)) {
+            return true
+        }
+    }
+    return false
+}
+
+// random numbers of the world generation keep their fields under "value" before 1.20.5
+def valueProviders = ['uniform', 'biased_to_bottom', 'clamped', 'clamped_normal', 'trapezoid'].collect { "minecraft:$it".toString() } as Set
+def downgradeWorldgen
+downgradeWorldgen = { node ->
+    if (node instanceof List) {
+        return node.collect { downgradeWorldgen(it) }
+    }
+    if (!(node instanceof Map)) {
+        return node
+    }
+    def result = node.collectEntries(new LinkedHashMap()) { key, value -> [(key): downgradeWorldgen(value)] }
+    def fields = result.findAll { it.key != 'type' }
+    // the heights have the same types, but their limits are objects and their fields never moved
+    def isHeight = fields.any { it.key.endsWith('_inclusive') && it.value instanceof Map }
+    return result.type in valueProviders && !isHeight && !fields.containsKey('value') ? [type: result.type, value: fields] : result
+}
+
+def downgradeData = { String path, String text ->
+    def renamed = renameIds(text)
+    def isRecipe = path ==~ /data\/[^\/]+\/recipes?\/.*/
+    def isLoot = path ==~ /data\/[^\/]+\/(?:loot_tables?|mantle\/loot_modifiers)\/.*/
+    def isAdv = path ==~ /data\/[^\/]+\/advancements?\/.*/
+    def isTag = path ==~ /data\/[^\/]+\/tags\/.*/
+    def isTrim = path ==~ /data\/[^\/]+\/trim_material\/.*/
+    if (path ==~ /data\/[^\/]+\/tinkering\/.*/) {
+        // the slot of the armor of animals, always after others
+        return renamed.replaceAll(/,\s*"body"/, '')
+    }
+    if (path ==~ /data\/[^\/]+\/worldgen\/.*/) {
+        return JsonOutput.prettyPrint(JsonOutput.toJson(downgradeWorldgen(new JsonSlurper().parseText(renamed))))
+    }
+    if (!(isRecipe || isLoot || isAdv || isTag || isTrim)) {
+        return renamed
+    }
+    def parsed = new JsonSlurper().parseText(renamed)
+    if (!(parsed instanceof Map)) {
+        return renamed
+    }
+    if (shouldDeleteDowngraded(path, parsed)) {
+        return null
+    }
+    if (isRecipe) {
+        downgradeRecipe(parsed)
+    } else if (isLoot) {
+        downgradeLootNode(parsed)
+        downgradeEntityPredicates(parsed)
+    } else if (isAdv) {
+        downgradeAdvancement(parsed)
+        downgradeComponents(parsed)
+        downgradeEntityPredicates(parsed)
+    } else if (isTag) {
+        downgradeTag(parsed)
+    } else if (isTrim) {
+        downgradeTrimMaterial(parsed)
+    }
+    return JsonOutput.prettyPrint(JsonOutput.toJson(parsed))
+}
 
 // tags only this version needs, such as the conventional ones its Fabric API does not have. Added to the generated ones
 def extraTags = rootProject.fileTree("src/compat/${project.name}") { include 'data/*/tags/**/*.json' }
@@ -75,13 +370,29 @@ tasks.named('processResources') {
     inputs.files(extraTags)
     exclude '.cache/**'
     doLast {
-        fileTree(destinationDir).matching { include 'data/**/*.json', 'assets/*/shaders/core/*.json', 'assets/*/atlases/*.json' }.each { file ->
-            def path = destinationDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')
-            def text = file.getText('UTF-8')
-            def converted = path.startsWith('data/') ? convertData(path, text) : path.contains('/atlases/') ? convertAtlas(text) : convertShader(text)
-            if (converted != text) {
-                file.setText(converted, 'UTF-8')
+        if (isUpgrade) {
+            fileTree(destinationDir).matching { include 'data/**/*.json', 'assets/*/shaders/core/*.json', 'assets/*/atlases/*.json' }.each { file ->
+                def path = destinationDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                def text = file.getText('UTF-8')
+                def converted = path.startsWith('data/') ? convertData(path, text) : path.contains('/atlases/') ? convertAtlas(text) : convertShader(text)
+                if (converted != text) {
+                    file.setText(converted, 'UTF-8')
+                }
             }
+        }
+        if (isDowngrade) {
+            def deleted = []
+            fileTree(destinationDir).matching { include 'data/**/*.json' }.each { file ->
+                def path = destinationDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                def text = file.getText('UTF-8')
+                def converted = downgradeData(path, text)
+                if (converted == null) {
+                    deleted << file
+                } else if (converted != text) {
+                    file.setText(converted, 'UTF-8')
+                }
+            }
+            deleted.each { it.delete() }
         }
         if (hasItemFiles) {
             fileTree(destinationDir).matching { include 'assets/*/models/item/*.json' }.each { file ->

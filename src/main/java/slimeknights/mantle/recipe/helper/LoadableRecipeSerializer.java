@@ -94,6 +94,7 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
     return ResourceLocation.fromNamespaceAndPath(syntheticNamespace(), "synthetic/" + Integer.toHexString(hash & 0x7fffffff));
   }
 
+  //? if >=1.20.5 {
   @Override
   public MapCodec<T> codec() {
     if (codec == null) {
@@ -102,6 +103,15 @@ public class LoadableRecipeSerializer<T extends Recipe<?>> implements LoggingRec
     }
     return codec;
   }
+  //?} else {
+  /*@Override
+  public com.mojang.serialization.Codec<T> codec() {
+    if (codec == null) {
+      codec = new LoadableMapCodec<>(loadable, json -> buildContext(syntheticId(json.toString().hashCode())).build());
+    }
+    return codec.codec();
+  }
+  *///?}
 
   @Override
   public T fromNetworkSafe(RegistryFriendlyByteBuf buffer) {

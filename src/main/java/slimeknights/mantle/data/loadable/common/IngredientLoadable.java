@@ -20,9 +20,14 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
 
   @Override
   public Ingredient convert(JsonElement element, String key, TypedMap context) {
+    //? if >=1.20.5 {
     return /*? if >=1.21.2 {*//*Ingredient.CODEC*//*?} else {*/(this == ALLOW_EMPTY ? Ingredient.CODEC : Ingredient.CODEC_NONEMPTY)/*?}*/
       .parse(JsonOps.INSTANCE, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.fixJson(element)*//*?} else {*/element/*?}*/)
       .getOrThrow(JsonSyntaxException::new);
+    //?} else {
+    /*return net.minecraft.Util.getOrThrow((this == ALLOW_EMPTY ? Ingredient.CODEC : Ingredient.CODEC_NONEMPTY)
+      .parse(JsonOps.INSTANCE, element), JsonSyntaxException::new);
+    *///?}
   }
 
   @Override
@@ -30,7 +35,11 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
     if (/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.isEmpty(object)*//*?} else {*/object.isEmpty()/*?}*/ && this == DISALLOW_EMPTY) {
       throw new IllegalArgumentException("Ingredient cannot be empty");
     }
+    //? if >=1.20.5 {
     return Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, object).getOrThrow(JsonSyntaxException::new);
+    //?} else {
+    /*return net.minecraft.Util.getOrThrow(Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, object), JsonSyntaxException::new);
+    *///?}
   }
 
   @Override

@@ -281,13 +281,21 @@ public class JsonHelper {
 
   /** Parses the given JSON element using the passed codec */
   public static <T> T parse(Codec<T> codec, JsonElement json) throws JsonParseException {
+    //? if >=1.20.5 {
     return codec.parse(new Dynamic<>(JsonOps.INSTANCE, json))
       .getOrThrow(JsonParseException::new);
+    //?} else {
+    /*return net.minecraft.Util.getOrThrow(codec.parse(new Dynamic<>(JsonOps.INSTANCE, json)), JsonParseException::new);
+    *///?}
   }
 
   /** Serializes the given object using the passed codec */
   public static <T> JsonElement serialize(Codec<T> codec, T object) {
+    //? if >=1.20.5 {
     return codec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(JsonParseException::new);
+    //?} else {
+    /*return net.minecraft.Util.getOrThrow(codec.encodeStart(JsonOps.INSTANCE, object), JsonParseException::new);
+    *///?}
   }
 
 

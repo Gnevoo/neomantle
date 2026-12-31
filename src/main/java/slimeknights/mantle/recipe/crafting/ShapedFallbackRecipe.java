@@ -76,13 +76,14 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
+      ItemStack./*? if >=1.20.5 {*/STRICT_CODEC/*?} else {*//*ITEM_WITH_COUNT_CODEC*//*?}*/.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
       ResourceLocation.CODEC.listOf().optionalFieldOf("alternatives", List.of()).forGetter(r -> r.alternatives)
     ).apply(inst, ShapedFallbackRecipe::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, ShapedFallbackRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
 
+    //? if >=1.20.5 {
     @Override
     public MapCodec<ShapedFallbackRecipe> codec() {
       return CODEC;
@@ -92,6 +93,22 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     public StreamCodec<RegistryFriendlyByteBuf, ShapedFallbackRecipe> streamCodec() {
       return STREAM_CODEC;
     }
+    //?} else {
+    /*@Override
+    public Codec<ShapedFallbackRecipe> codec() {
+      return CODEC.codec();
+    }
+
+    @Override
+    public ShapedFallbackRecipe fromNetwork(net.minecraft.network.FriendlyByteBuf buffer) {
+      return fromNetwork(RegistryFriendlyByteBuf.wrap(buffer));
+    }
+
+    @Override
+    public void toNetwork(net.minecraft.network.FriendlyByteBuf buffer, ShapedFallbackRecipe recipe) {
+      toNetwork(RegistryFriendlyByteBuf.wrap(buffer), recipe);
+    }
+    *///?}
 
     private static ShapedFallbackRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
       String group = buffer.readUtf();

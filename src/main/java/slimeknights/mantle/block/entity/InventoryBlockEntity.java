@@ -104,6 +104,7 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
    * This keeps slots and storage in sync with the rest of the game (e.g. a 256-stack item stacks to 256 here,
    * a 16-stack item to 16, a tool to 1), instead of a flat 64 that mismatched modded stack sizes and duped items.
    */
+  //? if >=1.20.5
   @Override
   public int getMaxStackSize(ItemStack stack) {
     return Math.min(this.stackSizeLimit, stack.getMaxStackSize());
@@ -238,7 +239,11 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
         // (1.20 mutated it). The old code ignored the return, so each entry was written as just
         // {Slot:i} with no item id -> items were lost on save and never synced (casting table items
         // invisible, "No key id in MapLike[{Slot:Nb}]" errors). Store the returned merged tag.
+        //? if >=1.20.5 {
         nbttaglist.add(inventory.getItem(i).save(registries, itemTag));
+        //?} else {
+        /*nbttaglist.add(inventory.getItem(i).save(itemTag));
+        *///?}
       }
     }
 
@@ -258,7 +263,11 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
         // 1.21: the slot compound carries a "Slot" byte alongside the item; an empty slot saved as
         // just {Slot:N} (no "id") makes the strict ItemStack codec throw ("No key id in MapLike"),
         // which dropped the synced item client-side (casting table contents looked invisible).
+        //? if >=1.20.5 {
         ItemStack stack = itemTag.contains("id") ? ItemStack.parseOptional(registries, itemTag) : ItemStack.EMPTY;
+        //?} else {
+        /*ItemStack stack = itemTag.contains("id") ? ItemStack.of(itemTag) : ItemStack.EMPTY;
+        *///?}
         int limit = this.getMaxStackSize(stack);
         if (!stack.isEmpty() && stack.getCount() > limit) {
           stack.setCount(limit);

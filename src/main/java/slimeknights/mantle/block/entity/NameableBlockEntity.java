@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Extension of tile entity to make it namable
  */
-public abstract class NameableBlockEntity extends MantleBlockEntity implements INameableMenuProvider, ExtendedScreenHandlerFactory<BlockPos> {
+public abstract class NameableBlockEntity extends MantleBlockEntity implements INameableMenuProvider, ExtendedScreenHandlerFactory/*? if >=1.20.5 {*/<BlockPos>/*?}*/ {
 	private static final String TAG_CUSTOM_NAME = "CustomName";
 
 	/** Default title for this tile entity */
@@ -31,16 +31,27 @@ public abstract class NameableBlockEntity extends MantleBlockEntity implements I
 	}
 
 	/** The client finds the block entity of the menu using its position */
+	//? if >=1.20.5 {
 	@Override
 	public BlockPos getScreenOpeningData(ServerPlayer player) {
 		return getBlockPos();
 	}
+	//?} else {
+	/*@Override
+	public void writeScreenOpeningData(ServerPlayer player, net.minecraft.network.FriendlyByteBuf buf) {
+		buf.writeBlockPos(getBlockPos());
+	}
+	*///?}
 
 	@Override
 	public void loadAdditional(CompoundTag tags, HolderLookup.Provider registries) {
 		super.loadAdditional(tags, registries);
 		if (tags.contains(TAG_CUSTOM_NAME, Tag.TAG_STRING)) {
+			//? if >=1.20.5 {
 			this.customName = Component.Serializer.fromJson(tags.getString(TAG_CUSTOM_NAME), registries);
+			//?} else {
+			/*this.customName = Component.Serializer.fromJson(tags.getString(TAG_CUSTOM_NAME));
+			*///?}
 		}
 	}
 
@@ -48,7 +59,11 @@ public abstract class NameableBlockEntity extends MantleBlockEntity implements I
 	public void saveSynced(CompoundTag tags, HolderLookup.Provider registries) {
 		super.saveSynced(tags, registries);
 		if (this.hasCustomName()) {
+			//? if >=1.20.5 {
 			tags.putString(TAG_CUSTOM_NAME, Component.Serializer.toJson(this.customName, registries));
+			//?} else {
+			/*tags.putString(TAG_CUSTOM_NAME, Component.Serializer.toJson(this.customName));
+			*///?}
 		}
 	}
 }

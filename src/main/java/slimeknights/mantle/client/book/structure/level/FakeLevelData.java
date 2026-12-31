@@ -14,6 +14,7 @@ public class FakeLevelData implements WritableLevelData {
   private BlockPos spawnPos = BlockPos.ZERO;
   private float spawnAngle;
 
+  //? if >=1.20.5 {
   @Override
   public void setSpawn(BlockPos spawn, float angle) {
     this.spawnPos = spawn;
@@ -24,6 +25,42 @@ public class FakeLevelData implements WritableLevelData {
   public BlockPos getSpawnPos() {
     return this.spawnPos;
   }
+  //?} else {
+  /*@Override
+  public void setXSpawn(int x) {
+    this.spawnPos = new BlockPos(x, this.spawnPos.getY(), this.spawnPos.getZ());
+  }
+
+  @Override
+  public void setYSpawn(int y) {
+    this.spawnPos = new BlockPos(this.spawnPos.getX(), y, this.spawnPos.getZ());
+  }
+
+  @Override
+  public void setZSpawn(int z) {
+    this.spawnPos = new BlockPos(this.spawnPos.getX(), this.spawnPos.getY(), z);
+  }
+
+  @Override
+  public void setSpawnAngle(float angle) {
+    this.spawnAngle = angle;
+  }
+
+  @Override
+  public int getXSpawn() {
+    return this.spawnPos.getX();
+  }
+
+  @Override
+  public int getYSpawn() {
+    return this.spawnPos.getY();
+  }
+
+  @Override
+  public int getZSpawn() {
+    return this.spawnPos.getZ();
+  }
+  *///?}
 
   @Override
   public float getSpawnAngle() {

@@ -272,7 +272,7 @@ public final class ConfigFile {
 
     /** Ends the current section */
     public Builder pop() {
-      sections.removeLast();
+      sections.remove(sections.size() - 1);
       return this;
     }
 

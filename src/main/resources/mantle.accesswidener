@@ -113,7 +113,12 @@ accessible method net/minecraft/client/resources/model/SimpleBakedModel$Builder 
 accessible method net/minecraft/client/renderer/block/model/BlockModel bakeFace (Lnet/minecraft/client/renderer/block/model/BlockElement;Lnet/minecraft/client/renderer/block/model/BlockElementFace;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/renderer/block/model/BakedQuad;
 #?} elif <1.21 {
 #accessible method net/minecraft/client/renderer/block/model/BlockModel bakeFace (Lnet/minecraft/client/renderer/block/model/BlockElement;Lnet/minecraft/client/renderer/block/model/BlockElementFace;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/core/Direction;Lnet/minecraft/client/resources/model/ModelState;Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/renderer/block/model/BakedQuad;
+#?}
+#? if >=1.20.5 <1.21 {
 #accessible class net/minecraft/server/ReloadableServerResources$ConfigurableRegistryLookup
+#?}
+#? if <1.20.5 {
+#accessible field net/minecraft/resources/RegistryOps lookupProvider Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;
 #?}
 # commands
 accessible field net/minecraft/tags/TagEntry id Lnet/minecraft/resources/ResourceLocation;

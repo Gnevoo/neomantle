@@ -11,11 +11,13 @@
     "InventoryMixin",
     "ItemEntityMixin",
     "ItemMixin",
+    "ItemStackComponentsMixin",
     "LivingEntityMixin",
     "LootContextMixin",
     "LootTableMixin",
     "MappedRegistryMixin",
     "PlayerMixin",
+    "RecipeResultMixin",
     "ReloadableServerResourcesMixin"
   ],
   "client": [
