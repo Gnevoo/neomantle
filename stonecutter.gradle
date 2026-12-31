@@ -58,7 +58,7 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('Component.translatableEscape(', 'Component.translatable(')
-                replace('import net.minecraft.network.chat.ComponentSerialization;', 'import net.minecraft.util.ExtraCodecs;')
+                replace('import net.minecraft.network.chat.ComponentSerialization;', current.parsed.matches('<1.17') ? '' : 'import net.minecraft.util.ExtraCodecs;')
                 replace('ComponentSerialization.CODEC', current.parsed.matches('<1.19.3') ? 'slimeknights.mantle.compat.CompatCodecs.COMPONENT' : 'ExtraCodecs.COMPONENT')
                 replace('Properties.ofFullCopy(', 'Properties.copy(')
                 // block constructors took the properties first
@@ -136,7 +136,12 @@ stonecutter.parameters {
             }
             regex(true) {
                 replace('\\bPackOutput\\b' + (current.parsed.matches('<1.19') ? '(?!\\.(?:PathProvider|Target)\\b)' : ''), 'DataGenerator', '', '')
-                replace('\\bFabricDataOutput\\b', 'FabricDataGenerator', '', '')
+                if (current.parsed.matches('<1.17')) {
+                    replace('net\\.fabricmc\\.fabric\\.api\\.datagen\\.v1\\.FabricDataOutput\\b', 'net.minecraft.data.DataGenerator', '', '')
+                    replace('(?<!\\.)\\bFabricDataOutput\\b', 'DataGenerator', '', '')
+                } else {
+                    replace('\\bFabricDataOutput\\b', 'FabricDataGenerator', '', '')
+                }
                 replace('\\bModelBaker\\b', 'ModelBakery', '', '')
                 replace('\\bQuaternionf\\b', 'Quaternion', '', '')
                 replace('\\bAxis\\.([XYZ][PN])\\.', 'Vector3f.$1.', '', '')
@@ -161,6 +166,75 @@ stonecutter.parameters {
                 // the recipe builders had no category
                 replace('\\bRecipeCategory(\\.[A-Z_]+| \\w+), ', '', '', '')
                 replace('\\.(shaped|shapeless|stonecutting)\\(category, ', '.$1(', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('<1.17')) {
+        def players = '((?:\\w+\\.)*(?:player|oldPlayer|newPlayer|playerIn|serverPlayer|entityplayer))'
+        replacements {
+            string(true) {
+                replace('net.minecraft.MethodsReturnNonnullByDefault', 'slimeknights.mantle.compat.MethodsReturnNonnullByDefault')
+                replace('net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier', 'slimeknights.mantle.compat.block.BlockEntitySupplier')
+                replace('net.minecraft.world.level.block.entity.BlockEntityTicker', 'slimeknights.mantle.compat.block.BlockEntityTicker')
+                replace('net.minecraft.world.level.block.EntityBlock', 'slimeknights.mantle.compat.block.EntityBlock')
+                replace('net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider', 'slimeknights.mantle.compat.client.BlockEntityRendererProvider')
+                replace('net.minecraft.client.renderer.blockentity.BlockEntityRenderers', 'slimeknights.mantle.compat.client.BlockEntityRenderers')
+                replace('net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent', 'slimeknights.mantle.compat.client.ClientTooltipComponent')
+                replace('net.minecraft.world.inventory.tooltip.TooltipComponent', 'slimeknights.mantle.compat.client.TooltipComponent')
+                replace('net.minecraft.world.inventory.ClickAction', 'slimeknights.mantle.compat.item.ClickAction')
+                replace('net.minecraft.world.entity.SlotAccess', 'slimeknights.mantle.compat.item.SlotAccess')
+                // there were no game tests
+                replace('net.minecraft.gametest.framework.', 'slimeknights.mantle.gametest.old.')
+                replace('net.fabricmc.fabric.api.gametest.v1.', 'slimeknights.mantle.gametest.old.')
+                replace('net.minecraft.server.packs.resources.ResourceProvider', 'net.minecraft.server.packs.resources.ResourceManager')
+                replace('net.fabricmc.fabric.api.resource.conditions.v1', 'slimeknights.mantle.compat.condition')
+                replace('net.fabricmc.fabric.impl.datagen.FabricDataGenHelper', 'slimeknights.mantle.compat.condition.FabricDataGenHelper')
+                replace('implements DirectBlockEntityRenderer', 'extends DirectBlockEntityRenderer')
+                replace('.setShaderColor(', '.color4f(')
+                replace('VertexFormat.Mode.QUADS', '7')
+                replace('getContainerSlot()', 'slot')
+                replace('.hasBlockEntity()', '.getBlock().isEntityBlock()')
+                replace('Mth.DEG_TO_RAD', '((float)Math.PI / 180f)')
+                replace('ItemStack.isSameItemSameTags(', 'slimeknights.mantle.compat.CompatUtil.isSameItemSameTags(')
+                replace('this.addRenderableWidget(', 'this.addButton(')
+                replace('this.renderables)', 'this.buttons)')
+                replace('renderAndDecorateItem(stack, x, y, seed))', 'renderAndDecorateItem(stack, x, y))')
+                replace('renderAndDecorateItem(entity, stack, x, y, seed))', 'renderAndDecorateItem(entity, stack, x, y))')
+                replace('this.minecraft.getItemRenderer().renderAndDecorateItem(stack, x, y, seed, z))', 'OldRender.renderItem(stack, x, y, z))')
+            }
+            regex(true) {
+                replace('\\b(getServer\\(\\)|server)\\.getResourceManager\\(\\)', '$1.resources.getResourceManager()', '', '')
+                // there were no shaders
+                replace('RenderSystem\\.setShader\\([^;]*\\);', '', '', '')
+                replace('RenderSystem\\.setShaderTexture\\(0, ', 'slimeknights.mantle.compat.client.OldRender.bind(', '', '')
+                replace('(?<![\\w.])Tag\\.TAG_(?!ANY)(\\w+)', 'net.fabricmc.fabric.api.util.NbtType.$1', '', '')
+                replace('(?<![\\w.])Tag\\.TAG_ANY_NUMERIC', 'net.fabricmc.fabric.api.util.NbtType.NUMBER', '', '')
+                replace(players + '\\.getInventory\\(\\)', '$1.inventory', '', '')
+                replace(players + '\\.getAbilities\\(\\)', '$1.abilities', '', '')
+                replace(players + '\\.getYRot\\(\\)', '$1.yRot', '', '')
+                replace(players + '\\.getXRot\\(\\)', '$1.xRot', '', '')
+                replace('\\bResourceProvider\\b(?=[ >])', 'ResourceManager', '', '')
+                replace('\\b(stack|held|itemStack)\\.is\\(', 'slimeknights.mantle.compat.CompatUtil.is($1, ', '', '')
+                replace('\\b(\\w+)\\.mulPoseMatrix\\(', 'slimeknights.mantle.compat.client.OldRender.mul($1, ', '', '')
+                replace('(?:net\\.minecraft\\.util\\.)?\\bExtraCodecs\\.(POSITIVE_INT|NON_NEGATIVE_INT)\\b', 'slimeknights.mantle.compat.CompatCodecs.$1', '', '')
+                replace('import net\\.minecraft\\.util\\.ExtraCodecs;', '', '', '')
+                // the names of the tags of items were not constants
+                replace('\\bItemStack\\.TAG_DISPLAY\\b', '"display"', '', '')
+                replace('\\bItemStack\\.TAG_LORE\\b', '"Lore"', '', '')
+                replace('\\bItemStack\\.TAG_DAMAGE\\b', '"Damage"', '', '')
+                replace('\\bItemStack\\.TAG_ENCH\\b', '"Enchantments"', '', '')
+                replace('\\bEnchantedBookItem\\.TAG_STORED_ENCHANTMENTS\\b', '"StoredEnchantments"', '', '')
+                replace('\\bDyeableLeatherItem\\.TAG_COLOR\\b', '"color"', '', '')
+                replace('\\bDyeableLeatherItem\\.TAG_DISPLAY\\b', '"display"', '', '')
+                replace('\\bPotionUtils\\.TAG_POTION\\b', '"Potion"', '', '')
+                replace('\\bPotionUtils\\.TAG_CUSTOM_POTION_COLOR\\b', '"CustomPotionColor"', '', '')
+                replace('\\bPotionUtils\\.TAG_CUSTOM_POTION_EFFECTS\\b', '"CustomPotionEffects"', '', '')
+                replace('\\bBlockItem\\.BLOCK_ENTITY_TAG\\b', '"BlockEntityTag"', '', '')
+                replace('\\bEntityType\\.ENTITY_TAG\\b', '"EntityTag"', '', '')
+                replace('\\bPlayerHeadItem\\.TAG_SKULL_OWNER\\b', '"SkullOwner"', '', '')
+                replace('\\bBannerBlockEntity\\.TAG_PATTERNS\\b', '"Patterns"', '', '')
+                replace('\\bBannerBlockEntity\\.TAG_PATTERN\\b', '"Pattern"', '', '')
+                replace('\\bBannerBlockEntity\\.TAG_COLOR\\b', '"Color"', '', '')
             }
         }
     }

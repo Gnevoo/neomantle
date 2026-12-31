@@ -58,7 +58,7 @@ public class StructureElement extends SizedBookElement {
     this.transX = x + width / 2F;
     this.transY = y + height / 2F;
 
-    this.additionalTransform = new Transformation(null, /*? if <1.19.3 {*//*Quaternionf.fromYXZ(0, (float)(25 * Math.PI / 180f), 0)*//*?} else {*/new Quaternionf().rotateYXZ(0, (float)(25 * Math.PI / 180f), 0)/*?}*/, null, /*? if <1.19.3 {*//*Quaternionf.fromYXZ((float)(-45 * Math.PI / 180f), 0, 0)*//*?} else {*/new Quaternionf().rotateYXZ((float)(-45 * Math.PI / 180f), 0, 0)/*?}*/);
+    this.additionalTransform = new Transformation(null, /*? if <1.17 {*//*slimeknights.mantle.compat.client.OldMatrix.fromYXZ(0, (float)(25 * Math.PI / 180f), 0)*//*?} elif <1.19.3 {*//*Quaternionf.fromYXZ(0, (float)(25 * Math.PI / 180f), 0)*//*?} else {*/new Quaternionf().rotateYXZ(0, (float)(25 * Math.PI / 180f), 0)/*?}*/, null, /*? if <1.17 {*//*slimeknights.mantle.compat.client.OldMatrix.fromYXZ((float)(-45 * Math.PI / 180f), 0, 0)*//*?} elif <1.19.3 {*//*Quaternionf.fromYXZ((float)(-45 * Math.PI / 180f), 0, 0)*//*?} else {*/new Quaternionf().rotateYXZ((float)(-45 * Math.PI / 180f), 0, 0)/*?}*/);
   }
 
   @Override

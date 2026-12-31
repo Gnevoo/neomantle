@@ -117,7 +117,7 @@ public final class ExtraHeartRenderer {
       heartOffset = WITHER_VARIANT;
       // absorption shows as wither under the effects of wither, no other changes
       absorpOffset = WITHER_VARIANT;
-    } else if (player.isFullyFrozen()) {
+    } else if (/*? if <1.17 {*//*false*//*?} else {*/player.isFullyFrozen()/*?}*/) {
       heartOffset = FREEZE_VARIANT;
     }
     // if hardcore, switch to the hardcore hearts

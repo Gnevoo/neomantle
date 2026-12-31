@@ -118,12 +118,26 @@ public final class DefaultCustomIngredients {
 
     @Override
     public ListIngredient read(FriendlyByteBuf buffer) {
+      //? if <1.17 {
+      /^int size = buffer.readVarInt();
+      List<Ingredient> ingredients = new ArrayList<>();
+      for (int i = 0; i < size; i++) {
+        ingredients.add(Ingredient.fromNetwork(buffer));
+      }
+      return new ListIngredient(this, ingredients);
+      ^///?} else {
       return new ListIngredient(this, buffer.readList(Ingredient::fromNetwork));
+      //?}
     }
 
     @Override
     public void write(FriendlyByteBuf buffer, ListIngredient ingredient) {
+      //? if <1.17 {
+      /^buffer.writeVarInt(ingredient.ingredients.size());
+      ingredient.ingredients.forEach(value -> value.toNetwork(buffer));
+      ^///?} else {
       buffer.writeCollection(ingredient.ingredients, (buf, value) -> value.toNetwork(buf));
+      //?}
     }
   }
 

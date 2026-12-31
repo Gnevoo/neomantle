@@ -41,7 +41,7 @@ public class PlayerGameTests implements FabricGameTest {
   @SuppressWarnings("removal")  // the only mock with a real inventory and connection
   private static ServerPlayer makePlayer(GameTestHelper helper) {
     //? if <1.20 {
-    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-player")/^? if >=1.19 <1.19.3 {^//^, null^//^?}^/);
+    /*ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-player")/^? if >=1.19 <1.19.3 {^//^, null^//^?} elif <1.17 {^//^, new net.minecraft.server.level.ServerPlayerGameMode(helper.getLevel())^//^?}^/);
     net.minecraft.network.Connection connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
     new io.netty.channel.embedded.EmbeddedChannel(connection);
     // the server of the tests has no profile cache, which placeNewPlayer needs
@@ -60,10 +60,10 @@ public class PlayerGameTests implements FabricGameTest {
     player.getInventory().setItem(4, new ItemStack(Items.EMERALD));
     player.getInventory().offhand.set(0, mark(new ItemStack(Items.SHIELD)));
     player.getInventory().dropAll();
-    helper.assertTrue(player.getInventory().getItem(3).is(Items.DIAMOND), "The soulbound item dropped");
-    helper.assertTrue(player.getOffhandItem().is(Items.SHIELD), "The soulbound offhand item dropped");
+    helper.assertTrue(player.getInventory().getItem(3).getItem() == Items.DIAMOND, "The soulbound item dropped");
+    helper.assertTrue(player.getOffhandItem().getItem() == Items.SHIELD, "The soulbound offhand item dropped");
     helper.assertTrue(player.getInventory().getItem(4).isEmpty(), "The normal item did not drop");
-    player.discard();
+    player./*? if <1.17 {*//*remove*//*?} else {*/discard/*?}*/();
     helper.succeed();
   }
 
@@ -79,7 +79,7 @@ public class PlayerGameTests implements FabricGameTest {
     float criticalDamage = critical.getMaxHealth() - critical.getHealth();
     helper.assertTrue(normalDamage > 0, "The normal attack did no damage");
     helper.assertTrue(criticalDamage > normalDamage, "The critical attack did " + criticalDamage + " and the normal one " + normalDamage);
-    player.discard();
+    player./*? if <1.17 {*//*remove*//*?} else {*/discard/*?}*/();
     helper.succeed();
   }
 
@@ -125,14 +125,17 @@ public class PlayerGameTests implements FabricGameTest {
     }
     for (net.minecraft.world.damagesource.DamageSource source : sources) {
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_FIRE, source.isFire());
+      //? if >=1.17
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_FALL, source.isFall());
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_PROJECTILE, source.isProjectile());
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_EXPLOSION, source.isExplosion());
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_ARMOR, source.isBypassArmor());
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_INVULNERABILITY, source.isBypassInvul());
+      //? if >=1.17
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.DAMAGES_HELMET, source.isDamageHelmet());
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.BYPASSES_EFFECTS, source.isBypassMagic());
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.WITCH_RESISTANT_TO, source.isMagic());
+      //? if >=1.17
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.NO_ANGER, source.isNoAggro());
       checkTag(errors, source, slimeknights.mantle.compat.damage.DamageTypeTags.IS_LIGHTNING, source == net.minecraft.world.damagesource.DamageSource.LIGHTNING_BOLT);
     }

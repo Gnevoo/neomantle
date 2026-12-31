@@ -134,8 +134,16 @@ public class TagSourceArgument {
     if (custom != null) {
       return custom;
     }
+    //? if <1.17 {
+    /*Registry<?> registry = (Registry<?>)context.getSource().registryAccess().registry((ResourceKey)key).orElse(null);
+    if (registry == null) {
+      throw NOT_FOUND.create(id);
+    }
+    return new RegistryTagSource<>(registry);
+    *///?} else {
     return new RegistryTagSource<>(/*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/
       .registry(key)
       .orElseThrow(() -> NOT_FOUND.create(id)));
+    //?}
   }
 }

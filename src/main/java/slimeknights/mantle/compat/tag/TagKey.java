@@ -45,7 +45,7 @@ public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, ResourceLoc
   // Gets the contents, null if the data packs do not have the tag
   @javax.annotation.Nullable
   public Tag<T> contents() {
-    return SerializationTags.getInstance().getOrEmpty(registry).getTag(location);
+    return /^? if <1.17 {^//^OldTags.get(registry)^//^?} else {^/SerializationTags.getInstance().getOrEmpty(registry)/^?}^/.getTag(location);
   }
 
   @Override

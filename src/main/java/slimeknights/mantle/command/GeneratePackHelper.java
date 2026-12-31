@@ -109,7 +109,7 @@ public class GeneratePackHelper {
     *///?} elif >=1.19.4 {
     pack.addProperty("pack_format", SharedConstants.getCurrentVersion().getPackVersion(packType));
     //?} else {
-    /*pack.addProperty("pack_format", packType.getVersion(SharedConstants.getCurrentVersion()));
+    /*pack.addProperty("pack_format", /^? if <1.17 {^//^SharedConstants.getCurrentVersion().getPackVersion()^//^?} else {^/packType.getVersion(SharedConstants.getCurrentVersion())/^?}^/);
     *///?}
     meta.add("pack", pack);
     saveJson(meta, path);

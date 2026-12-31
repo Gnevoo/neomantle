@@ -117,6 +117,10 @@ public final class EntityIconRenderer {
       /*graphics.enableScissor(x, y, x + size, y + size);
       try {
         int anchorY = y + size / 2 + Math.round(scale * entity.getBbHeight() / 2.0F);
+        int itemScale = scale;
+        //? if <1.17 {
+        /^slimeknights.mantle.compat.client.OldRender.withPose(graphics.pose(), () -> InventoryScreen.renderEntityInInventory(x + size / 2, anchorY, itemScale, 0.0F, 0.0F, entity));
+        ^///?} else {
         PoseStack modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushPose();
         modelViewStack.mulPoseMatrix(graphics.pose().last().pose());
@@ -127,6 +131,7 @@ public final class EntityIconRenderer {
           modelViewStack.popPose();
           RenderSystem.applyModelViewMatrix();
         }
+        //?}
       } finally {
         graphics.disableScissor();
       }

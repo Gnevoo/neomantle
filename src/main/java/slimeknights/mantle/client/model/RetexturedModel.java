@@ -199,7 +199,7 @@ public class RetexturedModel implements UnbakedGeometry {
     private class RetexturedOverride extends ItemOverrides {
       @Nullable
       @Override
-      public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity, int pSeed) {
+      public BakedModel resolve(BakedModel originalModel, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity entity/*? if >=1.17 {*/, int pSeed/*?}*/) {
         if (stack.isEmpty()) {
           return originalModel;
         }

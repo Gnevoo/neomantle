@@ -26,8 +26,13 @@ public class WrapperSlot extends Slot {
   }
 
   @Override
+  //? if <1.17 {
+  /*public ItemStack onTake(Player playerIn, ItemStack stack) {
+    return this.parent.onTake(playerIn, stack);
+  *///?} else {
   public void onTake(Player playerIn, ItemStack stack) {
     this.parent.onTake(playerIn, stack);
+  //?}
   }
 
   @Override
@@ -101,6 +106,7 @@ public class WrapperSlot extends Slot {
     return this.parent.isActive();
   }
 
+  //? if >=1.17 {
   @Override
   public Optional<ItemStack> tryRemove(int pCount, int pDecrement, Player pPlayer) {
     return this.parent.tryRemove(pCount, pDecrement, pPlayer);
@@ -120,6 +126,7 @@ public class WrapperSlot extends Slot {
   public boolean allowModification(Player pPlayer) {
     return this.parent.allowModification(pPlayer);
   }
+  //?}
 
   //? if >=1.20 {
   @Override

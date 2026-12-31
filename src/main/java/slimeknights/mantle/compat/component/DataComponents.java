@@ -996,6 +996,15 @@ public final class DataComponents {
     };
   }
 
+  //? if <1.17 {
+  /^private static CompoundTag storeEnchantment(ResourceLocation id, int level) {
+    CompoundTag tag = new CompoundTag();
+    tag.putString("id", id.toString());
+    tag.putShort("lvl", (short)level);
+    return tag;
+  }
+  ^///?}
+
   private static DataComponentType.NbtBridge<ItemEnchantments> enchantmentBridge(String listKey) {
     return new DataComponentType.NbtBridge<>() {
       @Nullable
@@ -1009,10 +1018,10 @@ public final class DataComponents {
         Object2IntOpenHashMap<Holder<Enchantment>> map = new Object2IntOpenHashMap<>(list.size());
         for (int i = 0; i < list.size(); i++) {
           CompoundTag entry = list.getCompound(i);
-          ResourceLocation id = EnchantmentHelper.getEnchantmentId(entry);
+          ResourceLocation id = /^? if <1.17 {^//^ResourceLocation.tryParse(entry.getString("id"))^//^?} else {^/EnchantmentHelper.getEnchantmentId(entry)/^?}^/;
           if (id != null) {
             BuiltInRegistries.ENCHANTMENT.getOptional(id).ifPresent(ench ->
-              map.put(BuiltInRegistries.ENCHANTMENT.wrapAsHolder(ench), EnchantmentHelper.getEnchantmentLevel(entry)));
+              map.put(BuiltInRegistries.ENCHANTMENT.wrapAsHolder(ench), /^? if <1.17 {^//^Math.max(0, Math.min(255, entry.getInt("lvl")))^//^?} else {^/EnchantmentHelper.getEnchantmentLevel(entry)/^?}^/));
           }
         }
         return map.isEmpty() ? ItemEnchantments.EMPTY : new ItemEnchantments(map, true);
@@ -1027,9 +1036,9 @@ public final class DataComponents {
         }
         ListTag list = new ListTag();
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : value.entrySet()) {
-          ResourceLocation id = EnchantmentHelper.getEnchantmentId(entry.getKey().value());
+          ResourceLocation id = /^? if <1.17 {^//^BuiltInRegistries.ENCHANTMENT.getKey(entry.getKey().value())^//^?} else {^/EnchantmentHelper.getEnchantmentId(entry.getKey().value())/^?}^/;
           if (id != null) {
-            list.add(EnchantmentHelper.storeEnchantment(id, entry.getIntValue()));
+            list.add(/^? if <1.17 {^//^storeEnchantment(id, entry.getIntValue())^//^?} else {^/EnchantmentHelper.storeEnchantment(id, entry.getIntValue())/^?}^/);
           }
         }
         stack.getOrCreateTag().put(listKey, list);

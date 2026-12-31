@@ -309,7 +309,7 @@ public class FluidTransferHelper {
         }
         transaction.commit();
       }
-      bucket.checkExtraContent(player, world, held, pos.relative(offset));
+      bucket.checkExtraContent(/*? if >=1.17 {*/player, /*?}*/world, held, pos.relative(offset));
       playEmptySound(world, pos, player, fluid);
       if (!player.isCreative()) {
         player.setItemInHand(hand, slimeknights.mantle.item.ContainerFoodItem.getRemainder(held));

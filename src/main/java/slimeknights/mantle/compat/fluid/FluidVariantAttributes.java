@@ -74,8 +74,9 @@ public final class FluidVariantAttributes {
 
   public static SoundEvent getFillSound(FluidVariant variant) {
     return getHandlerOrDefault(variant.getFluid()).getFillSound(variant)
+      //? if >=1.17
       .or(() -> variant.getFluid().getPickupSound())
-      .orElse(SoundEvents.BUCKET_FILL);
+      .orElse(/^? if <1.17 {^//^variant.getFluid().is(net.minecraft.tags.FluidTags.LAVA) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL^//^?} else {^/SoundEvents.BUCKET_FILL/^?}^/);
   }
 
   public static SoundEvent getEmptySound(FluidVariant variant) {

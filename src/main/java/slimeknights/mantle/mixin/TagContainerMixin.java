@@ -1,6 +1,6 @@
 package slimeknights.mantle.mixin;
 
-//? if <1.18.2 {
+//? if >=1.17 <1.18.2 {
 /*import net.minecraft.tags.TagContainer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

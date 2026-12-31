@@ -72,10 +72,12 @@ public class TypedDamageSource extends DamageSource {
     return super.isBypassArmor() || is(DamageTypeTags.BYPASSES_ARMOR);
   }
 
+  //? if >=1.17 {
   @Override
   public boolean isDamageHelmet() {
     return super.isDamageHelmet() || is(DamageTypeTags.DAMAGES_HELMET);
   }
+  //?}
 
   @Override
   public boolean isBypassInvul() {
@@ -99,20 +101,24 @@ public class TypedDamageSource extends DamageSource {
     return super.isFire() || is(DamageTypeTags.IS_FIRE);
   }
 
+  //? if >=1.17 {
   @Override
   public boolean isNoAggro() {
     return super.isNoAggro() || is(DamageTypeTags.NO_ANGER);
   }
+  //?}
 
   @Override
   public boolean isMagic() {
     return super.isMagic() || is(DamageTypeTags.WITCH_RESISTANT_TO);
   }
 
+  //? if >=1.17 {
   @Override
   public boolean isFall() {
     return super.isFall() || is(DamageTypeTags.IS_FALL);
   }
+  //?}
 
   @Override
   public float getFoodExhaustion() {

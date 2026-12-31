@@ -94,7 +94,7 @@ public class RenderingHelper {
     *///?} elif >=1.19.4 {
     Minecraft.getInstance().getItemRenderer().renderStatic(item, renderItem.getTransform(), light, OverlayTexture.NO_OVERLAY, matrices, buffer, Minecraft.getInstance().level, 0);
     //?} else {
-    /*Minecraft.getInstance().getItemRenderer().renderStatic(item, renderItem.getTransform(), light, OverlayTexture.NO_OVERLAY, matrices, buffer, 0);
+    /*Minecraft.getInstance().getItemRenderer().renderStatic(item, renderItem.getTransform(), light, OverlayTexture.NO_OVERLAY, matrices, buffer/^? if >=1.17 {^/, 0/^?}^/);
     *///?}
     matrices.popPose();
   }

@@ -27,7 +27,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+//? if >=1.17
 import net.minecraft.world.level.entity.LevelEntityGetter;
+//? if >=1.17
 import net.minecraft.world.level.gameevent.GameEvent;
 //? if >=1.19
 import net.minecraft.world.level.gameevent.GameEvent.Context;
@@ -228,8 +230,8 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   }
 
   @Override
-  public void setMapData(String mapId, MapItemSavedData mapDataIn) {
-    this.maps.put(mapId, mapDataIn);
+  public void setMapData(/^? if >=1.17 {^/String mapId, /^?}^/MapItemSavedData mapDataIn) {
+    this.maps.put(/^? if <1.17 {^//^mapDataIn.getId()^//^?} else {^/mapId/^?}^/, mapDataIn);
   }
 
   @Override
@@ -291,10 +293,12 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   }
   //?}
 
+  //? if >=1.17 {
   @Override
   protected LevelEntityGetter<Entity> getEntities() {
     return FakeEntityGetter.INSTANCE;
   }
+  //?}
 
   //? if <1.18 {
   /*@Override
@@ -335,6 +339,7 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   public void levelEvent(@Nullable /*? if >=1.21.5 {*//*Entity*//*?} else {*/Player/*?}*/ player, int type, @Nonnull BlockPos pos, int data) {}
 
+  //? if >=1.17 {
   @Override
   //? if >=1.20.5 {
   public void gameEvent(Holder<GameEvent> pEvent, Vec3 pPosition, Context pContext) {}
@@ -343,6 +348,7 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   *///?} else {
   /*public void gameEvent(GameEvent pEvent, Vec3 pPosition, Context pContext) {}
   *///?}
+  //?}
 
   //? if >=1.19.3 {
   @Override

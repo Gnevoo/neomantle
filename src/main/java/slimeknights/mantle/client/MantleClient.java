@@ -76,6 +76,9 @@ public class MantleClient implements ClientModInitializer {
     MantleShaders.init();
     //?}
     MantleFluidRenderHandler.registerAll();
+    //? if <1.17 {
+    /*net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(slimeknights.mantle.compat.tag.OldTags.PACKET, (client, handler, buffer, sender) -> client.execute(slimeknights.mantle.compat.tag.OldTags.read(buffer)));
+    *///?}
     //? if <1.19.3 {
     /*// the atlas has every texture of these folders since 1.19.3, before that only the ones that the vanilla models name
     net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback.event(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).register((atlas, registry) -> {
@@ -90,7 +93,7 @@ public class MantleClient implements ClientModInitializer {
     /*registerRenderer(MantleRegistrations.SIGN.get(), SignRenderer::new);
     registerRenderer(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
     *///?} else {
-    BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
+    BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), /*? if <1.17 {*//*context -> new SignRenderer(context.getBlockEntityRenderDispatcher())*//*?} else {*/SignRenderer::new/*?}*/);
     //? if >=1.19.3
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
     //?}

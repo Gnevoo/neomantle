@@ -52,18 +52,23 @@ public class TemplateChunkSource extends ChunkSource {
     return this.chunks.computeIfAbsent(new ChunkPos(chunkX, chunkZ), p -> new EmptyLevelChunk(level, p/*? if >=1.18.2 {*/, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)/*?}*/));
   }
 
+  //? if >=1.17 {
   @Override
   public void tick(BooleanSupplier hasMoreTime/*? if >=1.18 {*/, boolean tickChunks/*?}*/) {}
+
+  //?}
 
   @Override
   public String gatherStats() {
     return "?";
   }
 
+  //? if >=1.17 {
   @Override
   public int getLoadedChunksCount() {
     return chunks.size();
   }
+  //?}
 
   @Nonnull
   @Override

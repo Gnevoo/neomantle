@@ -45,13 +45,18 @@ public final class MantleRegistrations {
 
     @SuppressWarnings("DataFlowIssue")  // data fixers are never needed for mods
     private OpenBlockEntityType(BlockEntitySupplier<? extends T> factory, Predicate<Block> validBlocks) {
-      super(factory, Set.of()/*? if <1.21.2 {*/, null/*?}*/);
+      super(/*? if <1.17 {*//*slimeknights.mantle.compat.block.BlockEntityCreation.supplier(factory, Set.of())*//*?} else {*/factory/*?}*/, Set.of()/*? if <1.21.2 {*/, null/*?}*/);
       this.validBlocks = validBlocks;
     }
 
     @Override
+    //? if <1.17 {
+    /*public boolean isValid(Block block) {
+      return validBlocks.test(block);
+    *///?} else {
     public boolean isValid(BlockState state) {
       return validBlocks.test(state.getBlock());
+    //?}
     }
   }
 }

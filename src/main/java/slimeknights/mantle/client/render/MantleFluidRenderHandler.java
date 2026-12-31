@@ -114,7 +114,7 @@ public class MantleFluidRenderHandler implements FluidRenderHandler {
     }
   }
 
-  @Override
+  /*? if >=1.17 {*/@Override/*?}*/
   public void reloadTextures(TextureAtlas textureAtlas) {
     loadSprites(textureAtlas::getSprite);
   }
@@ -145,7 +145,15 @@ public class MantleFluidRenderHandler implements FluidRenderHandler {
   public static void registerAll() {
     for (Fluid fluid : BuiltInRegistries.FLUID) {
       if (FluidAttributes.get(fluid) != null && FluidRenderHandlerRegistry.INSTANCE.get(fluid) == null) {
-        FluidRenderHandlerRegistry.INSTANCE.register(fluid, new MantleFluidRenderHandler(fluid));
+        MantleFluidRenderHandler handler = new MantleFluidRenderHandler(fluid);
+        FluidRenderHandlerRegistry.INSTANCE.register(fluid, handler);
+        //? if <1.17 {
+        /*// nothing tells the handlers about a reload, so they look for their sprites again after it
+        net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback.event(TextureAtlas.LOCATION_BLOCKS).register((atlas, registry) -> {
+          handler.sprites = null;
+          handler.invertedSprites = null;
+        });
+        *///?}
       }
     }
   }

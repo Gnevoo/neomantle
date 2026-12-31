@@ -79,16 +79,16 @@ public final class DamageTypeManager implements SimpleSynchronousResourceReloadL
     Map.entry(DamageTypeTags.IS_EXPLOSION, DamageSource::isExplosion),
     Map.entry(DamageTypeTags.BYPASSES_ARMOR, DamageSource::isBypassArmor),
     Map.entry(DamageTypeTags.BYPASSES_SHIELD, DamageSource::isBypassArmor),
-    Map.entry(DamageTypeTags.DAMAGES_HELMET, DamageSource::isDamageHelmet),
+    Map.entry(DamageTypeTags.DAMAGES_HELMET, /^? if <1.17 {^//^source -> source == DamageSource.ANVIL || source == DamageSource.FALLING_BLOCK^//^?} else {^/DamageSource::isDamageHelmet/^?}^/),
     Map.entry(DamageTypeTags.BYPASSES_INVULNERABILITY, DamageSource::isBypassInvul),
     Map.entry(DamageTypeTags.BYPASSES_RESISTANCE, DamageSource::isBypassMagic),
     Map.entry(DamageTypeTags.BYPASSES_EFFECTS, DamageSource::isBypassMagic),
     //? if >=1.19
     Map.entry(DamageTypeTags.BYPASSES_ENCHANTMENTS, DamageSource::isBypassEnchantments),
     Map.entry(DamageTypeTags.IS_FIRE, DamageSource::isFire),
-    Map.entry(DamageTypeTags.NO_ANGER, DamageSource::isNoAggro),
+    Map.entry(DamageTypeTags.NO_ANGER, /^? if <1.17 {^//^source -> false^//^?} else {^/DamageSource::isNoAggro/^?}^/),
     Map.entry(DamageTypeTags.WITCH_RESISTANT_TO, DamageSource::isMagic),
-    Map.entry(DamageTypeTags.IS_FALL, DamageSource::isFall));
+    Map.entry(DamageTypeTags.IS_FALL, /^? if <1.17 {^//^source -> source == DamageSource.FALL^//^?} else {^/DamageSource::isFall/^?}^/));
 
   private static volatile Map<ResourceKey<DamageType>,DamageType> types = Map.of();
   private static volatile Map<ResourceLocation,Set<ResourceKey<DamageType>>> tags = Map.of();
@@ -118,7 +118,7 @@ public final class DamageTypeManager implements SimpleSynchronousResourceReloadL
       return typed.typeKey();
     }
     return switch (source.getMsgId()) {
-      case "mob" -> source.isNoAggro() ? DamageTypes.MOB_ATTACK_NO_AGGRO : source instanceof net.minecraft.world.damagesource.IndirectEntityDamageSource ? DamageTypes.MOB_PROJECTILE : DamageTypes.MOB_ATTACK;
+      case "mob" -> /^? if <1.17 {^//^^//^?} else {^/source.isNoAggro() ? DamageTypes.MOB_ATTACK_NO_AGGRO : /^?}^/source instanceof net.minecraft.world.damagesource.IndirectEntityDamageSource ? DamageTypes.MOB_PROJECTILE : DamageTypes.MOB_ATTACK;
       case "onFire" -> source.isProjectile() ? DamageTypes.UNATTRIBUTED_FIREBALL : DamageTypes.ON_FIRE;
       default -> VANILLA.get(source.getMsgId());
     };

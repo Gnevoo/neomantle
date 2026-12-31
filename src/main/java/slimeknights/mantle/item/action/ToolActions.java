@@ -15,6 +15,7 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
 //? if <26.3
 import net.minecraft.world.item.ShovelItem;
+//? if >=1.17
 import net.minecraft.world.item.SpyglassItem;
 //? if <1.21.5
 import net.minecraft.world.item.SwordItem;
@@ -82,8 +83,9 @@ public final class ToolActions {
     Map.entry(TridentItem.class, Set.of(TRIDENT_THROW)),
     //? if >=1.19.4
     Map.entry(BrushItem.class, Set.of(BRUSH_BRUSH)),
-    Map.entry(FlintAndSteelItem.class, Set.of(FIRESTARTER_LIGHT)),
-    Map.entry(SpyglassItem.class, Set.of(SPYGLASS_SCOPE)));
+    //? if >=1.17
+    Map.entry(SpyglassItem.class, Set.of(SPYGLASS_SCOPE)),
+    Map.entry(FlintAndSteelItem.class, Set.of(FIRESTARTER_LIGHT)));
 
   /** Checks if items of the class of the given one perform the action */
   static boolean isDefault(Item item, ToolAction action) {

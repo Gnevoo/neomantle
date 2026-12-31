@@ -14,6 +14,12 @@ import javax.annotation.Nullable;
 public class MantleBlockEntity extends BlockEntity {
 
   public MantleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+    //? if <1.17 {
+    /*super(type);
+    // they only had both once they were in the world
+    this.worldPosition = pos.immutable();
+    this.blockState = state;
+    *///?} else
     super(type, pos, state);
   }
 
@@ -156,12 +162,13 @@ public class MantleBlockEntity extends BlockEntity {
   }
 
   @Override
-  public void load(CompoundTag nbt) {
+  public void load(/^? if <1.17 {^//^BlockState state, ^//^?}^/CompoundTag nbt) {
+    /^? if <1.17 {^//^this.blockState = state;^//^?}^/
     loadAdditional(nbt, mantle$registries());
   }
 
   public void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-    super.load(nbt);
+    super.load(/^? if <1.17 {^//^blockState, ^//^?}^/nbt);
   }
   *///?}
 

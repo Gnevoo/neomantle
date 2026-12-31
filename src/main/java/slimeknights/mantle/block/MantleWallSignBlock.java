@@ -13,7 +13,12 @@ public class MantleWallSignBlock extends WallSignBlock {
   }
 
   @Override
+  //? if <1.17 {
+  /*public BlockEntity newBlockEntity(net.minecraft.world.level.BlockGetter level) {
+    return slimeknights.mantle.compat.block.BlockEntityCreation.create(MantleSignBlockEntity::new, defaultBlockState());
+  *///?} else {
   public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
     return new MantleSignBlockEntity(pPos, pState);
+  //?}
   }
 }

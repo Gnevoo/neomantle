@@ -142,6 +142,9 @@ public class GuiGraphics {
   }
 
   public void drawCenteredString(Font font, FormattedCharSequence text, int x, int y, int color) {
+    //? if <1.17 {
+    /^font.drawShadow(this.pose, text, (float) (x - font.width(text) / 2), (float) y, color);
+    ^///?} else
     GuiComponent.drawCenteredString(this.pose, font, text, x, y, color);
   }
 
@@ -245,7 +248,12 @@ public class GuiGraphics {
     /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderGuiItemDecorations(font, stack, x, y, text));^//^?} else {^/this.minecraft.getItemRenderer().renderGuiItemDecorations(this.pose, font, stack, x, y, text);/^?}^/
   }
 
-  /^? if <1.19.4 {^//^private void renderItemWithPose(Runnable renderer) {
+  //? if <1.17 {
+  /^private void renderItemWithPose(Runnable renderer) {
+    OldRender.withPose(this.pose, renderer);
+  }
+  ^///?} elif <1.19.4 {
+  /^private void renderItemWithPose(Runnable renderer) {
     PoseStack modelView = RenderSystem.getModelViewStack();
     modelView.pushPose();
     modelView.mulPoseMatrix(this.pose.last().pose());
@@ -253,8 +261,8 @@ public class GuiGraphics {
     renderer.run();
     modelView.popPose();
     RenderSystem.applyModelViewMatrix();
-  }^/
-  /^?}^/
+  }
+  ^///?}
 
   /^* Gets the screen that receives the tooltips, which in this version always needs one ^/
   private Screen getTooltipScreen() {
@@ -277,11 +285,12 @@ public class GuiGraphics {
 
   public void renderTooltip(Font font, ItemStack stack, int x, int y) {
     List<Component> lines = stack.getTooltipLines(this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
-    this.renderTooltip(font, lines, stack.getTooltipImage(), x, y);
+    this.renderTooltip(font, lines, /^? if <1.17 {^//^Optional.empty()^//^?} else {^/stack.getTooltipImage()/^?}^/, x, y);
   }
 
   public void renderTooltip(Font font, List<Component> lines, Optional<TooltipComponent> image, int x, int y) {
     List<ClientTooltipComponent> components = lines.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).collect(Collectors.toList());
+    //? if >=1.17
     image.ifPresent(tooltip -> components.add(1, ClientTooltipComponent.create(tooltip)));
     this.renderTooltipInternal(font, components, x, y, /^? if <1.19.3 {^//^null^//^?} else {^/net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE/^?}^/);
   }
@@ -307,7 +316,7 @@ public class GuiGraphics {
       //? if <1.19.3 {
       /^Screen screen = this.getTooltipScreen();
       if (positioner == null) {
-        screen.renderTooltipInternal(this.pose, components, x, y);
+        this.renderTooltipIn(screen, components, x, y);
         return;
       }
       int width = 0;
@@ -323,7 +332,7 @@ public class GuiGraphics {
       screen.width = Short.MAX_VALUE;
       screen.height = Short.MAX_VALUE;
       try {
-        screen.renderTooltipInternal(this.pose, components, position.x - 12, position.y + 12);
+        this.renderTooltipIn(screen, components, position.x - 12, position.y + 12);
       } finally {
         screen.width = screenWidth;
         screen.height = screenHeight;
@@ -332,6 +341,16 @@ public class GuiGraphics {
       this.getTooltipScreen().renderTooltipInternal(this.pose, components, x, y, positioner);
     }
   }
+
+  //? if <1.17 {
+  /^private void renderTooltipIn(Screen screen, List<ClientTooltipComponent> components, int x, int y) {
+    screen.renderTooltip(this.pose, components.stream().map(ClientTooltipComponent::text).collect(Collectors.toList()), x, y);
+  }
+  ^///?} elif <1.19.3 {
+  /^private void renderTooltipIn(Screen screen, List<ClientTooltipComponent> components, int x, int y) {
+    screen.renderTooltipInternal(this.pose, components, x, y);
+  }
+  ^///?}
 
   /^* The lines and gradients of GuiComponent are only for its subclasses ^/
   private static class Lines extends GuiComponent {
@@ -350,6 +369,12 @@ public class GuiGraphics {
     }
 
     static void fillGradientOf(PoseStack pose, int x1, int y1, int x2, int y2, int colorFrom, int colorTo, int z) {
+      //? if <1.17 {
+      /^int offset = INSTANCE.getBlitOffset();
+      INSTANCE.setBlitOffset(z);
+      INSTANCE.fillGradient(pose, x1, y1, x2, y2, colorFrom, colorTo);
+      INSTANCE.setBlitOffset(offset);
+      ^///?} else
       fillGradient(pose, x1, y1, x2, y2, colorFrom, colorTo, z);
     }
 

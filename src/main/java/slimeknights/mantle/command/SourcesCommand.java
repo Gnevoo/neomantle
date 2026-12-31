@@ -76,7 +76,7 @@ public class SourcesCommand {
   /** Creates a suggestion provider that suggests any value in a data pack folder */
   public static SuggestionProvider<CommandSourceStack> suggestFolder(FileToIdConverter converter) {
     return /*? if >=26.4 {*//*slimeknights.mantle.command.argument.SuggestionCompat.server(*//*?}*/(context, builder) -> SharedSuggestionProvider.suggestResource(
-      converter.listMatchingResources(context.getSource()./*? if >=26.4 {*//*server()*//*?} else {*/getServer()/*?}*/.getResourceManager()).keySet().stream().map(converter::fileToId), builder)/*? if >=26.4 {*//*)*//*?}*/;
+      converter.listMatchingResources(context.getSource()./*? if >=26.4 {*//*server()*//*?} else {*/getServer()/*?}*/./*? if <1.17 {*//*resources.*//*?}*/getResourceManager()).keySet().stream().map(converter::fileToId), builder)/*? if >=26.4 {*//*)*//*?}*/;
   }
 
   /** Helper to allow adding custom folders to the sources command */

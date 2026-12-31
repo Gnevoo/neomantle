@@ -159,6 +159,8 @@ if (convertsResources) {
 processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
+    // the list of mixins depends on the classes
+    inputs.dir(classes)
     doLast {
         if (isUnobfuscated) {
             // there are no other names since Minecraft 26.1
@@ -183,6 +185,14 @@ if (stonecutter.eval(minecraft_version, '<1.19.3')) {
     sourceSets.main.java.exclude 'slimeknights/mantle/datagen/client/MantleSpriteSourceProvider.java'
 }
 
+if (stonecutter.eval(minecraft_version, '<1.17')) {
+    // Fabric API could not generate data yet, so this version converts what the current one generates
+    sourceSets.main.java.exclude 'slimeknights/mantle/datagen/client/**', 'slimeknights/mantle/datagen/tag/**', 'slimeknights/mantle/datagen/MantleDataGenerator.java',
+        'slimeknights/mantle/datagen/MantleFluidTransferProvider.java', 'slimeknights/mantle/datagen/MantleValues.java'
+    sourceSets.main.java.exclude 'slimeknights/mantle/compat/data/LookupTagProvider.java'
+    sourceSets.main.java.exclude 'slimeknights/mantle/client/book/structure/level/FakeEntityGetter.java'
+}
+
 if (!project.hasProperty('jei_version')) {
     sourceSets.main.java.exclude 'slimeknights/mantle/plugin/jei/**'
     processResources.doLast {
@@ -197,6 +207,33 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = java_version
     options.compilerArgs += ['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW', '-Xmaxwarns', '1']
+}
+
+if (stonecutter.eval(minecraft_version, '<1.17')) {
+    // there is no test server, so our own runner makes the tests in a world of the client
+    loom.runs.named('gameTest') {
+        client()
+        mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+        property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
+    }
+    tasks.named('processGametestResources') {
+        doLast {
+            def file = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(file)
+            mod.entrypoints.main << 'slimeknights.mantle.gametest.old.TestRunner'
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+        }
+    }
+    tasks.named('runGameTest') {
+        def report = layout.buildDirectory.file('junit-gametest.xml').get().asFile
+        doFirst { report.delete() }
+        doLast {
+            if (!report.exists()) {
+                throw new GradleException('The game closed before running the tests')
+            }
+        }
+        onlyIf('the client needs a screen') { !System.getenv('CI') || System.getenv('DISPLAY') }
+    }
 }
 
 test { useJUnitPlatform() }

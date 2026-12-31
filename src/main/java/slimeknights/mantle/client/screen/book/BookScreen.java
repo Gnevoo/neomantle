@@ -424,6 +424,10 @@ public class BookScreen extends Screen {
   protected void init() {
     super.init();
 
+    //? if <1.17 {
+    /*this.buttons.clear();
+    this.children.clear();
+    *///?} else
     clearWidgets();
 
     this.previousArrow = this.addRenderableWidget(new ArrowButton(book, 50, -50, ArrowButton.ArrowType.PREV, this.book.appearance.arrowColor, this.book.appearance.arrowColorHover, (p_212998_1_) -> {

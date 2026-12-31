@@ -164,7 +164,7 @@ public class RemoveRecipesCommand {
     // load in the preset JSON
     ResourceLocation presetLocation = PRESETS.idToFile(preset);
     ServerLevel level = context.getSource().getLevel();
-    Optional<Resource> resource = level.getServer().getResourceManager().getResource(presetLocation);
+    Optional<Resource> resource = /*? if <1.17 {*//*slimeknights.mantle.compat.resource.Resources.get(level.getServer().resources.getResourceManager(), *//*?} else {*/level.getServer().getResourceManager().getResource(/*?}*/presetLocation);
     if (resource.isPresent()) {
       JsonObject json = JsonHelper.getJson(resource.get(), presetLocation);
       if (json != null) {
@@ -203,7 +203,7 @@ public class RemoveRecipesCommand {
     }
     //?} else {
     /*for (net.minecraft.advancements.Advancement advancement : level.getServer().getAdvancements().getAllAdvancements()) {
-      for (ResourceLocation reward : advancement.getRewards().getRecipes()) {
+      for (ResourceLocation reward : /^? if <1.17 {^//^advancement.getRewards().recipes^//^?} else {^/advancement.getRewards().getRecipes()/^?}^/) {
         if (isRelevant.contains(reward)) {
           advancements.add(advancement.getId());
         }

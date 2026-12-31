@@ -29,6 +29,11 @@ import slimeknights.mantle.Mantle;
 public class MantleShaders {
   public static final ShaderProgram BLOCK_FULL_BRIGHT = new ShaderProgram(Mantle.getResource("core/block_fullbright"), MantleRenderTypes.BLOCK_WITH_OVERLAY, ShaderDefines.EMPTY);
 }
+*///?} elif <1.17 {
+/*/^* The game had no shaders, so its own render types are used ^/
+public class MantleShaders {
+  public static void init() {}
+}
 *///?} else {
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import lombok.Getter;

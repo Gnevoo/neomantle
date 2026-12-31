@@ -27,7 +27,7 @@ public final class Holders {
   // Access to the registries that do not depend on the world
   public static final RegistryAccess BUILTIN_ACCESS = new RegistryAccess() {
     @Override
-    public <E> Optional<net.minecraft.core.WritableRegistry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> key) {
+    public <E> Optional<net.minecraft.core.WritableRegistry<E>> /^? if <1.17 {^//^registry(ResourceKey<? extends Registry<E>> key)^//^?} else {^/ownedRegistry(ResourceKey<? extends Registry<? extends E>> key)/^?}^/ {
       return Optional.empty();
     }
   };
@@ -40,7 +40,7 @@ public final class Holders {
   public static Stream<RegistryEntry<?>> registries(RegistryAccess access) {
     java.util.Map<ResourceKey, RegistryEntry<?>> entries = new java.util.LinkedHashMap<>();
     for (ResourceKey key : RegistryAccess.REGISTRIES.keySet()) {
-      access.ownedRegistry(key).ifPresent(registry -> entries.put(key, new RegistryEntry(key, (Registry)registry)));
+      /^? if <1.17 {^//^((Optional<Registry>)(Optional)access.registry(key))^//^?} else {^/access.ownedRegistry(key)/^?}^/.ifPresent(registry -> entries.put(key, new RegistryEntry(key, (Registry)registry)));
     }
     for (Registry registry : Registry.REGISTRY) {
       entries.putIfAbsent(registry.key(), new RegistryEntry(registry.key(), registry));
@@ -142,11 +142,11 @@ public final class Holders {
 
   public static <T> Stream<TagKey<T>> tagNames(Registry<T> registry) {
     ResourceKey<? extends Registry<T>> key = registry.key();
-    return SerializationTags.getInstance().getOrEmpty(key).getAvailableTags().stream().map(name -> TagKey.create(key, name));
+    return /^? if <1.17 {^//^slimeknights.mantle.compat.tag.OldTags.get(key)^//^?} else {^/SerializationTags.getInstance().getOrEmpty(key)/^?}^/.getAvailableTags().stream().map(name -> TagKey.create(key, name));
   }
 
   public static <T> Stream<TagKey<T>> tagsOf(ResourceKey<? extends Registry<T>> registry, T value) {
-    return SerializationTags.getInstance().getOrEmpty(registry).getMatchingTags(value).stream().map(name -> TagKey.create(registry, name));
+    return /^? if <1.17 {^//^slimeknights.mantle.compat.tag.OldTags.names(slimeknights.mantle.compat.tag.OldTags.get(registry), value)^//^?} else {^/SerializationTags.getInstance().getOrEmpty(registry).getMatchingTags(value)/^?}^/.stream().map(name -> TagKey.create(registry, name));
   }
 
   // Folder of the tags of a registry
@@ -158,6 +158,7 @@ public final class Holders {
     };
   }
 
+  //? if >=1.17 {
   // The game only reads the tags of the types it knows. Adds those that we use
   public static void addTagTypes() {
     net.fabricmc.fabric.api.tag.TagFactory.of(Registry.MOB_EFFECT_REGISTRY, tagFolder(Registry.MOB_EFFECT_REGISTRY));
@@ -166,5 +167,6 @@ public final class Holders {
     net.fabricmc.fabric.api.tag.TagFactory.of(Registry.MENU_REGISTRY, tagFolder(Registry.MENU_REGISTRY));
     net.fabricmc.fabric.api.tag.TagFactory.of(Registry.BLOCK_ENTITY_TYPE_REGISTRY, tagFolder(Registry.BLOCK_ENTITY_TYPE_REGISTRY));
   }
+  //?}
 }
 *///?}

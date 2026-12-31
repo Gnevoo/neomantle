@@ -33,6 +33,15 @@ public final class CompatCodecs {
     }
   }, component -> DataResult.success(Component.Serializer.toJsonTree(component)));
 
+  public static final Codec<Integer> POSITIVE_INT = atLeast(1);
+
+  public static final Codec<Integer> NON_NEGATIVE_INT = atLeast(0);
+
+  private static Codec<Integer> atLeast(int min) {
+    java.util.function.Function<Integer,DataResult<Integer>> check = value -> value >= min ? DataResult.success(value) : DataResult.error("Value must be at least " + min + ": " + value);
+    return Codec.INT.flatXmap(check, check);
+  }
+
   public static final Codec<DyeColor> DYE_COLOR = StringRepresentable.fromEnum(DyeColor::values);
 
   public static final Codec<GameProfile> GAME_PROFILE = RecordCodecBuilder.create(instance -> instance.group(

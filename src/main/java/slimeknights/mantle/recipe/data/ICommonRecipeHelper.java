@@ -176,10 +176,10 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
     if (addStonecutter) {
       Ingredient ingredient = Ingredient.of(item);
       SingleItemRecipeBuilder.stonecutting(ingredient, RecipeCategory.BUILDING_BLOCKS, slab, 2)
-                             .unlockedBy("has_item", hasBlock)
+                             ./*? if <1.17 {*//*unlocks*//*?} else {*/unlockedBy/*?}*/("has_item", hasBlock)
                              .save(consumer, wrap(itemId, folder, "_slab_stonecutter"));
       SingleItemRecipeBuilder.stonecutting(ingredient, RecipeCategory.BUILDING_BLOCKS, stairs)
-                             .unlockedBy("has_item", hasBlock)
+                             ./*? if <1.17 {*//*unlocks*//*?} else {*/unlockedBy/*?}*/("has_item", hasBlock)
                              .save(consumer, wrap(itemId, folder, "_stairs_stonecutter"));
     }
   }
@@ -207,7 +207,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
     if (addStonecutter) {
       Ingredient ingredient = Ingredient.of(item);
       SingleItemRecipeBuilder.stonecutting(ingredient, RecipeCategory.BUILDING_BLOCKS, wall)
-                             .unlockedBy("has_item", hasBlock)
+                             ./*? if <1.17 {*//*unlocks*//*?} else {*/unlockedBy/*?}*/("has_item", hasBlock)
                              .save(consumer, wrap(itemId, folder, "_wall_stonecutter"));
     }
   }

@@ -49,9 +49,9 @@ accessible method net/minecraft/client/gui/Font getFontSet (Lnet/minecraft/resou
 #accessible method net/minecraft/client/gui/GuiGraphics renderTooltipInternal (Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/ResourceLocation;)V
 #?} elif >=1.20 <1.21.2 {
 accessible method net/minecraft/client/gui/GuiGraphics renderTooltipInternal (Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V
-#?} elif <1.19.3 {
+#?} elif >=1.17 <1.19.3 {
 #accessible method net/minecraft/client/gui/screens/Screen renderTooltipInternal (Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/util/List;II)V
-#?} elif <1.20 {
+#?} elif >=1.19.3 <1.20 {
 #accessible method net/minecraft/client/gui/screens/Screen renderTooltipInternal (Lcom/mojang/blaze3d/vertex/PoseStack;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V
 #?}
 #? if <26.4 {
@@ -274,7 +274,9 @@ accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/min
 accessible method net/minecraft/world/entity/LivingEntity getCurrentSwingDuration ()I
 #?}
 accessible method net/minecraft/world/entity/player/Player closeContainer ()V
+#? if >=1.17 {
 accessible field net/minecraft/client/gui/screens/Screen renderables Ljava/util/List;
+#?}
 #? if >=1.21.2 <1.21.4 {
 #accessible method net/minecraft/client/renderer/block/model/BakedOverrides <init> ()V
 #?} elif <1.21.2 {
@@ -329,14 +331,16 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible field com/mojang/math/Vector3f z F
 #accessible field com/mojang/math/Matrix4f m03 F
 #accessible field com/mojang/math/Matrix4f m13 F
+#accessible field net/minecraft/client/renderer/texture/TextureAtlasSprite mainImage [Lcom/mojang/blaze3d/platform/NativeImage;
+#accessible class net/minecraft/client/renderer/RenderType$CompositeRenderType
+#accessible class net/minecraft/client/renderer/RenderType$CompositeState
+#?}
+#? if >=1.17 <1.19.3 {
 #accessible field net/minecraft/world/item/BlockItem BLOCK_ENTITY_TAG Ljava/lang/String;
 #accessible field net/minecraft/client/renderer/texture/TextureAtlasSprite animatedTexture Lnet/minecraft/client/renderer/texture/TextureAtlasSprite$AnimatedTexture;
-#accessible field net/minecraft/client/renderer/texture/TextureAtlasSprite mainImage [Lcom/mojang/blaze3d/platform/NativeImage;
 #accessible class net/minecraft/client/renderer/texture/TextureAtlasSprite$AnimatedTexture
 #accessible method net/minecraft/client/renderer/texture/TextureAtlasSprite$AnimatedTexture getFrameX (I)I
 #accessible method net/minecraft/client/renderer/texture/TextureAtlasSprite$AnimatedTexture getFrameY (I)I
-#accessible class net/minecraft/client/renderer/RenderType$CompositeRenderType
-#accessible class net/minecraft/client/renderer/RenderType$CompositeState
 #accessible method net/minecraft/client/renderer/RenderType create (Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/blaze3d/vertex/VertexFormat$Mode;IZZLnet/minecraft/client/renderer/RenderType$CompositeState;)Lnet/minecraft/client/renderer/RenderType$CompositeRenderType;
 #?}
 #? if >=1.19 <1.19.3 {
@@ -349,6 +353,8 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible field net/minecraft/world/item/crafting/Ingredient itemStacks [Lnet/minecraft/world/item/ItemStack;
 #extendable method net/minecraft/world/item/crafting/Ingredient dissolve ()V
 #accessible class net/minecraft/world/item/crafting/SimpleCookingSerializer$CookieBaker
+#?}
+#? if >=1.17 <1.19 {
 #accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
 #accessible method net/minecraft/client/renderer/blockentity/BlockEntityRenderers register (Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
 #?}
@@ -366,4 +372,28 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #?}
 #? if >=1.18.2 <1.19.3 {
 #accessible field net/minecraft/resources/RegistryOps registryAccess Lnet/minecraft/core/RegistryAccess;
+#?}
+#? if <1.17 {
+#accessible field net/minecraft/world/level/block/entity/BlockEntity blockState Lnet/minecraft/world/level/block/state/BlockState;
+#accessible field net/minecraft/world/inventory/Slot slot I
+#accessible field net/minecraft/client/renderer/texture/TextureAtlasSprite framesX [I
+#accessible field net/minecraft/client/renderer/texture/TextureAtlasSprite framesY [I
+#accessible field com/mojang/math/Matrix4f m00 F
+#accessible field com/mojang/math/Matrix4f m01 F
+#accessible field com/mojang/math/Matrix4f m02 F
+#accessible field com/mojang/math/Matrix4f m03 F
+#accessible field com/mojang/math/Matrix4f m10 F
+#accessible field com/mojang/math/Matrix4f m11 F
+#accessible field com/mojang/math/Matrix4f m12 F
+#accessible field com/mojang/math/Matrix4f m13 F
+#accessible field com/mojang/math/Matrix4f m20 F
+#accessible field com/mojang/math/Matrix4f m21 F
+#accessible field com/mojang/math/Matrix4f m22 F
+#accessible field com/mojang/math/Matrix4f m23 F
+#accessible field com/mojang/math/Matrix4f m30 F
+#accessible field com/mojang/math/Matrix4f m31 F
+#accessible field com/mojang/math/Matrix4f m32 F
+#accessible field com/mojang/math/Matrix4f m33 F
+#accessible field net/minecraft/server/MinecraftServer resources Lnet/minecraft/server/ServerResources;
+#accessible field net/minecraft/advancements/AdvancementRewards recipes [Lnet/minecraft/resources/ResourceLocation;
 #?}

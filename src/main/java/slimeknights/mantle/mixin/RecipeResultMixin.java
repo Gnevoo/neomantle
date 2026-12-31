@@ -13,7 +13,7 @@ import slimeknights.mantle.compat.recipe.RecipeResults;
 // Reads the NBT of the results of crafting recipes
 @Mixin(ShapedRecipe.class)
 abstract class RecipeResultMixin {
-  @ModifyReturnValue(method = "itemStackFromJson", at = @At("RETURN"))
+  @ModifyReturnValue(method = /^? if <1.17 {^//^"itemFromJson"^//^?} else {^/"itemStackFromJson"/^?}^/, at = @At("RETURN"))
   private static ItemStack mantle$readNbt(ItemStack original, JsonObject json) {
     return json.has(RecipeResults.NBT_KEY) ? RecipeResults.setNbt(original, GsonHelper.getAsString(json, RecipeResults.NBT_KEY)) : original;
   }

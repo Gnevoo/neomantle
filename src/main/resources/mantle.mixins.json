@@ -6,6 +6,8 @@
   "mixins": [
     "AxeItemMixin",
     "BlockBehaviourMixin",
+    "BlockEntityLoadMixin",
+    "BlockEntityPlaceMixin",
     "CustomIngredientMixin",
     "EntityMixin",
     "IngredientMixin",
@@ -23,7 +25,10 @@
     "RecipeResultMixin",
     "ReloadableServerResourcesMixin",
     "ShapelessRecipeMixin",
+    "SimplePreparableReloadListenerMixin",
+    "StackedItemMixin",
     "TagContainerMixin",
+    "TagManagerMixin",
     "WalkNodeEvaluatorMixin"
   ],
   "client": [

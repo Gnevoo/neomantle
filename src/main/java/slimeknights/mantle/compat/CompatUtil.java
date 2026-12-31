@@ -55,6 +55,21 @@ public final class CompatUtil {
   }
   ^///?}
 
+  //? if <1.17 {
+  /^// Item stacks could only be compared with the item of the stack
+  public static boolean is(ItemStack stack, net.minecraft.world.item.Item item) {
+    return stack.getItem() == item;
+  }
+
+  public static boolean is(ItemStack stack, slimeknights.mantle.compat.tag.TagKey<net.minecraft.world.item.Item> tag) {
+    return slimeknights.mantle.compat.registry.Holders.of(stack.getItem()).is(tag);
+  }
+
+  public static boolean isSameItemSameTags(ItemStack first, ItemStack second) {
+    return ItemStack.isSame(first, second) && ItemStack.tagMatches(first, second);
+  }
+  ^///?}
+
   //? if <1.18.2 {
   /^public static <T> T byIdOrThrow(net.minecraft.core.IdMap<T> registry, int index) {
     T value = registry.byId(index);
@@ -187,6 +202,7 @@ public final class CompatUtil {
     switch (res) {
       case SUCCESS: return ItemInteractionResult.SUCCESS;
       case CONSUME: return ItemInteractionResult.CONSUME;
+      //? if >=1.17
       case CONSUME_PARTIAL: return ItemInteractionResult.CONSUME_PARTIAL;
       case FAIL: return ItemInteractionResult.FAIL;
       default: return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;

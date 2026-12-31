@@ -40,13 +40,27 @@ public record CodecLoadable<T>(DynamicOps<Tag> ops, Codec<T> codec) implements L
   public T decode(FriendlyByteBuf buffer, TypedMap context) {
     //? if >=1.20.2 {
     return buffer.readWithCodec(ops, codec, NbtAccounter.unlimitedHeap());
-    //?} else {
+    //?} elif <1.17 {
+    /*try {
+      return buffer.readWithCodec(codec);
+    } catch (java.io.IOException e) {
+      throw new io.netty.handler.codec.DecoderException(e);
+    }
+    *///?} else {
     /*return buffer.readWithCodec(/^? if >=1.19.4 {^/ops, /^?}^/codec);
     *///?}
   }
 
   @Override
   public void encode(FriendlyByteBuf buffer, T object) {
+    //? if <1.17 {
+    /*try {
+      buffer.writeWithCodec(codec, object);
+    } catch (java.io.IOException e) {
+      throw new io.netty.handler.codec.EncoderException(e);
+    }
+    *///?} else {
     buffer.writeWithCodec(/*? if >=1.19.4 {*/ops, /*?}*/codec, object);
+    //?}
   }
 }

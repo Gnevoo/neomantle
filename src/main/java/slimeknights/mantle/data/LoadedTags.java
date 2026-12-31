@@ -70,7 +70,7 @@ public final class LoadedTags {
     *///?} elif <1.18.2 {
     /*TagManager manager = reloading;
     if (manager != null) {
-      net.minecraft.tags.Tag<T> contents = manager.getTags().getOrEmpty(tag.registry()).getTag(tag.location());
+      net.minecraft.tags.Tag<T> contents = /^? if <1.17 {^//^slimeknights.mantle.compat.tag.OldTags.get(manager.getTags(), tag.registry())^//^?} else {^/manager.getTags().getOrEmpty(tag.registry())/^?}^/.getTag(tag.location());
       Registry<T> values = RegistryHelper.getRegistry(tag.registry());
       return contents == null || values == null ? List.of() : slimeknights.mantle.compat.registry.Holders.wrapAll(values, contents.getValues());
     }

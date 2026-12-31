@@ -36,10 +36,10 @@ public class TemplateChunk extends EmptyLevelChunk {
       this.blocksInChunk.put(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, info);
 
       if (/*? if <1.20 {*//*info.nbt*//*?} else {*/info.nbt()/*?}*/ != null) {
-        BlockEntity tile = BlockEntity.loadStatic(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, /*? if <1.20 {*//*info.state*//*?} else {*/info.state()/*?}*/, /*? if <1.20 {*//*info.nbt*//*?} else {*/info.nbt()/*?}*//*? if >=1.20.5 {*/, level.registryAccess()/*?}*/);
+        BlockEntity tile = BlockEntity.loadStatic(/*? if <1.17 {*//*?} elif <1.20 {*//*info.pos, *//*?} else {*/info.pos(), /*?}*//*? if <1.20 {*//*info.state*//*?} else {*/info.state()/*?}*/, /*? if <1.20 {*//*info.nbt*//*?} else {*/info.nbt()/*?}*//*? if >=1.20.5 {*/, level.registryAccess()/*?}*/);
 
         if (tile != null) {
-          tile.setLevel(level);
+          /*? if <1.17 {*//*tile.setLevelAndPosition(level, info.pos)*//*?} else {*/tile.setLevel(level)/*?}*/;
           this.tiles.put(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, tile);
         }
       }

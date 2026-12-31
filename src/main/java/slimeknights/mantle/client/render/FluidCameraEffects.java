@@ -89,8 +89,12 @@ public final class FluidCameraEffects {
       if (shape != null) {
         //? if >=1.18.2
         RenderSystem.setShaderFogShape(shape);
+        //? if <1.17 {
+        /*slimeknights.mantle.compat.client.OldRender.closerFog(data.fogStart(), data.fogEnd());
+        *///?} else {
         RenderSystem.setShaderFogStart(Math.min(RenderSystem.getShaderFogStart(), data.fogStart()));
         RenderSystem.setShaderFogEnd(Math.min(RenderSystem.getShaderFogEnd(), data.fogEnd()));
+        //?}
       }
     }
   }

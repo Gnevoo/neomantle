@@ -152,8 +152,12 @@ public record RootTransform(Matrix4f matrix) {
       buffer.put(row * 4, values);
     }
     buffer.put(15, 1);
+    //? if <1.17 {
+    /^Matrix4f matrix = slimeknights.mantle.compat.client.OldMatrix.fromRows(buffer.array());
+    ^///?} else {
     Matrix4f matrix = new Matrix4f();
     matrix.loadTransposed(buffer);
+    //?}
     *///?} else {
     Matrix4f matrix = new Matrix4f();
     for (int row = 0; row < 3; row++) {
@@ -207,7 +211,7 @@ public record RootTransform(Matrix4f matrix) {
     }
     float[] values = readFloats(json, name);
     return switch (values.length) {
-      case 3 -> /*? if <1.19.3 {*//*Quaternionf.fromXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD)*//*?} else {*/new Quaternionf().rotateXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD)/*?}*/;
+      case 3 -> /*? if <1.17 {*//*slimeknights.mantle.compat.client.OldMatrix.fromXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD)*//*?} elif <1.19.3 {*//*Quaternionf.fromXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD)*//*?} else {*/new Quaternionf().rotateXYZ(values[0] * Mth.DEG_TO_RAD, values[1] * Mth.DEG_TO_RAD, values[2] * Mth.DEG_TO_RAD)/*?}*/;
       case 4 -> /*? if <1.19.3 {*//*net.minecraft.Util.make(new Quaternionf(values[0], values[1], values[2], values[3]), Quaternionf::normalize)*//*?} else {*/new Quaternionf(values[0], values[1], values[2], values[3]).normalize()/*?}*/;
       default -> throw new JsonSyntaxException("Transform " + name + " must have 3 angles or 4 numbers, found " + values.length);
     };
