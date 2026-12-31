@@ -10,6 +10,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import slimeknights.mantle.Mantle;
@@ -31,30 +32,53 @@ import java.util.stream.Stream;
  */
 public class RetexturableRecipeExtension implements ICraftingCategoryExtension<ShapedRetexturedRecipe> {
 
+  /** Gets the items of an ingredient */
+  private static ItemStack[] getItems(Ingredient ingredient) {
+    //? if >=1.21.2 {
+    /*return slimeknights.mantle.recipe.helper.IngredientHelper.getItems(ingredient);
+    *///?} else {
+    return ingredient.getItems();
+    //?}
+  }
+
   /** List of all textured variants, fallback for JEI display */
   private static List<ItemStack> getDisplayOutputs(ShapedRetexturedRecipe recipe, RegistryAccess access) {
     // set the output to display all variants from the texture ingredient
     Ingredient texture = recipe.getTexture();
     // fetch all stacks from the ingredient, note any variants that are not blocks will get a blank look
-    List<ItemStack> displayOutputs = Arrays.stream(texture.getItems())
+    List<ItemStack> displayOutputs = Arrays.stream(getItems(texture))
                                            .map(stack -> recipe.getResultItem(stack.getItem(), access))
                                            .toList();
     // empty display means the tag found nothing, so just use the original output
-    return displayOutputs.isEmpty() ? List.of(recipe.getResultItem(access)) : displayOutputs;
+    return displayOutputs.isEmpty() ? List.of(recipe.getResultItem(Items.AIR, access)) : displayOutputs;
   }
+
+  /** Items that each slot of the recipe shows */
+  private static List<ItemStack[]> getInputs(ShapedRetexturedRecipe recipe) {
+    //? if >=1.21.2 {
+    /*return recipe.getIngredients().stream().map(ingredient -> ingredient.map(RetexturableRecipeExtension::getItems).orElseGet(() -> new ItemStack[0])).toList();
+    *///?} else {
+    return recipe.getIngredients().stream().map(RetexturableRecipeExtension::getItems).toList();
+    //?}
+  }
+
+  //? if >=1.21.2 {
+  /*@Override
+  public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(RecipeHolder<ShapedRetexturedRecipe> holder) {
+    return holder.value().getIngredients().stream().map(Ingredient::optionalIngredientToDisplay).toList();
+  }
+  *///?}
 
   /** Ingredient indexes of all texture slots */
   private static int[] getTextureSlots(ShapedRetexturedRecipe recipe) {
-    Ingredient texture = recipe.getTexture();
+    ItemStack[] texture = getItems(recipe.getTexture());
     // find out which inputs match the texture, we will need to use those for the focus link
-    List<Ingredient> inputs = recipe.getIngredients();
+    List<ItemStack[]> inputs = getInputs(recipe);
     return IntStream.range(0, inputs.size()).filter(i -> ingredientsMatch(texture, inputs.get(i))).toArray();
   }
 
   /** Checks if two ingredients match based on their display items */
-  private static boolean ingredientsMatch(Ingredient left, Ingredient right) {
-    ItemStack[] leftStacks = left.getItems();
-    ItemStack[] rightStacks = right.getItems();
+  private static boolean ingredientsMatch(ItemStack[] leftStacks, ItemStack[] rightStacks) {
     if (leftStacks.length != rightStacks.length) {
       return false;
     }
@@ -84,10 +108,10 @@ public class RetexturableRecipeExtension implements ICraftingCategoryExtension<S
     int[] textureSlots = getTextureSlots(recipe);
 
     // we need the blank version for the sake of recipe lookup due to the subtype interpreter making it not the same
-    builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStack(recipe.getResultItem(access));
+    builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStack(recipe.getResultItem(Items.AIR, access));
 
     // add the itemstacks to the grid
-    List<List<ItemStack>> inputStacks = recipe.getIngredients().stream().map(ingredient -> List.of(ingredient.getItems())).toList();
+    List<List<ItemStack>> inputStacks = getInputs(recipe).stream().map(List::of).toList();
     int width = recipe.getWidth();
     int height = recipe.getHeight();
     List<IRecipeSlotBuilder> inputs = craftingGridHelper.createAndSetInputs(builder, VanillaTypes.ITEM_STACK, inputStacks, width, height);
