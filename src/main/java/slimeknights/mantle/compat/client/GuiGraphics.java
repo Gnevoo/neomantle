@@ -196,10 +196,12 @@ public class GuiGraphics {
   }
 
   public void blit(int x, int y, int blitZ, int width, int height, TextureAtlasSprite sprite) {
+    this.bindTexture(sprite.atlasLocation());
     GuiComponent.blit(this.pose, x, y, blitZ, width, height, sprite);
   }
 
   public void blit(int x, int y, int blitZ, int width, int height, TextureAtlasSprite sprite, float red, float green, float blue, float alpha) {
+    this.bindTexture(sprite.atlasLocation());
     /^? if <1.19.4 {^//^Lines.blitWithColor(this.pose, x, y, blitZ, width, height, sprite, red, green, blue, alpha);^//^?} else {^/GuiComponent.blit(this.pose, x, y, blitZ, width, height, sprite, red, green, blue, alpha);/^?}^/
   }
 
