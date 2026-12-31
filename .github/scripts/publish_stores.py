@@ -5,6 +5,7 @@ Usage: publish_stores.py <modrinth|curseforge> <folder with the jars> <changelog
 The project, the versions of Minecraft of each jar and its dependencies are in .github/stores.json; the token comes from the
 environment (MODRINTH_TOKEN or CURSEFORGE_TOKEN).
 """
+import functools
 import glob
 import json
 import os
@@ -69,6 +70,20 @@ def modrinth(conf, version, jar, notes, dry):
     print("Modrinth version:", request(f"{MODRINTH}/version", {**auth, "Content-Type": kind}, body)["id"])
 
 
+def curseforge_names(conf):
+    return conf["minecraft"] + ["Fabric", "Client", "Server", f"Java {conf['java']}"]
+
+
+@functools.cache
+def curseforge_versions():
+    """The id of each version of Minecraft, mod loader, environment and Java"""
+    auth = {"X-Api-Token": os.environ["CURSEFORGE_TOKEN"]}
+    # The same name exists for other things, such as Bukkit plugins: keep only the types of mods.
+    slugs = re.compile(r"^(minecraft-\d.*|modloader|environment|java)$")
+    types = {t["id"] for t in request(f"{CURSEFORGE}/game/version-types", auth) if slugs.match(t["slug"])}
+    return {v["name"]: v["id"] for v in request(f"{CURSEFORGE}/game/versions", auth) if v["gameVersionTypeID"] in types}
+
+
 def curseforge(conf, version, jar, notes, dry):
     relation = {"required": "requiredDependency", "optional": "optionalDependency"}
     meta = {
@@ -80,17 +95,11 @@ def curseforge(conf, version, jar, notes, dry):
             "projects": [{"slug": d["curseforge"], "type": relation[d["type"]]} for d in conf["dependencies"]]
         },
     }
-    wanted = conf["minecraft"] + ["Fabric", "Client", "Server", f"Java {conf['java']}"]
+    wanted = curseforge_names(conf)
     if dry:
         return print(json.dumps({**meta, "changelog": f"{len(notes)} characters", "gameVersions": wanted}, indent=2))
     auth = {"X-Api-Token": os.environ["CURSEFORGE_TOKEN"]}
-    # The same name exists for other things, such as Bukkit plugins: keep only the types of mods.
-    slugs = re.compile(r"^(minecraft-\d.*|modloader|environment|java)$")
-    types = {t["id"] for t in request(f"{CURSEFORGE}/game/version-types", auth) if slugs.match(t["slug"])}
-    known = {v["name"]: v["id"] for v in request(f"{CURSEFORGE}/game/versions", auth) if v["gameVersionTypeID"] in types}
-    missing = [w for w in wanted if w not in known]
-    if missing:
-        sys.exit(f"::error::CurseForge does not know these versions: {missing}")
+    known = curseforge_versions()
     meta["gameVersions"] = [known[w] for w in wanted]
     body, kind = multipart("metadata", meta, "file", jar)
     url = f"{CURSEFORGE}/projects/{conf['curseforge']}/upload-file"
@@ -112,6 +121,12 @@ def main():
     unknown = sorted(set(jars) - set(conf["jars"])) + sorted(set(only or []) - set(jars))
     if unknown or not jars:
         sys.exit(f"::error::Jars that are not in stores.json or in the release: {unknown or 'there are none'}")
+    if store == "curseforge" and "--dry-run" not in sys.argv:
+        # before the first upload, as those can not be repeated
+        known = curseforge_versions()
+        missing = {n for m in jars for n in curseforge_names(conf["jars"][m]) if n not in known}
+        if missing:
+            sys.exit(f"::error::CurseForge does not know these versions: {sorted(missing)}")
     # in the order of stores.json, so that the newest Minecraft is the last upload, which stores show first
     for minecraft, extra in conf["jars"].items():
         if minecraft not in jars or only and minecraft not in only:

@@ -42,6 +42,10 @@ El jar queda en `versions/<proyecto>/build/libs`. Para abrir 26.3 o más nuevas 
 que generar nada, y tampoco en 1.20.4 y anteriores: `gradle/convert-resources.gradle`, igual en los dos repositorios, pasa los de 1.21.1 al formato de esa versión al
 compilar. Las etiquetas `c:` que le falten a la Fabric API de una versión van en `src/compat/<proyecto>/data`.
 
+Con la variable `MINECRAFT_VERSIONS=1.20.6` Gradle solo prepara esa versión y la 1.21.1, que tiene el código. Así compila
+`release.yml`, con un trabajo por versión. Para ensayar una publicación sin publicar nada, sube la rama `ci/<nombre>` a los dos
+repositorios, primero a neomantle.
+
 ## Dónde va cada diferencia
 
 1. **Números de versión y dependencias**: `versions/<proyecto>/gradle.properties`.
