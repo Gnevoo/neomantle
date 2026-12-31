@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report! Please [search existing issues](https://github.com/vancevoj/neomantle/issues?q=is%3Aissue) first so we don't get duplicates.
+        Thanks for the report! Please [search existing issues](https://github.com/Gnevoo/neomantle/issues?q=is%3Aissue) first so we don't get duplicates.
 
         Neo Mantle is a library, so most bugs show up through a mod that depends on it (e.g. Neo Tinkers'). Please include that below.
   - type: dropdown
@@ -13,24 +13,65 @@ body:
     attributes:
       label: Minecraft version
       options:
-        - "1.21.1"
-        - "26.3"
+        - "26.4.1"
         - "26.4"
+        - "26.3"
+        - "26.2"
+        - "26.1.2"
+        - "26.1.1"
+        - "26.1"
+        - "1.21.11"
+        - "1.21.10"
+        - "1.21.9"
+        - "1.21.8"
+        - "1.21.7"
+        - "1.21.6"
+        - "1.21.5"
+        - "1.21.4"
+        - "1.21.3"
+        - "1.21.2"
+        - "1.21.1"
+        - "1.21"
+        - "1.20.6"
+        - "1.20.5"
+        - "1.20.4"
+        - "1.20.3"
+        - "1.20.2"
+        - "1.20.1"
+        - "1.20"
+        - "1.19.4"
+        - "1.19.3"
+        - "1.19.2"
+        - "1.19.1"
+        - "1.19"
+        - "1.18.2"
+        - "1.18.1"
+        - "1.18"
+        - "1.17.1"
+        - "1.17"
+        - "1.16.5"
     validations:
       required: true
   - type: input
     id: neomantle-version
     attributes:
       label: Neo Mantle version
-      description: From the mods list or the jar name.
-      placeholder: "v1.21"
+      description: From the jar name, or from the mods list if you use Mod Menu.
+      placeholder: "1.21.0-v31-fabric.0.2.0"
     validations:
       required: true
   - type: input
-    id: neoforge-version
+    id: fabric-loader-version
     attributes:
-      label: NeoForge version
-      placeholder: "21.1.233"
+      label: Fabric Loader version
+      description: From the launcher profile or the first lines of the log.
+    validations:
+      required: true
+  - type: input
+    id: fabric-api-version
+    attributes:
+      label: Fabric API version
+      description: From the jar name, or from the mods list if you use Mod Menu.
     validations:
       required: true
   - type: textarea
