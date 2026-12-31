@@ -141,9 +141,50 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
       ^///?}
       /^? if >=26.3 {^//^layer.setQuads(net.minecraft.client.resources.model.geometry.ItemQuads.split(quads));^//^?} else {^/layer.prepareQuadList().addAll(quads);/^?}^/
     } else {
+      /^? if >=1.21.9 <1.21.11 {^/
+      /^if (EMITTER_IGNORED) {
+        addColoredQuads(layer, resolved, stack, color);
+        return;
+      }
+      ^//^?}^/
       resolved.emitItemQuads(layer.emitter(), () -> RandomSource.create(42L));
     }
   }
+
+  /^? if >=1.21.9 <1.21.11 {^/
+  /^// the renderer of Fabric API takes the quads of the emitter on 1.21.9, and never draws them
+  private static final boolean EMITTER_IGNORED = net.fabricmc.fabric.api.renderer.v1.Renderer.get().getClass().getName().startsWith("net.fabricmc.fabric.impl.client.indigo.")
+    && OverridesItemModel.class.getClassLoader().getResource("net/fabricmc/fabric/impl/client/indigo/renderer/render/MeshItemCommand.class") == null;
+
+  // Adds the quads to the ones of the game, which ignores the color and light in their vertices: the color becomes a tint
+  private static void addColoredQuads(LayerRenderState layer, BakedModel model, ItemStack stack, @Nullable ItemColor color) {
+    it.unimi.dsi.fastutil.ints.IntArrayList tints = new it.unimi.dsi.fastutil.ints.IntArrayList();
+    if (color != null) {
+      int size = TINTS.computeIfAbsent(model, OverridesItemModel::countTints);
+      for (int i = 0; i < size; i++) {
+        int tint = color.getColor(stack, i);
+        tints.add(tint >>> 24 == 0 ? tint | 0xFF000000 : tint);
+      }
+    }
+    List<BakedQuad> result = layer.prepareQuadList();
+    for (BakedQuad quad : model.getAllQuads()) {
+      int[] vertices = quad.vertices();
+      int index = quad.tintIndex();
+      int vertexColor = slimeknights.mantle.client.model.util.QuadTransforms.argbToAbgr(vertices[slimeknights.mantle.client.model.util.QuadTransforms.COLOR_OFFSET]);
+      if (vertexColor != -1) {
+        int tint = index >= 0 && index < tints.size() ? net.minecraft.util.ARGB.multiply(vertexColor, tints.getInt(index)) : vertexColor;
+        index = tints.indexOf(tint);
+        if (index < 0) {
+          index = tints.size();
+          tints.add(tint);
+        }
+      }
+      int light = Math.max(quad.lightEmission(), net.minecraft.client.renderer.LightTexture.block(vertices[slimeknights.mantle.client.model.util.QuadTransforms.LIGHT_OFFSET]));
+      result.add(new BakedQuad(vertices, index, quad.direction(), quad.sprite(), quad.shade(), light));
+    }
+    tints.toArray(layer.prepareTintLayers(tints.size()));
+  }
+  ^//^?}^/
 
   /^? if >=1.21.11 <26.1 {^/
   /^// items and blocks have their own atlas since this version
