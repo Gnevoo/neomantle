@@ -128,6 +128,7 @@ stonecutter.parameters {
                 replace('TooltipFlag.NORMAL', 'TooltipFlag.Default.NORMAL')
                 replace('helper.assertTrue(', 'OldChecks.assertTrue(helper, ')
                 replace('helper.spawnItem(Items', 'OldChecks.spawnItem(helper, Items')
+                replace('sprite.atlasLocation()', 'sprite.atlas().location()')
                 // recipes had no category in the book
                 replace('super(id, group, category, ', 'super(id, group, ')
                 replace('getGroup(), category(), pattern', 'getGroup(), CraftingBookCategory.MISC, pattern')

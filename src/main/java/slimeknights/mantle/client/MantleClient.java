@@ -77,12 +77,14 @@ public class MantleClient implements ClientModInitializer {
     //?}
     MantleFluidRenderHandler.registerAll();
     //? if <1.19.3 {
-    /*// the sprites of the fluids, which a file of the atlas adds since 1.19.3
+    /*// the atlas has every texture of these folders since 1.19.3, before that only the ones that the vanilla models name
     net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback.event(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).register((atlas, registry) -> {
       slimeknights.mantle.compat.resource.FileToIdConverter textures = new slimeknights.mantle.compat.resource.FileToIdConverter("textures", ".png");
-      net.minecraft.client.Minecraft.getInstance().getResourceManager()
-        .listResources("textures/fluid", file -> file.getPath().endsWith(".png")).keySet()
-        .forEach(file -> registry.register(textures.fileToId(file)));
+      for (String folder : new String[] {"textures/block", "textures/item", "textures/fluid"}) {
+        net.minecraft.client.Minecraft.getInstance().getResourceManager()
+          .listResources(folder, file -> file.getPath().endsWith(".png")).keySet()
+          .forEach(file -> registry.register(textures.fileToId(file)));
+      }
     });
     *///?}
     //? if >=26.4 {
