@@ -105,7 +105,7 @@ public final class Holders {
   }
 
   public static <T> Codec<Holder<T>> codec(Registry<T> registry) {
-    return registry.xmap(value -> wrap(registry, value), Holder::value);
+    return registry.byNameCodec().xmap(value -> wrap(registry, value), Holder::value);
   }
 
   public static <T> HolderIdMap<T> idMap(Registry<T> registry) {
@@ -124,6 +124,12 @@ public final class Holders {
       public Iterator<Holder<T>> iterator() {
         return registry.stream().<Holder<T>>map(value -> of(registry, value)).iterator();
       }
+
+      /^? if >=1.18 {^//^@Override
+      public int size() {
+        return registry.keySet().size();
+      }
+      ^//^?}^/
     };
   }
 

@@ -1,6 +1,6 @@
 package slimeknights.mantle.mixin.client;
 
-//? if >=1.17 <1.18.2 {
+//? if (>=1.17 <1.18.2) || (>=1.19 <1.19.3) {
 /*import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
 import com.llamalad7.mixinextras.sugar.Local;
