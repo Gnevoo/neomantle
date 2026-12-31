@@ -38,7 +38,11 @@ public class GeneratePackHelper {
   public static Path getDatapackPath(MinecraftServer server, String packName) {
     // if we have JSON Things, do a global datapack
     if (FabricLoader.getInstance().isModLoaded("jsonthings")) {
+      //? if >=1.21 {
       return server.getServerDirectory().resolve("thingpacks/" + packName);
+      //?} else {
+      /*return server.getServerDirectory().toPath().resolve("thingpacks/" + packName);
+      *///?}
     }
     // TODO: consider option to put in the standard datapacks folder via config property
     // otherwise, do a world local datapack
@@ -76,7 +80,7 @@ public class GeneratePackHelper {
    */
   public static JsonObject makeConditionRemoveJson() {
     JsonObject json = new JsonObject();
-    json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(ResourceConditions.alwaysFalse())).getOrThrow());
+    json.add(ResourceConditions.CONDITIONS_KEY, ResourceCondition.LIST_CODEC.encodeStart(JsonOps.INSTANCE, List.of(ResourceConditions.not(ResourceConditions.alwaysTrue()))).getOrThrow());
     return json;
   }
 

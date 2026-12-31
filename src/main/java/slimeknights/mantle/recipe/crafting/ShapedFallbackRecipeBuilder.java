@@ -73,9 +73,11 @@ public class ShapedFallbackRecipeBuilder {
       return parent.advancement();
     }
 
+    //? if >=1.21 {
     @Override
     public ResourceLocation getRecipeIdentifier(ResourceLocation recipeId) {
       return parent.getRecipeIdentifier(recipeId);
     }
+    //?}
   }
 }

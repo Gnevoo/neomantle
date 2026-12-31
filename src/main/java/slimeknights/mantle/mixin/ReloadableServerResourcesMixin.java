@@ -16,9 +16,16 @@ abstract class ReloadableServerResourcesMixin {
   @Shadow @Final
   private TagManager tagManager;
 
+  //? if <1.21 {
+  /*@Shadow @Final
+  private ReloadableServerResources.ConfigurableRegistryLookup registryLookup;
+  *///?}
+
   @Inject(method = "<init>", at = @At("RETURN"))
   private void mantle$startReload(CallbackInfo ci) {
     LoadedTags.startReload(tagManager);
+    //? if <1.21
+    /*slimeknights.mantle.data.listener.ReloadListeners.startReload(registryLookup);*/
   }
 
   @Inject(method = "updateRegistryTags()V", at = @At("RETURN"))

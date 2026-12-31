@@ -16,7 +16,11 @@ public record HasEnchantmentEntityPredicate(Holder<Enchantment> enchantment) imp
   @Override
   public boolean matches(LivingEntity entity) {
     // enchantments are a data-driven registry in 1.21; the holder is resolved on parse via the registry access
+    //? if >=1.21 {
     return EnchantmentHelper.getEnchantmentLevel(enchantment, entity) > 0;
+    //?} else {
+    /*return EnchantmentHelper.getEnchantmentLevel(enchantment.value(), entity) > 0;
+    *///?}
   }
 
   @Override

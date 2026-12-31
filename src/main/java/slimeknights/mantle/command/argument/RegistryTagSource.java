@@ -21,7 +21,11 @@ public record RegistryTagSource<T>(Registry<T> registry) implements TagSource<T>
 
   @Override
   public String folder() {
+    //? if >=1.21 {
     return Registries.tagsDirPath(key());
+    //?} else {
+    /*return net.minecraft.tags.TagManager.getTagDir(key());
+    *///?}
   }
 
   /* Tags */

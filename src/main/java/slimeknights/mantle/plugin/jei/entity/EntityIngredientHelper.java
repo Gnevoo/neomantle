@@ -1,7 +1,9 @@
 package slimeknights.mantle.plugin.jei.entity;
 
 import com.mojang.datafixers.util.Pair;
+//? if >=1.21 {
 import mezz.jei.api.constants.Tags;
+//?}
 import mezz.jei.api.ingredients.IIngredientHelper;
 import mezz.jei.api.ingredients.IIngredientType;
 import mezz.jei.api.ingredients.subtypes.UidContext;
@@ -27,11 +29,13 @@ import java.util.stream.Stream;
 
 /** Handler for working with entity types as ingredients */
 public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
+  //? if >=1.21 {
   private final TagKey<EntityType<?>> hiddenFromRecipeViewers;
 
   public EntityIngredientHelper() {
     hiddenFromRecipeViewers = TagKey.create(Registries.ENTITY_TYPE, Tags.HIDDEN_FROM_RECIPE_VIEWERS);
   }
+  //?}
 
 
   @Override
@@ -52,10 +56,12 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
     return getResourceLocation(type).toString();
   }
 
+  //? if >=1.21 {
   @Override
   public Object getUid(EntityInput ingredient, UidContext context) {
     return ingredient.type();
   }
+  //?}
 
   @Override
   public ResourceLocation getResourceLocation(EntityInput type) {
@@ -96,6 +102,7 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
     return ingredient.type().builtInRegistryHolder().tags().map(TagKey::location);
   }
 
+  //? if >=1.21 {
   @Override
   public boolean isHiddenFromRecipeViewersByTags(EntityInput ingredient) {
     return ingredient.type().is(hiddenFromRecipeViewers);
@@ -103,9 +110,17 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
 
   @Override
   public Optional<TagKey<?>> getTagKeyEquivalent(Collection<EntityInput> ingredients) {
+  //?} else {
+  /*@Override
+  public Optional<ResourceLocation> getTagEquivalent(Collection<EntityInput> ingredients) {
+  *///?}
     List<EntityType<?>> types = ingredients.stream().map(EntityInput::type).collect(Collectors.toList());
     return BuiltInRegistries.ENTITY_TYPE.getTags()
       .filter(entry -> RegistryHelper.isTagEquivalent(entry.getSecond(), types))
+      //? if >=1.21 {
       .<TagKey<?>>map(Pair::getFirst).findFirst();
+      //?} else {
+      /*.map(entry -> entry.getFirst().location()).findFirst();
+      *///?}
   }
 }

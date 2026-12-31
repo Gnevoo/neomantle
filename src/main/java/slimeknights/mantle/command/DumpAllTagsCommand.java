@@ -41,7 +41,11 @@ public class DumpAllTagsCommand {
 
   /** Gets the path for the output */
   protected static File getOutputFile(CommandContext<CommandSourceStack> context) {
+    //? if >=1.21 {
     return context.getSource().getServer().getFile(TAG_DUMP_PATH).toFile();
+    //?} else {
+    /*return context.getSource().getServer().getFile(TAG_DUMP_PATH);
+    *///?}
   }
 
   /** Dumps all tags to the game directory */

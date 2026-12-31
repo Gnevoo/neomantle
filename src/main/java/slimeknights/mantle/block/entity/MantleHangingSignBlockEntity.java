@@ -17,9 +17,11 @@ public class MantleHangingSignBlockEntity extends HangingSignBlockEntity {
     return MantleRegistrations.HANGING_SIGN.get();
   }
 
+  //? if >=1.21 {
   /** Vanilla checks the state against its own type in the constructor, as it has no constructor taking the type */
   @Override
   public boolean isValidBlockState(BlockState state) {
     return getType().isValid(state);
   }
+  //?}
 }

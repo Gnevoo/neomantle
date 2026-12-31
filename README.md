@@ -1,14 +1,14 @@
 # Neo Mantle for Fabric
 
-Native **Fabric** port of [Neo Mantle](https://github.com/vancevoj/neomantle), the NeoForge version of **Mantle** by SlimeKnights, for **Minecraft 1.21 and 1.21.1**. It is a library **required by [Neo Tinkers' for Fabric](https://github.com/Gnevoo/neotinkers/tree/fabric/1.21.1)**; on its own it adds no blocks or items.
+Native **Fabric** port of [Neo Mantle](https://github.com/vancevoj/neomantle), the NeoForge version of **Mantle** by SlimeKnights, for **Minecraft 1.20.5, 1.20.6, 1.21 and 1.21.1**. It is a library **required by [Neo Tinkers' for Fabric](https://github.com/Gnevoo/neotinkers/tree/fabric/1.21.1)**; on its own it adds no blocks or items.
 
 **This is an unofficial fork.** All original work is by SlimeKnights, and the port to 1.21.1 it is based on is by vancevoj. Neither of them made, endorses or supports this version: please report its problems [here](../../issues), not to them.
 
-**[Download](../../releases).** It needs Fabric Loader 0.18.4 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.2 or newer. On Minecraft 1.21 use the Fabric API file for 1.21.1, which works on both.
+**[Download](../../releases).** It needs Fabric Loader 0.18.4 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.2 or newer on Minecraft 1.21 and 1.21.1, or 0.100.0 or newer on 1.20.5 and 1.20.6. On Minecraft 1.21 use the Fabric API file for 1.21.1, and on 1.20.5 the one for 1.20.6: each works on both.
 
 ## Building
 
-Run `./gradlew build`. The mod is left in `build/libs`.
+Run `./gradlew :1.21.1:build`. The mod is left in `versions/1.21.1/build/libs`. For the other versions of Minecraft see [docs/MULTIVERSION.md](docs/MULTIVERSION.md) (in Spanish).
 
 ## Credits and thanks
 

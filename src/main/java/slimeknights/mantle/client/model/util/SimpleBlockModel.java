@@ -49,6 +49,11 @@ import java.util.stream.Collectors;
  */
 @SuppressWarnings("WeakerAccess")
 public class SimpleBlockModel implements UnbakedGeometry {
+  //? if <1.21 {
+  /*/^* Location given to vanilla when baking, only used for its log messages ^/
+  public static final ResourceLocation BAKE_LOCATION = Mantle.getResource("dynamic");
+
+  *///?}
   /** Model loader for vanilla block model, mainly intended for use in fallback registration */
   public static final GeometryLoader<SimpleBlockModel> LOADER = SimpleBlockModel::deserialize;
 
@@ -224,7 +229,11 @@ public class SimpleBlockModel implements UnbakedGeometry {
       }
       // bake the face
       TextureAtlasSprite sprite = spriteGetter.apply(owner.getMaterial(texture));
+      //? if >=1.21 {
       BakedQuad bakedQuad = BlockModel.bakeFace(part, face, sprite, entry.getKey(), transform);
+      //?} else {
+      /*BakedQuad bakedQuad = BlockModel.bakeFace(part, face, sprite, entry.getKey(), transform, BAKE_LOCATION);
+      *///?}
       // apply cull face
       //noinspection ConstantConditions  cullForDirection is nullable
       if (face.cullForDirection() == null) {

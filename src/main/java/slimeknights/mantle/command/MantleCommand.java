@@ -49,8 +49,12 @@ public class MantleCommand {
     // register interesting sources
     SourcesCommand.register(Registries.LOOT_TABLE.location().getPath(), (context, builder)
       -> SharedSuggestionProvider.suggestResource(context.getSource().getServer().reloadableRegistries().getKeys(Registries.LOOT_TABLE), builder));
+    //? if >=1.21 {
     // 1.21 recipes live in the singular "recipe" folder, keep "recipes" as the argument name
     SourcesCommand.register("recipes", Registries.elementsDirPath(Registries.RECIPE), ".json", (context, builder)
+    //?} else {
+    /*SourcesCommand.register("recipes", "recipes", ".json", (context, builder)
+    *///?}
       -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder));
 
     // add command listener

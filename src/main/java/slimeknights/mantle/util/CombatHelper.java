@@ -53,7 +53,11 @@ public class CombatHelper {
   /** ID for the anti knockback attribute modifier */
   private static final ResourceLocation ANTI_KNOCKBACK_ID = ResourceLocation.fromNamespaceAndPath(Mantle.modId, "anti_knockback");
   /** Attribute modifier to disable knockback on a target */
+  //? if >=1.21 {
   private static final AttributeModifier ANTI_KNOCKBACK_MODIFIER = new AttributeModifier(ANTI_KNOCKBACK_ID, 1f, Operation.ADD_VALUE);
+  //?} else {
+  /*private static final AttributeModifier ANTI_KNOCKBACK_MODIFIER = new AttributeModifier(AttributeIds.uuid(ANTI_KNOCKBACK_ID), ANTI_KNOCKBACK_ID.toString(), 1f, Operation.ADD_VALUE);
+  *///?}
   /** Tool action to disable the base knockback of the weapon. Requires replacing left click behavior of your weapon. */
   public static final ToolAction NO_BASE_KNOCKBACK = ToolAction.get("no_base_knockback");
 
@@ -199,7 +203,11 @@ public class CombatHelper {
       // so this is only available serverside. Matches vanilla Player#getEnchantedDamage minus the base damage.
       float enchantmentDamage = 0.0F;
       if (player.level() instanceof ServerLevel enchantLevel) {
+        //? if >=1.21 {
         enchantmentDamage = EnchantmentHelper.modifyDamage(enchantLevel, stack, target, damageSource, damage) - damage;
+        //?} else {
+        /*enchantmentDamage = EnchantmentHelper.getDamageBonus(stack, target.getType());
+        *///?}
       }
 
       // scale damage cooldown
@@ -219,7 +227,11 @@ public class CombatHelper {
 
         // enchantment knockback bonus is now folded into the registry-driven knockback pipeline, computed against the target serverside
         if (player.level() instanceof ServerLevel knockbackLevel) {
+          //? if >=1.21 {
           knockback = EnchantmentHelper.modifyKnockback(knockbackLevel, stack, target, damageSource, knockback);
+          //?} else {
+          /*knockback += EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.KNOCKBACK, stack);
+          *///?}
         }
         boolean sprinting = false;
         if (player.isSprinting() && fullyCharged) {
@@ -253,10 +265,18 @@ public class CombatHelper {
         // cancel knockback if requested
         if (NO_BASE_KNOCKBACK.canPerform(stack) && targetLiving != null) {
           AttributeInstance knockbackAttribute = targetLiving.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+          //? if >=1.21 {
           if (knockbackAttribute != null && !knockbackAttribute.hasModifier(ANTI_KNOCKBACK_ID)) {
+          //?} else {
+          /*if (knockbackAttribute != null && !knockbackAttribute.hasModifier(ANTI_KNOCKBACK_MODIFIER)) {
+          *///?}
             knockbackAttribute.addTransientModifier(ANTI_KNOCKBACK_MODIFIER);
             hit = target.hurt(damageSource, damage);
+            //? if >=1.21 {
             knockbackAttribute.removeModifier(ANTI_KNOCKBACK_ID);
+            //?} else {
+            /*knockbackAttribute.removeModifier(ANTI_KNOCKBACK_MODIFIER);
+            *///?}
           } else {
             hit = target.hurt(damageSource, damage);
           }
@@ -281,20 +301,28 @@ public class CombatHelper {
           // sweep attack
           if (canSweep) {
             // sweeping ratio is now an attribute rather than a queryable enchantment level
+            //? if >=1.21 {
             float sweepDamage = 1 + (float) player.getAttributeValue(Attributes.SWEEPING_DAMAGE_RATIO) * damage;
+            //?} else {
+            /*float sweepDamage = 1 + EnchantmentHelper.getSweepingDamageRatio(player) * damage;
+            *///?}
             for (LivingEntity living : player.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(1.0D, 0.25D, 1.0D))) {
               double entityReachSq = Mth.square(player.entityInteractionRange());
               if (living != player && living != targetLiving && !player.isAlliedTo(living) && (!(living instanceof ArmorStand armorStand) || !armorStand.isMarker()) && player.distanceToSqr(living) < entityReachSq) {
                 living.knockback(0.4f, Mth.sin(player.getYRot() * TO_RADIAN), -Mth.cos(player.getYRot() * TO_RADIAN));
                 // apply enchantment damage to swept entities and run their post attack effects, matching vanilla Player#attack
                 float sweepDamageFinal = sweepDamage;
+                //? if >=1.21 {
                 if (player.level() instanceof ServerLevel sweepServer) {
                   sweepDamageFinal = EnchantmentHelper.modifyDamage(sweepServer, stack, living, damageSource, sweepDamage);
                 }
+                //?}
                 living.hurt(damageSource, sweepDamageFinal);
+                //? if >=1.21 {
                 if (player.level() instanceof ServerLevel sweepServer) {
                   EnchantmentHelper.doPostAttackEffects(sweepServer, living, damageSource);
                 }
+                //?}
               }
             }
 
@@ -329,16 +357,31 @@ public class CombatHelper {
 
           // damage the tool
           if (!player.level().isClientSide && !stack.isEmpty() && parent instanceof LivingEntity living) {
+            //? if >=1.21 {
             boolean hurt = stack.hurtEnemy(living, player);
             if (hurt) {
               stack.postHurtEnemy(living, player);
             }
+            //?} else {
+            /*stack.hurtEnemy(living, player);
+            *///?}
             if (stack.isEmpty()) {
               player.setItemInHand(hand, ItemStack.EMPTY);
             }
           }
           if (player.level() instanceof ServerLevel postServer) {
+            //? if >=1.21 {
             EnchantmentHelper.doPostAttackEffects(postServer, target, damageSource);
+            //?} else {
+            /*if (targetLiving != null) {
+              EnchantmentHelper.doPostHurtEffects(targetLiving, player);
+              int fireAspect = EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT, stack);
+              if (fireAspect > 0) {
+                targetLiving.igniteForSeconds(fireAspect * 4);
+              }
+            }
+            EnchantmentHelper.doPostDamageEffects(player, target);
+            *///?}
           }
 
           // stats

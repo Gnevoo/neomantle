@@ -50,7 +50,7 @@ public class JEIPlugin implements IModPlugin {
   }
 
   /** Expands multirecipes for the given vanilla type into the given JEI category. */
-  private static <C extends RecipeInput, V extends Recipe<C>> void addMultiRecipes(IRecipeRegistration registration, RegistryAccess access, RecipeManager manager, RecipeType<V> vanillaType, mezz.jei.api.recipe.RecipeType<RecipeHolder<V>> jeiType, Class<V> recipeClass) {
+  private static <I extends RecipeInput, V extends Recipe<I>> void addMultiRecipes(IRecipeRegistration registration, RegistryAccess access, RecipeManager manager, RecipeType<V> vanillaType, mezz.jei.api.recipe.RecipeType<RecipeHolder<V>> jeiType, Class<V> recipeClass) {
     List<RecipeHolder<V>> recipes = IMultiRecipe.getMultiRecipes(access, manager, vanillaType, recipeClass).toList();
     if (!recipes.isEmpty()) {
       registration.addRecipes(jeiType, recipes);

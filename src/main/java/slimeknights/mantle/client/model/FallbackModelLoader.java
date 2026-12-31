@@ -72,7 +72,11 @@ public enum FallbackModelLoader implements GeometryLoader<FallbackModelLoader.Bl
   public record BlockModelWrapper(BlockModel model) implements UnbakedGeometry {
     @Override
     public BakedModel bake(GeometryContext owner, ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState modelTransform, ItemOverrides overrides) {
+      //? if >=1.21 {
       return model.bake(baker, model, spriteGetter, modelTransform, true);
+      //?} else {
+      /*return model.bake(baker, model, spriteGetter, modelTransform, slimeknights.mantle.client.model.util.SimpleBlockModel.BAKE_LOCATION, true);
+      *///?}
     }
 
     @Override
