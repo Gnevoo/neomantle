@@ -91,7 +91,7 @@ public class ShapedRetexturedRecipeBuilder {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
-      ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result/*? if >=26.1 {*//*.create()*//*?}*/, shaped.showNotification(), texture, matchAll);
+      ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result, shaped.showNotification(), texture, matchAll);
       wrapped.accept(id, retextured, advancement);
     }
     //?} elif >=1.20.2 {

@@ -60,6 +60,11 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
     return get().copy();
   }
 
+  /** Gets the item of the output. Unlike the stack, it is known while data loads since 26.1, except for tags */
+  public Item getItem() {
+    return get().getItem();
+  }
+
   /** Gets the size of the output without resolving the stack */
   public abstract int getCount();
 
@@ -162,6 +167,7 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
   /** Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set */
   @RequiredArgsConstructor
   private static class OfItem extends ItemOutput {
+    @Getter
     private final Item item;
     @Getter
     private final int count;
@@ -220,6 +226,7 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
    ^/
   @RequiredArgsConstructor
   private static class OfData extends ItemOutput {
+    @Getter
     private final Item item;
     @Getter
     private final int count;

@@ -119,7 +119,13 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
     //?}
     /^? if >=1.21.11 <26.1 {^/
     /^layer.setRenderType(getRenderType(resolved));
-    if (resolved.isVanillaAdapter() && resolved.getAllQuads().stream().allMatch(quad -> slimeknights.mantle.client.model.util.QuadTransforms.getColor(quad) == -1)) {
+    // fluids in items come from the atlas of the blocks, only the renderer of Fabric API draws both in the same item
+    boolean mixed = MIXED.computeIfAbsent(resolved, OverridesItemModel::usesBothAtlases);
+    if (mixed) {
+      layer.setRenderTypeGetter((atlas, chunkLayer) -> atlas == net.fabricmc.fabric.api.renderer.v1.mesh.QuadAtlas.ITEM
+        ? net.minecraft.client.renderer.Sheets.translucentItemSheet() : net.minecraft.client.renderer.Sheets.translucentBlockItemSheet());
+    }
+    if (!mixed && resolved.isVanillaAdapter() && resolved.getAllQuads().stream().allMatch(quad -> slimeknights.mantle.client.model.util.QuadTransforms.getColor(quad) == -1)) {
     ^//^?} else {^/
     /^¹? if <26.1 {¹^/layer.setRenderType(ItemBlockRenderTypes.getRenderType(stack));/^¹?}¹^/
     if (resolved.isVanillaAdapter()) {
@@ -187,7 +193,14 @@ public record OverridesItemModel(BakedModel model) implements ItemModel {
   ^//^?}^/
 
   /^? if >=1.21.11 <26.1 {^/
-  /^// items and blocks have their own atlas since this version
+  /^private static final Map<BakedModel,Boolean> MIXED = new MapMaker().weakKeys().makeMap();
+
+  // Checks if the model draws textures of items and of blocks at once
+  private static boolean usesBothAtlases(BakedModel model) {
+    return model.getAllQuads().stream().map(quad -> quad.sprite().atlasLocation()).distinct().count() > 1;
+  }
+
+  // items and blocks have their own atlas since this version
   private static net.minecraft.client.renderer.RenderType getRenderType(BakedModel model) {
     for (BakedQuad quad : model.getAllQuads()) {
       if (quad.sprite().atlasLocation().equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_ITEMS)) {
