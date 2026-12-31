@@ -53,7 +53,7 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
 
   /*? if <1.21.2 {*/@Override/*?}*/
   public String getUniqueId(EntityInput type, UidContext context) {
-    return getResourceLocation(type).toString();
+    return Loadables.ENTITY_TYPE.getString(type.type());
   }
 
   //? if >=1.21 {
@@ -64,7 +64,7 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
   //?}
 
   @Override
-  public ResourceLocation getResourceLocation(EntityInput type) {
+  public ResourceLocation /*? if >=1.21.11 {*//*getIdentifier*//*?} else {*/getResourceLocation/*?}*/(EntityInput type) {
     return Loadables.ENTITY_TYPE.getKey(type.type());
   }
 
@@ -73,7 +73,7 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
     if (type == null) {
       return "null";
     }
-    return getResourceLocation(type).toString();
+    return Loadables.ENTITY_TYPE.getString(type.type());
   }
 
 
@@ -81,7 +81,7 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
 
   @Override
   public ItemStack getCheatItemStack(EntityInput ingredient) {
-    Item egg = SpawnEggItem.byId(ingredient.type());
+    Item egg = SpawnEggItem.byId(ingredient.type())/*? if >=26.1 {*//*.map(net.minecraft.core.Holder::value).orElse(null)*//*?}*/;
     if (egg != null) {
       return new ItemStack(egg);
     }
@@ -105,7 +105,7 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
   //? if >=1.21 {
   @Override
   public boolean isHiddenFromRecipeViewersByTags(EntityInput ingredient) {
-    return ingredient.type().is(hiddenFromRecipeViewers);
+    return ingredient.type()/*? if >=26.1 {*//*.builtInRegistryHolder()*//*?}*/.is(hiddenFromRecipeViewers);
   }
 
   @Override

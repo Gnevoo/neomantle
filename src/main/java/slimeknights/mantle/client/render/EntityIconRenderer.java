@@ -52,12 +52,26 @@ public final class EntityIconRenderer {
       ENTITY_CACHE.clear();
       cachedLevel = new WeakReference<>(level);
     }
-    if (ENTITY_CACHE.computeIfAbsent(type, t -> t.create(level/*? if >=1.21.2 {*//*, net.minecraft.world.entity.EntitySpawnReason.LOAD*//*?} else {*//*?}*/)) instanceof LivingEntity living) {
+    if (ENTITY_CACHE.computeIfAbsent(type, t -> create(t, level)) instanceof LivingEntity living) {
       return living;
     }
     // not living, so might as well skip next time
     ignore(type);
     return null;
+  }
+
+  /** Creates the entity for the cache, it is never added to the level */
+  @Nullable
+  private static Entity create(EntityType<?> type, ClientLevel level) {
+    // since 26.2 monsters are not created in peaceful, unless the checks are ignored
+    Entity entity = type.create(level/*? if >=26.2 {*//*, new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.LOAD, true)*//*?} elif >=1.21.2 {*//*, net.minecraft.world.entity.EntitySpawnReason.LOAD*//*?}*/);
+    //? if >=26.2 {
+    /*// entities have no ID until they are in a level, and drawing them needs one
+    if (entity != null) {
+      entity.setId(Integer.MIN_VALUE + 1 + ENTITY_CACHE.size());
+    }
+    *///?}
+    return entity;
   }
 
   /** Skips the type from now on */
