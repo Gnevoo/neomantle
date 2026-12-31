@@ -10,10 +10,28 @@ import net.minecraft.world.item.crafting.RecipeInput;
  * @param <C>  Inventory type
  */
 public interface ICommonRecipe<C extends RecipeInput> extends Recipe<C> {
+  //? if <1.19.4 {
+  /*default ItemStack assemble(C inv, net.minecraft.core.RegistryAccess access) {
+    return getResultItem(access).copy();
+  }
+
+  @Override
+  default ItemStack assemble(C inv) {
+    return assemble(inv, (net.minecraft.core.RegistryAccess) null);
+  }
+
+  ItemStack getResultItem(net.minecraft.core.RegistryAccess access);
+
+  @Override
+  default ItemStack getResultItem() {
+    return getResultItem((net.minecraft.core.RegistryAccess) null);
+  }
+  *///?} else {
   /*? if <26.1 {*/@Override/*?}*/
   default ItemStack assemble(C inv, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ access) {
     return getResultItem(access).copy();
   }
+  //?}
 
   //? if >=1.21.2 {
   /*/^* Result to show, Minecraft does not have it since 1.21.2 ^/

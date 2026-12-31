@@ -76,7 +76,7 @@ public abstract class DynamicModel extends ForwardingBakedModel {
   *///?} else {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
-    getModel(state, getRenderData(blockView, pos)).emitBlockQuads(blockView, state, pos, randomSupplier, context);
+    /*? if <1.19.4 {*//*((net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel) getModel(state, getRenderData(blockView, pos))).emitBlockQuads(blockView, state, pos, randomSupplier, context)*//*?} else {*/getModel(state, getRenderData(blockView, pos)).emitBlockQuads(blockView, state, pos, randomSupplier, context)/*?}*/;
   }
   //?}
 }

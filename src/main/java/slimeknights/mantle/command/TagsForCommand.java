@@ -302,12 +302,23 @@ public class TagsForCommand {
    */
   @Nullable
   private static Fluid getStoredFluid(@Nullable Storage<FluidVariant> storage) {
+    //? if <1.19.4 {
+    /*if (storage != null) {
+      for (StorageView<FluidVariant> view : storage) {
+        if (!view.isResourceBlank() && view.getAmount() > 0) {
+          return view.getResource().getFluid();
+        }
+      }
+    }
+    return null;
+    *///?} else {
     if (storage != null) {
       for (StorageView<FluidVariant> view : /*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.nonEmptyViews(storage)*//*?} else {*/storage.nonEmptyViews()/*?}*/) {
         return view.getResource().getFluid();
       }
     }
     return null;
+    //?}
   }
 
   /**

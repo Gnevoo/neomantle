@@ -387,7 +387,7 @@ public class ConnectedModel implements UnbakedGeometry {
     public void emitBlockQuads(/*? if >=1.21.4 {*//*net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, *//*?} else {*//*?}*/BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, /*? if >=1.21.4 {*//*java.util.function.Predicate<Direction> cullTest*//*?} else {*/RenderContext context/*?}*/) {
       /*? if >=1.21.5 {*//*org.joml.Matrix4fc*//*?} else {*/Matrix4f/*?}*/ rotation = transforms.getRotation().getMatrix();
       byte connections = getConnections(dir -> parent.sides.contains(dir) && parent.connectionPredicate.test(state, blockView.getBlockState(pos.relative(Direction.rotate(rotation, dir)))));
-      getCachedModel(connections).emitBlockQuads(/*? if >=1.21.4 {*//*emitter, *//*?} else {*//*?}*/blockView, state, pos, randomSupplier, /*? if >=1.21.4 {*//*cullTest*//*?} else {*/context/*?}*/);
+      /*? if <1.19.4 {*//*((net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel) getCachedModel(connections))*//*?} else {*/getCachedModel(connections)/*?}*/.emitBlockQuads(/*? if >=1.21.4 {*//*emitter, *//*?} else {*//*?}*/blockView, state, pos, randomSupplier, /*? if >=1.21.4 {*//*cullTest*//*?} else {*/context/*?}*/);
     }
   }
 

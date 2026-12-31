@@ -148,7 +148,12 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
 
   public TemplateLevel(List<StructureBlockInfo> blocks, Predicate<BlockPos> shouldShow) {
     super(
-      new FakeLevelData(), Level.OVERWORLD, Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
+      new FakeLevelData(), Level.OVERWORLD,
+      //? if <1.19.4 {
+      /*// 1.19.3 levels take no registry access in the constructor
+      *///?} else {
+      Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
+      //?}
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD),
       /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <26.4 {*/false, 0, /*?}*/0
     );
@@ -335,6 +340,14 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   @Override
   public net.minecraft.world.level.storage.LevelData.RespawnData getRespawnData() {
     return this.levelData.getRespawnData();
+  }
+  *///?}
+
+  //? if <1.19.4 {
+  /*@Nonnull
+  @Override
+  public net.minecraft.core.RegistryAccess registryAccess() {
+    return Objects.requireNonNull(Minecraft.getInstance().level).registryAccess();
   }
   *///?}
 }

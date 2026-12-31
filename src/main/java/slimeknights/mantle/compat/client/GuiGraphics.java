@@ -3,7 +3,12 @@ package slimeknights.mantle.compat.client;
 //? if <1.20 {
 /*import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
@@ -11,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -23,6 +29,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 import java.util.List;
 import java.util.Optional;
@@ -97,7 +104,7 @@ public class GuiGraphics {
   }
 
   public void fill(int x1, int y1, int x2, int y2, int z, int color) {
-    GuiComponent.fill(this.pose, x1, y1, x2, y2, z, color);
+    /^? if <1.19.4 {^//^Lines.fillWithZ(this.pose, x1, y1, x2, y2, z, color);^//^?} else {^/GuiComponent.fill(this.pose, x1, y1, x2, y2, z, color);/^?}^/
   }
 
   public void fill(RenderType renderType, int x1, int y1, int x2, int y2, int color) {
@@ -172,7 +179,7 @@ public class GuiGraphics {
 
   public void blit(ResourceLocation texture, int x, int y, int u, int v, int width, int height) {
     this.bindTexture(texture);
-    GuiComponent.blit(this.pose, x, y, u, v, width, height);
+    Lines.INSTANCE.blit(this.pose, x, y, u, v, width, height);
   }
 
   public void blit(ResourceLocation texture, int x, int y, int blitZ, float u, float v, int width, int height, int texWidth, int texHeight) {
@@ -195,40 +202,51 @@ public class GuiGraphics {
   }
 
   public void blit(int x, int y, int blitZ, int width, int height, TextureAtlasSprite sprite, float red, float green, float blue, float alpha) {
-    GuiComponent.blit(this.pose, x, y, blitZ, width, height, sprite, red, green, blue, alpha);
+    /^? if <1.19.4 {^//^Lines.blitWithColor(this.pose, x, y, blitZ, width, height, sprite, red, green, blue, alpha);^//^?} else {^/GuiComponent.blit(this.pose, x, y, blitZ, width, height, sprite, red, green, blue, alpha);/^?}^/
   }
 
   public void renderOutline(int x, int y, int width, int height, int color) {
-    GuiComponent.renderOutline(this.pose, x, y, width, height, color);
+    /^? if <1.19.4 {^//^Lines.renderOutlineOf(this.pose, x, y, width, height, color);^//^?} else {^/GuiComponent.renderOutline(this.pose, x, y, width, height, color);/^?}^/
   }
 
   public void renderItem(ItemStack stack, int x, int y) {
-    this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, stack, x, y);
+    /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderAndDecorateItem(stack, x, y));^//^?} else {^/this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, stack, x, y);/^?}^/
   }
 
   public void renderItem(ItemStack stack, int x, int y, int seed) {
-    this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, stack, x, y, seed);
+    /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderAndDecorateItem(stack, x, y, seed));^//^?} else {^/this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, stack, x, y, seed);/^?}^/
   }
 
   public void renderItem(ItemStack stack, int x, int y, int seed, int z) {
-    this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, stack, x, y, seed, z);
+    /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderAndDecorateItem(stack, x, y, seed, z));^//^?} else {^/this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, stack, x, y, seed, z);/^?}^/
   }
 
   public void renderFakeItem(ItemStack stack, int x, int y) {
-    this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.pose, stack, x, y);
+    /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderAndDecorateFakeItem(stack, x, y));^//^?} else {^/this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.pose, stack, x, y);/^?}^/
   }
 
   public void renderItem(LivingEntity entity, ItemStack stack, int x, int y, int seed) {
-    this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, entity, stack, x, y, seed);
+    /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderAndDecorateItem(entity, stack, x, y, seed));^//^?} else {^/this.minecraft.getItemRenderer().renderAndDecorateItem(this.pose, entity, stack, x, y, seed);/^?}^/
   }
 
   public void renderItemDecorations(Font font, ItemStack stack, int x, int y) {
-    this.minecraft.getItemRenderer().renderGuiItemDecorations(this.pose, font, stack, x, y);
+    /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderGuiItemDecorations(font, stack, x, y));^//^?} else {^/this.minecraft.getItemRenderer().renderGuiItemDecorations(this.pose, font, stack, x, y);/^?}^/
   }
 
   public void renderItemDecorations(Font font, ItemStack stack, int x, int y, @Nullable String text) {
-    this.minecraft.getItemRenderer().renderGuiItemDecorations(this.pose, font, stack, x, y, text);
+    /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderGuiItemDecorations(font, stack, x, y, text));^//^?} else {^/this.minecraft.getItemRenderer().renderGuiItemDecorations(this.pose, font, stack, x, y, text);/^?}^/
   }
+
+  /^? if <1.19.4 {^//^private void renderItemWithPose(Runnable renderer) {
+    PoseStack modelView = RenderSystem.getModelViewStack();
+    modelView.pushPose();
+    modelView.mulPoseMatrix(this.pose.last().pose());
+    RenderSystem.applyModelViewMatrix();
+    renderer.run();
+    modelView.popPose();
+    RenderSystem.applyModelViewMatrix();
+  }^/
+  /^?}^/
 
   /^* Gets the screen that receives the tooltips, which in this version always needs one ^/
   private Screen getTooltipScreen() {
@@ -284,21 +302,80 @@ public class GuiGraphics {
 
   /^* The lines and gradients of GuiComponent are only for its subclasses ^/
   private static class Lines extends GuiComponent {
+    private static final Lines INSTANCE = new Lines();
+
     static void hLineOf(PoseStack pose, int x1, int x2, int y, int color) {
-      hLine(pose, x1, x2, y, color);
+      INSTANCE.hLine(pose, x1, x2, y, color);
     }
 
     static void vLineOf(PoseStack pose, int x, int y1, int y2, int color) {
-      vLine(pose, x, y1, y2, color);
+      INSTANCE.vLine(pose, x, y1, y2, color);
     }
 
     static void fillGradientOf(PoseStack pose, int x1, int y1, int x2, int y2, int colorFrom, int colorTo) {
-      fillGradient(pose, x1, y1, x2, y2, colorFrom, colorTo);
+      INSTANCE.fillGradient(pose, x1, y1, x2, y2, colorFrom, colorTo);
     }
 
     static void fillGradientOf(PoseStack pose, int x1, int y1, int x2, int y2, int colorFrom, int colorTo, int z) {
       fillGradient(pose, x1, y1, x2, y2, colorFrom, colorTo, z);
     }
+
+    /^? if <1.19.4 {^//^static void fillWithZ(PoseStack pose, int x1, int y1, int x2, int y2, int z, int color) {
+      Matrix4f matrix = pose.last().pose();
+      if (x1 < x2) {
+        int swap = x1;
+        x1 = x2;
+        x2 = swap;
+      }
+      if (y1 < y2) {
+        int swap = y1;
+        y1 = y2;
+        y2 = swap;
+      }
+      float a = (color >> 24 & 0xFF) / 255.0F;
+      float r = (color >> 16 & 0xFF) / 255.0F;
+      float g = (color >> 8 & 0xFF) / 255.0F;
+      float b = (color & 0xFF) / 255.0F;
+      BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+      RenderSystem.enableBlend();
+      RenderSystem.disableTexture();
+      RenderSystem.defaultBlendFunc();
+      RenderSystem.setShader(GameRenderer::getPositionColorShader);
+      buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+      buffer.vertex(matrix, x1, y2, z).color(r, g, b, a).endVertex();
+      buffer.vertex(matrix, x2, y2, z).color(r, g, b, a).endVertex();
+      buffer.vertex(matrix, x2, y1, z).color(r, g, b, a).endVertex();
+      buffer.vertex(matrix, x1, y1, z).color(r, g, b, a).endVertex();
+      BufferUploader.drawWithShader(buffer.end());
+      RenderSystem.enableTexture();
+      RenderSystem.disableBlend();
+    }
+
+    static void blitWithColor(PoseStack pose, int x, int y, int blitZ, int width, int height, TextureAtlasSprite sprite, float red, float green, float blue, float alpha) {
+      RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+      RenderSystem.enableBlend();
+      BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+      buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
+      Matrix4f matrix = pose.last().pose();
+      float u0 = sprite.getU0();
+      float u1 = sprite.getU1();
+      float v0 = sprite.getV0();
+      float v1 = sprite.getV1();
+      buffer.vertex(matrix, x, y, blitZ).color(red, green, blue, alpha).uv(u0, v0).endVertex();
+      buffer.vertex(matrix, x, y + height, blitZ).color(red, green, blue, alpha).uv(u0, v1).endVertex();
+      buffer.vertex(matrix, x + width, y + height, blitZ).color(red, green, blue, alpha).uv(u1, v1).endVertex();
+      buffer.vertex(matrix, x + width, y, blitZ).color(red, green, blue, alpha).uv(u1, v0).endVertex();
+      BufferUploader.drawWithShader(buffer.end());
+      RenderSystem.disableBlend();
+    }
+
+    static void renderOutlineOf(PoseStack pose, int x, int y, int width, int height, int color) {
+      GuiComponent.fill(pose, x, y, x + width, y + 1, color);
+      GuiComponent.fill(pose, x, y + height - 1, x + width, y + height, color);
+      GuiComponent.fill(pose, x, y + 1, x + 1, y + height - 1, color);
+      GuiComponent.fill(pose, x + width - 1, y + 1, x + width, y + height - 1, color);
+    }^/
+    /^?}^/
   }
 }
 *///?}

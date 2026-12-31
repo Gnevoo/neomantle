@@ -49,8 +49,13 @@ public class RenderTypeModel extends ForwardingBakedModel {
     this.ambientOcclusion = TriState.of(model.useAmbientOcclusion());
     *///?} else {
     this.material = Objects.requireNonNull(RendererAccess.INSTANCE.getRenderer(), "No renderer available").materialFinder()
+      //? if <1.19.4 {
+      /*.blendMode(0, renderType == null ? BlendMode.DEFAULT : renderType.getBlendMode())
+      .disableAo(0, !model.useAmbientOcclusion())
+      *///?} else {
       .blendMode(renderType == null ? BlendMode.DEFAULT : renderType.getBlendMode())
       .ambientOcclusion(TriState.of(model.useAmbientOcclusion()))
+      //?}
       .find();
     //?}
   }

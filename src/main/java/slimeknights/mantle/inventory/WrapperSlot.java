@@ -45,10 +45,14 @@ public class WrapperSlot extends Slot {
     return this.parent.hasItem();
   }
 
+  //? if <1.19.4 {
+  /*// 1.19.3 has no setByPlayer, vanilla calls set() when the player puts an item, which forwards below
+  *///?} else {
   @Override
   public void setByPlayer(ItemStack stack) {
     this.parent.setByPlayer(stack);
   }
+  //?}
 
   //? if >=1.20.2 {
   @Override

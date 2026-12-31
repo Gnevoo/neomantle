@@ -106,9 +106,11 @@ public class GeneratePackHelper {
     /*int packFormat = SharedConstants.getCurrentVersion().packVersion(packType).major();
     pack.addProperty("min_format", packFormat);
     pack.addProperty("max_format", packFormat);
-    *///?} else {
+    *///?} elif >=1.19.4 {
     pack.addProperty("pack_format", SharedConstants.getCurrentVersion().getPackVersion(packType));
-    //?}
+    //?} else {
+    /*pack.addProperty("pack_format", packType.getVersion(SharedConstants.getCurrentVersion()));
+    *///?}
     meta.add("pack", pack);
     saveJson(meta, path);
   }

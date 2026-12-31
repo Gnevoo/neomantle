@@ -227,7 +227,7 @@ public class RemoveRecipesCommand {
       for (RecipeHolder<T> holder : /*? if >=1.21.2 {*//*level.getRecipeManager().byType((RecipeType<T>) recipeType)*//*?} elif >=1.20.2 {*/level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType)/*?} else {*//*RecipeHolder.getAllRecipesFor(level.getRecipeManager(), (RecipeType<T>) recipeType)*//*?}*/) {
         Recipe<I> recipe = holder.value();
         // result must match or not be requested
-        if (removeResult == null || removeResult.test(/*? if >=1.21.2 {*//*RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/.getItem())) {
+        if (removeResult == null || removeResult.test(/*? if >=1.21.2 {*//*RecipeHelper.getResultItem(recipe, access)*//*?} elif <1.19.4 {*//*recipe.getResultItem()*//*?} else {*/recipe.getResultItem(access)/*?}*/.getItem())) {
           // no input predicate? we are done
           if (removeInput == null) {
             recipes.add(holder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
