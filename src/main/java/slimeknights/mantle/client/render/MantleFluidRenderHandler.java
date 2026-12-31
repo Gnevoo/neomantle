@@ -1,8 +1,7 @@
 package slimeknights.mantle.client.render;
 
 //? if >=26.1 {
-/*import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
-import net.minecraft.client.Minecraft;
+/*import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -28,7 +27,8 @@ public class MantleFluidRenderHandler {
     FluidTextureManager.reload(Minecraft.getInstance().getResourceManager());
     Map<Fluid,FluidModel> map = new HashMap<>(models);
     for (Fluid fluid : BuiltInRegistries.FLUID) {
-      if (FluidAttributes.get(fluid) != null && FluidRenderingRegistry.get(fluid) == null) {
+      // models registered in Fabric API are added after ours
+      if (FluidAttributes.get(fluid) != null && !map.containsKey(fluid)) {
         FluidTexture data = FluidTextureManager.getData(fluid);
         int color = data.color();
         boolean translucent = color >>> 24 != 0xFF;
