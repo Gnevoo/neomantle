@@ -46,11 +46,11 @@ public class JEIPlugin implements IModPlugin {
 
   @Override
   public void registerIngredients(IModIngredientRegistration registration) {
-    registration.register(MantleJEIConstants.ENTITY_TYPE, Collections.emptyList(), new EntityIngredientHelper(), new EntityIngredientRenderer(16));
+    registration.register(MantleJEIConstants.ENTITY_TYPE, Collections.emptyList(), new EntityIngredientHelper(), new EntityIngredientRenderer(16)/*? if >=1.21.2 {*//*, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.byNameCodec().xmap(slimeknights.mantle.recipe.ingredient.EntityIngredient.EntityInput::new, slimeknights.mantle.recipe.ingredient.EntityIngredient.EntityInput::type)*//*?}*/);
   }
 
   /** Expands multirecipes for the given vanilla type into the given JEI category. */
-  private static <I extends RecipeInput, V extends Recipe<I>> void addMultiRecipes(IRecipeRegistration registration, RegistryAccess access, RecipeManager manager, RecipeType<V> vanillaType, mezz.jei.api.recipe.RecipeType<RecipeHolder<V>> jeiType, Class<V> recipeClass) {
+  private static <I extends RecipeInput, V extends Recipe<I>> void addMultiRecipes(IRecipeRegistration registration, RegistryAccess access, RecipeManager manager, RecipeType<V> vanillaType, /*? if >=1.21.2 {*//*mezz.jei.api.recipe.types.IRecipeHolderType<V>*//*?} else {*/mezz.jei.api.recipe.RecipeType<RecipeHolder<V>>/*?}*/ jeiType, Class<V> recipeClass) {
     List<RecipeHolder<V>> recipes = IMultiRecipe.getMultiRecipes(access, manager, vanillaType, recipeClass).toList();
     if (!recipes.isEmpty()) {
       registration.addRecipes(jeiType, recipes);
