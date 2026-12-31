@@ -45,8 +45,10 @@
     "client.LocalPlayerMixin",
     "client.ModelBakerMixin",
     "client.ModelDiscoveryMixin",
+    "client.ModelLayersMixin",
     "client.ScreenEffectRendererMixin",
     "client.ShaderRegistrationMixin",
+    "client.SheetsMixin",
     "client.SingleVariantUnbakedMixin",
     "client.TerrainParticleMixin",
     "client.VariantMixin"

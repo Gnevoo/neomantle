@@ -289,6 +289,9 @@ stonecutter.parameters {
     if (current.parsed.matches('<1.19')) {
         replacements {
             string(true) {
+                // the client could not look for storages
+                replace('FluidStorage.SIDED.find(', 'slimeknights.mantle.compat.fluid.StorageLookups.find(FluidStorage.SIDED, ')
+                replace('ItemStorage.SIDED.find(', 'slimeknights.mantle.compat.fluid.StorageLookups.find(ItemStorage.SIDED, ')
                 replace('Component.literal(', 'slimeknights.mantle.compat.text.Components.literal(')
                 replace('Component.translatable(', 'slimeknights.mantle.compat.text.Components.translatable(')
                 replace('Component.keybind(', 'slimeknights.mantle.compat.text.Components.keybind(')
