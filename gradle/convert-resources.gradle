@@ -118,14 +118,31 @@ def convertAtlas = { String text ->
 }
 
 /** Items name their model in another file. Ours draws the model as older versions did, skulls are drawn by vanilla */
+// since 26.1 the heads are drawn around the origin, the item moves them to the center
+def headTransform = stonecutter.eval(stonecutter.current.version, '>=26.1')
+    ? [transformation: [left_rotation: [1, 0, 0, 0], right_rotation: [0, 0, 0, 1], scale: [1, 1, 1], translation: [0.5, 0, 0.5]]] : [:]
 def itemFile = { String id, String text ->
     def path = id.substring(id.indexOf(':') + 1)
     def model = new JsonSlurper().parseText(text).parent == 'minecraft:item/template_skull'
-        ? [type: 'minecraft:special', base: 'minecraft:item/template_skull', model: [type: 'minecraft:head', kind: path - '_head']]
+        ? [type: 'minecraft:special', base: 'minecraft:item/template_skull', model: [type: 'minecraft:head', kind: path - '_head']] + headTransform
         : [type: 'mantle:item', model: id.replace(':', ':item/')]
     return JsonOutput.toJson([model: model])
 }
 def usesModelOffset = stonecutter.eval(stonecutter.current.version, '>=1.21.5')
+// the uniforms of the shaders are in blocks since 1.21.6, so they are written again
+def hasUniformBlocks = stonecutter.eval(stonecutter.current.version, '>=1.21.6')
+// the shaders are compiled for Vulkan too since 26.3, so everything they receive and return has a number
+def hasShaderLocations = stonecutter.eval(stonecutter.current.version, '>=26.3')
+// a fluid is both still and flowing since 26.4
+def hasSingleFluids = stonecutter.eval(stonecutter.current.version, '>=26.4')
+def addLocations = { String text ->
+    def next = [in: 0, out: 0]
+    return text.replaceFirst(/#version \d+/, '#version 330\n#extension GL_ARB_separate_shader_objects : require').replace('#moj_import', '#include').readLines().collect { line ->
+        def match = line =~ /^(in|out) .*;/
+        return match ? "layout(location = ${next[match[0][1]]++}) $line" : line
+    }.join('\n') + '\n'
+}
+def blockShaders = rootProject.fileTree('src/compat/uniform_blocks')
 
 // --- Downgrade (<1.20.5) ---
 // Vanilla ids absent in 1.20.4 compared with 1.21.1 (turtle_scute and sweeping_edge are renamed instead)
@@ -424,6 +441,7 @@ def extraTags = rootProject.fileTree("src/compat/${project.name}") { include 'da
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
     inputs.files(extraTags)
+    inputs.files(blockShaders)
     exclude '.cache/**'
     doLast {
         if (isUpgrade) {
@@ -442,6 +460,27 @@ tasks.named('processResources') {
                 def converted = text.replace('ChunkOffset', 'ModelOffset')
                 if (converted != text) {
                     file.setText(converted, 'UTF-8')
+                }
+            }
+        }
+        if (hasUniformBlocks) {
+            blockShaders.visit { file ->
+                if (!file.directory) {
+                    file.copyTo(new File(destinationDir, file.path))
+                }
+            }
+        }
+        if (hasShaderLocations) {
+            fileTree(destinationDir).matching { include 'assets/*/shaders/core/*.vsh', 'assets/*/shaders/core/*.fsh' }.each { file ->
+                file.setText(addLocations(file.getText('UTF-8')), 'UTF-8')
+            }
+        }
+        if (hasSingleFluids) {
+            fileTree(destinationDir).matching { include 'data/*/tags/fluid/**/*.json' }.each { file ->
+                def tag = new JsonSlurper().parse(file)
+                if (tag.values.any { "$it".contains('flowing_') }) {
+                    tag.values = new JsonSlurper().parseText(JsonOutput.toJson(tag.values).replace('flowing_', '')).unique()
+                    file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)), 'UTF-8')
                 }
             }
         }

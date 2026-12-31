@@ -86,9 +86,9 @@ public class RecipeHelper {
     return switch (recipe) {
       case slimeknights.mantle.recipe.ICommonRecipe<?> common -> common.getResultItem(access);
       case slimeknights.mantle.recipe.cooking.CookingResultRecipe cooking -> cooking.getResult().get();
-      case net.minecraft.world.item.crafting.ShapedRecipe shaped -> shaped.result;
-      case net.minecraft.world.item.crafting.ShapelessRecipe shapeless -> shapeless.result;
-      case net.minecraft.world.item.crafting.SingleItemRecipe single -> single.result;
+      case net.minecraft.world.item.crafting.ShapedRecipe shaped -> shaped.result/^? if >=26.1 {^//^.create()^//^?}^/;
+      case net.minecraft.world.item.crafting.ShapelessRecipe shapeless -> shapeless.result/^? if >=26.1 {^//^.create()^//^?}^/;
+      case net.minecraft.world.item.crafting.SingleItemRecipe single -> single.result/^? if >=26.1 {^//^.create()^//^?}^/;
       default -> net.minecraft.world.item.ItemStack.EMPTY;
     };
   }
@@ -188,7 +188,7 @@ public class RecipeHelper {
           if (m1 && !m2) return 1;
           if (!m1 && m2) return -1;
           // fall back to recipe ID
-          return h1.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.compareTo(h2.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
+          return h1.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/.compareTo(h2.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?}*/);
         })
         .flatMap((holder) -> {
           // if its a multi recipe, extract child recipes and stream those

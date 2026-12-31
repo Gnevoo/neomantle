@@ -57,7 +57,7 @@ public class DropLecternBookPacket implements ISimplePacket {
         ItemStack book = lecternTe.getBook().copy();
         if(!book.isEmpty()) {
           if(!player.addItem(book)) {
-            player.drop(book, false, false);
+            player.drop(book, false, /*? if >=26.3 {*//*net.minecraft.util.Prediction.SERVER_ONLY*//*?} else {*/false/*?}*/);
           }
 
           lecternTe.clearContent();

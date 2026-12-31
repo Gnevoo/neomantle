@@ -50,6 +50,7 @@ public class RegistrationHelper {
   public static void registerWoodType(WoodType type) {
     synchronized (WOOD_TYPES) {
       WOOD_TYPES.add(type);
+      //? if <26.4
       WoodType.register(type);
     }
   }

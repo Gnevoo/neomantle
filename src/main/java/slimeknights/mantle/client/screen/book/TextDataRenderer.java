@@ -75,7 +75,7 @@ public class TextDataRenderer {
       String modifiers = "";
 
       if (item.useOldColor) {
-        ChatFormatting colFormat = ChatFormatting.getByName(item.color);
+        ChatFormatting colFormat = TextData.formatting(item.color);
         if(colFormat != null) {
           modifiers += colFormat;
         } else {
@@ -172,7 +172,7 @@ public class TextDataRenderer {
       }
 
       if (atY >= y + boxHeight) {
-        graphics.drawString(fr, "...", atX, atY, 0, item.dropshadow);
+        graphics.drawString(fr, "...", atX, atY, 0xFF000000, item.dropshadow);
         break;
       }
       y = atY;
@@ -206,11 +206,12 @@ public class TextDataRenderer {
   }
 
   public static String[] cropStringBySize(String s, String modifiers, int width, int height, int firstWidth, Font fr, float scale) {
-    int curWidth = 0;
+    // letters of the uniform font only have half pixels in 26.2, rounding each one makes the text wider than it is
+    /*? if >=26.2 <26.3 {*//*float*//*?} else {*/int/*?}*/ curWidth = 0;
     int curHeight = (int) (fr.lineHeight * scale);
 
     for (int i = 0; i < s.length(); i++) {
-      curWidth += fr.width(modifiers + s.charAt(i)) * scale;
+      curWidth += /*? if >=26.2 <26.3 {*//*fr.getSplitter().stringWidth(modifiers + s.charAt(i))*//*?} else {*/fr.width(modifiers + s.charAt(i))/*?}*/ * scale;
 
       if (s.charAt(i) == '\n' || (curHeight == (int) (fr.lineHeight * scale) ? curWidth > firstWidth : curWidth > width)) {
         int oldI = i;
@@ -253,7 +254,8 @@ public class TextDataRenderer {
     poseStack.translate(x, y, 0);
     poseStack.scale(scale, scale, 1F);
 
-    graphics.drawString(font, text, 0, 0, color, dropShadow);
+    // colors without alpha are not drawn since Minecraft 1.21.6
+    graphics.drawString(font, text, 0, 0, (color & 0xFC000000) == 0 ? color | 0xFF000000 : color, dropShadow);
 
     poseStack.popPose();
   }

@@ -19,18 +19,18 @@ public abstract class EntityMixin implements EntityFluidContact.Holder {
     return mantle$fluidContact;
   }
 
-  @ModifyReturnValue(method = "updateInWaterStateAndDoFluidPushing", at = @At("RETURN"))
+  @ModifyReturnValue(method = /*? if >=26.1 {*//*"updateFluidInteraction"*//*?} else {*/"updateInWaterStateAndDoFluidPushing"/*?}*/, at = @At("RETURN"))
   private boolean mantle$updateFluidContact(boolean inFluid) {
     return mantle$fluidContact.update((Entity) (Object) this) || inFluid;
   }
 
-  @ModifyExpressionValue(method = {"updateSwimming", "isVisuallyCrawling"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInWater()Z"))
+  @ModifyExpressionValue(method = {"updateSwimming", "isVisuallyCrawling"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;" + /*? if >=26.4 {*//*"isInSwimmableLiquid"*//*?} else {*/"isInWater"/*?}*/ + "()Z"))
   private boolean mantle$swimInFluid(boolean inWater) {
     return inWater || EntityFluidContact.canSwim((Entity) (Object) this);
   }
 
   @ModifyExpressionValue(method = "updateSwimming", at = {
-    @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isUnderWater()Z"),
+    @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;" + /*? if >=26.4 {*//*"isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"*//*?} else {*/"isUnderWater()Z"/*?}*/),
     @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z")
   })
   private boolean mantle$startSwimming(boolean underWater) {

@@ -2,7 +2,7 @@ package slimeknights.mantle.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+/*? if <26.1 {*/import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;/*?}*/
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
@@ -55,6 +55,10 @@ public class MantleClient implements ClientModInitializer {
 
     // rendering
     MantleModels.init();
+    //? if >=26.1
+    /*net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(/^? if <26.2 {^/context.bufferSource()/^?}^/));*/
+    //? if >=1.21.6 <26.1
+    /*net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry.register(context -> new slimeknights.mantle.client.render.StructureRenderer(context.vertexConsumers()));*/
     //? if >=1.21.5 {
     /*// register Mantle render pipelines before the first shader reload
     java.util.Objects.requireNonNull(slimeknights.mantle.client.render.MantleRenderTypes.TRANSLUCENT_FULLBRIGHT);
@@ -68,11 +72,28 @@ public class MantleClient implements ClientModInitializer {
     MantleShaders.init();
     //?}
     MantleFluidRenderHandler.registerAll();
+    //? if >=26.4 {
+    /*registerRenderer(MantleRegistrations.SIGN.get(), SignRenderer::new);
+    registerRenderer(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
+    *///?} else {
     BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
+    //?}
+    //? if >=26.4 {
+    /*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Mantle.getResource("overlay"), graphics -> {
+    *///?} elif >=26.1 {
+    /*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Mantle.getResource("overlay"), (graphics, tickCounter) -> {
+    *///?} else
     HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
       OffhandCooldownIndicator.render(graphics);
       GaugeTooltip.render(graphics);
     });
   }
+
+  //? if >=26.4 {
+  /*/^* Registers the renderer of a block entity with the name of its type ^/
+  public static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void registerRenderer(net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> renderer) {
+    net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, java.util.Objects.requireNonNull(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), renderer);
+  }
+  *///?}
 }

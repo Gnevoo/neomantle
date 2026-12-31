@@ -32,9 +32,26 @@ public class TagFilledLootCondition<T> implements LootItemCondition {
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemConditionType getType() {
     return MantleLoot.TAG_FILLED.get();
   }
+  //?}
+
+  //? if >=26.4 {
+  /*@Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+
+  @javax.annotation.Nullable
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+  *///?}
 
   @Override
   public boolean test(LootContext context) {

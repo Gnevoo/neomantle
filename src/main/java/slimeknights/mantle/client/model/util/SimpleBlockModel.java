@@ -252,6 +252,11 @@ public class SimpleBlockModel implements UnbakedGeometry {
   //? if >=1.21.5 {
   /*/^* Bakes a single face of a block element. ^/
   public static BakedQuad bakeFace(BlockElement part, BlockElementFace face, TextureAtlasSprite sprite, Direction direction, ModelState state) {
+    //? if >=26.1 {
+    /^return net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(QuadTransforms.FACE_BAKER, part.from(), part.to(), face, new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false), direction, state, part.rotation(), /^¹? if >=26.3 {¹^//^¹part.shadeDirectionOverride()¹^//^¹?} else {¹^/part.shade()/^¹?}¹^/, part.lightEmission());
+    ^///?} elif >=1.21.11 {
+    /^return net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(vector -> vector, part.from(), part.to(), face, sprite, direction, state, part.rotation(), part.shade(), part.lightEmission());
+    ^///?} else
     return net.minecraft.client.renderer.block.model.FaceBakery.bakeQuad(part.from(), part.to(), face, sprite, direction, state, part.rotation(), part.shade(), part.lightEmission());
   }
   *///?}
@@ -353,7 +358,7 @@ public class SimpleBlockModel implements UnbakedGeometry {
     if (json.has("textures")) {
       JsonObject textures = GsonHelper.getAsJsonObject(json, "textures");
       //? if >=1.21.4 {
-      /*textureMap = Map.copyOf(slimeknights.mantle.client.model.geometry.BlockModelContext.getTextures(net.minecraft.client.renderer.block.model.TextureSlots.parseTextureMap(textures, InventoryMenu.BLOCK_ATLAS)));
+      /*textureMap = Map.copyOf(slimeknights.mantle.client.model.geometry.BlockModelContext.getTextures(net.minecraft.client.renderer.block.model.TextureSlots.parseTextureMap(textures/^? if <1.21.11 {^/, InventoryMenu.BLOCK_ATLAS/^?}^/)));
       *///?} else {
       ResourceLocation atlas = InventoryMenu.BLOCK_ATLAS;
       Map<String,Either<Material,String>> builder = new HashMap<>(textures.size());

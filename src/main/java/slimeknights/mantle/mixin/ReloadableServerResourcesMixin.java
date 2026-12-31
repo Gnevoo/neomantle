@@ -39,7 +39,7 @@ abstract class ReloadableServerResourcesMixin {
   }
   //?}
 
-  @Inject(method = /*? if >=1.21.2 {*//*"updateStaticRegistryTags()V"*//*?} elif >=1.20.5 {*/"updateRegistryTags()V"/*?} else {*//*"updateRegistryTags(Lnet/minecraft/core/RegistryAccess;)V"*//*?}*/, at = @At("RETURN"))
+  @Inject(method = /*? if >=26.1 {*//*"updateComponentsAndStaticRegistryTags()V"*//*?} elif >=1.21.2 {*//*"updateStaticRegistryTags()V"*//*?} elif >=1.20.5 {*/"updateRegistryTags()V"/*?} else {*//*"updateRegistryTags(Lnet/minecraft/core/RegistryAccess;)V"*//*?}*/, at = @At("RETURN"))
   private void mantle$finishReload(CallbackInfo ci) {
     LoadedTags.finishReload(/*? if >=1.21.2 {*//*postponedTags*//*?} else {*/tagManager/*?}*/);
   }

@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if <26.4
 import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -37,13 +38,24 @@ public class RemoveDataCommand {
   public static void register(LiteralArgumentBuilder<CommandSourceStack> subCommand) {
     subCommand
       .then(Commands.literal("structure_set")
-        .then(Commands.argument("id", ResourceKeyArgument.key(Registries.STRUCTURE_SET))
+        .then(Commands.argument("id", /*? if >=26.4 {*//*net.minecraft.commands.arguments.IdentifierArgument.id()).suggests(suggestKeys(Registries.STRUCTURE_SET)*//*?} else {*/ResourceKeyArgument.key(Registries.STRUCTURE_SET)/*?}*/)
           .executes(RemoveDataCommand::removeStructureSet)));
   }
+
+  //? if >=26.4 {
+  /*/^* Suggests the keys of the given registry ^/
+  private static com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> suggestKeys(ResourceKey<? extends Registry<?>> registry) {
+    return slimeknights.mantle.command.argument.SuggestionCompat.server((context, builder) -> net.minecraft.commands.suggestions.SuggestionContext.suggestResource(
+      context.getSource().server().registryAccess().lookupOrThrow(registry).listElementIds().map(ResourceKey::location), builder));
+  }
+  *///?}
 
   /** Fetches a resource key for the given registry */
   @SuppressWarnings({"CastCanBeRemovedNarrowingVariableType", "unchecked"})
   private static <T> ResourceKey<T> getResourceKey(CommandContext<CommandSourceStack> context, String name, ResourceKey<Registry<T>> registry) throws CommandSyntaxException {
+    //? if >=26.4 {
+    /*ResourceKey<?> key = ResourceKey.create(registry, context.getArgument(name, ResourceLocation.class));
+    *///?} else
     ResourceKey<?> key = context.getArgument(name, ResourceKey.class);
     if (key.isFor(registry)) {
       return (ResourceKey<T>) key;

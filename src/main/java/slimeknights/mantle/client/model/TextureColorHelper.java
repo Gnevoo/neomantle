@@ -112,6 +112,10 @@ public class TextureColorHelper {
     //? if >=1.21.5 {
     /*net.minecraft.client.renderer.item.ItemStackRenderState state = new net.minecraft.client.renderer.item.ItemStackRenderState();
     mc.getItemModelResolver().updateForTopItem(state, new ItemStack(item), net.minecraft.world.item.ItemDisplayContext.NONE, null, null, 0);
+    //? if >=26.1 {
+    /^net.minecraft.client.resources.model.sprite.Material.Baked material = state.pickParticleMaterial(net.minecraft.util.RandomSource.create(42L));
+    TextureAtlasSprite sprite = material == null ? null : material.sprite();
+    ^///?} else
     TextureAtlasSprite sprite = state.pickParticleIcon(net.minecraft.util.RandomSource.create(42L));
     if (sprite == null || MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
       return -1;
@@ -145,7 +149,7 @@ public class TextureColorHelper {
     if (model == mc.getModelManager().getMissingBlockStateModel()) {
       return -1;
     }
-    return getAverageColor(model.particleIcon());
+    return getAverageColor(model./^? if >=26.1 {^//^particleMaterial().sprite()^//^?} else {^/particleIcon()/^?}^/);
     *///?} else {
     BakedModel model = mc.getBlockRenderer().getBlockModel(block.defaultBlockState());
     if (model == mc.getModelManager().getMissingModel()) {

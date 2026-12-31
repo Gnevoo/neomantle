@@ -51,7 +51,7 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
 
   /* IDs */
 
-  @Override
+  /*? if <1.21.2 {*/@Override/*?}*/
   public String getUniqueId(EntityInput type, UidContext context) {
     return getResourceLocation(type).toString();
   }
@@ -115,6 +115,11 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
   public Optional<ResourceLocation> getTagEquivalent(Collection<EntityInput> ingredients) {
   *///?}
     List<EntityType<?>> types = ingredients.stream().map(EntityInput::type).collect(Collectors.toList());
+    //? if >=1.21.2 {
+    /*return BuiltInRegistries.ENTITY_TYPE.getTags()
+      .filter(tag -> RegistryHelper.isTagEquivalent(tag, types))
+      .<TagKey<?>>map(net.minecraft.core.HolderSet.Named::key).findFirst();
+    *///?} else {
     return BuiltInRegistries.ENTITY_TYPE.getTags()
       .filter(entry -> RegistryHelper.isTagEquivalent(entry.getSecond(), types))
       //? if >=1.21 {
@@ -122,5 +127,6 @@ public class EntityIngredientHelper implements IIngredientHelper<EntityInput> {
       //?} else {
       /*.map(entry -> entry.getFirst().location()).findFirst();
       *///?}
+    //?}
   }
 }

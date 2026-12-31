@@ -5,6 +5,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+//? if >=1.21.9 {
+/*import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+*///?}
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -68,7 +72,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
     // TODO: this is a small ordering change, does it need another hook?
     for (ModuleScreen<?,?> module : this.modules) {
-      module.init(this.minecraft, width, height);
+      module.init(/*? if <1.21.11 {*/this.minecraft, /*?}*/width, height);
       this.updateSubmodule(module);
     }
   }
@@ -83,14 +87,42 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 //    }
 //  }
 
-  @Override
+  //? if >=26.1 {
+  /*@Override
+  public void extractBackground(GuiGraphics graphics/^? if <26.4 {^/, int mouseX, int mouseY, float partialTicks/^?}^/) {
+    super.extractBackground(graphics/^? if <26.4 {^/, mouseX, mouseY, partialTicks/^?}^/);
+    // called before the screen itself, so it has to set the bounds on its own
+    int oldX = this.leftPos;
+    int oldY = this.topPos;
+    int oldW = this.imageWidth;
+    int oldH = this.imageHeight;
+    this.leftPos = this.cornerX;
+    this.topPos = this.cornerY;
+    this.imageWidth = this.realWidth;
+    this.imageHeight = this.realHeight;
+    this.renderBg(graphics, /^? if >=26.4 {^//^graphics.partialTicks(), graphics.mouseX(), graphics.mouseY()^//^?} else {^/partialTicks, mouseX, mouseY/^?}^/);
+    this.leftPos = oldX;
+    this.topPos = oldY;
+    this.imageWidth = oldW;
+    this.imageHeight = oldH;
+  }
+  *///?}
+
+  /*? if <26.1 {*/@Override/*?}*/
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     for (ModuleScreen<?,?> module : this.modules) {
       module.handleDrawGuiContainerBackgroundLayer(graphics, partialTicks, mouseX, mouseY);
     }
   }
 
-  @Override
+  //? if >=26.4 {
+  /*@Override
+  protected void extractLabels(GuiGraphics graphics) {
+    this.extractLabels(graphics, graphics.mouseX(), graphics.mouseY());
+  }
+  *///?}
+
+  /*? if <26.4 {*/@Override/*?}*/
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     this.drawContainerName(graphics);
     this.drawPlayerInventoryName(graphics);
@@ -105,8 +137,9 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
-  @Override
+  /*? if <26.4 {*/@Override/*?}*/
   protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    //? if <26.4
     super.renderTooltip(graphics, mouseX, mouseY);
 
     for (ModuleScreen<?,?> module : this.modules) {
@@ -120,26 +153,54 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   }
 
   protected void drawContainerName(GuiGraphics graphics) {
-    graphics.drawString(this.font, this.getTitle().getVisualOrderText(), 8, 6, 0x404040, false);
+    graphics.drawString(this.font, this.getTitle().getVisualOrderText(), 8, 6, 0xFF404040, false);
   }
 
   protected void drawPlayerInventoryName(GuiGraphics graphics) {
     assert Minecraft.getInstance().player != null;
     Component localizedName = Minecraft.getInstance().player.getInventory().getDisplayName();
-    graphics.drawString(this.font, localizedName.getVisualOrderText(), 8, this.imageHeight - 96 + 2, 0x404040, false);
+    graphics.drawString(this.font, localizedName.getVisualOrderText(), 8, this.imageHeight - 96 + 2, 0xFF404040, false);
   }
 
   @Override
-  public void resize(Minecraft mc, int width, int height) {
-    super.resize(mc, width, height);
+  public void resize(/*? if <1.21.11 {*/Minecraft mc, /*?}*/int width, int height) {
+    super.resize(/*? if <1.21.11 {*/mc, /*?}*/width, height);
 
     for (ModuleScreen<?,?> module : this.modules) {
-      module.resize(mc, width, height);
+      module.resize(/*? if <1.21.11 {*/mc, /*?}*/width, height);
       this.updateSubmodule(module);
     }
   }
 
-  @Override
+  //? if >=1.21.6 <26.1 {
+  /*@Override
+  public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    // the background is no longer drawn by render(), so it needs the bounds of the main screen too
+    int oldX = this.leftPos;
+    int oldY = this.topPos;
+    int oldW = this.imageWidth;
+    int oldH = this.imageHeight;
+
+    this.leftPos = this.cornerX;
+    this.topPos = this.cornerY;
+    this.imageWidth = this.realWidth;
+    this.imageHeight = this.realHeight;
+    super.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    this.leftPos = oldX;
+    this.topPos = oldY;
+    this.imageWidth = oldW;
+    this.imageHeight = oldH;
+  }
+  *///?}
+
+  //? if >=26.4 {
+  /*@Override
+  public void extractRenderState(GuiGraphics graphics) {
+    this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+  }
+  *///?}
+
+  /*? if <26.4 {*/@Override/*?}*/
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
     // 1.21: do NOT call renderBackground() here. Screen.render() now invokes it itself, and
     // AbstractContainerScreen.renderBackground draws BOTH the dimming overlay AND renderBg (the GUI
@@ -157,8 +218,12 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     this.imageHeight = this.realHeight;
     //? if <1.20.2
     /*this.renderBackground(graphics);*/
-    super.render(graphics, mouseX, mouseY, partialTicks);
+    //? if >=26.4 {
+    /*super.extractRenderState(graphics);
     this.renderTooltip(graphics, mouseX, mouseY);
+    *///?} else
+    super.render(graphics, mouseX, mouseY, partialTicks);
+    /*? if <26.1 {*/this.renderTooltip(graphics, mouseX, mouseY);/*?}*/
     this.leftPos = oldX;
     this.topPos = oldY;
     this.imageWidth = oldW;
@@ -195,8 +260,71 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
   }
 
+  //? if >=26.4 {
+  /*@Override
+  protected void updateSlotWidgets() {
+    java.util.List<net.minecraft.client.gui.components.inventory.SlotWidget> widgets = new java.util.ArrayList<>(this.menu.slots.size());
+    for (Slot slot : this.menu.slots) {
+      widgets.add(new ModuleSlotWidget(slot));
+    }
+    this.setSlotWidgets(widgets);
+  }
+
+  /^* Checks if the slot is drawn and can be used, those of a module depend on it ^/
+  protected boolean shouldDrawSlot(Slot slot) {
+    ModuleScreen<?,?> module = this.getModuleForSlot(slot.index);
+    return module == null || module.shouldDrawSlot(slot instanceof WrapperSlot wrapper ? wrapper.parent : slot);
+  }
+
+  /^* Checks if the mouse is over the slot ^/
+  public boolean isHovering(Slot slot, double mouseX, double mouseY) {
+    return this.shouldDrawSlot(slot) && this.isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY);
+  }
+
+  /^* Widget of a slot, which moves when its module moves the slot ^/
+  private class ModuleSlotWidget extends net.minecraft.client.gui.components.inventory.SlotWidget {
+    private ModuleSlotWidget(Slot slot) {
+      super(slot, MultiModuleScreen.this.minecraft, MultiModuleScreen.this.realWidth > -1 ? MultiModuleScreen.this.realWidth : MultiModuleScreen.this.imageWidth, MultiModuleScreen.this.cornerX, MultiModuleScreen.this.cornerY, defaultTooltip(MultiModuleScreen.this.minecraft));
+      this.updatePosition();
+    }
+
+    private void updatePosition() {
+      Slot slot = this.slot();
+      if (slot instanceof WrapperSlot wrapper) {
+        slot.x = wrapper.parent.x;
+        slot.y = wrapper.parent.y;
+      }
+      this.setX(slot.x + MultiModuleScreen.this.cornerX - 1);
+      this.setY(slot.y + MultiModuleScreen.this.cornerY - 1);
+    }
+
+    @Override
+    public void updateX(int leftPos) {
+      this.updatePosition();
+    }
+
+    @Override
+    public boolean isActive() {
+      return MultiModuleScreen.this.shouldDrawSlot(this.slot()) && super.isActive();
+    }
+
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+      this.updatePosition();
+      return MultiModuleScreen.this.shouldDrawSlot(this.slot()) && super.isMouseOver(mouseX, mouseY);
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphics graphics) {
+      this.updatePosition();
+      if (MultiModuleScreen.this.shouldDrawSlot(this.slot())) {
+        super.extractWidgetRenderState(graphics);
+      }
+    }
+  }
+  *///?} else {
   @Override
-  public void renderSlot(GuiGraphics graphics, Slot slotIn) {
+  public void /*? if >=26.1 {*//*extractSlot*//*?} else {*/renderSlot/*?}*/(GuiGraphics graphics, Slot slotIn/*? if >=1.21.11 {*//*, int mouseX, int mouseY*//*?}*/) {
     ModuleScreen<?,?> module = this.getModuleForSlot(slotIn.index);
 
     if (module != null) {
@@ -220,7 +348,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       slotIn.y = wrapper.parent.y;
     }
 
-    super.renderSlot(graphics, slotIn);
+    super./*? if >=26.1 {*//*extractSlot*//*?} else {*/renderSlot/*?}*/(graphics, slotIn/*? if >=1.21.11 {*//*, mouseX, mouseY*//*?}*/);
   }
 
   @Override
@@ -242,7 +370,16 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
 
     return super.isHovering(slotIn, mouseX, mouseY);
   }
+  //?}
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    return this.mouseClicked(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
     ModuleScreen<?,?> module = this.getModuleForPoint(mouseX, mouseY);
@@ -253,9 +390,21 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       }
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false);
+    *///?} else {
     return super.mouseClicked(mouseX, mouseY, mouseButton);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    return this.mouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseDragged(double mouseX, double mouseY, int clickedMouseButton, double timeSinceLastClick, double unkowwn) {
     ModuleScreen<?,?> module = this.getModuleForPoint(mouseX, mouseY);
@@ -266,7 +415,11 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       }
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseDragged(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(clickedMouseButton, 0)), timeSinceLastClick, unkowwn);
+    *///?} else {
     return super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick, unkowwn);
+    //?}
   }
 
   @Override
@@ -282,6 +435,14 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     return super.mouseScrolled(mouseX, mouseY, /*? if >=1.20.2 {*/scrollX, /*?}*/scrollY);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseReleased(MouseButtonEvent event) {
+    return this.mouseReleased(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseReleased(double mouseX, double mouseY, int state) {
     // every module gets the release, even ones the cursor has left; a module tracking a drag needs the button up to stop tracking
@@ -297,7 +458,11 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
       return false;
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(state, 0)));
+    *///?} else {
     return super.mouseReleased(mouseX, mouseY, state);
+    //?}
   }
 
   @Nullable

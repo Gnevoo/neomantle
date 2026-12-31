@@ -20,9 +20,12 @@ public class EdibleItem extends Item {
   public EdibleItem(UseAnim useAnim, Item.Properties properties) {
     super(/*? if >=1.21.2 {*//*ContainerFoodItem.withAnimation(properties, useAnim)*//*?} else {*/properties/*?}*/);
     this.useAnim = useAnim;
+    // items do not know their components until the registries are complete since 26.1
+    //? if <26.1 {
     if (!this.components().has(DataComponents.FOOD)) {
       throw new IllegalArgumentException("Must set food to make an EdibleItem");
     }
+    //?}
   }
 
   public EdibleItem(Item.Properties properties) {

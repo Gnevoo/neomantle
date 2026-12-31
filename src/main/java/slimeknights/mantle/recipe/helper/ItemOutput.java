@@ -2,9 +2,11 @@ package slimeknights.mantle.recipe.helper;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.Codec;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -13,6 +15,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import slimeknights.mantle.data.loadable.LoadableCodec;
 import slimeknights.mantle.data.loadable.Loadables;
@@ -55,6 +58,11 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
    */
   public final ItemStack copy() {
     return get().copy();
+  }
+
+  /** Gets the item of the output. Unlike the stack, it is known while data loads since 26.1, except for tags */
+  public Item getItem() {
+    return get().getItem();
   }
 
   /** Gets the size of the output without resolving the stack */
@@ -159,6 +167,7 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
   /** Class for an output that is just an item, simplifies NBT for serializing as vanilla forces NBT to be set for tools and forge goes through extra steps when NBT is set */
   @RequiredArgsConstructor
   private static class OfItem extends ItemOutput {
+    @Getter
     private final Item item;
     @Getter
     private final int count;
@@ -209,6 +218,44 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
       return ItemStackLoadable.OPTIONAL_ITEM_NBT.serialize(stack);
     }
   }
+
+  //? if >=26.1 {
+  /*/^*
+   * Class for an output read from JSON. Item components are only bound once the data pack finished loading,
+   * so the stack cannot exist while recipes and other data are being read: it is made on first use.
+   ^/
+  @RequiredArgsConstructor
+  private static class OfData extends ItemOutput {
+    @Getter
+    private final Item item;
+    @Getter
+    private final int count;
+    @Nullable
+    private final CompoundTag nbt;
+    @Nullable
+    private final DataComponentPatch components;
+    @Nullable
+    private final RegistryOps<?> registries;
+    private ItemStack cachedStack;
+
+    @Override
+    public ItemStack get() {
+      if (cachedStack == null) {
+        ItemStack stack = StackComponents.legacyItem(item, count, nbt, registries);
+        if (components != null) {
+          stack.applyComponents(components);
+        }
+        cachedStack = stack;
+      }
+      return cachedStack;
+    }
+
+    @Override
+    public JsonElement serialize(boolean writeCount) {
+      return fromStack(get()).serialize(writeCount);
+    }
+  }
+  *///?}
 
   /** Class for an output from a tag preference */
   private static class OfTagPreference extends ItemOutput {
@@ -301,7 +348,14 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
         }
         return fromTag(tag, count, NBTLoadable.ALLOW_STRING.getOrDefault(json, "nbt", null));
       }
+      //? if >=26.1 {
+      /*int count = readCount ? IntLoadable.FROM_ZERO.getOrDefault(json, "count", 1, context) : 1;
+      return fromData(
+        Loadables.ITEM.getOrDefault(json, "item", Items.AIR, context), count, NBTLoadable.ALLOW_STRING.getOrDefault(json, "nbt", null),
+        json.has("components") ? StackComponents.fromJson(json.get("components")) : null);
+      *///?} else {
       return fromStack(stack.deserialize(json, context));
+      //?}
     }
 
     @Override
@@ -309,10 +363,30 @@ public abstract class ItemOutput implements Supplier<ItemStack> {
       // if it's a primitive, parse it directly with the stack logic
       // that handles single items and ensures both count and non-empty
       if (element.isJsonPrimitive()) {
+        //? if >=26.1 {
+        /*return fromData(Loadables.ITEM.convert(element, key, context), 1, null, null);
+        *///?} else {
         return fromStack(stack.convert(element, key, context));
+        //?}
       }
       return deserialize(GsonHelper.convertToJsonObject(element, key), context);
     }
+
+    //? if >=26.1 {
+    /*/^* Makes an output from the parsed values, checking that it is not empty if needed ^/
+    private ItemOutput fromData(Item item, int count, @Nullable CompoundTag nbt, @Nullable DataComponentPatch components) {
+      if (item == Items.AIR || count <= 0) {
+        if (nonEmpty) {
+          throw new JsonSyntaxException("ItemStack cannot be empty");
+        }
+        return EMPTY;
+      }
+      if ((nbt == null || nbt.isEmpty()) && components == null) {
+        return fromItem(item, count);
+      }
+      return new OfData(item, count, nbt, components, StackComponents.currentRegistries());
+    }
+    *///?}
 
     @Override
     public void serialize(ItemOutput object, JsonObject json) {

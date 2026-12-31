@@ -22,7 +22,7 @@ import java.util.Set;
  * Applies the data for a retextured block to the dropped item. No configuration needed.
  */
 @SuppressWarnings("WeakerAccess")
-public class RetexturedLootFunction extends LootItemConditionalFunction {
+public class RetexturedLootFunction extends LootItemConditionalFunction/*? if >=26.4 {*//*.ContextUser*//*?}*/ {
   /** Codec for this function */
   //? if >=1.20.2 {
   public static final MapCodec<RetexturedLootFunction> CODEC = RecordCodecBuilder.mapCodec(inst ->
@@ -37,7 +37,7 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
    * Creates a new instance from the given conditions
    * @param conditions Conditions list
    */
-  public RetexturedLootFunction(List<LootItemCondition> conditions) {
+  public RetexturedLootFunction(/*? if >=26.3 {*//*java.util.Optional<net.minecraft.core.Holder<LootItemCondition>>*//*?} else {*/List<LootItemCondition>/*?}*/ conditions) {
     //? if >=1.20.2 {
     super(conditions);
     //?} else {
@@ -48,14 +48,14 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
   /** Creates a new instance with no conditions */
   public RetexturedLootFunction() {
     //? if >=1.20.2 {
-    super(List.of());
+    super(/*? if >=26.3 {*//*java.util.Optional.empty()*//*?} else {*/List.of()/*?}*/);
     //?} else {
     /*super(new LootItemCondition[0]);
     *///?}
   }
 
   @Override
-  public Set<LootContextParam<?>> getReferencedContextParams() {
+  public Set<LootContextParam<?>> /*? if >=26.4 {*//*getRequiredParams*//*?} else {*/getReferencedContextParams/*?}*/() {
     return Set.of(LootContextParams.BLOCK_ENTITY);
   }
 
@@ -72,7 +72,13 @@ public class RetexturedLootFunction extends LootItemConditionalFunction {
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<RetexturedLootFunction> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemFunctionType/*? if >=1.20.5 {*/<RetexturedLootFunction>/*?}*/ getType() {
     return MantleLoot.RETEXTURED_FUNCTION.get();
   }
+  //?}
 }

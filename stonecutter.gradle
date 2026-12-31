@@ -1,6 +1,7 @@
 plugins {
     id 'dev.kikugie.stonecutter'
     id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
 }
 
 stonecutter.active '1.21.1'
@@ -157,7 +158,7 @@ stonecutter.parameters {
                 replace('Tag.TAG_ANY_NUMERIC', 'slimeknights.mantle.util.NbtCompat.TAG_ANY_NUMERIC')
                 replace('.getAllKeys()', '.keySet()')
                 replace('.getCompound(', '.getCompoundOrEmpty(')
-                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation(ResourceLocation.DEFAULT_NAMESPACE)')
+                replace('new ResourceLocation.Serializer()', 'slimeknights.mantle.data.gson.ResourceLocationSerializer.resourceLocation("minecraft")')
             }
             regex(true) {
                 replace('helper\\.assert(True|False)\\((.*), (".*)\\);', 'helper.assert$1($2, net.minecraft.network.chat.Component.literal($3));', '', '')
@@ -188,9 +189,9 @@ stonecutter.parameters {
                 replace('net.minecraft.client.color.item.ItemColor;', 'slimeknights.mantle.client.model.item.ItemColor;')
                 replace('ColorProviderRegistry.ITEM.', 'slimeknights.mantle.client.model.item.ItemColorRegistry.')
                 replace('InventoryMenu.BLOCK_ATLAS', 'net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS')
-                replace('BlockModel.FACE_BAKERY.', 'net.minecraft.client.renderer.block.model.FaceBakery.')
+                replace('BlockModel.FACE_BAKERY.', current.parsed.matches('>=26.1') ? 'net.minecraft.client.resources.model.cuboid.FaceBakery.' : 'net.minecraft.client.renderer.block.model.FaceBakery.')
                 replace('import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;', 'import slimeknights.mantle.client.model.baked.ForwardingBakedModel;')
-                replace('import net.fabricmc.fabric.api.renderer.v1.RendererAccess;', 'import net.fabricmc.fabric.api.renderer.v1.Renderer;')
+                replace('import net.fabricmc.fabric.api.renderer.v1.RendererAccess;', current.parsed.matches('>=26.1') ? 'import net.fabricmc.fabric.api.client.renderer.v1.Renderer;' : 'import net.fabricmc.fabric.api.renderer.v1.Renderer;')
                 replace('RendererAccess.INSTANCE.getRenderer()', 'Renderer.get()')
             }
             regex(true) {
@@ -205,7 +206,7 @@ stonecutter.parameters {
                 replace('FastColor.ARGB32.', 'ARGB.')
                 replace('net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;', 'net.minecraft.util.context.ContextKeySet;')
                 replace('net.minecraft.world.level.storage.loot.parameters.LootContextParam;', 'net.minecraft.util.context.ContextKey;')
-                replace('getParamOrNull(', 'getOptionalParameter(')
+                replace('getParamOrNull(', current.parsed.matches('>=26.3') ? 'getOptional(' : 'getOptionalParameter(')
                 replace('.registryOrThrow(', '.lookupOrThrow(')
                 replace('.getHolderOrThrow(', '.getOrThrow(')
                 replace('.asLookup()', '')
@@ -229,7 +230,7 @@ stonecutter.parameters {
                 replace('ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, ', '')
                 replace('ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler, ', '')
                 replace('prepareProfiler, applyProfiler, ', '')
-                replace('test(@Nullable HolderLookup.Provider registryLookup)', 'test(@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup registryLookup)')
+                replace('test(@Nullable HolderLookup.Provider registryLookup)', current.parsed.matches('>=26.4') ? 'test(@Nullable net.minecraft.core.HolderGetter.Provider registryLookup)' : 'test(@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup registryLookup)')
                 replace('canConvertToSource(Level level)', 'canConvertToSource(net.minecraft.server.level.ServerLevel level)')
                 replace('.holders()', '.listElements()')
                 replace('ModelBakery.MISSING_MODEL_LOCATION', 'net.minecraft.client.resources.model.MissingBlockModel.LOCATION')
@@ -280,6 +281,318 @@ stonecutter.parameters {
                 replace('BuiltInRegistries\\.(\\w+)\\.get\\(', 'BuiltInRegistries.$1.getValue(', '', '')
                 replace('\\b(entity|target)\\.hurt\\(', '$1.hurtOrSimulate(', '', '')
                 replace('Ingredient\\.of\\((\\w*[tT]ag)\\)', 'slimeknights.mantle.recipe.helper.IngredientHelper.of($1)', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.6')) {
+        replacements {
+            string(true) {
+                // the screens draw in 2D and in the order of the calls
+                replace('RenderType::guiTextured', current.parsed.matches('>=26.4') ? 'net.minecraft.client.gui.GuiPipeline.TEXTURED' : 'net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED')
+                replace('net.minecraft.client.renderer.RenderType::crosshair', current.parsed.matches('>=26.4') ? 'net.minecraft.client.gui.GuiPipeline.CROSSHAIR' : 'net.minecraft.client.renderer.RenderPipelines.CROSSHAIR')
+                replace('graphics.drawString(', 'slimeknights.mantle.client.GuiCompat.drawString(graphics, ')
+                replace('graphics.renderTooltip(', 'slimeknights.mantle.client.GuiCompat.renderTooltip(graphics, ')
+                replace('graphics.renderTooltipInternal(', 'slimeknights.mantle.client.GuiCompat.renderTooltipInternal(graphics, ')
+                replace('RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET', 'RenderPipelines.MATRICES_FOG_SNIPPET')
+                replace('import com.mojang.blaze3d.shaders.FogShape;', 'import slimeknights.mantle.fluid.texture.FogShape;')
+                replace('import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;', 'import net.minecraft.client.renderer.chunk.ChunkSectionLayer;')
+                replace('Component.Serializer.', 'slimeknights.mantle.util.ComponentCompat.')
+                replace('.serverLevel()', '.level()')
+                replace('.getCommandSenderWorld()', '.level()')
+                replace('getCurrentVersion().getPackVersion(', 'getCurrentVersion().packVersion(')
+                replace('getCurrentVersion().getDataVersion().getVersion()', 'getCurrentVersion().dataVersion().version()')
+                replace('getOrCreateTagBuilder(', 'valueLookupBuilder(')
+            }
+            regex(true) {
+                replace('\\bPoseStack (\\w+) = (graphics|gui)\\.pose\\(\\)', 'slimeknights.mantle.client.GuiPose $1 = slimeknights.mantle.client.GuiPose.of($2)', '', '')
+                replace('\\b(graphics|gui)\\.pose\\(\\)\\.', 'slimeknights.mantle.client.GuiPose.of($1).', '', '')
+                replace('(?<!material\\.)\\bBlendMode\\b', 'ChunkSectionLayer', '', '')
+                replace('\\bplayer\\.server\\b', 'player.getServer()', '', '')
+                replace('\\.addOptionalTag\\((\\w+)\\.location\\(\\)\\)', '.addOptionalTag($1)', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.9')) {
+        replacements {
+            string(true) {
+                // the block properties renamed a typo
+                replace('noCollission(', 'noCollision(')
+                // CustomData no longer shares its tag, copy it instead
+                replace('.getUnsafe()', '.copyTag()')
+                replace('quad.sprite().isAnimated()', 'quad.sprite().contents().isAnimated()')
+                // Material lost its sprite getter, the atlas manager holds the sprites now
+                replace('Material::sprite', 'slimeknights.mantle.client.AtlasCompat::sprite')
+            }
+            regex(true) {
+                // the field became private, the method was there all along
+                replace('\\.isClientSide\\b(?!\\()', '.isClientSide()', '', '')
+                // the chain item is the iron chain now
+                replace('\\bItems\\.CHAIN\\b', 'Items.IRON_CHAIN', '', '')
+                // the model manager hides its atlases, sprites are fetched through our helper
+                replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getModelManager\\(\\)\\.getAtlas\\((?:(?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS|InventoryMenu\\.BLOCK_ATLAS)\\)\\.getSprite\\(', 'slimeknights.mantle.client.AtlasCompat.blockAtlasSprite(', '', '')
+                replace('(?:Minecraft\\.getInstance\\(\\)|\\bmc|\\bminecraft)\\.getTextureAtlas\\((?:net\\.minecraft\\.client\\.renderer\\.texture\\.)?TextureAtlas\\.LOCATION_BLOCKS\\)', 'slimeknights.mantle.client.AtlasCompat.blockAtlasGetter()', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.11 <26.1')) {
+        replacements {
+            string(true) {
+                // classes that changed their package
+                replace('net.minecraft.advancements.critereon.', 'net.minecraft.advancements.criterion.')
+                replace('net.minecraft.client.renderer.RenderType;', 'net.minecraft.client.renderer.rendertype.RenderType;')
+                replace('net.minecraft.world.entity.animal.Cow;', 'net.minecraft.world.entity.animal.cow.Cow;')
+                replace('net.minecraft.world.entity.boss.EnderDragonPart', 'net.minecraft.world.entity.boss.enderdragon.EnderDragonPart')
+                replace('net.minecraft.world.entity.vehicle.Boat;', 'net.minecraft.world.entity.vehicle.boat.Boat;')
+                replace('net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules')
+                replace('net.minecraft.Util;', 'net.minecraft.util.Util;')
+                replace('import net.minecraft.MethodsReturnNonnullByDefault;', 'import org.jspecify.annotations.NullMarked;')
+                replace('@MethodsReturnNonnullByDefault', '@NullMarked')
+                replace('ResourceKey::location', 'ResourceKey::identifier')
+                replace('.readResourceLocation()', '.readIdentifier()')
+                replace('.writeResourceLocation(', '.writeIdentifier(')
+                replace('BlockModelRotation.X0_Y0', 'BlockModelRotation.IDENTITY')
+                replace('.getGameRules().getBoolean(', '.getGameRules().get(')
+                replace('GameRules.RULE_KEEPINVENTORY', 'GameRules.KEEP_INVENTORY')
+                replace('GameRules.RULE_REDUCEDDEBUGINFO', 'GameRules.REDUCED_DEBUG_INFO')
+                replace('net.minecraft.client.renderer.RenderType renderType = net.minecraft.client.renderer.RenderType.blockScreenEffect(', 'net.minecraft.client.renderer.rendertype.RenderType renderType = net.minecraft.client.renderer.rendertype.RenderTypes.blockScreenEffect(')
+                replace('private static net.minecraft.client.renderer.RenderType getRenderType(', 'private static net.minecraft.client.renderer.rendertype.RenderType getRenderType(')
+                replace('camera.getEntity()', 'camera.entity()')
+                replace('camera.getPosition()', 'camera.position()')
+                replace('camera.getBlockPosition()', 'camera.blockPosition()')
+                replace('.canInteractWithBlock(', '.isWithinBlockInteractionRange(')
+                replace('ResourceLocationException', 'IdentifierException')
+            }
+            regex(true) {
+                // identifiers have a shorter name
+                replace('\\bResourceLocation\\b', 'Identifier', '', '')
+                // the keys of a registry call their location identifier, those of a tag do not
+                replace('(?<!tag\\.)\\b(registry|key|id|registryId|registryKey|Registries\\.\\w+|(?:registry|key|getKey|id)\\(\\))\\.location\\(\\)', '$1.identifier()', '', '')
+                replace('\\b(sender|source)\\.hasPermission\\(', 'slimeknights.mantle.command.MantleCommand.hasPermission($1, ', '', '')
+                replace('wordWrapHeight\\(((?:this\\.)?(?:text|subText)), ', 'wordWrapHeight(net.minecraft.network.chat.FormattedText.of($1), ', '', '')
+                replace('\\bResourceLocationArgument\\b', 'IdentifierArgument', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.1')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.Util', 'net.minecraft.util.Util')
+                if (current.parsed.matches('>=26.2')) {
+                    ['ItemPredicate', 'StatePropertiesPredicate'].each { replace('net.minecraft.advancements.critereon.' + it, 'net.minecraft.advancements.predicates.' + it) }
+                }
+                replace('net.minecraft.advancements.critereon.', current.parsed.matches('>=26.2') ? 'net.minecraft.advancements.triggers.' : 'net.minecraft.advancements.criterion.')
+                replace('net.minecraft.ResourceLocationException', 'net.minecraft.IdentifierException')
+                replace('net.minecraft.client.renderer.FogRenderer', 'net.minecraft.client.renderer.fog.FogRenderer')
+                replace('net.minecraft.client.renderer.RenderType.blockScreenEffect(', 'net.minecraft.client.renderer.rendertype.RenderTypes.blockScreenEffect(')
+                replace('net.minecraft.client.renderer.RenderType', 'net.minecraft.client.renderer.rendertype.RenderType')
+                replace('net.minecraft.client.renderer.block.model.BakedQuad', 'net.minecraft.client.resources.model.geometry.BakedQuad')
+                replace('net.minecraft.client.renderer.block.model.BlockElementFace', 'net.minecraft.client.resources.model.cuboid.CuboidFace')
+                replace('net.minecraft.client.renderer.block.model.BlockElementRotation', 'net.minecraft.client.resources.model.cuboid.CuboidRotation')
+                replace('net.minecraft.client.renderer.block.model.BlockElement', 'net.minecraft.client.resources.model.cuboid.CuboidModelElement')
+                replace('net.minecraft.client.renderer.block.model.BlockModelPart', 'net.minecraft.client.renderer.block.dispatch.BlockStateModelPart')
+                replace('net.minecraft.client.renderer.block.model.BlockStateModel', 'net.minecraft.client.renderer.block.dispatch.BlockStateModel')
+                replace('net.minecraft.client.renderer.block.model.FaceBakery', 'net.minecraft.client.resources.model.cuboid.FaceBakery')
+                replace('net.minecraft.client.renderer.block.model.ItemModelGenerator', 'net.minecraft.client.resources.model.cuboid.ItemModelGenerator')
+                replace('net.minecraft.client.renderer.block.model.ItemTransform', 'net.minecraft.client.resources.model.cuboid.ItemTransform')
+                replace('net.minecraft.client.renderer.block.model.SimpleUnbakedGeometry', 'net.minecraft.client.resources.model.cuboid.UnbakedCuboidGeometry')
+                replace('net.minecraft.client.renderer.block.model.SingleVariant', 'net.minecraft.client.renderer.block.dispatch.SingleVariant')
+                replace('net.minecraft.client.renderer.block.model.TextureSlots', 'net.minecraft.client.resources.model.sprite.TextureSlots')
+                replace('net.minecraft.client.renderer.block.model.Variant', 'net.minecraft.client.renderer.block.dispatch.Variant')
+                replace('net.minecraft.client.resources.model.BlockModelRotation', 'net.minecraft.client.renderer.block.dispatch.BlockModelRotation')
+                replace('net.minecraft.client.resources.model.Material', 'net.minecraft.client.resources.model.sprite.SpriteId')
+                replace('net.minecraft.client.resources.model.ModelState', 'net.minecraft.client.renderer.block.dispatch.ModelState')
+                replace('net.minecraft.client.resources.model.QuadCollection', 'net.minecraft.client.resources.model.geometry.QuadCollection')
+                replace('net.minecraft.world.entity.boss.EnderDragonPart', 'net.minecraft.world.entity.boss.enderdragon.EnderDragonPart')
+                replace('net.minecraft.world.level.BlockAndTintGetter', 'net.minecraft.client.renderer.block.BlockAndTintGetter')
+                replace('net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules')
+                replace('import net.minecraft.MethodsReturnNonnullByDefault;\n', '')
+                replace('@MethodsReturnNonnullByDefault\n', '')
+                replace('.readResourceLocation()', '.readIdentifier()')
+                replace('.writeResourceLocation(', '.writeIdentifier(')
+                replace('.noCollission()', '.noCollision()')
+                replace('net.fabricmc.fabric.api.renderer.v1', 'net.fabricmc.fabric.api.client.renderer.v1')
+                replace('net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage', 'net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage')
+                replace('net.fabricmc.fabric.api.screenhandler.v1', 'net.fabricmc.fabric.api.menu.v1')
+                replace('import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;\n', '')
+                replace('import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;\n', '')
+                replace('import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;\n', '')
+                replace('Recipe::getGroup', 'Recipe::group')
+                replace('recipe.getGroup()', 'recipe.group()')
+                replace('AbstractCookingRecipe::getExperience', 'AbstractCookingRecipe::experience')
+                replace('AbstractCookingRecipe::getCookingTime', 'AbstractCookingRecipe::cookingTime')
+                replace('getPacketCodec()', 'getStreamCodec()')
+                replace('net.minecraft.client.renderer.LightTexture', 'net.minecraft.util.LightCoordsUtil')
+                replace('Transformation.identity()', 'Transformation.IDENTITY')
+                replace('SpawnEggItem.byId(type.type)', 'SpawnEggItem.byId(type.type).map(net.minecraft.core.Holder::value).orElse(null)')
+                replace('SpawnEggItem.byId(type)', 'SpawnEggItem.byId(type).map(net.minecraft.core.Holder::value).orElse(null)')
+                replace('new ChunkPos(info.pos())', 'ChunkPos.containing(info.pos())')
+                replace('getGameRules().getBoolean(GameRules.RULE_REDUCEDDEBUGINFO)', 'getGameRules().get(GameRules.REDUCED_DEBUG_INFO)')
+                replace('getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)', 'getGameRules().get(GameRules.KEEP_INVENTORY)')
+                replace('net.fabricmc.fabric.api.registry.FuelRegistryEvents', 'net.fabricmc.fabric.api.registry.FuelValueEvents')
+                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'net.fabricmc.fabric.api.registry.LandPathTypeRegistry')
+                replace('net.minecraft.world.entity.animal.Cow', 'net.minecraft.world.entity.animal.cow.Cow')
+                replace('net.minecraft.world.entity.vehicle.Boat', 'net.minecraft.world.entity.vehicle.boat.Boat')
+                replace('ResourceKey::location', 'ResourceKey::identifier')
+                replace('net.minecraft.client.resources.model.AtlasManager', 'net.minecraft.client.resources.model.sprite.AtlasManager')
+                replace('net.minecraft.client.renderer.blockentity.SignRenderer', 'net.minecraft.client.renderer.blockentity.StandingSignRenderer')
+                replace('net.minecraft.client.renderer.state.CameraRenderState', 'net.minecraft.client.renderer.state.level.CameraRenderState')
+                replace('net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState', 'net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState')
+                replace('net.minecraft.client.gui.render.state.GuiRenderState', 'net.minecraft.client.renderer.state.gui.GuiRenderState')
+                replace('getBlockRenderer().getBlockModel(', 'getModelManager().getBlockStateModelSet().get(')
+                replace('getModelManager().getBlockModelShaper().getBlockModel(', 'getModelManager().getBlockStateModelSet().get(')
+                replace('getMissingBlockStateModel()', 'getBlockStateModelSet().missingModel()')
+                replace('BlockModelRotation.X0_Y0', 'BlockModelRotation.IDENTITY')
+                replace('FabricTagsProvider.BlockTagProvider', 'FabricTagsProvider.BlockTagsProvider')
+                replace('FabricTagsProvider.FluidTagProvider', 'FabricTagsProvider.FluidTagsProvider')
+                replace('FabricTagProvider.BlockTagProvider', 'FabricTagsProvider.BlockTagsProvider')
+                replace('FabricTagProvider.FluidTagProvider', 'FabricTagsProvider.FluidTagsProvider')
+                replace('InventoryScreen.renderEntityInInventoryFollowsMouse', 'InventoryScreen.extractEntityInInventoryFollowsMouse')
+                replace('camera.getEntity()', 'camera.entity()')
+                replace('camera.getBlockPosition()', 'camera.blockPosition()')
+                replace('camera.getPosition()', 'camera.position()')
+                replace('module.init(this.minecraft, width, height)', 'module.init(width, height)')
+                replace('resize(Minecraft mc, int width, int height)', 'resize(int width, int height)')
+                replace('.resize(mc, width, height)', '.resize(width, height)')
+                replace('net.minecraft.client.renderer.block.model.BlockModel;', 'net.minecraft.client.resources.model.cuboid.CuboidModel;')
+                replace('Lnet/minecraft/client/renderer/block/model/BlockModel;', 'Lnet/minecraft/client/resources/model/cuboid/CuboidModel;')
+                replace('graphics.guiRenderState.submitPicturesInPictureState(', 'graphics.guiRenderState.addPicturesInPictureState(')
+                replace('screen.init(Minecraft.getInstance(), ', 'screen.init(')
+                replace('renderer.incrementFrameNumber()', 'renderer.endFrame()')
+                replace('LightCoordsUtil.getBrightness(', 'net.minecraft.client.renderer.Lightmap.getBrightness(')
+                replace('LightTexture.getBrightness(', 'net.minecraft.client.renderer.Lightmap.getBrightness(')
+                replace('net.minecraft.client.renderer.rendertype.RenderType.blockScreenEffect(', 'net.minecraft.client.renderer.rendertype.RenderTypes.blockScreenEffect(')
+            }
+            regex(true) {
+                replace('\\bgetLuminance\\(FluidVariant ', 'getLightEmission(FluidVariant ', '', '')
+                replace('(?<![\\w.])BlockModel\\b', 'CuboidModel', '', '')
+                replace('\\b(level|world|structureWorld)\\.random\\b(?!\\()', '$1.getRandom()', '', '')
+                replace('\\bSTRICT_CODEC\\b', 'CODEC', '', '')
+                replace('\\bplayS2C\\(\\)', 'clientboundPlay()', '', '')
+                replace('\\bplayC2S\\(\\)', 'serverboundPlay()', '', '')
+                replace('\\bcanInteractWithBlock\\(', 'isWithinBlockInteractionRange(', '', '')
+                replace('\\bResourceLocationException\\b', 'IdentifierException', '', '')
+                replace('\\bFuelRegistryEvents\\b', 'FuelValueEvents', '', '')
+                replace('\\bLandPathNodeTypesRegistry\\b', 'LandPathTypeRegistry', '', '')
+                replace('\\bgetItemHolder\\b', 'typeHolder', '', '')
+                replace('\\bgetMatchingItems\\(\\)', 'items()', '', '')
+                replace('\\btoDisplay\\(\\)', 'display()', '', '')
+                replace('\\b(type|entity\\.getType\\(\\)|input\\.getType\\(\\))\\.is\\(tag\\)', '$1.builtInRegistryHolder().is(tag)', '', '')
+                replace('wordWrapHeight\\((\\w+(?:\\.\\w+)*), ', 'wordWrapHeight(net.minecraft.network.chat.FormattedText.of($1), ', '', '')
+                replace('\\.stonecutting\\((\\w+, RecipeCategory\\.\\w+, \\w+)\\)', '.stonecutting($1, 1)', '', '')
+                replace('\\b(graphics|gui)\\.renderItemDecorations\\(', '$1.itemDecorations(', '', '')
+                replace('\\b(graphics|gui)\\.renderItem\\(', '$1.item(', '', '')
+                replace('\\b(graphics|gui)\\.renderFakeItem\\(', '$1.fakeItem(', '', '')
+                replace('\\b(graphics|gui)\\.drawString\\(', '$1.text(', '', '')
+                replace('\\bgui\\.renderTooltip\\(font', 'gui.tooltip(font', '', '')
+                replace('\\b(this|super)\\.renderTooltip\\(graphics, mouseX, mouseY\\)', '$1.extractTooltip(graphics, mouseX, mouseY)', '', '')
+                replace('void renderTooltip\\((\\w+) graphics, int mouseX, int mouseY\\)', 'void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY)', '', '')
+                replace('\\brenderLabels\\(', 'extractLabels(', '', '')
+                replace('\\b(super|renderable)\\.render\\(graphics, mouseX, mouseY, partialTicks\\)', '$1.extractRenderState(graphics, mouseX, mouseY, partialTicks)', '', '')
+                replace('void render\\((\\w+) graphics, int mouseX ?, ?int mouseY, float partialTicks\\)', 'void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks)', '', '')
+                replace('(?<![\\w.])SignRenderer\\b', 'StandingSignRenderer', '', '')
+                replace('\\bgetDayTime\\(\\)', 'getDefaultClockTime()', '', '')
+                replace('\\bClientCommandManager\\b', 'ClientCommands', '', '')
+                replace('\\bFabricDataOutput\\b', 'FabricPackOutput', '', '')
+                replace('\\bFabricTagProvider\\b', 'FabricTagsProvider', '', '')
+                replace('\\bInventoryStorage\\b', 'ContainerStorage', '', '')
+                replace('\\bExtendedScreenHandlerType\\b', 'ExtendedMenuType', '', '')
+                replace('\\bExtendedScreenHandlerFactory\\b', 'ExtendedMenuProvider', '', '')
+                replace((current.parsed.matches('>=26.4') ? '(?<!(?:sender|source) -> )' : '') + '\\b(sender|source|s)\\.hasPermission\\(', 'slimeknights.mantle.util.PermissionCompat.hasPermission($1, ', '', '')
+                replace('\\.displayClientMessage\\((.*), true\\);', '.sendOverlayMessage($1);', '', '')
+                replace('\\.displayClientMessage\\((.*), false\\);', '.sendSystemMessage($1);', '', '')
+                replace('\\b(key|registryKey|registry|registryId|id|holder\\.id\\(\\)|registry\\.key\\(\\)|entry\\.key\\(\\)|entry\\.getKey\\(\\)|getKey\\(\\)|template\\.registry|h[12]\\.id\\(\\)(?:/\\*[^/]*\\*/)*|registry\\(\\)|Registries\\.\\w+|setLocation|reward)\\.location\\(\\)', '$1.identifier()', '', '')
+                replace('\\bResourceLocation\\b', 'Identifier', '', '')
+                replace('\\bResourceLocationArgument\\b', 'IdentifierArgument', '', '')
+                replace('\\bGuiGraphics\\b', 'GuiGraphicsExtractor', '', '')
+                replace('\\bBlockElement\\b', 'CuboidModelElement', '', '')
+                replace('\\bBlockElementFace\\b', 'CuboidFace', '', '')
+                replace('\\bBlockElementRotation\\b', 'CuboidRotation', '', '')
+                replace('\\bBlockModelPart\\b', 'BlockStateModelPart', '', '')
+                replace('\\bSimpleUnbakedGeometry\\b', 'UnbakedCuboidGeometry', '', '')
+                replace('(?<!sprite[./])\\bMaterial\\b', 'SpriteId', '', '')
+                replace('\\bClickType\\b', 'ContainerInput', '', '')
+                replace('\\bTextureSheetParticle\\b', 'SingleQuadParticle', '', '')
+                replace('\\bLightTexture\\b', 'LightCoordsUtil', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.2')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.advancements.CriteriaTriggers', 'net.minecraft.advancements.triggers.CriteriaTriggers')
+                replace('net.minecraft.advancements.Criterion;', 'net.minecraft.advancements.triggers.Criterion;')
+                // renderers that write the vertices directly use our own copy of the interface
+                replace('net.minecraft.client.renderer.MultiBufferSource', 'slimeknights.mantle.client.render.MultiBufferSource')
+                replace('import com.mojang.blaze3d.vertex.Tesselator;\n', '')
+                // the part of the screen drawn in the game moved out of Gui
+                replace('import net.minecraft.client.gui.Gui;', 'import net.minecraft.client.gui.Hud;')
+                replace('Lnet/minecraft/client/gui/Gui;', 'Lnet/minecraft/client/gui/Hud;')
+                replace('@Mixin(Gui.class)', '@Mixin(Hud.class)')
+                replace('(Gui gui, ', '(Hud gui, ')
+                replace('import com.mojang.blaze3d.vertex.VertexFormatElement;\n', '')
+            }
+            regex(true) {
+                replace('\\bEntityType\\.(?!CODEC|STREAM_CODEC)([A-Z][A-Z_]+)\\b', 'net.minecraft.world.entity.EntityTypes.$1', '', '')
+                replace('\\b(Minecraft\\.getInstance\\(\\)|(?<![.\\w])(?:minecraft|mc|client))\\.screen\\b(?!\\()', '$1.gui.screen()', '', '')
+                replace('\\b(Minecraft\\.getInstance\\(\\)|minecraft|mc|client)\\.setScreen\\(', '$1.gui.setScreen(', '', '')
+                replace('\\b(?:(?:minecraft|mc|client)\\.options|settings)\\.hideGui\\b', 'net.minecraft.client.Minecraft.getInstance().gui.hud.isHidden()', '', '')
+                replace('\\b(Minecraft\\.getInstance\\(\\)|minecraft|mc|client)\\.getMainRenderTarget\\(\\)', '$1.gameRenderer.mainRenderTarget()', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.3')) {
+        replacements {
+            string(true) {
+                replace('com.mojang.blaze3d.pipeline.BlendFunction', 'com.mojang.renderpearl.api.pipeline.BlendFunction')
+                if (current.parsed.matches('<26.4')) {
+                    replace('com.mojang.blaze3d.pipeline.RenderPipeline', 'com.mojang.renderpearl.api.pipeline.RenderPipeline')
+                    replace('com.mojang.blaze3d.vertex.VertexFormat;', 'com.mojang.renderpearl.api.vertex.VertexFormat;')
+                }
+                replace('com.mojang.blaze3d.pipeline.ColorTargetState', 'com.mojang.renderpearl.api.pipeline.ColorTargetState')
+                replace('com.mojang.blaze3d.pipeline.DepthStencilState', 'com.mojang.renderpearl.api.pipeline.DepthStencilState')
+                replace('com.mojang.blaze3d.PrimitiveTopology', 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology')
+                replace('com.mojang.blaze3d.textures.', 'com.mojang.renderpearl.api.textures.')
+                replace('com.mojang.blaze3d.buffers.', 'com.mojang.renderpearl.api.buffers.')
+                replace('com.mojang.blaze3d.systems.CommandEncoder', 'com.mojang.renderpearl.api.commands.CommandEncoder')
+                replace('com.mojang.blaze3d.GpuFormat', 'com.mojang.renderpearl.api.GpuFormat')
+                replace('LootItemFunctions.ROOT_CODEC', 'LootItemFunctions.DIRECT_CODEC')
+                // keys come from SDL instead of GLFW
+                replace('import org.lwjgl.glfw.GLFW;', 'import com.mojang.blaze3d.platform.InputConstants;')
+                replace('GLFW.GLFW_KEY_', 'InputConstants.KEY_')
+                replace('.mulPose(Axis.', '.rotate(Axis.')
+                replace('PushReaction.DESTROY', 'PushReaction.POPPED')
+                // signs are regular items with a component
+                replace('import net.minecraft.world.item.SignItem;', 'import net.minecraft.world.item.StandingAndWallBlockItem;')
+            }
+        }
+    }
+    if (current.parsed.matches('>=26.4')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.client.renderer.RenderPipelines', 'net.minecraft.client.renderer.pipeline.RenderPipelines')
+                // arguments and suggestions have to be the ones of Minecraft, which it knows how to send
+                replace('import net.minecraft.commands.SharedSuggestionProvider;', 'import net.minecraft.commands.suggestions.SuggestionContext;')
+                replace('import static net.minecraft.commands.synchronization.SuggestionProviders.register;', 'import static slimeknights.mantle.command.argument.SuggestionCompat.register;')
+                replace('CommandContext<? extends SharedSuggestionProvider>', 'CommandContext<?>')
+                replace('SharedSuggestionProvider.suggest', 'SuggestionContext.suggest')
+                replace('import com.mojang.brigadier.arguments.IntegerArgumentType;', 'import net.minecraft.commands.arguments.IntegerArgument;')
+                replace('import com.mojang.brigadier.arguments.FloatArgumentType;', 'import net.minecraft.commands.arguments.FloatArgument;')
+                replace('import com.mojang.brigadier.arguments.StringArgumentType;', 'import net.minecraft.commands.arguments.StringArgument;')
+                replace('IntegerArgumentType.', 'IntegerArgument.')
+                replace('FloatArgumentType.', 'FloatArgument.')
+                replace('StringArgumentType.', 'StringArgument.')
+                replace('getSource().registryAccess()', 'getSource().getServer().registryAccess()')
+                replace('source.registryAccess()', 'source.getServer().registryAccess()')
+                replace('registryBuffer.registryAccess()', 'slimeknights.mantle.util.RegistryCompat.lookup(registryBuffer)')
+                replace('buffer.registryAccess()', 'slimeknights.mantle.util.RegistryCompat.lookup(buffer)')
+                replace('Mth.clamp(', 'Math.clamp(')
+                replace('.sound(SoundType.EMPTY)', '.noSound()')
+                replace('import net.minecraft.world.level.block.SoundType;\n', '')
+            }
+            regex(true) {
+                // the requirements of a command can only be a permission
+                replace('\\.requires\\((?:sender|source) -> (?:sender|source)\\.hasPermission\\(([\\w.]+)\\)\\)', '.requires(slimeknights.mantle.util.PermissionCompat.requires($1))', '', '')
+                replace('\\.requires\\((?:sender|source) -> MantleCommand\\.requiresDebugInfoOrOp\\((?:sender|source), ([\\w.]+)\\)\\)', '.requires(slimeknights.mantle.util.PermissionCompat.requiresDebugInfoOr($1))', '', '')
             }
         }
     }

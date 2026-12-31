@@ -44,7 +44,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
         float sideHeight = sideFluid.getOwnHeight();
         float deltaHeight = 0.0F;
         if (sideHeight == 0.0F) {
-          if (!level.getBlockState(mutable).blocksMotion()) {
+          if (!level.getBlockState(mutable)./*? if >=26.3 {*//*is(net.minecraft.tags.BlockTags.BLOCKS_MOTION)*//*?} else {*/blocksMotion()/*?}*/) {
             BlockPos above = mutable.above();
             FluidState aboveFluid = level.getFluidState(above);
             if (this.affectsFlow(aboveFluid)) {
@@ -66,7 +66,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
     }
 
     Vec3 vector = new Vec3(xHeight, 0.0D, zHeight);
-    if (fluid.getValue(FALLING)) {
+    if (/*? if >=26.4 {*//*fluid.isFalling()*//*?} else {*/fluid.getValue(FALLING)/*?}*/) {
       for (Direction direction : Direction.Plane.HORIZONTAL) {
         mutable.setWithOffset(pos, direction);
         if (this.isSolidFace(level, mutable, direction) || this.isSolidFace(level, mutable.below(), direction)) {
@@ -83,7 +83,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   protected boolean isSolidFace(BlockGetter level, BlockPos neighbor, Direction side) {
     BlockState block = level.getBlockState(neighbor);
     FluidState fluid = level.getFluidState(neighbor);
-    return !fluid.getType().isSame(this) && (side == Direction.DOWN || !(block.getBlock() instanceof IceBlock) && block.isFaceSturdy(level, neighbor, side));
+    return !this.isSame(fluid.getType()) && (side == Direction.DOWN || !(block.getBlock() instanceof IceBlock) && block.isFaceSturdy(level, neighbor, side));
   }
 
   @Override
@@ -115,7 +115,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
       BlockPos side = pos.relative(direction);
       BlockState sideBlock = level.getBlockState(side);
       FluidState sideFluid = sideBlock.getFluidState();
-      if (sideFluid.getType().isSame(this) && this.canPassThroughWall(direction, level, pos, block, side, sideBlock)) {
+      if (this.isSame(sideFluid.getType()) && this.canPassThroughWall(direction, level, pos, block, side, sideBlock)) {
         if (sideFluid.isSource() && this.canConvertToSource(level)) {
           sourceSides++;
         }
@@ -127,18 +127,18 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
       BlockState aboveBlock = level.getBlockState(pos.above());
       FluidState aboveFluid = aboveBlock.getFluidState();
       if (aboveBlock.isSolid() || this.isSourceBlockOfThisType(aboveFluid)) {
-        return this.getSource(false);
+        return this.getSource(/*? if <26.4 {*/false/*?}*/);
       }
     }
 
     BlockPos below = pos.below();
     BlockState belowBlock = level.getBlockState(below);
     FluidState belowFluid = belowBlock.getFluidState();
-    if (!belowFluid.isEmpty() && belowFluid.getType().isSame(this) && this.canPassThroughWall(Direction.DOWN, level, pos, block, below, belowBlock)) {
-      return this.getFlowing(8, true);
+    if (!belowFluid.isEmpty() && this.isSame(belowFluid.getType()) && this.canPassThroughWall(Direction.DOWN, level, pos, block, below, belowBlock)) {
+      return this.getFlowing(8/*? if <26.4 {*/, true/*?}*/);
     }
     int newHeight = maxSide - this.getDropOff(level);
-    return newHeight <= 0 ? Fluids.EMPTY.defaultFluidState() : this.getFlowing(newHeight, false);
+    return newHeight <= 0 ? Fluids.EMPTY.defaultFluidState() : this.getFlowing(newHeight/*? if <26.4 {*/, false/*?}*/);
   }
 
 
@@ -190,7 +190,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   private boolean isWaterHole(BlockGetter level, Fluid fluid, BlockPos pos, BlockState block, BlockPos spreadPos, BlockState spreadBlock) {
     // recreation swapping downs for ups
     return this.canPassThroughWall(Direction.UP, level, pos, block, spreadPos, spreadBlock)
-      && (spreadBlock.getFluidState().getType().isSame(this) || this.canHoldFluid(level, spreadPos, spreadBlock, fluid));
+      && (this.isSame(spreadBlock.getFluidState().getType()) || this.canHoldFluid(level, spreadPos, spreadBlock, fluid));
   }
 
   /**
@@ -250,16 +250,28 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
 
   /^* Checks if the fluid replaces what is in a position ^/
   private boolean canSpreadTo(BlockGetter level, BlockPos pos, BlockState block, Direction direction, BlockPos spreadPos, BlockState spreadBlock, FluidState spreadFluid, Fluid fluid) {
-    return spreadFluid.canBeReplacedWith(level, spreadPos, fluid, direction) && canPassThroughWall(direction, level, pos, block, spreadPos, spreadBlock) && canHoldFluid(level, spreadPos, spreadBlock, fluid);
+    return spreadFluid.canBeReplacedWith(level, spreadPos, fluid/^? if >=26.4 {^//^.defaultFluidState()^//^?}^/, direction) && canPassThroughWall(direction, level, pos, block, spreadPos, spreadBlock) && canHoldFluid(level, spreadPos, spreadBlock, fluid);
+  }
+  *///?}
+
+  //? if >=26.4 {
+  /*/^* Checks if the block allows the fluid in it, private in Minecraft ^/
+  private boolean canHoldFluid(BlockGetter level, BlockPos pos, BlockState block, Fluid fluid) {
+    if (block.getBlock() instanceof net.minecraft.world.level.block.LiquidBlockContainer container) {
+      return container.canPlaceLiquid(null, level, pos, block, fluid.defaultFluidState());
+    }
+    return block.is(net.minecraft.tags.BlockTags.WASHED_AWAY_BY_FLUIDS);
   }
   *///?}
 
   public static class Flowing extends InvertedFluid {
     public Flowing(Properties properties) {
       super(properties);
+      //? if <26.4
       this.registerDefaultState(this.getStateDefinition().any().setValue(LEVEL, 7));
     }
 
+    //? if <26.4 {
     @Override
     protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
       super.createFluidStateDefinition(builder);
@@ -275,6 +287,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
     public boolean isSource(FluidState state) {
       return false;
     }
+    //?}
   }
 
   public static class Source extends InvertedFluid {
@@ -282,6 +295,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
       super(properties);
     }
 
+    //? if <26.4 {
     @Override
     public int getAmount(FluidState state) {
       return 8;
@@ -291,5 +305,6 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
     public boolean isSource(FluidState state) {
       return true;
     }
+    //?}
   }
 }

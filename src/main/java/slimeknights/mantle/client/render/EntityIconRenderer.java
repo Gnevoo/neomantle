@@ -96,15 +96,24 @@ public final class EntityIconRenderer {
     }
     // the entity renderer clips to a screen rectangle, which ignores the translation that recipe viewers apply,
     // so draw at the absolute position with the translation removed
+    //? if >=1.21.6 {
+    /*slimeknights.mantle.client.GuiPose pose = slimeknights.mantle.client.GuiPose.of(graphics);
+    org.joml.Matrix3x2f matrix = graphics.pose();
+    int x = Math.round(matrix.m20());
+    int y = Math.round(matrix.m21());
+    *///?} else {
     PoseStack pose = graphics.pose();
     Matrix4f matrix = pose.last().pose();
     int x = Math.round(matrix.m30());
     int y = Math.round(matrix.m31());
+    //?}
     pose.pushPose();
     pose.translate(-x, -y, 0);
     try {
       // mouse at the anchor (bottom center) makes the entity face forward
-      //? if >=1.20.2 {
+      //? if >=26.4 {
+      /*net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0.0F, entity);
+      *///?} elif >=1.20.2 {
       InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0.0F, x + size / 2f, y + size, entity);
       //?} else {
       /*graphics.enableScissor(x, y, x + size, y + size);

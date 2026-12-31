@@ -170,10 +170,10 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
   /** Helper to change the cooking type in {@link #save(RecipeOutput, ResourceLocation)} for conditional recipe wrappers */
   @RequiredArgsConstructor
   public enum CookingType {
-    SMELTING(SmeltingRecipe::new, SmeltingResultRecipe::new),
-    BLASTING(BlastingRecipe::new, BlastingResultRecipe::new),
-    SMOKING(SmokingRecipe::new, SmokingResultRecipe::new),
-    CAMPFIRE(CampfireCookingRecipe::new, CampfireResultRecipe::new);
+    SMELTING(/*? if >=26.1 {*//*vanilla(SmeltingRecipe::new)*//*?} else {*/SmeltingRecipe::new/*?}*/, SmeltingResultRecipe::new),
+    BLASTING(/*? if >=26.1 {*//*vanilla(BlastingRecipe::new)*//*?} else {*/BlastingRecipe::new/*?}*/, BlastingResultRecipe::new),
+    SMOKING(/*? if >=26.1 {*//*vanilla(SmokingRecipe::new)*//*?} else {*/SmokingRecipe::new/*?}*/, SmokingResultRecipe::new),
+    CAMPFIRE(/*? if >=26.1 {*//*vanilla(CampfireCookingRecipe::new)*//*?} else {*/CampfireCookingRecipe::new/*?}*/, CampfireResultRecipe::new);
 
     //? if >=1.20.2 {
     private final Function6<String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanillaConstructor;
@@ -181,6 +181,15 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
     //?} else {
     /*private final com.mojang.datafixers.util.Function7<ResourceLocation,String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanillaConstructor;
     private final com.mojang.datafixers.util.Function7<ResourceLocation,String,CookingBookCategory,Ingredient,ItemOutput,Float,Integer,Recipe<?>> mantleConstructor;
+    *///?}
+
+    //? if >=26.1 {
+    /*/^* Adapts the constructor of Minecraft, that groups some of the arguments ^/
+    private static <T extends net.minecraft.world.item.crafting.AbstractCookingRecipe> Function6<String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanilla(net.minecraft.world.item.crafting.AbstractCookingRecipe.Factory<T> factory) {
+      return (group, category, ingredient, result, experience, time) -> factory.create(
+        new Recipe.CommonInfo(true), new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(category, group),
+        ingredient, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result), experience, time);
+    }
     *///?}
 
     /** Gets the cook time for the given serializer */

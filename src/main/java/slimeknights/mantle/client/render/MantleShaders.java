@@ -9,15 +9,14 @@ import slimeknights.mantle.Mantle;
 
 /^* Handles any custom shaders registered by Mantle. ^/
 public class MantleShaders {
-  public static final RenderPipeline BLOCK_FULL_BRIGHT = RenderPipelines.register(
-    RenderPipeline.builder(RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET)
+  public static final RenderPipeline BLOCK_FULL_BRIGHT = /^? if <26.4 {^/RenderPipelines.register/^?}^/(
+    RenderPipeline.builder(/^? if >=26.1 {^//^RenderPipelines.MATRICES_FOG_SNIPPET^//^?} else {^/RenderPipelines.MATRICES_COLOR_FOG_OFFSET_SNIPPET/^?}^/)
       .withLocation(Mantle.getResource("pipeline/block_fullbright"))
       .withVertexShader(Mantle.getResource("core/block_fullbright"))
       .withFragmentShader(Mantle.getResource("core/block_fullbright"))
-      .withSampler("Sampler0")
-      .withSampler("Sampler1")
-      .withBlend(BlendFunction.TRANSLUCENT)
-      .withVertexFormat(MantleRenderTypes.BLOCK_WITH_OVERLAY, VertexFormat.Mode.QUADS)
+      /^? if >=26.2 {^//^.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0_SAMPLER1)^//^?} else {^/.withSampler("Sampler0").withSampler("Sampler1")/^?}^/
+      /^? if >=26.1 {^//^.withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(BlendFunction.TRANSLUCENT)).withDepthStencilState(com.mojang.blaze3d.pipeline.DepthStencilState.DEFAULT)^//^?} else {^/.withBlend(BlendFunction.TRANSLUCENT)/^?}^/
+      /^? if >=26.2 {^//^.withVertexBinding(0, MantleRenderTypes.BLOCK_WITH_OVERLAY).withPrimitiveTopology(com.mojang.blaze3d.PrimitiveTopology.QUADS)^//^?} else {^/.withVertexFormat(MantleRenderTypes.BLOCK_WITH_OVERLAY, VertexFormat.Mode.QUADS)/^?}^/
       .build()
   );
 }

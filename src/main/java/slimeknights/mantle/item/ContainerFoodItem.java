@@ -58,10 +58,20 @@ public class ContainerFoodItem extends Item {
   //? if >=1.21.2 {
   /*/^* Makes the item be consumed with the given animation, keeping its effects ^/
   public static Properties withAnimation(Properties props, UseAnim useAnim) {
+    //? if >=26.1 {
+    /^// components are not known until the registries are loaded
+    props.componentInitializer = props.componentInitializer.andThen((builder, registries, key) -> {
+      if (builder.map.get(DataComponents.CONSUMABLE) instanceof Consumable consumable && consumable.animation() != useAnim) {
+        boolean drink = useAnim == UseAnim.DRINK;
+        builder.set(DataComponents.CONSUMABLE, new Consumable(consumable.consumeSeconds(), useAnim, drink ? /^¹? if >=26.4 {¹^//^¹java.util.Optional.of(SoundEvents.GENERIC_DRINK)¹^//^¹?} else {¹^/SoundEvents.GENERIC_DRINK/^¹?}¹^/ : consumable.sound(), !drink, consumable.onConsumeEffects()));
+      }
+    });
+    ^///?} else {
     if (props.components.map.get(DataComponents.CONSUMABLE) instanceof Consumable consumable && consumable.animation() != useAnim) {
       boolean drink = useAnim == UseAnim.DRINK;
       props.component(DataComponents.CONSUMABLE, new Consumable(consumable.consumeSeconds(), useAnim, drink ? SoundEvents.GENERIC_DRINK : consumable.sound(), !drink, consumable.onConsumeEffects()));
     }
+    //?}
     return props;
   }
 
@@ -141,9 +151,28 @@ public class ContainerFoodItem extends Item {
   }
   //?}
 
+  //? if >=1.21.2 {
+  /*/^* Checks if crafting with the item leaves a container ^/
+  public static boolean hasRemainder(Item item) {
+    //? if >=26.1 {
+    /^return item.getCraftingRemainder() != null;
+    ^///?} else
+    return !item.getCraftingRemainder().isEmpty();
+  }
+  *///?}
+
+  /** Gets the container left by the given stack, empty if there is none */
+  public static ItemStack getRemainder(ItemStack stack) {
+    //? if >=26.1 {
+    /*net.minecraft.world.item.ItemStackTemplate remainder = stack.getCraftingRemainder();
+    return remainder == null ? ItemStack.EMPTY : remainder.create();
+    *///?} else
+    return stack.getRecipeRemainder();
+  }
+
   @Override
   public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
-    ItemStack container = stack.getRecipeRemainder();
+    ItemStack container = getRemainder(stack);
     ItemStack result = super.finishUsingItem(stack, level, living);
     Player player = living instanceof Player p ? p : null;
     if (!container.isEmpty() && (player == null || !player.getAbilities().instabuild)) {
@@ -153,7 +182,7 @@ public class ContainerFoodItem extends Item {
       }
       if (player != null) {
         if (!player.getInventory().add(container)) {
-          player.drop(container, false);
+          player.drop(container, false/*? if >=26.3 {*//*, net.minecraft.util.Prediction.PREDICTED*//*?}*/);
         }
       }
     }
@@ -183,7 +212,7 @@ public class ContainerFoodItem extends Item {
       if (contents.isEmpty()) {
         return null;
       }
-      ItemVariant emptied = ItemVariant.of(context.getItemVariant().toStack().getRecipeRemainder());
+      ItemVariant emptied = ItemVariant.of(getRemainder(context.getItemVariant().toStack()));
       return new FullItemFluidStorage(context, full -> emptied, contents.toVariant(), FluidStack.toDroplets(contents.getAmount()));
     }
   }

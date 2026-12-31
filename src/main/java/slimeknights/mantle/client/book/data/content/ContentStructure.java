@@ -38,7 +38,7 @@ public class ContentStructure extends PageContent {
 
   public TextData[] description;
 
-  public final transient StructureTemplate template = new StructureTemplate();
+  public /*? if <26.4 {*/final /*?}*/transient StructureTemplate template = /*? if >=26.4 {*//*StructureTemplate.EMPTY*//*?} else {*/new StructureTemplate()/*?}*/;
   public transient List<StructureTemplate.StructureBlockInfo> templateBlocks = new ArrayList<>();
 
   @Override
@@ -58,7 +58,10 @@ public class ContentStructure extends PageContent {
 
     try {
       CompoundTag compoundnbt = NbtIo.readCompressed(resource.open()/*? if >=1.20.3 {*/, NbtAccounter.unlimitedHeap()/*?}*/);
-      this.template.load(BuiltInRegistries.BLOCK.asLookup(), compoundnbt);
+      // block states have other names since 26.3, and only the structures of data packs are updated by the game
+      //? if >=26.3
+      /*compoundnbt = net.minecraft.util.datafix.DataFixTypes.STRUCTURE.updateToCurrentVersion(net.minecraft.client.Minecraft.getInstance().getFixerUpper(), compoundnbt, net.minecraft.nbt.NbtUtils.getDataVersion(compoundnbt, 500));*/
+      /*? if >=26.4 {*//*this.template = StructureTemplate*//*?} else {*/this.template/*?}*/.load(BuiltInRegistries.BLOCK.asLookup(), compoundnbt);
     } catch (IOException e) {
       e.printStackTrace();
       return;

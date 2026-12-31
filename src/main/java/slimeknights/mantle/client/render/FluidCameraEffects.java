@@ -37,12 +37,12 @@ public final class FluidCameraEffects {
   }
 
   /** Draws the texture of the fluid over the screen, if it has one */
-  public static void renderOverlay(Minecraft minecraft, PoseStack poseStack) {
-    FluidTexture data = getTexture(minecraft.gameRenderer.getMainCamera());
+  public static void renderOverlay(Minecraft minecraft, PoseStack poseStack/*? if >=26.2 {*//*, net.minecraft.client.renderer.SubmitNodeCollector collector*//*?}*/) {
+    FluidTexture data = getTexture(minecraft.gameRenderer./*? if >=26.2 {*//*mainCamera()*//*?} else {*/getMainCamera()/*?}*/);
     if (data != null) {
       ResourceLocation overlay = data.camera();
       if (overlay != null) {
-        FluidRenderer.renderCamera(minecraft, poseStack, overlay, data.cameraOpacity(), data.color());
+        FluidRenderer.renderCamera(minecraft, poseStack, /*? if >=26.2 {*//*collector, *//*?}*/overlay, data.cameraOpacity(), data.color());
       }
     }
   }
@@ -57,7 +57,23 @@ public final class FluidCameraEffects {
   }
 
   /** Brings the fog closer, never further away than it is */
-  //? if >=1.21.2 {
+  //? if >=1.21.6 {
+  /*public static void modifyFog(Camera camera, net.minecraft.client.renderer.fog.FogData fog) {
+    FluidTexture data = getTexture(camera);
+    if (data != null && data.fogShape() != null) {
+      // each distance has its own shape
+      if (data.fogShape() == FogShape.SPHERE) {
+        fog.environmentalStart = Math.min(fog.environmentalStart, data.fogStart());
+        fog.environmentalEnd = Math.min(fog.environmentalEnd, data.fogEnd());
+      } else {
+        fog.renderDistanceStart = Math.min(fog.renderDistanceStart, data.fogStart());
+        fog.renderDistanceEnd = Math.min(fog.renderDistanceEnd, data.fogEnd());
+      }
+      fog.skyEnd = Math.min(fog.skyEnd, data.fogEnd());
+      fog.cloudEnd = Math.min(fog.cloudEnd, data.fogEnd());
+    }
+  }
+  *///?} elif >=1.21.2 {
   /*public static net.minecraft.client.renderer.FogParameters modifyFog(Camera camera, net.minecraft.client.renderer.FogParameters fog) {
     FluidTexture data = getTexture(camera);
     if (data == null || data.fogShape() == null) {

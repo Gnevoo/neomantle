@@ -38,7 +38,7 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
   /** Fluid to add to the item */
   private final FluidStack fluid;
 
-  protected SetFluidLootFunction(List<LootItemCondition> conditionsIn, FluidStack fluid) {
+  protected SetFluidLootFunction(/*? if >=26.3 {*//*java.util.Optional<net.minecraft.core.Holder<LootItemCondition>>*//*?} else {*/List<LootItemCondition>/*?}*/ conditionsIn, FluidStack fluid) {
     //? if >=1.20.2 {
     super(conditionsIn);
     //?} else {
@@ -46,6 +46,11 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
     *///?}
     this.fluid = fluid;
   }
+
+  //? if >=26.4 {
+  /*@Override
+  protected void validateCustom(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
 
   @Override
   protected ItemStack run(ItemStack stack, LootContext context) {
@@ -59,9 +64,15 @@ public class SetFluidLootFunction extends LootItemConditionalFunction {
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemFunctionType/*? if >=1.20.5 {*/<SetFluidLootFunction>/*?}*/ getType() {
     return MantleLoot.SET_FLUID_FUNCTION.get();
   }
+  //?}
 
   /**
    * Creates a new builder with the given fluid
