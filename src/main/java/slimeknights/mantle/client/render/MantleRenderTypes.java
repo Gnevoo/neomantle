@@ -17,8 +17,10 @@ public class MantleRenderTypes extends RenderType {
     super(name, format, mode, bufferSize, useDelegate, needsSorting, setupTaskIn, clearTaskIn);
   }
 
+  //? if <1.21.2 {
   /** Extension of {@link RenderType#POSITION_COLOR_TEX_LIGHTMAP_SHADER} with fog information based on {@link RenderType#ENTITY_TRANSLUCENT_CULL} */
   public static final RenderStateShard.ShaderStateShard FLUID_SHADER = new RenderStateShard.ShaderStateShard(MantleShaders::getConfiguredFluidShader);
+  //?}
 
   /**
    * Render type used for the fluid renderer.
@@ -58,7 +60,7 @@ public class MantleRenderTypes extends RenderType {
     Mantle.modId + ":translucent_fullbright",
     BLOCK_WITH_OVERLAY, Mode.QUADS, 256, false, false,
     RenderType.CompositeState.builder()
-      .setShaderState(new RenderStateShard.ShaderStateShard(MantleShaders::getBlockFullBrightShader))
+      .setShaderState(new RenderStateShard.ShaderStateShard(/*? if >=1.21.2 {*//*MantleShaders.BLOCK_FULL_BRIGHT*//*?} else {*/MantleShaders::getBlockFullBrightShader/*?}*/))
       .setLightmapState(new RenderStateShard.LightmapStateShard(false))
       .setOverlayState(OVERLAY)
       .setTextureState(BLOCK_SHEET_MIPPED)

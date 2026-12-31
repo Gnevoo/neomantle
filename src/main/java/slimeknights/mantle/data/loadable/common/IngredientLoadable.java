@@ -20,14 +20,14 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
 
   @Override
   public Ingredient convert(JsonElement element, String key, TypedMap context) {
-    return (this == ALLOW_EMPTY ? Ingredient.CODEC : Ingredient.CODEC_NONEMPTY)
-      .parse(JsonOps.INSTANCE, element)
+    return /*? if >=1.21.2 {*//*Ingredient.CODEC*//*?} else {*/(this == ALLOW_EMPTY ? Ingredient.CODEC : Ingredient.CODEC_NONEMPTY)/*?}*/
+      .parse(JsonOps.INSTANCE, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.fixJson(element)*//*?} else {*/element/*?}*/)
       .getOrThrow(JsonSyntaxException::new);
   }
 
   @Override
   public JsonElement serialize(Ingredient object) {
-    if (object.isEmpty() && this == DISALLOW_EMPTY) {
+    if (/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.isEmpty(object)*//*?} else {*/object.isEmpty()/*?}*/ && this == DISALLOW_EMPTY) {
       throw new IllegalArgumentException("Ingredient cannot be empty");
     }
     return Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, object).getOrThrow(JsonSyntaxException::new);

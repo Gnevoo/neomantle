@@ -243,7 +243,7 @@ public class ColoredBlockModel extends SimpleBlockModel {
                                    Direction facing, Transformation transform, boolean uvlock, @Nullable BlockElementRotation partRotation,
                                    boolean shade, int color, int luminosity) {
     //? if >=1.21 {
-    BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade);
+    BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade/*? if >=1.21.2 {*//*, 0*//*?} else {*//*?}*/);
     //?} else {
     /*BakedQuad quad = BlockModel.FACE_BAKERY.bakeQuad(posFrom, posTo, face, sprite, facing, modelState(transform, uvlock), partRotation, shade, SimpleBlockModel.BAKE_LOCATION);
     *///?}

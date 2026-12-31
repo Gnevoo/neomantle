@@ -26,15 +26,19 @@ loom {
     accessWidenerPath = stonecutter.process(rootProject.file('src/main/resources/mantle.accesswidener'), 'build/processed.accesswidener')
 }
 
-// The data of the version in version control is kept there, the others generate their own when building
-def generatedResources = stonecutter.current.project == '1.21.1'
+// The data of the version in version control is kept there. Older versions generate their own when building,
+// newer ones convert it because vanilla changed how data is generated.
+def convertsResources = stonecutter.eval(minecraft_version, '>=1.21.2')
+def generatedResources = stonecutter.current.project == '1.21.1' || convertsResources
     ? rootProject.file('src/generated/resources')
     : layout.buildDirectory.dir('generated/data').get().asFile
 
 fabricApi {
-    configureDataGeneration {
-        client = true
-        outputDirectory = generatedResources
+    if (!convertsResources) {
+        configureDataGeneration {
+            client = true
+            outputDirectory = generatedResources
+        }
     }
     configureTests {
         createSourceSet = true
@@ -54,7 +58,10 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    // JEI has no version for Fabric 1.21.2 to 1.21.4
+    if (project.hasProperty('jei_version')) {
+        modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    }
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     compileOnly 'com.google.errorprone:error_prone_annotations:2.26.1'
@@ -69,6 +76,38 @@ processResources {
     def values = [version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, fabric_api: fabric_api_minimum]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
+}
+
+if (convertsResources) {
+    sourceSets.main.resources.srcDir generatedResources
+    // the shader for the old render types of fluids
+    sourceSets.main.resources.exclude 'assets/mantle/shaders/core/fluid.*'
+    apply from: rootProject.file('gradle/convert-resources.gradle')
+}
+
+// some mixins only exist in some versions
+processResources {
+    dependsOn compileJava
+    def classes = compileJava.destinationDirectory
+    doLast {
+        def file = new File(destinationDir, 'mantle.mixins.json')
+        def config = new groovy.json.JsonSlurper().parse(file)
+        def folder = config.package.replace('.', '/')
+        ['mixins', 'client'].each { side ->
+            config[side] = config[side].findAll { classes.file("$folder/${it.replace('.', '/')}.class").get().asFile.exists() }
+        }
+        file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config))
+    }
+}
+
+if (!project.hasProperty('jei_version')) {
+    sourceSets.main.java.exclude 'slimeknights/mantle/plugin/jei/**'
+    processResources.doLast {
+        def file = new File(destinationDir, 'fabric.mod.json')
+        def mod = new groovy.json.JsonSlurper().parse(file)
+        mod.entrypoints.remove('jei_mod_plugin')
+        file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -205,7 +205,7 @@ public class BookCommand {
       screen.enableAnimations = false;
 
       Matrix4f matrix = (new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar);
-      RenderSystem.setProjectionMatrix(matrix, VertexSorting.ORTHOGRAPHIC_Z);
+      RenderSystem.setProjectionMatrix(matrix, /*? if >=1.21.2 {*//*com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC*//*?} else {*/VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
 
       Matrix4fStack stack = RenderSystem.getModelViewStack();
       stack.pushMatrix();

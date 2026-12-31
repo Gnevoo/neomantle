@@ -18,7 +18,7 @@ public class EdibleItem extends Item {
   }
 
   public EdibleItem(UseAnim useAnim, Item.Properties properties) {
-    super(properties);
+    super(/*? if >=1.21.2 {*//*ContainerFoodItem.withAnimation(properties, useAnim)*//*?} else {*/properties/*?}*/);
     this.useAnim = useAnim;
     if (!this.components().has(DataComponents.FOOD)) {
       throw new IllegalArgumentException("Must set food to make an EdibleItem");
@@ -37,7 +37,7 @@ public class EdibleItem extends Item {
   @Override
   public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
     TranslationHelper.addOptionalTooltip(stack, tooltip);
-    FoodProperties food = stack.get(DataComponents.FOOD);
+    /*? if >=1.21.2 {*//*var food = stack.get(DataComponents.CONSUMABLE);*//*?} else {*/FoodProperties food = stack.get(DataComponents.FOOD);/*?}*/
     if (food != null) {
       ContainerFoodItem.addEffectTooltip(food, tooltip);
     }

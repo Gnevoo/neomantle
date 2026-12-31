@@ -1,0 +1,89 @@
+// Resources are generated with the version in version control, this changes them to the format of the current one.
+// Each step upgrades the resources to the version in its condition.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+/** Turns ingredients such as {"tag": "c:ingots"} into "#c:ingots" */
+def ingredient
+ingredient = { value ->
+    if (value instanceof List) {
+        def list = value.collect { ingredient(it) }
+        if (list.size() == 1) {
+            return list[0]
+        }
+        return list.every { it instanceof String && !it.startsWith('#') } ? list : ['fabric:type': 'fabric:any', ingredients: list]
+    }
+    if (!(value instanceof Map)) {
+        return value
+    }
+    if (value.keySet() == ['item'] as Set) {
+        return value.item
+    }
+    if (value.keySet() == ['tag'] as Set) {
+        return '#' + value.tag
+    }
+    if (value['fabric:type']) {
+        ['base', 'subtracted', 'ingredient'].findAll { value[it] }.each { value[it] = ingredient(value[it]) }
+        if (value.ingredients) {
+            value.ingredients = value.ingredients.collect { ingredient(it) }
+        }
+    }
+    return value
+}
+
+// recipes that read ingredients as vanilla does, all others already understand both formats
+def vanillaRecipe = ~/minecraft:.*|mantle:crafting_.*|tconstruct:crafting_(shaped|shapeless)_.*/
+
+def convertData = { String path, String text ->
+    // attributes lost their prefix
+    text = text.replaceAll(/"minecraft:(generic|player|zombie)\./, '"minecraft:')
+    if (path ==~ /data\/[^\/]+\/recipe\/.*/) {
+        def recipe = new JsonSlurper().parseText(text)
+        if (recipe.type ==~ vanillaRecipe) {
+            recipe.key?.entrySet()?.each { it.value = ingredient(it.value) }
+            ['ingredients', 'parts'].findAll { recipe[it] instanceof List }.each { recipe[it] = recipe[it].collect { value -> ingredient(value) } }
+            ['ingredient', 'texture', 'template', 'base', 'addition'].findAll { recipe[it] }.each { recipe[it] = ingredient(recipe[it]) }
+            return JsonOutput.prettyPrint(JsonOutput.toJson(recipe))
+        }
+    }
+    return text
+}
+
+/** Shaders name the full path of their files */
+def convertShader = { String text -> text.replaceAll(/("(?:vertex|fragment)": "\w+:)/, '$1core/') }
+
+/** Armor trims moved next to the new armor textures */
+def convertAtlas = { String text ->
+    text.replaceAll(/trims\/models\/armor\/(\w+)_leggings"/, 'trims/entity/humanoid_leggings/$1"').replace('trims/models/armor/', 'trims/entity/humanoid/')
+}
+
+// tags only this version needs, such as the conventional ones its Fabric API does not have. Added to the generated ones
+def extraTags = rootProject.fileTree("src/compat/${project.name}") { include 'data/*/tags/**/*.json' }
+
+tasks.named('processResources') {
+    inputs.file(rootProject.file('gradle/convert-resources.gradle'))
+    inputs.files(extraTags)
+    exclude '.cache/**'
+    doLast {
+        fileTree(destinationDir).matching { include 'data/**/*.json', 'assets/*/shaders/core/*.json', 'assets/*/atlases/*.json' }.each { file ->
+            def path = destinationDir.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+            def text = file.getText('UTF-8')
+            def converted = path.startsWith('data/') ? convertData(path, text) : path.contains('/atlases/') ? convertAtlas(text) : convertShader(text)
+            if (converted != text) {
+                file.setText(converted, 'UTF-8')
+            }
+        }
+        extraTags.visit { extra ->
+            if (extra.directory) {
+                return
+            }
+            def file = new File(destinationDir, extra.path)
+            def tag = new JsonSlurper().parse(extra.file)
+            if (file.exists()) {
+                tag.values = (tag.values + new JsonSlurper().parse(file).values).unique()
+            }
+            file.parentFile.mkdirs()
+            file.setText(JsonOutput.prettyPrint(JsonOutput.toJson(tag)), 'UTF-8')
+        }
+    }
+}

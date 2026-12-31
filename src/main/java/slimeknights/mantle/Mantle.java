@@ -22,6 +22,8 @@ import slimeknights.mantle.loot.LootTableInjector;
 import slimeknights.mantle.loot.MantleLoot;
 import slimeknights.mantle.network.MantleNetwork;
 import slimeknights.mantle.recipe.MantleRecipes;
+//? if >=1.21.2
+/*import slimeknights.mantle.recipe.helper.RecipeSync;*/
 import slimeknights.mantle.recipe.condition.MantleConditions;
 import slimeknights.mantle.recipe.helper.TagPreference;
 import slimeknights.mantle.recipe.ingredient.MantleIngredients;
@@ -55,6 +57,10 @@ public class Mantle implements ModInitializer {
     // JSON types
     MantleConditions.init();
     MantleIngredients.init();
+    //? if >=1.21.2 {
+    /*RecipeSync.init();
+    net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> slimeknights.mantle.recipe.helper.IngredientHelper.invalidate());
+    *///?}
     MantlePredicates.init();
 
     // data packs

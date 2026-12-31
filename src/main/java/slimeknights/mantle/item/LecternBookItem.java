@@ -42,7 +42,7 @@ public abstract class LecternBookItem extends TooltipItem implements ILecternBoo
       if (world.getBlockState(pos).is(Blocks.LECTERN) && world.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
         ItemStack stack = lectern.getBook();
         if (stack.getItem() instanceof ILecternBookItem book && book.openLecternScreen(world, pos, player, stack)) {
-          return InteractionResult.SUCCESS;
+          return /*? if >=1.21.2 {*//*InteractionResult.SUCCESS_SERVER*//*?} else {*/InteractionResult.SUCCESS/*?}*/;
         }
       }
     }

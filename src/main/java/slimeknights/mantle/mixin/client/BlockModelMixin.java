@@ -11,6 +11,8 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.21.2
+/*import org.spongepowered.asm.mixin.Final;*/
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,10 +34,16 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
   @Unique
   private ModelExtension mantle$extension = ModelExtension.EMPTY;
 
+  //? if >=1.21.2 {
+  /*@Shadow
+  @Final
+  private java.util.List<net.minecraft.client.renderer.block.model.ItemOverride> overrides;
+  *///?} else {
   @Shadow
   private ItemOverrides getItemOverrides(ModelBaker baker, BlockModel model) {
     throw new AssertionError();
   }
+  //?}
 
   @Override
   public ModelExtension mantle$getExtension() {
@@ -52,7 +60,7 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
     return (BlockModel)(Object)this;
   }
 
-  @Inject(method = "resolveParents", at = @At("RETURN"))
+  @Inject(method = /*? if >=1.21.2 {*//*"resolveDependencies"*//*?} else {*/"resolveParents"/*?}*/, at = @At("RETURN"))
   private void mantle$resolveGeometry(Function<ResourceLocation,UnbakedModel> resolver, CallbackInfo ci) {
     UnbakedGeometry geometry = ModelExtension.find(mantle$self(), ModelExtension::geometry);
     if (geometry != null) {
@@ -68,6 +76,26 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
     }
   }
 
+  //? if >=1.21.2 {
+  /*@WrapMethod(method = "bake(Lnet/minecraft/client/resources/model/ModelBaker;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;")
+  private BakedModel mantle$bake(ModelBaker baker, Function<Material,TextureAtlasSprite> spriteGetter, ModelState state, Operation<BakedModel> original) {
+    BlockModel self = mantle$self();
+    RootTransform transform = ModelExtension.find(self, ModelExtension::rootTransform);
+    if (transform != null) {
+      state = transform.apply(state);
+    }
+    UnbakedGeometry geometry = ModelExtension.find(self, ModelExtension::geometry);
+    if (geometry != null) {
+      return geometry.bake(new BlockModelContext(self), baker, spriteGetter, state, overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(baker, overrides));
+    }
+    return original.call(baker, spriteGetter, state);
+  }
+
+  @com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "bake(Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Z)Lnet/minecraft/client/resources/model/BakedModel;", at = @org.spongepowered.asm.mixin.injection.At("RETURN"))
+  private BakedModel mantle$addRenderType(BakedModel model) {
+    return RenderTypeModel.wrap(model, ModelExtension.find(mantle$self(), ModelExtension::renderType));
+  }
+  *///?} else {
   //? if >=1.21 {
   @WrapMethod(method = "bake(Lnet/minecraft/client/resources/model/ModelBaker;Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;Lnet/minecraft/client/resources/model/ModelState;Z)Lnet/minecraft/client/resources/model/BakedModel;")
   private BakedModel mantle$bake(ModelBaker baker, BlockModel model, Function<Material,TextureAtlasSprite> spriteGetter, ModelState state, boolean guiLight3d, Operation<BakedModel> original) {
@@ -90,4 +118,5 @@ abstract class BlockModelMixin implements ModelExtension.Holder {
     /*return RenderTypeModel.wrap(original.call(baker, model, spriteGetter, state, location, guiLight3d), ModelExtension.find(self, ModelExtension::renderType));
     *///?}
   }
+  //?}
 }

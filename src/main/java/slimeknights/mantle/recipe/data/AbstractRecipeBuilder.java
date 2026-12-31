@@ -80,6 +80,13 @@ public abstract class AbstractRecipeBuilder<T extends AbstractRecipeBuilder<T>> 
    */
   public abstract void save(RecipeOutput output, ResourceLocation id);
 
+  //? if >=1.21.2 {
+  /*/^* Builds the recipe, takes the same as the builders of vanilla ^/
+  public final void save(RecipeOutput output, net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> id) {
+    save(output, id.location());
+  }
+  *///?}
+
   /**
    * Base logic for advancement building
    * @param id      Recipe ID
@@ -89,9 +96,9 @@ public abstract class AbstractRecipeBuilder<T extends AbstractRecipeBuilder<T>> 
   private AdvancementHolder buildAdvancementInternal(ResourceLocation id, String folder) {
     this.advancementBuilder
         .parent(ResourceLocation.withDefaultNamespace("recipes/root"))
-        .rewards(AdvancementRewards.Builder.recipe(id))
+        .rewards(AdvancementRewards.Builder.recipe(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/))
         .requirements(AdvancementRequirements.Strategy.OR)
-        .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id));
+        .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/));
     ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "recipes/" + folder + "/" + id.getPath());
     return this.advancementBuilder.build(advancementId);
   }

@@ -15,6 +15,19 @@ import slimeknights.mantle.client.render.FluidCameraEffects;
 /** Applies the fog of our fluids when the camera is inside them */
 @Mixin(FogRenderer.class)
 abstract class FogRendererMixin {
+  //? if >=1.21.2 {
+  /*@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "computeFogColor", at = @At("RETURN"))
+  private static org.joml.Vector4f mantle$fluidFogColor(org.joml.Vector4f original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera) {
+    Vector3f color = new Vector3f(original.x, original.y, original.z);
+    FluidCameraEffects.modifyFogColor(camera, color);
+    return new org.joml.Vector4f(color, original.w);
+  }
+
+  @com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
+  private static net.minecraft.client.renderer.FogParameters mantle$fluidFog(net.minecraft.client.renderer.FogParameters original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera) {
+    return FluidCameraEffects.modifyFog(camera, original);
+  }
+  *///?} else {
   @Shadow
   private static float fogRed;
   @Shadow
@@ -35,4 +48,5 @@ abstract class FogRendererMixin {
   private static void mantle$fluidFog(Camera camera, FogMode mode, float farPlaneDistance, boolean createFog, float partialTick, CallbackInfo ci) {
     FluidCameraEffects.modifyFog(camera);
   }
+  //?}
 }

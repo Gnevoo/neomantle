@@ -66,7 +66,7 @@ public class ShapedRetexturedRecipeBuilder {
    */
   public void build(RecipeOutput output, ResourceLocation location) {
     this.validate();
-    parent.save(new Output(output), location);
+    parent.save(new Output(output), /*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(location)*//*?} else {*/location/*?}*/);
   }
 
   /**
@@ -90,8 +90,7 @@ public class ShapedRetexturedRecipeBuilder {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
-      // ShapedRecipe.getResultItem ignores the provider and returns the stored result, so null is safe here
-      ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.getResultItem(null), shaped.showNotification(), texture, matchAll);
+      ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result, shaped.showNotification(), texture, matchAll);
       wrapped.accept(id, retextured, advancement);
     }
 
@@ -100,7 +99,12 @@ public class ShapedRetexturedRecipeBuilder {
       return wrapped.advancement();
     }
 
-    //? if >=1.21 {
+    //? if >=1.21.2 {
+    /*@Override
+    public void includeRootAdvancement() {
+      wrapped.includeRootAdvancement();
+    }
+    *///?} else if >=1.21 {
     @Override
     public ResourceLocation getRecipeIdentifier(ResourceLocation recipeId) {
       return wrapped.getRecipeIdentifier(recipeId);

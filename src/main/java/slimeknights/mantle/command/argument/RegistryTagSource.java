@@ -37,7 +37,7 @@ public record RegistryTagSource<T>(Registry<T> registry) implements TagSource<T>
 
   @Override
   public Stream<TagKey<T>> tagKeys() {
-    return registry.getTagNames();
+    return /*? if >=1.21.2 {*//*registry.getTags().map(HolderSet.Named::key)*//*?} else {*/registry.getTagNames()/*?}*/;
   }
 
 
@@ -72,7 +72,7 @@ public record RegistryTagSource<T>(Registry<T> registry) implements TagSource<T>
   public T getValue(ResourceLocation key) {
     // prevent defaulting registries from returning their default
     if (registry.containsKey(key)) {
-      return registry.get(key);
+      return registry./*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(key);
     }
     return null;
   }

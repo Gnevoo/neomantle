@@ -30,7 +30,7 @@ public final class LoadableIngredientSerializer<T extends CustomIngredient> impl
   }
 
   @Override
-  public MapCodec<T> getCodec(boolean allowEmpty) {
+  public MapCodec<T> getCodec(/*? if <1.21.2 {*/boolean allowEmpty/*?}*/) {
     return codec;
   }
 

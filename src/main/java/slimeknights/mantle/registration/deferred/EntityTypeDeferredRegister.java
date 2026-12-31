@@ -32,7 +32,7 @@ public class EntityTypeDeferredRegister extends DeferredRegisterWrapper<EntityTy
    * @return  Entity registry object
    */
   public <T extends Entity> RegistryEntry<EntityType<?>, EntityType<T>> register(String name, Supplier<EntityType.Builder<T>> sup) {
-    return register.register(name, () -> sup.get().build());
+    return register.register(name, () -> sup.get().build(/*? if >=1.21.2 {*//*net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, resource(name))*//*?}*/));
   }
 
   /**

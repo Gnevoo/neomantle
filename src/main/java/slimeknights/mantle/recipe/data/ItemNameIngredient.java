@@ -23,7 +23,7 @@ import java.util.List;
  * Serializes via {@link #SERIALIZER}. It is written at datagen while the referenced items may not be loaded, but the
  * generated recipe is guarded by a condition, so it only loads at runtime once the item is present.
  */
-public class ItemNameIngredient implements CustomIngredient {
+public class ItemNameIngredient implements /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.StackIngredient*//*?} else {*/CustomIngredient/*?}*/ {
   public static final ResourceLocation ID = Mantle.getResource("item_name");
   /** Ingredient serializer. Registered in MantleIngredients. */
   public static final CustomIngredientSerializer<ItemNameIngredient> SERIALIZER = new CustomIngredientSerializer<>() {
@@ -41,7 +41,7 @@ public class ItemNameIngredient implements CustomIngredient {
     }
 
     @Override
-    public MapCodec<ItemNameIngredient> getCodec(boolean allowEmpty) {
+    public MapCodec<ItemNameIngredient> getCodec(/*? if <1.21.2 {*/boolean allowEmpty/*?}*/) {
       return codec;
     }
 
@@ -85,7 +85,7 @@ public class ItemNameIngredient implements CustomIngredient {
   public List<ItemStack> getMatchingStacks() {
     // datagen-only; return the items that happen to resolve so the ingredient is not considered empty
     return names.stream()
-                .map(BuiltInRegistries.ITEM::get)
+                .map(BuiltInRegistries.ITEM::/*? if >=1.21.2 {*//*getValue*//*?} else {*/get/*?}*/)
                 .filter(item -> item != Items.AIR)
                 .map(ItemStack::new)
                 .toList();

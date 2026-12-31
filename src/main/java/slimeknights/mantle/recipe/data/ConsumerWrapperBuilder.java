@@ -73,7 +73,12 @@ public class ConsumerWrapperBuilder {
         return output.advancement();
       }
 
-      //? if >=1.21 {
+      //? if >=1.21.2 {
+      /*@Override
+      public void includeRootAdvancement() {
+        output.includeRootAdvancement();
+      }
+      *///?} else if >=1.21 {
       @Override
       public ResourceLocation getRecipeIdentifier(ResourceLocation recipeId) {
         return output.getRecipeIdentifier(recipeId);

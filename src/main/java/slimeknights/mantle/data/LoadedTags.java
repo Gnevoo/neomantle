@@ -3,13 +3,21 @@ package slimeknights.mantle.data;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
+//? if <1.21.2 {
 import net.minecraft.tags.TagManager;
 import net.minecraft.tags.TagManager.LoadResult;
+//?}
 import slimeknights.mantle.util.RegistryHelper;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.List;
+//? if >=1.21.2 {
+/*import net.minecraft.tags.TagLoader;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
+*///?}
 
 /**
  * Gives the contents of tags at any time. During a data pack reload the registries still hold the tags of the previous load,
@@ -18,17 +26,27 @@ import java.util.List;
 public final class LoadedTags {
   /** Tags of the reload in progress, null if there is none */
   @Nullable
-  private static volatile TagManager reloading = null;
+  private static volatile /*? if >=1.21.2 {*//*List<Registry.PendingTags<?>>*//*?} else {*/TagManager/*?}*/ reloading = null;
+
+  //? if >=1.21.2 {
+  /*/^* Contents of the tags that were not applied yet, vanilla only gives their names ^/
+  private static final Map<Registry.PendingTags<?>,TagLoader.LoadResult<?>> PENDING = Collections.synchronizedMap(new WeakHashMap<>());
+
+  /^* Called when tags load ^/
+  public static <T> void addPending(Registry.PendingTags<T> pending, TagLoader.LoadResult<T> result) {
+    PENDING.put(pending, result);
+  }
+  *///?}
 
   private LoadedTags() {}
 
   /** Called when a data pack reload starts */
-  public static void startReload(TagManager manager) {
+  public static void startReload(/*? if >=1.21.2 {*//*List<Registry.PendingTags<?>>*//*?} else {*/TagManager/*?}*/ manager) {
     reloading = manager;
   }
 
   /** Called once the registries have the tags of the reload */
-  public static void finishReload(TagManager manager) {
+  public static void finishReload(/*? if >=1.21.2 {*//*List<Registry.PendingTags<?>>*//*?} else {*/TagManager/*?}*/ manager) {
     if (reloading == manager) {
       reloading = null;
     }
@@ -36,6 +54,19 @@ public final class LoadedTags {
 
   /** Gets the contents of the tag, empty if the tag does not exist */
   public static <T> Collection<Holder<T>> get(TagKey<T> tag) {
+    //? if >=1.21.2 {
+    /*List<Registry.PendingTags<?>> manager = reloading;
+    if (manager != null) {
+      for (Registry.PendingTags<?> pending : manager) {
+        if (pending.key() == tag.registry()) {
+          @SuppressWarnings("unchecked")  // the key of the registry ensures the type
+          Registry.PendingTags<T> tags = (Registry.PendingTags<T>)pending;
+          TagLoader.LoadResult<T> result = (TagLoader.LoadResult<T>)PENDING.get(tags);
+          return result == null ? List.of() : result.tags().getOrDefault(tag, List.of());
+        }
+      }
+    }
+    *///?} else {
     TagManager manager = reloading;
     if (manager != null) {
       for (LoadResult<?> result : manager.getResult()) {
@@ -46,7 +77,8 @@ public final class LoadedTags {
         }
       }
     }
+    //?}
     Registry<T> registry = RegistryHelper.getRegistry(tag.registry());
-    return registry == null ? List.of() : registry.getTag(tag).map(contents -> contents.stream().toList()).orElse(List.of());
+    return registry == null ? List.of() : registry./*? if >=1.21.2 {*//*get*//*?} else {*/getTag/*?}*/(tag).map(contents -> contents.stream().toList()).orElse(List.of());
   }
 }

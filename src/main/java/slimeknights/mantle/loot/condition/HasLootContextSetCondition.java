@@ -30,7 +30,7 @@ public record HasLootContextSetCondition(LootContextParamSet set) implements Loo
   @Override
   public boolean test(LootContext context) {
     for (LootContextParam<?> param : set.getRequired()) {
-      if (!context.hasParam(param)) {
+      if (!/*? if >=1.21.2 {*//*context.hasParameter(*//*?} else {*/context.hasParam(/*?}*/param)) {
         return false;
       }
     }

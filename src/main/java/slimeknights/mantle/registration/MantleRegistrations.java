@@ -40,7 +40,7 @@ public final class MantleRegistrations {
 
     @SuppressWarnings("DataFlowIssue")  // data fixers are never needed for mods
     private OpenBlockEntityType(BlockEntitySupplier<? extends T> factory, Predicate<Block> validBlocks) {
-      super(factory, Set.of(), null);
+      super(factory, Set.of()/*? if <1.21.2 {*/, null/*?}*/);
       this.validBlocks = validBlocks;
     }
 

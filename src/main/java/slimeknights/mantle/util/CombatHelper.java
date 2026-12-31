@@ -250,7 +250,7 @@ public class CombatHelper {
         damage += enchantmentDamage;
 
         // check if we can do a sweep attack
-        boolean canSweep = fullyCharged && !critical && !sprinting && player.onGround() && (player.walkDist - player.walkDistO) < player.getSpeed() && ToolActions.SWORD_SWEEP.canPerform(stack);
+        boolean canSweep = fullyCharged && !critical && !sprinting && player.onGround() && /*? if >=1.21.2 {*//*player.getKnownMovement().horizontalDistanceSqr() < Mth.square(player.getSpeed() * 2.5)*//*?} else {*/(player.walkDist - player.walkDistO) < player.getSpeed()/*?}*/ && ToolActions.SWORD_SWEEP.canPerform(stack);
 
         // fetch health for stat tracking
         float health = 0.0F;

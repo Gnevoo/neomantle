@@ -67,7 +67,14 @@ public abstract class GenericTextureGenerator extends GenericDataProvider {
     return CompletableFuture.runAsync(() -> {
       try {
         Path path = pathProvider.file(location, "png");
+        //? if >=1.21.2 {
+        /*Path temporary = java.nio.file.Files.createTempFile("mantle", ".png");
+        image.writeToFile(temporary);
+        byte[] bytes = java.nio.file.Files.readAllBytes(temporary);
+        java.nio.file.Files.delete(temporary);
+        *///?} else {
         byte[] bytes = image.asByteArray();
+        //?}
         cache.writeIfNeeded(path, bytes, Hashing.sha1().hashBytes(bytes));
       } catch (IOException e) {
         Mantle.logger.error("Couldn't write image for {}", location, e);

@@ -39,6 +39,8 @@ import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.array.ArrayLoadable;
 import slimeknights.mantle.data.predicate.IJsonPredicate;
 import slimeknights.mantle.data.predicate.item.ItemPredicate;
+//? if >=1.21.2
+/*import slimeknights.mantle.recipe.helper.RecipeHelper;*/
 import slimeknights.mantle.util.JsonHelper;
 
 import javax.annotation.Nullable;
@@ -73,7 +75,7 @@ public class RemoveRecipesCommand {
 
   /** Suggestion builder for recipe IDs */
   private static final SuggestionProvider<CommandSourceStack> SUGGESTS_RECIPES = (context, builder)
-    -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder);
+    -> SharedSuggestionProvider.suggestResource(/*? if >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder);
   /** Suggests presets for the command */
   private static final SuggestionProvider<CommandSourceStack> SUGGEST_PRESETS = SourcesCommand.suggestFolder(PRESETS);
 
@@ -171,8 +173,8 @@ public class RemoveRecipesCommand {
   private static void findAdvancements(ServerLevel level, List<ResourceLocation> recipes, List<ResourceLocation> advancements) {
     Set<ResourceLocation> isRelevant = new HashSet<>(recipes);
     for (AdvancementHolder advancement : level.getServer().getAdvancements().getAllAdvancements()) {
-      for (ResourceLocation reward : advancement.value().rewards().recipes()) {
-        if (isRelevant.contains(reward)) {
+      for (/*? if >=1.21.2 {*//*var*//*?} else {*/ResourceLocation/*?}*/ reward : advancement.value().rewards().recipes()) {
+        if (isRelevant.contains(reward/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/)) {
           advancements.add(advancement.id());
         }
       }
@@ -205,20 +207,20 @@ public class RemoveRecipesCommand {
     RegistryAccess access = level.registryAccess();
     List<ResourceLocation> recipes = new ArrayList<>();
     for (RecipeType<?> recipeType : recipeTypes) {
-      for (RecipeHolder<T> holder : level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType)) {
+      for (RecipeHolder<T> holder : level.getRecipeManager()./*? if >=1.21.2 {*//*byType(*//*?} else {*/getAllRecipesFor(/*?}*/(RecipeType<T>) recipeType)) {
         Recipe<I> recipe = holder.value();
         // result must match or not be requested
-        if (removeResult == null || removeResult.test(recipe.getResultItem(access).getItem())) {
+        if (removeResult == null || removeResult.test(/*? if >=1.21.2 {*//*RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/.getItem())) {
           // no input predicate? we are done
           if (removeInput == null) {
-            recipes.add(holder.id());
+            recipes.add(holder.id()/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
           } else {
             // at least one ingredient must match the ingredient predicate
             ingredientLoop:
-            for (Ingredient ingredient : recipe.getIngredients()) {
+            for (Ingredient ingredient : /*? if >=1.21.2 {*//*RecipeHelper.getIngredients(recipe)*//*?} else {*/recipe.getIngredients()/*?}*/) {
               for (ItemStack stack : ingredient.getItems()) {
                 if (removeInput.test(stack.getItem())) {
-                  recipes.add(holder.id());
+                  recipes.add(holder.id()/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
                   break ingredientLoop;
                 }
               }

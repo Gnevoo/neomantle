@@ -9,7 +9,11 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
+//? if >=1.21.2 {
+/*import net.minecraft.server.level.ServerLevel;
+*///?} else {
 import net.minecraft.world.level.Level;
+//?}
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -83,9 +87,10 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   }
 
   @Override
-  protected void spread(Level level, BlockPos pos, FluidState fluid) {
+  protected void spread(/*? if >=1.21.2 {*//*ServerLevel level, BlockPos pos, BlockState block, FluidState fluid*//*?} else {*/Level level, BlockPos pos, FluidState fluid/*?}*/) {
     // recreation that swaps downs for ups
     if (!fluid.isEmpty()) {
+      //? if <1.21.2
       BlockState block = level.getBlockState(pos);
       BlockPos above = pos.above();
       BlockState aboveBlock = level.getBlockState(above);
@@ -102,7 +107,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   }
 
   @Override
-  protected FluidState getNewLiquid(Level level, BlockPos pos, BlockState block) {
+  protected FluidState getNewLiquid(/*? if >=1.21.2 {*//*ServerLevel*//*?} else {*/Level/*?}*/ level, BlockPos pos, BlockState block) {
     int maxSide = 0;
     int sourceSides = 0;
 
@@ -137,6 +142,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   }
 
 
+  //? if <1.21.2
   @Override
   protected int getSlopeDistance(LevelReader level, BlockPos spreadPos, int distance, Direction direction, BlockState spreadBlock, BlockPos sourcePos, Short2ObjectMap<Pair<BlockState, FluidState>> stateCache, Short2BooleanMap waterHoleCache) {
     int minSlope = 1000;
@@ -200,7 +206,7 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
   }
 
   @Override
-  protected Map<Direction, FluidState> getSpread(Level level, BlockPos pos, BlockState block) {
+  protected Map<Direction, FluidState> getSpread(/*? if >=1.21.2 {*//*ServerLevel*//*?} else {*/Level/*?}*/ level, BlockPos pos, BlockState block) {
     int minDistance = 1000;
     Map<Direction, FluidState> spread = Maps.newEnumMap(Direction.class);
     Short2ObjectMap<Pair<BlockState, FluidState>> stateCache = new Short2ObjectOpenHashMap<>();
@@ -235,6 +241,18 @@ public abstract class InvertedFluid extends MantleFlowingFluid {
 
     return spread;
   }
+
+  //? if >=1.21.2 {
+  /*/^* Key of a position in the caches ^/
+  private static short getCacheKey(BlockPos source, BlockPos pos) {
+    return (short) ((pos.getX() - source.getX() + 128 & 255) << 8 | pos.getZ() - source.getZ() + 128 & 255);
+  }
+
+  /^* Checks if the fluid replaces what is in a position ^/
+  private boolean canSpreadTo(BlockGetter level, BlockPos pos, BlockState block, Direction direction, BlockPos spreadPos, BlockState spreadBlock, FluidState spreadFluid, Fluid fluid) {
+    return spreadFluid.canBeReplacedWith(level, spreadPos, fluid, direction) && canPassThroughWall(direction, level, pos, block, spreadPos, spreadBlock) && canHoldFluid(level, spreadPos, spreadBlock, fluid);
+  }
+  *///?}
 
   public static class Flowing extends InvertedFluid {
     public Flowing(Properties properties) {

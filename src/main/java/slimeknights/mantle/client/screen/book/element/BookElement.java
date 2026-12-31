@@ -112,7 +112,7 @@ public abstract class BookElement {
       : textLines.stream().map(text -> ClientTooltipComponent.create(text.getVisualOrderText())).toList();
 
     // render the tooltip
-    graphics.renderTooltipInternal(font, components, mouseX, mouseY, POSITIONER);
+    graphics.renderTooltipInternal(font, components, mouseX, mouseY, POSITIONER/*? if >=1.21.2 {*//*, null*//*?} else {*//*?}*/);
   }
 
   /**

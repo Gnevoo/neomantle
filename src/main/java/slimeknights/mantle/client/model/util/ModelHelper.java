@@ -62,7 +62,7 @@ public class ModelHelper {
       x += contents.animatedTexture.getFrameX(frame) * contents.width();
       y += contents.animatedTexture.getFrameY(frame) * contents.height();
     }
-    return contents.originalImage.getPixelRGBA(x, y);
+    return /*? if >=1.21.2 {*//*net.minecraft.util.ARGB.toABGR(contents.originalImage.getPixel(x, y))*//*?} else {*/contents.originalImage.getPixelRGBA(x, y)/*?}*/;
   }
 
   /* JSON */

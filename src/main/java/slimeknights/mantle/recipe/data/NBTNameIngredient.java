@@ -25,7 +25,7 @@ import java.util.Optional;
  * <p>
  * Serializes {item, nbt} using a legacy {@link CompoundTag}. Downstream datapacks may need the data-component format.
  */
-public class NBTNameIngredient implements CustomIngredient {
+public class NBTNameIngredient implements /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.StackIngredient*//*?} else {*/CustomIngredient/*?}*/ {
   public static final ResourceLocation ID = Mantle.getResource("nbt_name");
   /** Ingredient serializer. Registered in MantleIngredients. */
   // TODO(fabric): NBTNameIngredient uses legacy NBT; downstream datapacks may need component format
@@ -46,7 +46,7 @@ public class NBTNameIngredient implements CustomIngredient {
     }
 
     @Override
-    public MapCodec<NBTNameIngredient> getCodec(boolean allowEmpty) {
+    public MapCodec<NBTNameIngredient> getCodec(/*? if <1.21.2 {*/boolean allowEmpty/*?}*/) {
       return codec;
     }
 

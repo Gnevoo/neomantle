@@ -1,0 +1,120 @@
+package slimeknights.mantle.util;
+
+//? if >=1.21.2 {
+/*import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.ItemLike;
+
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Optional;
+
+/^* Registry objects as Minecraft 1.21.2 and newer want them ^/
+public final class RegistryCompat {
+  /^* Getter of items for recipe builders and predicates, tags do not need to exist ^/
+  public static final HolderGetter<Item> ITEMS = new HolderGetter<>() {
+    @Override
+    public Optional<Holder.Reference<Item>> get(ResourceKey<Item> key) {
+      return ((Registry<Item>) BuiltInRegistries.ITEM).get(key);
+    }
+
+    @Override
+    public Optional<HolderSet.Named<Item>> get(TagKey<Item> tag) {
+      return Optional.of(new LazyTag<>(BuiltInRegistries.ITEM, tag));
+    }
+  };
+  /^* JSON with access to the registries that are not from data packs ^/
+  public static final RegistryOps<JsonElement> JSON_OPS = RegistryOps.create(JsonOps.INSTANCE, new RegistryOps.RegistryInfoLookup() {
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+      Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(key.location());
+      if (registry == null) {
+        return Optional.empty();
+      }
+      HolderGetter<T> getter = key.location().equals(Registries.ITEM.location()) ? (HolderGetter<T>) ITEMS : registry;
+      return Optional.of(new RegistryOps.RegistryInfo<>(registry, getter, registry.registryLifecycle()));
+    }
+  });
+  /^* Key of the object being created, blocks and items read it in their constructor ^/
+  @Nullable
+  private static ResourceKey<?> creating;
+
+  private RegistryCompat() {}
+
+  /^* Gets the lookup used to test load conditions ^/
+  public static RegistryOps.RegistryInfoLookup lookup(net.minecraft.core.HolderLookup.Provider registries) {
+    return new RegistryOps.RegistryInfoLookup() {
+      @Override
+      public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+        return registries.lookup(key).map(RegistryOps.RegistryInfo::fromRegistryLookup);
+      }
+    };
+  }
+
+  public static ResourceKey<Recipe<?>> recipe(ResourceLocation id) {
+    return ResourceKey.create(Registries.RECIPE, id);
+  }
+
+  public static ResourceKey<Recipe<?>> recipe(ResourceKey<Recipe<?>> key) {
+    return key;
+  }
+
+  /^* Copies the properties of an item, to add components for a single item to properties that many of them share ^/
+  public static Item.Properties copy(Item.Properties properties) {
+    Item.Properties copy = new Item.Properties();
+    copy.components.map.putAll(properties.components.map);
+    copy.craftingRemainingItem = properties.craftingRemainingItem;
+    copy.requiredFeatures = properties.requiredFeatures;
+    return copy;
+  }
+
+  /^* Sets how long an item burns ^/
+  public static void addFuel(ItemLike item, int burnTime) {
+    FuelRegistryEvents.BUILD.register((builder, context) -> builder.add(item, burnTime));
+  }
+
+  public static void setCreating(@Nullable ResourceKey<?> key) {
+    creating = key;
+  }
+
+  /^* Gets the key of the object being created if it goes in the given registry ^/
+  @Nullable
+  public static <T> ResourceKey<T> getCreating(ResourceKey<? extends Registry<T>> registry) {
+    return creating == null ? null : creating.cast(registry).orElse(null);
+  }
+
+  /^* Tag that reads its values when needed, so it works before tags load and after they change ^/
+  private static class LazyTag<T> extends HolderSet.Named<T> {
+    private final Registry<T> registry;
+
+    private LazyTag(Registry<T> registry, TagKey<T> tag) {
+      super(registry, tag);
+      this.registry = registry;
+    }
+
+    @Override
+    protected List<Holder<T>> contents() {
+      return registry.get(key()).filter(HolderSet.Named::isBound).map(tag -> tag.stream().toList()).orElse(List.of());
+    }
+
+    @Override
+    public boolean isBound() {
+      return true;
+    }
+  }
+}
+*///?}

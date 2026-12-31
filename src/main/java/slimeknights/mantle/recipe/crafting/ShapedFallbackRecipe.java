@@ -52,9 +52,7 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
     if (alternativeCache == null) {
       var manager = world.getRecipeManager();
       alternativeCache = alternatives.stream()
-                                     .map(manager::byKey)
-                                     .filter(java.util.Optional::isPresent)
-                                     .map(java.util.Optional::get)
+                                     /*? if >=1.21.2 {*//*.map(id -> manager.byKey(slimeknights.mantle.util.RegistryCompat.recipe(id))).filter(java.util.Objects::nonNull)*//*?} else {*/.map(manager::byKey).filter(java.util.Optional::isPresent).map(java.util.Optional::get)/*?}*/
                                      .map(holder -> holder.value())
                                      .filter(recipe -> {
                                        // only allow exact shaped or shapeless match, prevent infinite recursion due to complex recipes
@@ -78,7 +76,7 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
       Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
       CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
       ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
-      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.getResultItem(null)),
+      ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
       Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(ShapedRecipe::showNotification),
       ResourceLocation.CODEC.listOf().optionalFieldOf("alternatives", List.of()).forGetter(r -> r.alternatives)
     ).apply(inst, ShapedFallbackRecipe::new));
@@ -113,7 +111,7 @@ public class ShapedFallbackRecipe extends ShapedRecipe {
       buffer.writeUtf(recipe.getGroup());
       buffer.writeEnum(recipe.category());
       ShapedRecipePattern.STREAM_CODEC.encode(buffer, recipe.pattern);
-      ItemStack.STREAM_CODEC.encode(buffer, recipe.getResultItem(null));
+      ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
       buffer.writeBoolean(recipe.showNotification());
       buffer.writeVarInt(recipe.alternatives.size());
       for (ResourceLocation alternative : recipe.alternatives) {

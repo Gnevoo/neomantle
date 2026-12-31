@@ -62,6 +62,54 @@ public class RecipeHelper {
 
   /* Recipe manager utils */
 
+  //? if >=1.21.2 {
+  /*/^* Gets all recipes of the level. In the client, only the types added to {@link RecipeSync} ^/
+  public static RecipeMap recipes(@javax.annotation.Nullable net.minecraft.world.level.Level level) {
+    if (level == null) {
+      return RecipeMap.EMPTY;
+    }
+    return level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager server ? server.recipes : RecipeSync.getReceived();
+  }
+
+  /^* Gets the first recipe that matches ^/
+  public static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(RecipeMap recipes, RecipeType<T> type, I input, net.minecraft.world.level.Level level) {
+    return recipes.getRecipesFor(type, input, level).findFirst();
+  }
+
+  /^* Gets the recipe from last time if it still matches, or the first one that does ^/
+  public static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(RecipeMap recipes, RecipeType<T> type, I input, net.minecraft.world.level.Level level, @javax.annotation.Nullable RecipeHolder<T> last) {
+    return last != null && last.value().matches(input, level) ? Optional.of(last) : getRecipeFor(recipes, type, input, level);
+  }
+
+  /^* Gets the result of a recipe to show it ^/
+  public static net.minecraft.world.item.ItemStack getResultItem(Recipe<?> recipe, net.minecraft.core.HolderLookup.Provider access) {
+    return switch (recipe) {
+      case slimeknights.mantle.recipe.ICommonRecipe<?> common -> common.getResultItem(access);
+      case slimeknights.mantle.recipe.cooking.CookingResultRecipe cooking -> cooking.getResult().get();
+      case net.minecraft.world.item.crafting.ShapedRecipe shaped -> shaped.result;
+      case net.minecraft.world.item.crafting.ShapelessRecipe shapeless -> shapeless.result;
+      case net.minecraft.world.item.crafting.SingleItemRecipe single -> single.result;
+      default -> net.minecraft.world.item.ItemStack.EMPTY;
+    };
+  }
+
+  /^* Gets the ingredients of a recipe to show them, with the shape for shaped recipes ^/
+  public static net.minecraft.core.NonNullList<net.minecraft.world.item.crafting.Ingredient> getIngredients(Recipe<?> recipe) {
+    net.minecraft.core.NonNullList<net.minecraft.world.item.crafting.Ingredient> ingredients = net.minecraft.core.NonNullList.create();
+    switch (recipe) {
+      case slimeknights.mantle.recipe.ICommonRecipe<?> common -> ingredients.addAll(common.getIngredients());
+      case net.minecraft.world.item.crafting.ShapedRecipe shaped -> shaped.getIngredients().forEach(ingredient -> ingredients.add(ingredient.orElse(IngredientHelper.EMPTY)));
+      default -> ingredients.addAll(recipe.placementInfo().ingredients());
+    }
+    return ingredients;
+  }
+
+  /^* Checks if a crafting recipe fits in a grid ^/
+  public static boolean fits(Recipe<?> recipe, int width, int height) {
+    return recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped ? shaped.getWidth() <= width && shaped.getHeight() <= height : getIngredients(recipe).size() <= width * height;
+  }
+  *///?}
+
   /**
    * Gets a recipe of a specific class type by name from the manager
    * @param manager  Recipe manager
@@ -71,7 +119,11 @@ public class RecipeHelper {
    * @return  Optional of the recipe, or empty if the recipe is missing
    */
   public static <C extends Recipe<?>> Optional<C> getRecipe(RecipeManager manager, ResourceLocation name, Class<C> clazz) {
+    //? if >=1.21.2 {
+    /*return Optional.ofNullable(manager.byKey(slimeknights.mantle.util.RegistryCompat.recipe(name))).map(RecipeHolder::value).filter(clazz::isInstance).map(clazz::cast);
+    *///?} else {
     return manager.byKey(name).map(RecipeHolder::value).filter(clazz::isInstance).map(clazz::cast);
+    //?}
   }
 
   /**
@@ -103,7 +155,7 @@ public class RecipeHelper {
    */
   public static <I extends RecipeInput, T extends Recipe<I>, C extends T> List<C> getUIRecipes(RecipeManager manager, RecipeType<T> type, Class<C> clazz, Predicate<? super C> filter) {
     return manager.getAllRecipesFor(type).stream()
-                  .sorted(Comparator.comparing(RecipeHolder::id))
+                  .sorted(Comparator.comparing(/*? if >=1.21.2 {*//*holder -> holder.id().location()*//*?} else {*/RecipeHolder::id/*?}*/))
                   .map(RecipeHolder::value)
                   .filter(clazz::isInstance)
                   .map(clazz::cast)
@@ -128,7 +180,7 @@ public class RecipeHelper {
           if (m1 && !m2) return 1;
           if (!m1 && m2) return -1;
           // fall back to recipe ID
-          return h1.id().compareTo(h2.id());
+          return h1.id()/*? if >=1.21.2 {*//*.location()*//*?}*/.compareTo(h2.id()/*? if >=1.21.2 {*//*.location()*//*?}*/);
         })
         .flatMap((holder) -> {
           // if its a multi recipe, extract child recipes and stream those

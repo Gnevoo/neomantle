@@ -93,8 +93,8 @@ jobs:
           for dir in versions/*/; do
             v=$(basename "$dir")
             echo "::group::Minecraft $v"
-            # only the generated data of 1.21.1 is in the repository
-            [ "$v" = 1.21.1 ] || ./gradlew ":$v:runDatagen" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
+            # older versions generate their own data, newer ones convert that of 1.21.1
+            [ "$v" != 1.20.6 ] || ./gradlew ":$v:runDatagen" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
             ./gradlew ":$v:build" ":$v:runGameTest" --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64
             cp "$dir"build/libs/*-"fabric.${{ steps.check.outputs.revision }}.jar" dist/
             echo "::endgroup::"
