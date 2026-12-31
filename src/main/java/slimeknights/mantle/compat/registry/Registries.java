@@ -29,14 +29,17 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 //? if >=1.19
 import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+//? if >=1.18.2
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 //? if >=1.19
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 //? if >=1.19
 import net.minecraft.world.level.levelgen.structure.Structure;
+//? if >=1.18.2
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 //? if >=1.19
 import net.minecraft.world.level.levelgen.structure.StructureType;
+//? if >=1.18.2
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
@@ -71,6 +74,7 @@ public final class Registries {
   public static final ResourceKey<Registry<MenuType<?>>> MENU = Registry.MENU_REGISTRY;
   public static final ResourceKey<Registry<MobEffect>> MOB_EFFECT = Registry.MOB_EFFECT_REGISTRY;
   public static final ResourceKey<Registry<ParticleType<?>>> PARTICLE_TYPE = Registry.PARTICLE_TYPE_REGISTRY;
+//? if >=1.18.2
   public static final ResourceKey<Registry<PlacedFeature>> PLACED_FEATURE = Registry.PLACED_FEATURE_REGISTRY;
   public static final ResourceKey<Registry<Potion>> POTION = Registry.POTION_REGISTRY;
   public static final ResourceKey<Registry<RecipeSerializer<?>>> RECIPE_SERIALIZER = Registry.RECIPE_SERIALIZER_REGISTRY;
@@ -80,7 +84,9 @@ public final class Registries {
   public static final ResourceKey<Registry<SoundEvent>> SOUND_EVENT = Registry.SOUND_EVENT_REGISTRY;
 //? if >=1.19
   public static final ResourceKey<Registry<Structure>> STRUCTURE = Registry.STRUCTURE_REGISTRY;
+//? if >=1.18.2
   public static final ResourceKey<Registry<StructurePieceType>> STRUCTURE_PIECE = Registry.STRUCTURE_PIECE_REGISTRY;
+//? if >=1.18.2
   public static final ResourceKey<Registry<StructureSet>> STRUCTURE_SET = Registry.STRUCTURE_SET_REGISTRY;
 //? if >=1.19
   public static final ResourceKey<Registry<StructureType<?>>> STRUCTURE_TYPE = Registry.STRUCTURE_TYPE_REGISTRY;

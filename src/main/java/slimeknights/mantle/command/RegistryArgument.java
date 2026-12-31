@@ -41,7 +41,7 @@ public class RegistryArgument {
   @Internal
   static void registerSuggestions() {
     REGISTRY = register(getResource("registry"), (context, builder) ->
-      SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/.registries().map(entry -> entry.key().location()), builder));
+      SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource()).registries()*//*?} elif <1.18.2 {*//*slimeknights.mantle.compat.registry.Holders.registries(context.getSource().registryAccess())*//*?} else {*/context.getSource().registryAccess().registries()/*?}*/.map(entry -> entry.key().location()), builder));
     // TODO 1.21: rename to "registry_tags"
     TAG = register(getResource("valid_tags"), (context, builder) -> {
       Registry<?> result = get(context);

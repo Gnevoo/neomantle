@@ -94,7 +94,8 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('net.minecraft.client.gui.GuiGraphics', 'slimeknights.mantle.compat.client.GuiGraphics')
-                replace('.level()', '.getLevel()')
+                // entities only had this name for it before 1.18.2
+                replace('.level()', current.parsed.matches('<1.18.2') ? '.getCommandSenderWorld()' : '.getLevel()')
                 replace('.serverLevel()', '.getLevel()')
                 replace('.onGround()', '.isOnGround()')
                 replace('::onGround', '::isOnGround')
@@ -152,10 +153,62 @@ stonecutter.parameters {
                 replace('\\b(\\w*Arrow)\\.setY\\(([^;]*)\\);', '$1.y = $2;', '', '')
                 replace('\\bthis\\.getX\\(\\)', 'this.x', '', '')
                 replace('\\bthis\\.getY\\(\\)', 'this.y', '', '')
-                replace('\\.lookupOrThrow\\(Registries\\.(\\w+)\\)\\.getOrThrow\\(', '.registryOrThrow(Registries.$1).getHolderOrThrow(', '', '')
+                if (current.parsed.matches('<1.18.2')) {
+                    replace('((?:\\w+(?:\\(\\))?\\.)*\\w+(?:\\(\\))?)\\.lookupOrThrow\\(Registries\\.(\\w+)\\)\\.getOrThrow\\(', 'slimeknights.mantle.compat.registry.Holders.getOrThrow($1.registryOrThrow(Registries.$2), ', '', '')
+                } else {
+                    replace('\\.lookupOrThrow\\(Registries\\.(\\w+)\\)\\.getOrThrow\\(', '.registryOrThrow(Registries.$1).getHolderOrThrow(', '', '')
+                }
                 // the recipe builders had no category
                 replace('\\bRecipeCategory(\\.[A-Z_]+| \\w+), ', '', '', '')
                 replace('\\.(shaped|shapeless|stonecutting)\\(category, ', '.$1(', '', '')
+            }
+        }
+    }
+    if (current.parsed.matches('<1.18.2')) {
+        // the registries had neither holders nor tags
+        def owner = '((?:\\w+(?:\\([\\w.]*\\))?\\.)*\\w+(?:\\([\\w.]*\\))?)'
+        def holders = 'slimeknights.mantle.compat.registry.Holders'
+        replacements {
+            string(true) {
+                replace('Lnet/minecraft/tags/TagKey;', 'Lnet/minecraft/tags/Tag;')
+                replace('.byNameCodec()', '')
+                replace('net.minecraft.server.ReloadableServerResources', 'net.minecraft.server.ServerResources')
+                replace('@Mixin(ReloadableServerResources.class)', '@Mixin(ServerResources.class)')
+                replace('net.minecraft.core.RegistryAccess.RegistryEntry', 'slimeknights.mantle.compat.registry.Holders.RegistryEntry')
+                replace(' RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)', ' slimeknights.mantle.compat.registry.Holders.BUILTIN_ACCESS')
+                replace('net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttribute', 'slimeknights.mantle.compat.fluid.FluidVariantAttribute')
+                replace('FluidConstants.WATER_TEMPERATURE', 'slimeknights.mantle.compat.fluid.FluidVariantAttributes.WATER_TEMPERATURE')
+                replace('FluidConstants.WATER_VISCOSITY', 'slimeknights.mantle.compat.fluid.FluidVariantAttributes.WATER_VISCOSITY')
+                replace('net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents', 'slimeknights.mantle.compat.event.CommonLifecycleEvents')
+                replace('ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS', 'slimeknights.mantle.compat.event.CommonLifecycleEvents.SYNC_DATA_PACK_CONTENTS')
+                replace('net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback', 'slimeknights.mantle.compat.client.CoreShaderRegistrationCallback')
+                replace('net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType', 'net.fabricmc.fabric.impl.screenhandler.ExtendedScreenHandlerType')
+                replace('com.mojang.blaze3d.shaders.FogShape', 'slimeknights.mantle.compat.client.FogShape')
+                replace('org.apache.commons.lang3.function.TriFunction', 'slimeknights.mantle.compat.TriFunction')
+                replace('ExtraCodecs.lazyInitializedCodec(', 'slimeknights.mantle.compat.CompatUtil.lazyCodec(')
+                replace('computeIfAbsent(texture, COMPUTE_SPRITE_COLOR', 'computeIntIfAbsent(texture, COMPUTE_SPRITE_COLOR')
+                replace('computeIfAbsent(item.asItem(), COMPUTE_ITEM_COLOR', 'computeIntIfAbsent(item.asItem(), COMPUTE_ITEM_COLOR')
+                replace('computeIfAbsent(block, COMPUTE_BLOCK_COLOR', 'computeIntIfAbsent(block, COMPUTE_BLOCK_COLOR')
+                replace('JsonParser.parse', 'slimeknights.mantle.compat.OldGson.parse')
+            }
+            regex(true) {
+                replace('net\\.minecraft\\.core\\.(Holder|HolderSet)\\b', 'slimeknights.mantle.compat.registry.$1', '', '')
+                replace('net\\.minecraft\\.tags\\.TagKey\\b', 'slimeknights.mantle.compat.tag.TagKey', '', '')
+                replace('net\\.minecraft\\.resources\\.RegistryOps\\b', 'slimeknights.mantle.compat.registry.RegistryOps', '', '')
+                replace('\\b(\\w+(?:\\(\\))?)\\.builtInRegistryHolder\\(\\)', "${holders}.of(\$1)".toString(), '', '')
+                replace('\\b(json|fog|parent)\\.keySet\\(\\)', 'slimeknights.mantle.compat.OldGson.keys($1)', '', '')
+                replace('\\b(array|retextured)\\.isEmpty\\(\\)', 'slimeknights.mantle.compat.OldGson.isEmpty($1)', '', '')
+                replace('\\b(obj|raw\\.json|entry\\.getValue\\(\\))\\.deepCopy\\(\\)', 'slimeknights.mantle.compat.OldGson.copy($1)', '', '')
+                replace('\\b(BuiltInRegistries\\.\\w+|reg)\\.byIdOrThrow\\(', 'slimeknights.mantle.compat.CompatUtil.byIdOrThrow($1, ', '', '')
+                replace('\\b((?:context\\.getSource\\(\\)|access|source)(?:\\.registryAccess\\(\\))?)\\.registries\\(\\)', "${holders}.registries(\$1)".toString(), '', '')
+                replace(owner + '\\.holderByNameCodec\\(\\)', "${holders}.codec(\$1)".toString(), '', '')
+                replace(owner + '\\.asHolderIdMap\\(\\)', "${holders}.idMap(\$1)".toString(), '', '')
+                replace(owner + '\\.getTagNames\\(\\)', "${holders}.tagNames(\$1)".toString(), '', '')
+                replace(owner + '\\.holders\\(\\)', "${holders}.all(\$1)".toString(), '', '')
+                replace(owner + '\\.getTagOrEmpty\\(', "${holders}.getTagOrEmpty(\$1, ".toString(), '', '')
+                replace(owner + '\\.getHolderOrThrow\\(', "${holders}.getOrThrow(\$1, ".toString(), '', '')
+                replace('\\b(?!RegistryHelper)' + owner + '\\.getHolder\\(', "${holders}.get(\$1, ".toString(), '', '')
+                replace('\\bregistry\\.getTag\\(', "${holders}.getTag(registry, ".toString(), '', '')
             }
         }
     }

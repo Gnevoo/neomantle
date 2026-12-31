@@ -64,6 +64,9 @@ public final class ModRegistrar {
 
   //? if <1.19.3 {
   /*private static <R> net.minecraft.core.Holder.Reference<R> registerForHolder(Registry<R> registry, ResourceKey<R> key, R value) {
+    //? if <1.18.2 {
+    /^Registry.register(registry, key.location(), value);
+    ^///?} else
     Registry.register(registry, key, value);
     return (net.minecraft.core.Holder.Reference<R>) registry.getHolderOrThrow(key);
   }

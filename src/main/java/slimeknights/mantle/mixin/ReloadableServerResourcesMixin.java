@@ -26,7 +26,12 @@ abstract class ReloadableServerResourcesMixin {
   *///?}
 
   @Inject(method = "<init>", at = @At("RETURN"))
-  //? if <1.19.3 {
+  //? if <1.18.2 {
+  /*private void mantle$startReload(net.minecraft.core.RegistryAccess registries, net.minecraft.commands.Commands.CommandSelection selection, int permissionLevel, CallbackInfo ci) {
+    LoadedTags.startReload(tagManager);
+    slimeknights.mantle.data.listener.ReloadListeners.startReload(registries);
+  }
+  *///?} elif <1.19.3 {
   /*private void mantle$startReload(net.minecraft.core.RegistryAccess.Frozen registries, net.minecraft.commands.Commands.CommandSelection selection, int permissionLevel, CallbackInfo ci) {
     LoadedTags.startReload(tagManager);
     slimeknights.mantle.data.listener.ReloadListeners.startReload(registries);
@@ -44,7 +49,7 @@ abstract class ReloadableServerResourcesMixin {
   }
   //?}
 
-  @Inject(method = /*? if >=26.1 {*//*"updateComponentsAndStaticRegistryTags()V"*//*?} elif >=1.21.2 {*//*"updateStaticRegistryTags()V"*//*?} elif >=1.20.5 {*/"updateRegistryTags()V"/*?} else {*//*"updateRegistryTags(Lnet/minecraft/core/RegistryAccess;)V"*//*?}*/, at = @At("RETURN"))
+  @Inject(method = /*? if <1.18.2 {*//*"updateGlobals"*//*?} elif >=26.1 {*//*"updateComponentsAndStaticRegistryTags()V"*//*?} elif >=1.21.2 {*//*"updateStaticRegistryTags()V"*//*?} elif >=1.20.5 {*/"updateRegistryTags()V"/*?} else {*//*"updateRegistryTags(Lnet/minecraft/core/RegistryAccess;)V"*//*?}*/, at = @At("RETURN"))
   private void mantle$finishReload(CallbackInfo ci) {
     LoadedTags.finishReload(/*? if >=1.21.2 {*//*postponedTags*//*?} else {*/tagManager/*?}*/);
   }

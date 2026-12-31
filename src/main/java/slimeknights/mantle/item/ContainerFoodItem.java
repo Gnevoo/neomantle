@@ -166,6 +166,8 @@ public class ContainerFoodItem extends Item {
     //? if >=26.1 {
     /*net.minecraft.world.item.ItemStackTemplate remainder = stack.getCraftingRemainder();
     return remainder == null ? ItemStack.EMPTY : remainder.create();
+    *///?} elif <1.18.2 {
+    /*return stack.getItem().hasCraftingRemainingItem() ? new ItemStack(stack.getItem().getCraftingRemainingItem()) : ItemStack.EMPTY;
     *///?} else
     return stack.getRecipeRemainder();
   }

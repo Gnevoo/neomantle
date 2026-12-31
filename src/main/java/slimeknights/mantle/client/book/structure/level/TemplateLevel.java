@@ -38,7 +38,9 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
+//? if >=1.18
 import net.minecraft.world.ticks.BlackholeTickAccess;
+//? if >=1.18
 import net.minecraft.world.ticks.LevelTickAccess;
 
 import javax.annotation.Nonnull;
@@ -156,6 +158,9 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
       *///?} else {
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess(),
       //?}
+      //? if <1.18.2 {
+      /*Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getOrThrow(net.minecraft.world.level.dimension.DimensionType.OVERWORLD_LOCATION),
+      *///?} else
       Objects.requireNonNull(Minecraft.getInstance().level).registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD),
       /*? if >=1.21.2 {*//**//*?} else {*/() -> InactiveProfiler.INSTANCE, /*?}*/true, /*? if <1.19 {*//*false, *//*?} elif <26.4 {*/false, 0, /*?}*/0
     );
@@ -291,6 +296,22 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
     return FakeEntityGetter.INSTANCE;
   }
 
+  //? if <1.18 {
+  /*@Override
+  public net.minecraft.world.level.TickList<Block> getBlockTicks() {
+    return net.minecraft.world.level.EmptyTickList.empty();
+  }
+
+  @Override
+  public net.minecraft.world.level.TickList<Fluid> getLiquidTicks() {
+    return net.minecraft.world.level.EmptyTickList.empty();
+  }
+
+  @Override
+  public net.minecraft.tags.TagContainer getTagManager() {
+    return net.minecraft.tags.SerializationTags.getInstance();
+  }
+  *///?} else {
   @Nonnull
   @Override
   public LevelTickAccess<Block> getBlockTicks() {
@@ -302,6 +323,8 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   public LevelTickAccess<Fluid> getFluidTicks() {
     return BlackholeTickAccess.emptyLevelList();
   }
+
+  //?}
 
   @Nonnull
   @Override
@@ -339,11 +362,18 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
     return List.of();
   }
 
+  //? if <1.18.2 {
+  /*@Override
+  public Biome getUncachedNoiseBiome(int x, int y, int z) {
+    return registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+  }
+  *///?} else {
   @Nonnull
   @Override
   public Holder<Biome> /*? if >=26.4 {*//*getUncachedBiome*//*?} else {*/getUncachedNoiseBiome/*?}*/(int x, int y, int z) {
     return registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
   }
+  //?}
 
   //? if >=1.21.9 {
   /*@Override

@@ -45,12 +45,23 @@ public class MantleBlockEntity extends BlockEntity {
     return false;
   }
 
+  //? if <1.18 {
+  /*/^* Type of the packets of our block entities, outside of those of the game ^/
+  public static final int SYNC_TYPE = 255;
+
+  @Override
+  @Nullable
+  public ClientboundBlockEntityDataPacket getUpdatePacket() {
+    return shouldSyncOnUpdate() ? new ClientboundBlockEntityDataPacket(worldPosition, SYNC_TYPE, getUpdateTag()) : null;
+  }
+  *///?} else {
   @Override
   @Nullable
   public ClientboundBlockEntityDataPacket getUpdatePacket() {
     // number is just used for vanilla, -1 ensures it skips all instanceof checks as its not a vanilla TE
     return shouldSyncOnUpdate() ? ClientboundBlockEntityDataPacket.create(this) : null;
   }
+  //?}
 
   /**
    * Write to NBT that is synced to the client in {@link #getUpdateTag(HolderLookup.Provider)} and in
@@ -115,17 +126,31 @@ public class MantleBlockEntity extends BlockEntity {
 
   @Override
   public CompoundTag getUpdateTag() {
+    //? if <1.18 {
+    /^// the position is part of the data
+    CompoundTag nbt = super.getUpdateTag();
+    ^///?} else
     CompoundTag nbt = new CompoundTag();
     saveSynced(nbt, mantle$registries());
     return nbt;
   }
 
+  //? if <1.18 {
+  /^@Override
+  public CompoundTag save(CompoundTag nbt) {
+    super.save(nbt);
+    saveAdditional(nbt, mantle$registries());
+    return nbt;
+  }
+  ^///?} else {
   @Override
   protected void saveAdditional(CompoundTag nbt) {
     saveAdditional(nbt, mantle$registries());
   }
+  //?}
 
   public void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+    //? if >=1.18
     super.saveAdditional(nbt);
     saveSynced(nbt, registries);
   }

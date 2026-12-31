@@ -102,7 +102,8 @@ if (isLegacy) {
 }
 
 processResources {
-    def values = [version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
+    // Fabric API had another ID before 1.18
+    def values = [fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18') ? 'fabric' : 'fabric-api', version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
@@ -111,6 +112,19 @@ processResources {
 if (stonecutter.eval(stonecutter.current.version, '<1.20.5')) {
     processResources {
         filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter { it.replace('fog_distance(', 'fog_distance(ModelViewMat, ') } }
+    }
+}
+
+// the fog had one shape, and only the game had shaders so the names of ours have no namespace
+if (stonecutter.eval(stonecutter.current.version, '<1.18')) {
+    processResources {
+        filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter {
+            it.contains('uniform mat3 IViewRotMat') || it.contains('uniform int FogShape') ? '' : it.replaceAll(/= fog_distance\(.*/, '= length((ModelViewMat * vec4(Position, 1.0)).xyz);')
+        } }
+        filesMatching('assets/mantle/shaders/core/fluid.json') { filter {
+            it.contains('"IViewRotMat"') || it.contains('"FogShape"') ? '' : it.replace('0.0, 0.0, 0.0, 0.0 ] },', '0.0, 0.0, 0.0, 0.0 ] }')
+        } }
+        filesMatching('assets/mantle/shaders/core/*.json') { filter { it.replace('": "mantle:', '": "mantle/') } }
     }
 }
 

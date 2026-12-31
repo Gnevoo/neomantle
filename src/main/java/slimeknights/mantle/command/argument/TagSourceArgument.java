@@ -63,7 +63,7 @@ public class TagSourceArgument {
       // entries
       SharedSuggestionProvider.suggestResource(result.valueKeys(), builder);
       // tags
-      SharedSuggestionProvider.suggestResource(result.tagKeys().map(TagKey::location), builder, "#");
+      SharedSuggestionProvider.suggestResource(result.tagKeys().map(TagKey::location)/*? if <1.18.2 {*//*.toList()*//*?}*/, builder, "#");
       return builder.buildFuture();
     });
   }
@@ -109,7 +109,7 @@ public class TagSourceArgument {
   /** Gets a stream of all tag source keys */
   public static Stream<TagSource<?>> allSources(CommandContext<? extends SharedSuggestionProvider> context) {
     return Stream.concat(
-      /*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/.registries().map(entry -> new RegistryTagSource<>(entry.value())),
+      /*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource()).registries()*//*?} elif <1.18.2 {*//*slimeknights.mantle.compat.registry.Holders.registries(context.getSource().registryAccess())*//*?} else {*/context.getSource().registryAccess().registries()/*?}*/.map(entry -> new RegistryTagSource<>(entry.value())),
       CUSTOM_TAG_SOURCES.values().stream()
     );
   }
@@ -117,7 +117,7 @@ public class TagSourceArgument {
   /** Gets a stream of all tag source keys */
   public static Stream<ResourceKey<? extends Registry<?>>> allKeys(CommandContext<? extends SharedSuggestionProvider> context) {
     return Stream.concat(
-      /*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource())*//*?} else {*/context.getSource().registryAccess()/*?}*/.registries().map(RegistryEntry::key),
+      /*? if >=26.4 {*//*slimeknights.mantle.util.RegistryCompat.registryAccess(context.getSource()).registries()*//*?} elif <1.18.2 {*//*slimeknights.mantle.compat.registry.Holders.registries(context.getSource().registryAccess())*//*?} else {*/context.getSource().registryAccess().registries()/*?}*/.map(RegistryEntry::key),
       CUSTOM_TAG_SOURCES.keySet().stream()
     );
   }

@@ -14,6 +14,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 //? if >=26.4 {
 /*import net.minecraft.commands.suggestions.SuggestionContext.ElementSuggestionType;
 *///?} else
+//? if >=1.18.2
 import net.minecraft.commands.SharedSuggestionProvider.ElementSuggestionType;
 //? if <26.4
 //? if >=1.19
@@ -102,6 +103,17 @@ public record ResourceOrTagKeyArgument<T>(@Nullable ResourceKey<? extends Regist
   /*@Override
   public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends net.minecraft.commands.suggestions.SuggestionContext> context, SuggestionsBuilder builder) {
     return registry == null ? Suggestions.empty() : context.getSource().suggestRegistryElements(context, registry, ElementSuggestionType.ALL, builder);
+  }
+  *///?} elif <1.18.2 {
+  /*@Override
+  public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    if (registry != null && context.getSource() instanceof SharedSuggestionProvider suggestions) {
+      return suggestions.registryAccess().registry(registry).map(values -> {
+        SharedSuggestionProvider.suggestResource(slimeknights.mantle.compat.registry.Holders.tagNames(values).map(TagKey::location).toList(), builder, "#");
+        return SharedSuggestionProvider.suggestResource(values.keySet(), builder);
+      }).orElseGet(Suggestions::empty);
+    }
+    return Suggestions.empty();
   }
   *///?} else {
   @Override

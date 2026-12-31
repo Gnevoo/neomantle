@@ -55,6 +55,32 @@ public final class CompatUtil {
   }
   ^///?}
 
+  //? if <1.18.2 {
+  /^public static <T> T byIdOrThrow(net.minecraft.core.IdMap<T> registry, int index) {
+    T value = registry.byId(index);
+    if (value == null) {
+      throw new IllegalArgumentException("No value with id " + index);
+    }
+    return value;
+  }
+
+  // Codec that is created the first time that it is used
+  public static <T> com.mojang.serialization.Codec<T> lazyCodec(java.util.function.Supplier<com.mojang.serialization.Codec<T>> supplier) {
+    com.google.common.base.Supplier<com.mojang.serialization.Codec<T>> codec = com.google.common.base.Suppliers.memoize(supplier::get);
+    return new com.mojang.serialization.Codec<>() {
+      @Override
+      public <S> com.mojang.serialization.DataResult<com.mojang.datafixers.util.Pair<T,S>> decode(DynamicOps<S> ops, S input) {
+        return codec.get().decode(ops, input);
+      }
+
+      @Override
+      public <S> com.mojang.serialization.DataResult<S> encode(T input, DynamicOps<S> ops, S prefix) {
+        return codec.get().encode(input, ops, prefix);
+      }
+    };
+  }
+  ^///?}
+
   //? if <1.19 {
   /^// Draws the contents of a buffer
   public static void draw(com.mojang.blaze3d.vertex.BufferBuilder buffer) {
@@ -95,7 +121,11 @@ public final class CompatUtil {
   }
 
   public static <T> Holder<T> wrapAsHolder(Registry<T> registry, T value) {
+    //? if <1.18.2 {
+    /^return slimeknights.mantle.compat.registry.Holders.wrap(registry, value);
+    ^///?} else {
     return registry.getResourceKey(value).flatMap(registry::getHolder).orElseGet(() -> Holder.direct(value));
+    //?}
   }
   ^///?}
 

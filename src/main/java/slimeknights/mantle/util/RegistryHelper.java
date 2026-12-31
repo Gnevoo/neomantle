@@ -60,7 +60,7 @@ public class RegistryHelper {
   /** Checks if the given tag contains the given registry object */
   public static <T> boolean contains(Registry<T> registry, TagKey<T> tag, T value) {
     int index = registry.getId(value);
-    if (index == Registry.DEFAULT) {
+    if (index == /*? if <1.18.2 {*//*-1*//*?} else {*/Registry.DEFAULT/*?}*/) {
       return false;
     }
     return registry.getHolder(index).filter(holder -> holder.is(tag)).isPresent();

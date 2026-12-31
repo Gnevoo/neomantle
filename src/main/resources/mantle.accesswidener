@@ -334,3 +334,15 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
 #accessible method net/minecraft/client/renderer/blockentity/BlockEntityRenderers register (Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
 #?}
+
+#? if <1.18.2 {
+#accessible method net/minecraft/world/level/block/StairBlock <init> (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/DoorBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/TrapDoorBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/WoodButtonBlock <init> (Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/PressurePlateBlock <init> (Lnet/minecraft/world/level/block/PressurePlateBlock$Sensitivity;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible method net/minecraft/world/level/block/LiquidBlock <init> (Lnet/minecraft/world/level/material/FlowingFluid;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
+#accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+#accessible field net/minecraft/resources/ResourceKey registryName Lnet/minecraft/resources/ResourceLocation;
+#accessible field net/minecraft/core/RegistryAccess REGISTRIES Ljava/util/Map;
+#?}

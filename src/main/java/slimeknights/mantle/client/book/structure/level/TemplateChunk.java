@@ -27,7 +27,7 @@ public class TemplateChunk extends EmptyLevelChunk {
   private final Predicate<BlockPos> shouldShow;
 
   public TemplateChunk(Level level, ChunkPos chunkPos, List<StructureBlockInfo> blocksInChunk, Predicate<BlockPos> shouldShow) {
-    super(level, chunkPos, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS));
+    super(level, chunkPos/*? if >=1.18.2 {*/, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)/*?}*/);
     this.shouldShow = shouldShow;
     this.blocksInChunk = new HashMap<>();
     this.tiles = new HashMap<>();

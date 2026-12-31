@@ -18,16 +18,19 @@
     "LootDataManagerMixin",
     "LootTableMixin",
     "MappedRegistryMixin",
+    "PlayerListMixin",
     "PlayerMixin",
     "RecipeResultMixin",
     "ReloadableServerResourcesMixin",
     "ShapelessRecipeMixin",
+    "TagContainerMixin",
     "WalkNodeEvaluatorMixin"
   ],
   "client": [
     "client.BakedQuadMixin",
     "client.BlockModelDeserializerMixin",
     "client.BlockModelMixin",
+    "client.ClientPacketListenerMixin",
     "client.FluidStateModelSetMixin",
     "client.FogRendererMixin",
     "client.GuiMixin",
@@ -38,6 +41,7 @@
     "client.ModelBakerMixin",
     "client.ModelDiscoveryMixin",
     "client.ScreenEffectRendererMixin",
+    "client.ShaderRegistrationMixin",
     "client.SingleVariantUnbakedMixin",
     "client.TerrainParticleMixin",
     "client.VariantMixin"

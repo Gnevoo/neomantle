@@ -14,7 +14,7 @@ public class MantleDataGenerator implements DataGeneratorEntrypoint {
   @Override
   public void onInitializeDataGenerator(FabricDataGenerator generator) {
     //? if <1.19.3 {
-    /*java.util.concurrent.CompletableFuture<net.minecraft.core.RegistryAccess> registries = java.util.concurrent.CompletableFuture.completedFuture(net.minecraft.core.RegistryAccess.builtinCopy());
+    /*java.util.concurrent.CompletableFuture<net.minecraft.core.RegistryAccess> registries = java.util.concurrent.CompletableFuture.completedFuture(net.minecraft.core.RegistryAccess./^? if <1.18.2 {^//^builtin()^//^?} else {^/builtinCopy()/^?}^/);
     generator.addProvider(new MantleBlockTagProvider(generator, registries));
     generator.addProvider(new MantleFluidTagProvider(generator, registries));
     generator.addProvider(new MantleMenuTagProvider(generator, registries));

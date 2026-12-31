@@ -25,6 +25,13 @@ public class MantleMenuTagProvider extends BuiltinRegistryTagProvider<MenuType<?
   }
   *///?}
 
+  //? if <1.18.2 {
+  /*@Override
+  protected java.nio.file.Path getPath(net.minecraft.resources.ResourceLocation id) {
+    return generator.getOutputFolder().resolve("data/" + id.getNamespace() + '/' + slimeknights.mantle.compat.registry.Holders.tagFolder(net.minecraft.core.registries.Registries.MENU) + '/' + id.getPath() + ".json");
+  }
+  *///?}
+
   @Override
   protected void addTags(HolderLookup.Provider provider) {
     addValues(MantleTags.MenuTypes.REPLACEABLE,

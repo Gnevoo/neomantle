@@ -49,11 +49,11 @@ public class TemplateChunkSource extends ChunkSource {
   @Nullable
   @Override
   public ChunkAccess getChunk(int chunkX, int chunkZ, @Nonnull ChunkStatus requiredStatus, boolean load) {
-    return this.chunks.computeIfAbsent(new ChunkPos(chunkX, chunkZ), p -> new EmptyLevelChunk(level, p, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)));
+    return this.chunks.computeIfAbsent(new ChunkPos(chunkX, chunkZ), p -> new EmptyLevelChunk(level, p/*? if >=1.18.2 {*/, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)/*?}*/));
   }
 
   @Override
-  public void tick(BooleanSupplier hasMoreTime, boolean tickChunks) {}
+  public void tick(BooleanSupplier hasMoreTime/*? if >=1.18 {*/, boolean tickChunks/*?}*/) {}
 
   @Override
   public String gatherStats() {

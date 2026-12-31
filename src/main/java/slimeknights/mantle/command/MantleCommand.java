@@ -105,6 +105,7 @@ public class MantleCommand {
     register(builder, "remove", b -> {
       b = b.requires(sender -> sender.hasPermission(MantleCommand.PERMISSION_GAME_COMMANDS));
       register(b, "recipes", b2 -> RemoveRecipesCommand.register(b2, context));
+      //? if >=1.18.2
       RemoveDataCommand.register(b);
     });
     // sources assets is registered as a client command

@@ -87,6 +87,7 @@ public final class FluidCameraEffects {
     if (data != null) {
       FogShape shape = data.fogShape();
       if (shape != null) {
+        //? if >=1.18.2
         RenderSystem.setShaderFogShape(shape);
         RenderSystem.setShaderFogStart(Math.min(RenderSystem.getShaderFogStart(), data.fogStart()));
         RenderSystem.setShaderFogEnd(Math.min(RenderSystem.getShaderFogEnd(), data.fogEnd()));
