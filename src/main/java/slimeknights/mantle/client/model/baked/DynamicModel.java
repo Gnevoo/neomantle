@@ -42,6 +42,13 @@ public abstract class DynamicModel extends ForwardingBakedModel {
     return level.getBlockEntityRenderData(pos) instanceof TypedMap data ? data : TypedMap.empty();
   }
 
+  //? if >=1.21.5 {
+  /*@Override
+  public TextureAtlasSprite particleSprite(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
+    return getParticleIcon(getRenderData(blockView, pos));
+  }
+  *///?}
+
   @Override
   public boolean isVanillaAdapter() {
     return false;

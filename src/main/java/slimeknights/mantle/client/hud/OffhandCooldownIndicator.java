@@ -1,5 +1,6 @@
 package slimeknights.mantle.client.hud;
 
+//? if <1.21.5
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -42,19 +43,27 @@ public final class OffhandCooldownIndicator {
     if (!minecraft.options.getCameraType().isFirstPerson() || minecraft.getDebugOverlay().showDebugScreen() && !minecraft.player.isReducedDebugInfo() && !minecraft.options.reducedDebugInfo().get()) {
       return;
     }
-    RenderSystem.enableBlend();
-    RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     int scaledHeight = graphics.guiHeight();
     // integer division makes this a pain to line up, there might be a simpler version of this formula but I cannot think of one
     int y = (scaledHeight / 2) - 14 + (2 * (scaledHeight % 2));
     int x = graphics.guiWidth() / 2 - 8;
     int width = (int)(cooldown * 17.0F);
+    //? if >=1.21.5 {
+    /*GuiGraphics gui = graphics;
+    gui.blitSprite(net.minecraft.client.renderer.RenderType::crosshair, CROSSHAIR_ATTACK_INDICATOR_BACKGROUND, x, y, 16, 4);
+    if (width > 0) {
+      gui.blitSprite(net.minecraft.client.renderer.RenderType::crosshair, CROSSHAIR_ATTACK_INDICATOR_PROGRESS, 16, 4, 0, 0, x, y, width, 4);
+    }
+    *///?} else {
+    RenderSystem.enableBlend();
+    RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_BACKGROUND, x, y, 16, 4);
     if (width > 0) {
       graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_PROGRESS, 16, 4, 0, 0, x, y, width, 4);
     }
     RenderSystem.defaultBlendFunc();
     RenderSystem.disableBlend();
+    //?}
   }
 
   private static void renderHotbar(GuiGraphics graphics, Minecraft minecraft, float cooldown) {

@@ -140,6 +140,7 @@ public final class ExtraHeartRenderer {
     boolean compactAbsorption = isAbsorptionCompact(showHearts, absorb);
 
     // time to draw heart backgrounds
+    //? if <1.21.5
     RenderSystem.enableBlend();
 
     // render max health backgrounds
@@ -185,6 +186,7 @@ public final class ExtraHeartRenderer {
       renderHearts(graphics, left, top - absorptionOffset, absorpOffset, absorb, 10);
     }
 
+    //? if <1.21.5
     RenderSystem.disableBlend();
   }
 

@@ -6,11 +6,13 @@ import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+//? if <1.21.5
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SpyglassItem;
+//? if <1.21.5
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 
@@ -61,9 +63,11 @@ public final class ToolActions {
   /** Actions of each vanilla item class, items that extend them get the same */
   private static final Map<Class<? extends Item>,Set<ToolAction>> DEFAULTS = Map.ofEntries(
     Map.entry(AxeItem.class, Set.of(AXE_DIG, AXE_STRIP, AXE_SCRAPE, AXE_WAX_OFF)),
+    //? if <1.21.5
     Map.entry(PickaxeItem.class, Set.of(PICKAXE_DIG)),
     Map.entry(ShovelItem.class, Set.of(SHOVEL_DIG, SHOVEL_FLATTEN, SHOVEL_DOUSE)),
     Map.entry(HoeItem.class, Set.of(HOE_DIG, HOE_TILL)),
+    //? if <1.21.5
     Map.entry(SwordItem.class, Set.of(SWORD_DIG, SWORD_SWEEP)),
     Map.entry(ShearsItem.class, Set.of(SHEARS_DIG, SHEARS_HARVEST, SHEARS_REMOVE_ARMOR, SHEARS_CARVE, SHEARS_DISARM, SHEARS_TRIM)),
     Map.entry(ShieldItem.class, Set.of(SHIELD_BLOCK)),
@@ -75,6 +79,14 @@ public final class ToolActions {
 
   /** Checks if items of the class of the given one perform the action */
   static boolean isDefault(Item item, ToolAction action) {
+    //? if >=1.21.5 {
+    /*if (action == PICKAXE_DIG && item.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.PICKAXES)) {
+      return true;
+    }
+    if ((action == SWORD_DIG || action == SWORD_SWEEP) && item.builtInRegistryHolder().is(net.minecraft.tags.ItemTags.SWORDS)) {
+      return true;
+    }
+    *///?}
     for (Entry<Class<? extends Item>,Set<ToolAction>> entry : DEFAULTS.entrySet()) {
       if (entry.getKey().isInstance(item) && entry.getValue().contains(action)) {
         return true;

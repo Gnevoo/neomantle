@@ -27,10 +27,14 @@
     "client.GuiMixin",
     "client.ItemModelGeneratorMixin",
     "client.ItemModelMixin",
+    "client.LayerRenderStateMixin",
     "client.LocalPlayerMixin",
     "client.ModelBakerMixin",
+    "client.ModelDiscoveryMixin",
     "client.ScreenEffectRendererMixin",
-    "client.TerrainParticleMixin"
+    "client.SingleVariantUnbakedMixin",
+    "client.TerrainParticleMixin",
+    "client.VariantMixin"
   ],
   "injectors": {
     "defaultRequire": 1

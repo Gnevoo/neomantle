@@ -31,6 +31,7 @@ import slimeknights.mantle.fluid.FluidStack;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -66,6 +67,11 @@ public class ContainerFoodItem extends Item {
 
   /^* Adds effects to the tooltip ^/
   public static void addEffectTooltip(Consumable food, List<Component> tooltip) {
+    addEffectTooltip(food, (Consumer<Component>) tooltip::add);
+  }
+
+  /^* Adds effects to the tooltip ^/
+  public static void addEffectTooltip(Consumable food, Consumer<Component> tooltip) {
     for (ConsumeEffect effect : food.onConsumeEffects()) {
       if (effect instanceof ApplyStatusEffectsConsumeEffect status) {
         status.effects().forEach(instance -> addEffectTooltip(instance, tooltip));
@@ -75,6 +81,11 @@ public class ContainerFoodItem extends Item {
   *///?} else {
   /** Adds effects to the tooltip */
   public static void addEffectTooltip(FoodProperties food, List<Component> tooltip) {
+    addEffectTooltip(food, (Consumer<Component>) tooltip::add);
+  }
+
+  /** Adds effects to the tooltip */
+  public static void addEffectTooltip(FoodProperties food, Consumer<Component> tooltip) {
     // add effects to the tooltip, code based on potion items
     //? if >=1.20.5 {
     for (PossibleEffect possible : food.effects()) {
@@ -89,7 +100,7 @@ public class ContainerFoodItem extends Item {
   //?}
 
   /** Adds an effect to the tooltip */
-  private static void addEffectTooltip(MobEffectInstance effect, List<Component> tooltip) {
+  private static void addEffectTooltip(MobEffectInstance effect, Consumer<Component> tooltip) {
     MutableComponent mutable = Component.translatable(effect.getDescriptionId());
     if (effect.getAmplifier() > 0) {
       mutable = Component.translatable("potion.withAmplifier", mutable, Component.translatable("potion.potency." + effect.getAmplifier()));
@@ -97,20 +108,38 @@ public class ContainerFoodItem extends Item {
     if (effect.getDuration() > 20) {
       mutable = Component.translatable("potion.withDuration", mutable, MobEffectUtil.formatDuration(effect, 1.0f, 20.0f));
     }
-    tooltip.add(mutable.withStyle(effect.getEffect()/*? if >=1.20.5 {*/.value()/*?}*/.getCategory().getTooltipFormatting()));
+    tooltip.accept(mutable.withStyle(effect.getEffect()/*? if >=1.20.5 {*/.value()/*?}*/.getCategory().getTooltipFormatting()));
   }
 
-  @Override
-  //? if >=1.20.5 {
-  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-  //?} else {
-  /*public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag flagIn) {
-  *///?}
-    /*? if >=1.21.2 {*//*Consumable food = stack.get(DataComponents.CONSUMABLE);*//*?} else {*/FoodProperties food = stack.get(DataComponents.FOOD);/*?}*/
+  //? if >=1.21.5 {
+  /*@Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+    Consumable food = stack.get(DataComponents.CONSUMABLE);
     if (food != null) {
       addEffectTooltip(food, tooltip);
     }
   }
+  *///?} elif >=1.21.2 {
+  /*@Override
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    Consumable food = stack.get(DataComponents.CONSUMABLE);
+    if (food != null) {
+      addEffectTooltip(food, tooltip);
+    }
+  }
+  *///?} else {
+  @Override
+  //? if >=1.20.5 {
+  public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+  //?} else {
+  /*public void appendHoverText(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.level.Level context, List<Component> tooltip, TooltipFlag flagIn) {
+  *///?}
+    FoodProperties food = stack.get(DataComponents.FOOD);
+    if (food != null) {
+      addEffectTooltip(food, tooltip);
+    }
+  }
+  //?}
 
   @Override
   public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
