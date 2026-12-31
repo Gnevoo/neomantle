@@ -8,7 +8,7 @@ apply plugin: isUnobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric
 
 def minecraft_version = stonecutter.current.version
 def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
-def java_version = isUnobfuscated ? 25 : isLegacy ? 17 : 21
+def java_version = isUnobfuscated ? 25 : stonecutter.eval(minecraft_version, '<1.18') ? 16 : isLegacy ? 17 : 21
 
 group = 'slimeknights.mantle'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
@@ -154,7 +154,7 @@ processResources {
         def file = new File(destinationDir, 'mantle.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
         if (isLegacy) {
-            config.compatibilityLevel = 'JAVA_17'
+            config.compatibilityLevel = "JAVA_${java_version}".toString()
         }
         def folder = config.package.replace('.', '/')
         ['mixins', 'client'].each { side ->
