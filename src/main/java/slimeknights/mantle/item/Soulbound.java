@@ -31,7 +31,7 @@ public final class Soulbound {
 
   /** Checks if the stack must stay in the inventory instead of dropping when the player dies */
   public static boolean keepOnDeath(Player player, ItemStack stack) {
-    return !(player instanceof FakePlayer) && (stack.is(MantleTags.Items.SOULBOUND) || Check.EVENT.invoker().isSoulbound(player, stack));
+    return /*? if <1.19.4 {*//*(!(player instanceof net.minecraft.server.level.ServerPlayer) || player.getClass() == net.minecraft.server.level.ServerPlayer.class)*//*?} else {*/!(player instanceof FakePlayer)/*?}*/ && (stack.is(MantleTags.Items.SOULBOUND) || Check.EVENT.invoker().isSoulbound(player, stack));
   }
 
   /** Registers the event that gives the items back */

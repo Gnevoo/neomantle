@@ -27,6 +27,11 @@ public enum IngredientLoadable implements Loadable<Ingredient> {
     //?} elif >=1.20.2 {
     /*return net.minecraft.Util.getOrThrow((this == ALLOW_EMPTY ? Ingredient.CODEC : Ingredient.CODEC_NONEMPTY)
       .parse(JsonOps.INSTANCE, element), JsonSyntaxException::new);
+    *///?} elif <1.20 {
+    /*if (this == ALLOW_EMPTY && element.isJsonArray() && element.getAsJsonArray().size() == 0) {
+      return Ingredient.EMPTY;
+    }
+    return Ingredient.fromJson(element);
     *///?} else {
     /*return Ingredient.fromJson(element, this == ALLOW_EMPTY);
     *///?}

@@ -339,6 +339,11 @@ def downgradeTrimMaterial = { Map trim ->
     return trim
 }
 
+if (stonecutter.eval(stonecutter.current.version, '<1.17')) {
+    // items of 1.17 that the common tags have. A tag with a missing item is not loaded at all
+    missingIds << 'minecraft:copper_ingot'
+}
+
 def downgradeTag = { Map tag ->
     if (tag.values instanceof List) {
         tag.values = tag.values.findAll { entry ->
@@ -436,7 +441,8 @@ def downgradeData = { String path, String text ->
 }
 
 // tags only this version needs, such as the conventional ones its Fabric API does not have. Added to the generated ones
-def extraTags = rootProject.fileTree("src/compat/${project.name}") { include 'data/*/tags/**/*.json' }
+// The Fabric API of 1.19.4 has the same conventional tags as the one of 1.20.1
+def extraTags = rootProject.fileTree("src/compat/${stonecutter.eval(stonecutter.current.version, '<1.20') ? '1.20.1' : project.name}") { include 'data/*/tags/**/*.json' }
 
 tasks.named('processResources') {
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
@@ -516,6 +522,7 @@ tasks.named('processResources') {
             }
             def file = new File(destinationDir, extra.path)
             def tag = new JsonSlurper().parse(extra.file)
+            downgradeTag(tag)
             if (file.exists()) {
                 tag.values = (tag.values + new JsonSlurper().parse(file).values).unique()
             }

@@ -50,18 +50,24 @@ public enum Vector3fLoadable implements RecordLoadable<Vector3f> {
 
   @Override
   public void serialize(Vector3f vector, JsonObject json) {
-    if (vector.x != 0) json.addProperty("x", vector.x);
-    if (vector.y != 0) json.addProperty("y", vector.y);
-    if (vector.z != 0) json.addProperty("z", vector.z);
+    if (vector.x() != 0) json.addProperty("x", vector.x());
+    if (vector.y() != 0) json.addProperty("y", vector.y());
+    if (vector.z() != 0) json.addProperty("z", vector.z());
   }
 
   @Override
   public Vector3f decode(FriendlyByteBuf buffer, TypedMap context) {
-    return buffer.readVector3f();
+    return /*? if <1.19.4 {*//*new Vector3f(buffer.readFloat(), buffer.readFloat(), buffer.readFloat())*//*?} else {*/buffer.readVector3f()/*?}*/;
   }
 
   @Override
   public void encode(FriendlyByteBuf buffer, Vector3f value) {
+    //? if >=1.19.4 {
     buffer.writeVector3f(value);
+    //?} else {
+    /*buffer.writeFloat(value.x());
+    buffer.writeFloat(value.y());
+    buffer.writeFloat(value.z());
+    *///?}
   }
 }

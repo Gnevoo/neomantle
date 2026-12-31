@@ -105,7 +105,7 @@ public class FluidModel {
    */
   public Vector3f getMinScaled() {
     if (minScaled == null) {
-      minScaled = new Vector3f(min);
+      minScaled = /*? if <1.19.3 {*//*min.copy()*//*?} else {*/new Vector3f(min)/*?}*/;
       minScaled.mul(1 / 16f);
     }
     return minScaled;
@@ -117,7 +117,7 @@ public class FluidModel {
    */
   public Vector3f getMaxScaled() {
     if (maxScaled == null) {
-      maxScaled = new Vector3f(max);
+      maxScaled = /*? if <1.19.3 {*//*max.copy()*//*?} else {*/new Vector3f(max)/*?}*/;
       maxScaled.mul(1 / 16f);
     }
     return maxScaled;

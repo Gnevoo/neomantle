@@ -92,7 +92,7 @@ import java.util.function.Consumer;
 *///?} elif <1.20.2 {
 /*public interface RecipeOutput extends Consumer<FinishedRecipe> {
   default Advancement.Builder advancement() {
-    return Advancement.Builder.recipeAdvancement();
+    return Advancement.Builder./^? if <1.20 {^//^advancement^//^?} else {^/recipeAdvancement/^?}^/();
   }
 
   default void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
@@ -127,9 +127,10 @@ import java.util.function.Consumer;
           if (!cooking.getGroup().isEmpty()) {
             json.addProperty("group", cooking.getGroup());
           }
-          json.addProperty("category", cooking.category().getSerializedName());
+          //? if >=1.19.3
+          /^json.addProperty("category", cooking.category().getSerializedName());^/
           json.add("ingredient", cooking.getIngredients().get(0).toJson());
-          json.addProperty("result", BuiltInRegistries.ITEM.getKey(cooking.getResultItem(null).getItem()).toString());
+          json.addProperty("result", BuiltInRegistries.ITEM.getKey(cooking.getResultItem(/^? if >=1.19.4 {^/null/^?}^/).getItem()).toString());
           json.addProperty("experience", cooking.getExperience());
           json.addProperty("cookingtime", cooking.getCookingTime());
         } else {

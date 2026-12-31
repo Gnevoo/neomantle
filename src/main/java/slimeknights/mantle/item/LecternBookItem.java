@@ -27,7 +27,7 @@ public abstract class LecternBookItem extends TooltipItem implements ILecternBoo
     BlockPos pos = context.getClickedPos();
     BlockState state = level.getBlockState(pos);
     if (state.is(Blocks.LECTERN)) {
-      if (LecternBlock.tryPlaceBook(context.getPlayer(), level, pos, state, context.getItemInHand())) {
+      if (LecternBlock.tryPlaceBook(/*? if >=1.17 {*/context.getPlayer(), /*?}*/level, pos, state, context.getItemInHand())) {
         return InteractionResult.sidedSuccess(level.isClientSide);
       }
     }

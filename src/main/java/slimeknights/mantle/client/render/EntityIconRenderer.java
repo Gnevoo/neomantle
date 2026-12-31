@@ -118,8 +118,8 @@ public final class EntityIconRenderer {
     *///?} else {
     PoseStack pose = graphics.pose();
     Matrix4f matrix = pose.last().pose();
-    int x = Math.round(matrix.m30());
-    int y = Math.round(matrix.m31());
+    int x = Math.round(/*? if <1.19.3 {*//*matrix.m03*//*?} else {*/matrix.m30()/*?}*/);
+    int y = Math.round(/*? if <1.19.3 {*//*matrix.m13*//*?} else {*/matrix.m31()/*?}*/);
     //?}
     pose.pushPose();
     pose.translate(-x, -y, 0);
@@ -127,9 +127,39 @@ public final class EntityIconRenderer {
       // mouse at the anchor (bottom center) makes the entity face forward
       //? if >=26.4 {
       /*net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0.0F, entity);
+      *///?} elif <1.19.4 {
+      /*graphics.enableScissor(x, y, x + size, y + size);
+      try {
+        int anchorY = y + size / 2 + Math.round(scale * entity.getBbHeight() / 2.0F);
+        int itemScale = scale;
+        //? if <1.17 {
+        /^slimeknights.mantle.compat.client.OldRender.withPose(graphics.pose(), () -> InventoryScreen.renderEntityInInventory(x + size / 2, anchorY, itemScale, 0.0F, 0.0F, entity));
+        ^///?} else {
+        PoseStack modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushPose();
+        modelViewStack.mulPoseMatrix(graphics.pose().last().pose());
+        RenderSystem.applyModelViewMatrix();
+        try {
+          InventoryScreen.renderEntityInInventory(x + size / 2, anchorY, scale, 0.0F, 0.0F, entity);
+        } finally {
+          modelViewStack.popPose();
+          RenderSystem.applyModelViewMatrix();
+        }
+        //?}
+      } finally {
+        graphics.disableScissor();
+      }
       *///?} elif >=1.20.2 {
       InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0.0F, x + size / 2f, y + size, entity);
-      //?} else {
+      //?} elif <1.20 {
+      /*graphics.enableScissor(x, y, x + size, y + size);
+      try {
+        int anchorY = y + size / 2 + Math.round(scale * entity.getBbHeight() / 2.0F);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics.pose(), x + size / 2, anchorY, scale, 0.0F, 0.0F, entity);
+      } finally {
+        graphics.disableScissor();
+      }
+      *///?} else {
       /*graphics.enableScissor(x, y, x + size, y + size);
       try {
         int anchorY = y + size / 2 + Math.round(scale * entity.getBbHeight() / 2.0F);

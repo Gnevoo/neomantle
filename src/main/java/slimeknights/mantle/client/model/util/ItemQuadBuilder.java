@@ -48,6 +48,11 @@ public class ItemQuadBuilder {
       this.normalMatrix = null;
     } else {
       this.positionMatrix = new Matrix4f(transform.getMatrix());
+      //? if <1.19.3 {
+      /*this.normalMatrix = new Matrix3f(this.positionMatrix);
+      this.normalMatrix.invert();
+      this.normalMatrix.transpose();
+      *///?} else
       this.normalMatrix = new Matrix3f(this.positionMatrix).invert().transpose();
     }
   }
@@ -71,15 +76,15 @@ public class ItemQuadBuilder {
     }
     if (positionMatrix != null) {
       posScratch.set(x, y, z, 1f);
-      positionMatrix.transform(posScratch);
+      /*? if <1.19.3 {*//*posScratch.transform(positionMatrix)*//*?} else {*/positionMatrix.transform(posScratch)/*?}*/;
       x = posScratch.x();
       y = posScratch.y();
       z = posScratch.z();
     }
     if (normalMatrix != null) {
       normalScratch.set(nx, ny, nz);
-      normalMatrix.transform(normalScratch);
-      if (normalScratch.lengthSquared() > 0) {
+      /*? if <1.19.3 {*//*normalScratch.transform(normalMatrix)*//*?} else {*/normalMatrix.transform(normalScratch)/*?}*/;
+      if (/*? if <1.19.3 {*//*normalScratch.dot(normalScratch) > 0*//*?} else {*/normalScratch.lengthSquared() > 0/*?}*/) {
         normalScratch.normalize();
       }
       nx = normalScratch.x();

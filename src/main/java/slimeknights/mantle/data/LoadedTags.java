@@ -5,6 +5,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
 //? if <1.21.2 {
 import net.minecraft.tags.TagManager;
+//? if >=1.18.2
 import net.minecraft.tags.TagManager.LoadResult;
 //?}
 import slimeknights.mantle.util.RegistryHelper;
@@ -66,19 +67,30 @@ public final class LoadedTags {
         }
       }
     }
+    *///?} elif <1.18.2 {
+    /*TagManager manager = reloading;
+    if (manager != null) {
+      net.minecraft.tags.Tag<T> contents = /^? if <1.17 {^//^slimeknights.mantle.compat.tag.OldTags.get(manager.getTags(), tag.registry())^//^?} else {^/manager.getTags().getOrEmpty(tag.registry())/^?}^/.getTag(tag.location());
+      Registry<T> values = RegistryHelper.getRegistry(tag.registry());
+      return contents == null || values == null ? List.of() : slimeknights.mantle.compat.registry.Holders.wrapAll(values, contents.getValues());
+    }
     *///?} else {
     TagManager manager = reloading;
     if (manager != null) {
       for (LoadResult<?> result : manager.getResult()) {
         if (result.key() == tag.registry()) {
           @SuppressWarnings("unchecked")  // the key of the registry ensures the type
-          Collection<Holder<T>> contents = ((LoadResult<T>)result).tags().get(tag.location());
-          return contents == null ? List.of() : contents;
+          /*? if <1.19 {*//*net.minecraft.tags.Tag*//*?} else {*/Collection/*?}*/<Holder<T>> contents = ((LoadResult<T>)result).tags().get(tag.location());
+          return contents == null ? List.of() : contents/*? if <1.19 {*//*.getValues()*//*?}*/;
         }
       }
     }
     //?}
     Registry<T> registry = RegistryHelper.getRegistry(tag.registry());
+    //? if <1.18.2 {
+    /*return registry == null ? List.of() : slimeknights.mantle.compat.registry.Holders.getTag(registry, tag).map(contents -> contents.stream().toList()).orElse(List.of());
+    *///?} else {
     return registry == null ? List.of() : registry./*? if >=1.21.2 {*//*get*//*?} else {*/getTag/*?}*/(tag).map(contents -> contents.stream().toList()).orElse(List.of());
+    //?}
   }
 }

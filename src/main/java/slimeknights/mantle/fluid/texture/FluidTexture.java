@@ -172,7 +172,7 @@ public final class FluidTexture {
       if (root == null) {
         throw new IllegalStateException("Automatic still texture requires root to be set");
       }
-      return still(root.withSuffix("still"));
+      return still(/*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(root, "still")*//*?} else {*/root.withSuffix("still")/*?}*/);
     }
 
     /**
@@ -182,7 +182,7 @@ public final class FluidTexture {
       if (root == null) {
         throw new IllegalStateException("Automatic flowing texture requires root to be set");
       }
-      return flowing(root.withSuffix("flowing"));
+      return flowing(/*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(root, "flowing")*//*?} else {*/root.withSuffix("flowing")/*?}*/);
     }
 
     /**
@@ -192,7 +192,7 @@ public final class FluidTexture {
       if (root == null) {
         throw new IllegalStateException("Automatic overlay texture requires root to be set");
       }
-      return overlay(root.withSuffix("overlay"));
+      return overlay(/*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(root, "overlay")*//*?} else {*/root.withSuffix("overlay")/*?}*/);
     }
 
     /**
@@ -202,7 +202,7 @@ public final class FluidTexture {
       if (root == null) {
         throw new IllegalStateException("Automatic camera texture requires root to be set");
       }
-      return camera(root.withSuffix("camera"));
+      return camera(/*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(root, "camera")*//*?} else {*/root.withSuffix("camera")/*?}*/);
     }
 
     /**

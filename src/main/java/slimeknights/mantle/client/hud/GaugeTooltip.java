@@ -69,10 +69,10 @@ public final class GaugeTooltip {
     }
     // block entity must have a tank, only shows the first
     Storage<FluidVariant> storage = FluidStorage.SIDED.find(minecraft.level, gaugePos, side);
-    if (storage == null || !storage.iterator().hasNext()) {
+    if (storage == null || !/*? if <1.19 {*//*slimeknights.mantle.compat.CompatUtil.views(storage).iterator()*//*?} else {*/storage.iterator()/*?}*/.hasNext()) {
       return;
     }
-    StorageView<FluidVariant> tank = storage.iterator().next();
+    StorageView<FluidVariant> tank = /*? if <1.19 {*//*slimeknights.mantle.compat.CompatUtil.views(storage).iterator()*//*?} else {*/storage.iterator()/*?}*/.next();
     FluidStack fluid = FluidStack.of(tank.getResource(), FluidStack.fromDroplets(tank.getAmount()));
     int capacity = FluidStack.fromDroplets(tank.getCapacity());
     // if the fluid is empty, just render the capacity

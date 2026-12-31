@@ -346,7 +346,7 @@ public final class ConfigFile {
     /** Adds a list of strings */
     public Value<List<String>> defineList(String key, List<String> defaultValue) {
       return add(key, List.copyOf(defaultValue), List.of(),
-        element -> element.getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList(),
+        element -> java.util.stream.StreamSupport.stream(element.getAsJsonArray().spliterator(), false).map(JsonElement::getAsString).toList(),
         list -> {
           JsonArray array = new JsonArray();
           list.forEach(array::add);

@@ -38,7 +38,7 @@ public class TemplateChunkSource extends ChunkSource {
     Map<ChunkPos, List<StructureBlockInfo>> byChunk = new HashMap<>();
 
     for (StructureBlockInfo info : blocks) {
-      byChunk.computeIfAbsent(new ChunkPos(info.pos()), $ -> new ArrayList<>()).add(info);
+      byChunk.computeIfAbsent(/*? if <1.20 {*//*new ChunkPos(info.pos)*//*?} else {*/new ChunkPos(info.pos())/*?}*/, $ -> new ArrayList<>()).add(info);
     }
 
     this.chunks = byChunk.entrySet().stream()
@@ -49,21 +49,26 @@ public class TemplateChunkSource extends ChunkSource {
   @Nullable
   @Override
   public ChunkAccess getChunk(int chunkX, int chunkZ, @Nonnull ChunkStatus requiredStatus, boolean load) {
-    return this.chunks.computeIfAbsent(new ChunkPos(chunkX, chunkZ), p -> new EmptyLevelChunk(level, p, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)));
+    return this.chunks.computeIfAbsent(new ChunkPos(chunkX, chunkZ), p -> new EmptyLevelChunk(level, p/*? if >=1.18.2 {*/, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)/*?}*/));
   }
 
+  //? if >=1.17 {
   @Override
-  public void tick(BooleanSupplier hasMoreTime, boolean tickChunks) {}
+  public void tick(BooleanSupplier hasMoreTime/*? if >=1.18.2 {*/, boolean tickChunks/*?}*/) {}
+
+  //?}
 
   @Override
   public String gatherStats() {
     return "?";
   }
 
+  //? if >=1.17 {
   @Override
   public int getLoadedChunksCount() {
     return chunks.size();
   }
+  //?}
 
   @Nonnull
   @Override

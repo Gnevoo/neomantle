@@ -144,7 +144,7 @@ public class ContentCrafting extends PageContent {
           throw new BookLoadException("Recipe " + this.recipe + " cannot fit in a " + w + "x" + h + " crafting grid");
         }
 
-        result = IngredientData.getItemStackData(/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, level.registryAccess())*//*?} else {*/recipe.getResultItem(level.registryAccess())/*?}*/);
+        result = IngredientData.getItemStackData(/*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getResultItem(recipe, level.registryAccess())*//*?} elif <1.19.4 {*//*recipe.getResultItem()*//*?} else {*/recipe.getResultItem(level.registryAccess())/*?}*/);
 
         NonNullList<Ingredient> ingredients = /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe)*//*?} else {*/recipe.getIngredients()/*?}*/;
 

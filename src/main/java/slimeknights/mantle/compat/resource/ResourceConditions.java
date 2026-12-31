@@ -109,7 +109,7 @@ public final class ResourceConditions {
     if (keys.length == 0) {
       return alwaysTrue();
     }
-    ResourceLocation reg = keys[0].registry();
+    ResourceLocation reg = /^? if <1.18.2 {^//^keys[0].registryName^//^?} else {^/keys[0].registry()/^?}^/;
     List<ResourceLocation> ids = Arrays.stream(keys).map(ResourceKey::location).toList();
     return new RegistryContainsCondition(reg, ids);
   }

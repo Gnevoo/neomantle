@@ -1,5 +1,6 @@
 package slimeknights.mantle.block;
 
+//? if >=1.19.3 {
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -17,3 +18,4 @@ public class MantleCeilingHangingSignBlock extends CeilingHangingSignBlock {
     return new MantleHangingSignBlockEntity(pPos, pState);
   }
 }
+//?}

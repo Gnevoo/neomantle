@@ -73,7 +73,7 @@ public class TagEmptyLootCondition<T> implements LootItemCondition {
 
   /** Resolves the registry for the given tag from the loot context, logging an error if missing. */
   static <T> Optional<Registry<T>> resolveRegistry(TagKey<T> tag, LootContext context, Class<?> owner) {
-    Optional<Registry<T>> found = context.getLevel().registryAccess().registry(tag.registry());
+    Optional<Registry<T>> found = context.getLevel().registryAccess().registry(tag.registry())/*? if <1.19.3 {*//*.map(registry -> (Registry<T>) registry)*//*?}*/;
     if (found.isEmpty()) {
       Mantle.logger.error("Failed to find registry for tag {} in {}, this indicates a broken resource or datapack.", tag, owner.getSimpleName());
     }

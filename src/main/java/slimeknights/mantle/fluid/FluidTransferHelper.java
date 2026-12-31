@@ -309,7 +309,7 @@ public class FluidTransferHelper {
         }
         transaction.commit();
       }
-      bucket.checkExtraContent(player, world, held, pos.relative(offset));
+      bucket.checkExtraContent(/*? if >=1.17 {*/player, /*?}*/world, held, pos.relative(offset));
       playEmptySound(world, pos, player, fluid);
       if (!player.isCreative()) {
         player.setItemInHand(hand, slimeknights.mantle.item.ContainerFoodItem.getRemainder(held));
@@ -475,9 +475,9 @@ public class FluidTransferHelper {
   @SuppressWarnings("deprecation")
   public static void playUISound(Player player, SoundEvent sound) {
     if (player.level().isClientSide) {
-      player.playSound(sound);
+      player.playSound(sound/*? if <1.19 {*//*, 1, 1*//*?}*/);
     } else if (player instanceof ServerPlayer serverPlayer) {
-      serverPlayer.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), player.getSoundSource(), player.getX(), player.getY(), player.getZ(), 1, 1, player.getRandom().nextLong()));
+      serverPlayer.connection.send(new ClientboundSoundPacket(/*? if <1.19.3 {*//*sound*//*?} else {*/BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound)/*?}*/, player.getSoundSource(), player.getX(), player.getY(), player.getZ(), 1, 1/*? if >=1.19 {*/, player.getRandom().nextLong()/*?}*/));
     }
   }
 

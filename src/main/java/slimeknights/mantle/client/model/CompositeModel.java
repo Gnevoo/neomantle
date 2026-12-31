@@ -42,7 +42,7 @@ public record CompositeModel(List<BlockModel> children) implements UnbakedGeomet
     //? if >=1.21.5 {
     /*children.forEach(child -> slimeknights.mantle.client.model.geometry.ModelBaking.resolveInline(child, modelGetter));
     *///?} else {
-    children.forEach(child -> child.resolveParents(modelGetter));
+    children.forEach(child -> /*? if <1.19.3 {*//*child.getMaterials(modelGetter, new java.util.HashSet<>())*//*?} else {*/child.resolveParents(modelGetter)/*?}*/);
     //?}
   }
 

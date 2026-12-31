@@ -27,20 +27,20 @@ public class TemplateChunk extends EmptyLevelChunk {
   private final Predicate<BlockPos> shouldShow;
 
   public TemplateChunk(Level level, ChunkPos chunkPos, List<StructureBlockInfo> blocksInChunk, Predicate<BlockPos> shouldShow) {
-    super(level, chunkPos, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS));
+    super(level, chunkPos/*? if >=1.18.2 {*/, level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)/*?}*/);
     this.shouldShow = shouldShow;
     this.blocksInChunk = new HashMap<>();
     this.tiles = new HashMap<>();
 
     for (StructureBlockInfo info : blocksInChunk) {
-      this.blocksInChunk.put(info.pos(), info);
+      this.blocksInChunk.put(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, info);
 
-      if (info.nbt() != null) {
-        BlockEntity tile = BlockEntity.loadStatic(info.pos(), info.state(), info.nbt()/*? if >=1.20.5 {*/, level.registryAccess()/*?}*/);
+      if (/*? if <1.20 {*//*info.nbt*//*?} else {*/info.nbt()/*?}*/ != null) {
+        BlockEntity tile = BlockEntity.loadStatic(/*? if <1.17 {*//*?} elif <1.20 {*//*info.pos, *//*?} else {*/info.pos(), /*?}*//*? if <1.20 {*//*info.state*//*?} else {*/info.state()/*?}*/, /*? if <1.20 {*//*info.nbt*//*?} else {*/info.nbt()/*?}*//*? if >=1.20.5 {*/, level.registryAccess()/*?}*/);
 
         if (tile != null) {
-          tile.setLevel(level);
-          this.tiles.put(info.pos(), tile);
+          /*? if <1.17 {*//*tile.setLevelAndPosition(level, info.pos)*//*?} else {*/tile.setLevel(level)/*?}*/;
+          this.tiles.put(/*? if <1.20 {*//*info.pos*//*?} else {*/info.pos()/*?}*/, tile);
         }
       }
     }
@@ -52,7 +52,7 @@ public class TemplateChunk extends EmptyLevelChunk {
       StructureBlockInfo result = this.blocksInChunk.get(pos);
 
       if (result != null)
-        return result.state();
+        return /*? if <1.20 {*//*result.state*//*?} else {*/result.state()/*?}*/;
     }
 
     return Blocks.VOID_AIR.defaultBlockState();

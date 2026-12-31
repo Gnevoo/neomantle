@@ -42,7 +42,11 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends AbstractContain
 
   public void syncOnOpen(ServerPlayer playerOpened) {
     // find another player that already has the gui for this tile open
+    //? if <1.20 {
+    /*ServerLevel server = (ServerLevel) playerOpened.getLevel();
+    *///?} else {
     ServerLevel server = playerOpened.serverLevel();
+    //?}
 
     for (Player player : server.players()) {
       if (player == playerOpened) {

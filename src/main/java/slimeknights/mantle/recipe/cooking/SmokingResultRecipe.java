@@ -55,13 +55,25 @@ public class SmokingResultRecipe extends SmokingRecipe implements CookingResultR
     return MantleRecipes.SMOKING.get();
   }
 
-  //? if <1.21.2
+  //? if <1.19.4 {
+  /*@Override
+  public ItemStack getResultItem() {
+    return result.get();
+  }
+
+  @Override
+  public ItemStack assemble(SingleRecipeInput input) {
+    return result.copy();
+  }
+
+  *///?}
+  //? if >=1.19.4 <1.21.2
   @Override
   public ItemStack getResultItem(/*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ registries) {
     return result.get();
   }
 
-  @Override
+  /*? if >=1.19.4 {*/@Override/*?}*/
   //? if >=26.1 {
   /*public ItemStack assemble(SingleRecipeInput input) {
   *///?} else if >=1.20.5 {

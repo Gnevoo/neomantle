@@ -24,7 +24,7 @@ public record RegistryTagSource<T>(Registry<T> registry) implements TagSource<T>
     //? if >=1.21 {
     return Registries.tagsDirPath(key());
     //?} else {
-    /*return net.minecraft.tags.TagManager.getTagDir(key());
+    /*return /^? if <1.18.2 {^//^slimeknights.mantle.compat.registry.Holders.tagFolder(key())^//^?} else {^/net.minecraft.tags.TagManager.getTagDir(key())/^?}^/;
     *///?}
   }
 

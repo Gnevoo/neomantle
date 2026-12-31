@@ -23,7 +23,7 @@ public class ArrowButton extends Button {
   public int hoverColor;
 
   public ArrowButton(@Nullable BookData bookData, int x, int y, ArrowType arrowType, int color, int hoverColor, OnPress onPress) {
-    super(x, y, arrowType.w, arrowType.h, Component.empty(), onPress, Button.DEFAULT_NARRATION);
+    super(x, y, arrowType.w, arrowType.h, Component.empty(), onPress/*? if >=1.19.3 {*/, Button.DEFAULT_NARRATION/*?}*/);
 
     this.arrowType = arrowType;
     this.color = color;
@@ -62,10 +62,22 @@ public class ArrowButton extends Button {
     renderButton(graphics, bookData);
   }
 
+  //? if <1.19.4 {
+  /*@Override
+  public void renderButton(com.mojang.blaze3d.vertex.PoseStack poseStack, int pMouseX, int pMouseY, float pPartialTick) {
+    renderButton(new GuiGraphics(poseStack), bookData);
+  }
+  *///?} elif <1.20 {
+  /*@Override
+  public void renderWidget(com.mojang.blaze3d.vertex.PoseStack poseStack, int pMouseX, int pMouseY, float pPartialTick) {
+    renderButton(new GuiGraphics(poseStack), bookData);
+  }
+  *///?} else {
   @Override
   protected void /*? if >=26.1 {*//*extractContents*//*?} elif >=1.21.11 {*//*renderContents*//*?} else {*/renderWidget/*?}*/(GuiGraphics graphics/*? if <26.4 {*/, int pMouseX, int pMouseY, float pPartialTick/*?}*/) {
     renderButton(graphics, bookData);
   }
+  //?}
 
   public enum ArrowType {
     NEXT(412, 0),

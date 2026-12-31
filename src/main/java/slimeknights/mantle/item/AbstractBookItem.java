@@ -102,11 +102,12 @@ public abstract class AbstractBookItem extends LecternBookItem {
     getBook(stack).openGui(slotIndex, stack);
   }
 
-  @Override
+  /*? if >=1.17 {*/@Override/*?}*/
   public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack held, Slot slot, ClickAction action, Player player, SlotAccess access) {
     // on right-clicking the book with empty held, if this container allows we close and reopen the book page
-    if (action == ClickAction.SECONDARY && held.isEmpty() && slot.container == player.getInventory() && slot.allowModification(player) && isValidContainer(player.containerMenu)) {
+    if (action == ClickAction.SECONDARY && held.isEmpty() && slot.container == player.getInventory()/*? if >=1.17 {*/ && slot.allowModification(player)/*?}*/ && isValidContainer(player.containerMenu)) {
       if (player.level().isClientSide) {
+        //? if >=1.17
         player.containerMenu.resumeRemoteUpdates();
         player.closeContainer();
         openScreen(player, slot.getContainerSlot(), stack);

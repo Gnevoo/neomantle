@@ -49,8 +49,13 @@ public class RenderTypeModel extends ForwardingBakedModel {
     this.ambientOcclusion = TriState.of(model.useAmbientOcclusion());
     *///?} else {
     this.material = Objects.requireNonNull(RendererAccess.INSTANCE.getRenderer(), "No renderer available").materialFinder()
+      //? if <1.19.4 {
+      /*.blendMode(0, renderType == null ? BlendMode.DEFAULT : renderType.getBlendMode())
+      .disableAo(0, !model.useAmbientOcclusion())
+      *///?} else {
       .blendMode(renderType == null ? BlendMode.DEFAULT : renderType.getBlendMode())
       .ambientOcclusion(TriState.of(model.useAmbientOcclusion()))
+      //?}
       .find();
     //?}
   }
@@ -96,7 +101,7 @@ public class RenderTypeModel extends ForwardingBakedModel {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
     // a transform may move the face, so it says nothing about the culling
-    emitQuads(state, randomSupplier, context, context.hasTransform() ? face -> false : context::isFaceCulled);
+    emitQuads(state, randomSupplier, context, /*? if <1.20 {*//*face -> false*//*?} else {*/context.hasTransform() ? face -> false : context::isFaceCulled/*?}*/);
   }
 
   @Override

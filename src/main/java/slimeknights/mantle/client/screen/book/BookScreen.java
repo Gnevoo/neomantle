@@ -150,6 +150,18 @@ public class BookScreen extends Screen {
       }
     });
     *///?} else {
+    //? if >=1.19 <1.19.3 {
+    /*// the second parameter came with 1.19.1
+    java.util.function.Function<ResourceLocation,net.minecraft.client.gui.font.FontSet> fonts = rl -> base.getFontSet(font);
+    try {
+      java.lang.reflect.Constructor<?> constructor = Font.class.getConstructors()[0];
+      return (Font)(constructor.getParameterCount() == 1 ? constructor.newInstance(fonts) : constructor.newInstance(fonts, false));
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException("Cannot create the font of the book", e);
+    }
+    *///?} elif <1.19 {
+    /*return new Font(rl -> base.getFontSet(font));
+    *///?} else
     return new Font(rl -> base.getFontSet(font), false);
     //?}
   }
@@ -196,6 +208,13 @@ public class BookScreen extends Screen {
     return new Vector4f(r, g, b, a);
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?}
+
   //? if >=26.4 {
   /*@Override
   public void extractRenderState(GuiGraphics graphics) {
@@ -203,7 +222,7 @@ public class BookScreen extends Screen {
   }
   *///?}
 
-  /*? if <26.4 {*/@Override/*?}*/
+  /*? if >=1.20 <26.4 {*/@Override/*?}*/
   public void render(GuiGraphics graphics, int mouseX ,int mouseY, float partialTicks) {
     if(this.minecraft == null) {
       return;
@@ -216,8 +235,7 @@ public class BookScreen extends Screen {
     // book content, then the widgets manually so the blur stays behind the book.
     //? if >=1.20.2 <1.21.6
     this.renderBackground(graphics, mouseX, mouseY, partialTicks);
-    //? if <1.20.2
-    /*this.renderBackground(graphics);*/
+    /*? if <1.20 {*//*this.renderBackground(graphics.pose());*//*?} elif <1.20.2 {*//*this.renderBackground(graphics);*//*?}*/
 
     renderPages(graphics, mouseX, mouseY, partialTicks);
 
@@ -227,8 +245,11 @@ public class BookScreen extends Screen {
     for (net.minecraft.client.gui.components.Renderable renderable : this.renderables) {
       //? if >=26.4 {
       /*renderable.extractRenderState(graphics);
-      *///?} else
+      *///?} elif >=1.20 {
       renderable.render(graphics, mouseX, mouseY, partialTicks);
+      //?} else {
+      /*renderable.render(graphics.pose(), mouseX, mouseY, partialTicks);
+      *///?}
     }
   }
 
@@ -415,6 +436,10 @@ public class BookScreen extends Screen {
   protected void init() {
     super.init();
 
+    //? if <1.17 {
+    /*this.buttons.clear();
+    this.children.clear();
+    *///?} else
     clearWidgets();
 
     this.previousArrow = this.addRenderableWidget(new ArrowButton(book, 50, -50, ArrowButton.ArrowType.PREV, this.book.appearance.arrowColor, this.book.appearance.arrowColorHover, (p_212998_1_) -> {
@@ -463,10 +488,17 @@ public class BookScreen extends Screen {
         margin = 0;
       }
 
+      //? if <1.19.3 {
+      /*this.addRenderableWidget(new Button(this.width / 2 - 196 / 2, this.height / 2 + PAGE_HEIGHT_UNSCALED / 2 + margin, 196, 20, Component.translatable("lectern.take_book"), button -> {
+        this.onClose();
+        this.bookPickup.accept(null);
+      }));
+      *///?} else {
       this.addRenderableWidget(Button.builder(Component.translatable("lectern.take_book"), button -> {
         this.onClose();
         this.bookPickup.accept(null);
       }).pos(this.width / 2 - 196 / 2, this.height / 2 + PAGE_HEIGHT_UNSCALED / 2 + margin).size(196, 20).build());
+      //?}
     }
 
     this.buildPages();

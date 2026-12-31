@@ -57,7 +57,11 @@ public class MantleClientCommand {
       -> SharedSuggestionProvider.suggestResource(BuiltInRegistries.ITEM.keySet(), builder));
 
     // add command listener
+    //? if <1.19 {
+    /*registerCommand(ClientCommandManager.DISPATCHER, CommandBuildContext.INSTANCE);
+    *///?} else {
     ClientCommandRegistrationCallback.EVENT.register(MantleClientCommand::registerCommand);
+    //?}
   }
 
   /** Registers a sub command for the root Mantle client command */

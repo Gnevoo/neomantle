@@ -8,7 +8,7 @@ apply plugin: isUnobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric
 
 def minecraft_version = stonecutter.current.version
 def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
-def java_version = isUnobfuscated ? 25 : isLegacy ? 17 : 21
+def java_version = isUnobfuscated ? 25 : stonecutter.eval(minecraft_version, '<1.18') ? 16 : isLegacy ? 17 : 21
 
 group = 'slimeknights.mantle'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
@@ -69,6 +69,23 @@ dependencies {
     add(isUnobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc:fabric-loader:${fabric_loader_version}")
     add(isUnobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 
+    if (stonecutter.current.version == '1.19.2') {
+        // the custom ingredients, for the Fabric API of 1.19 and 1.19.1. The loader takes the one of the Fabric API if it is newer
+        include "net.fabricmc.fabric-api:fabric-recipe-api-v1:${fabric_recipe_api_version}"
+    }
+
+    if (stonecutter.current.version == '1.18.1') {
+        // the conditions of the data files, for the Fabric API of 1.18
+        include "net.fabricmc.fabric-api:fabric-resource-conditions-api-v1:1.0.2+d7c144a865"
+    }
+    if (stonecutter.current.version == '1.17.1') {
+        // parts that the Fabric API of 1.17 does not have or has older. They work on both versions, and the loader takes the newest ones
+        ['api-base:0.4.0+cf39a74318', 'api-lookup-api-v1:1.5.0+e821752d18', 'content-registries-v0:0.4.1+3447790d18', 'entity-events-v1:1.4.1+377137cc18',
+         'item-api-v1:1.3.0+6617390918', 'lifecycle-events-v1:1.4.6+0392f3a618', 'mining-level-api-v1:1.0.3+cf39a74318', 'rendering-fluids-v1:0.2.1+cf39a74318',
+         'resource-conditions-api-v1:1.0.1+591a0f2118', 'resource-loader-v0:0.4.10+f09604ce18', 'tag-extensions-v0:1.2.3+cf39a74318',
+         'tool-attribute-api-v1:1.3.3+3b96517518', 'transfer-api-v1:1.5.4+cf39a74318'].each { include "net.fabricmc.fabric-api:fabric-${it}" }
+    }
+
     // JEI has no version for Fabric 1.21.2 to 1.21.4
     if (project.hasProperty('jei_version')) {
         add isUnobfuscated ? 'compileOnly' : 'modCompileOnly', "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
@@ -102,7 +119,8 @@ if (isLegacy) {
 }
 
 processResources {
-    def values = [version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
+    // Fabric API had another ID before 1.18.2
+    def values = [fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18.2') || stonecutter.current.version == '1.19.2' ? 'fabric' : 'fabric-api', version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
@@ -111,6 +129,26 @@ processResources {
 if (stonecutter.eval(stonecutter.current.version, '<1.20.5')) {
     processResources {
         filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter { it.replace('fog_distance(', 'fog_distance(ModelViewMat, ') } }
+    }
+}
+
+// the fog had one shape, and 1.18 had neither the matrix nor the function that 1.18.1 has for it
+if (stonecutter.eval(stonecutter.current.version, '<1.18.2')) {
+    def distance = 'length((ModelViewMat * vec4(Position, 1.0)).xyz)'
+    def missing = ['IViewRotMat', 'FogShape']
+    processResources {
+        filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter {
+            missing.any { name -> it.contains('uniform') && it.contains(name) } ? '' : it.replaceAll(/= fog_distance\(.*/, "= ${distance};")
+        } }
+        filesMatching('assets/mantle/shaders/core/fluid.json') { filter {
+            missing.any { name -> it.contains("\"${name}\"") } ? '' : it.replace('0.0, 0.0, 0.0, 0.0 ] },', '0.0, 0.0, 0.0, 0.0 ] }')
+        } }
+    }
+}
+// only the game had shaders, so the names of ours have no namespace. The Fabric API of 1.19 and 1.19.1 does not load those of the mods either
+if (stonecutter.eval(stonecutter.current.version, '<1.18.2') || stonecutter.current.version == '1.19.2') {
+    processResources {
+        filesMatching('assets/mantle/shaders/core/*.json') { filter { it.replace('": "mantle:', '": "mantle/') } }
     }
 }
 
@@ -145,6 +183,8 @@ if (convertsResources) {
 processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
+    // the list of mixins depends on the classes
+    inputs.dir(classes)
     doLast {
         if (isUnobfuscated) {
             // there are no other names since Minecraft 26.1
@@ -154,7 +194,7 @@ processResources {
         def file = new File(destinationDir, 'mantle.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
         if (isLegacy) {
-            config.compatibilityLevel = 'JAVA_17'
+            config.compatibilityLevel = "JAVA_${java_version}".toString()
         }
         def folder = config.package.replace('.', '/')
         ['mixins', 'client'].each { side ->
@@ -165,6 +205,20 @@ processResources {
 }
 
 processResources.inputs.property('jei', project.hasProperty('jei_version'))
+
+if (stonecutter.eval(minecraft_version, '<1.19.3')) {
+    // the atlases are not made from data
+    sourceSets.main.java.exclude 'slimeknights/mantle/datagen/client/MantleSpriteSourceProvider.java'
+}
+
+if (stonecutter.eval(minecraft_version, '<1.17')) {
+    // Fabric API could not generate data yet, so this version converts what the current one generates
+    sourceSets.main.java.exclude 'slimeknights/mantle/datagen/client/**', 'slimeknights/mantle/datagen/tag/**', 'slimeknights/mantle/datagen/MantleDataGenerator.java',
+        'slimeknights/mantle/datagen/MantleFluidTransferProvider.java', 'slimeknights/mantle/datagen/MantleValues.java'
+    sourceSets.main.java.exclude 'slimeknights/mantle/compat/data/LookupTagProvider.java'
+    sourceSets.main.java.exclude 'slimeknights/mantle/client/book/structure/level/FakeEntityGetter.java'
+}
+
 if (!project.hasProperty('jei_version')) {
     sourceSets.main.java.exclude 'slimeknights/mantle/plugin/jei/**'
     processResources.doLast {
@@ -181,7 +235,38 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW', '-Xmaxwarns', '1']
 }
 
+if (stonecutter.eval(minecraft_version, '<1.17')) {
+    // there is no test server, so our own runner makes the tests in a world of the client
+    loom.runs.named('gameTest') {
+        client()
+        mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+        property 'fabric-api.gametest.report-file', layout.buildDirectory.file('junit-gametest.xml').get().asFile.absolutePath
+    }
+    tasks.named('processGametestResources') {
+        doLast {
+            def file = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(file)
+            mod.entrypoints.main << 'slimeknights.mantle.gametest.old.TestRunner'
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mod))
+        }
+    }
+    tasks.named('runGameTest') {
+        def report = layout.buildDirectory.file('junit-gametest.xml').get().asFile
+        doFirst { report.delete() }
+        doLast {
+            if (!report.exists()) {
+                throw new GradleException('The game closed before running the tests')
+            }
+        }
+        onlyIf('the client needs a screen') { !System.getenv('CI') || System.getenv('DISPLAY') }
+    }
+}
+
 test { useJUnitPlatform() }
+if (stonecutter.eval(stonecutter.current.version, '<1.18.2')) {
+    // Fabric Loader takes the jar with this file for a library, and then it does not find the game in it
+    sourceSets.test.resources.srcDir rootProject.file('src/test/log4j')
+}
 
 jar {
     from(rootProject.file('LICENSE'))

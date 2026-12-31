@@ -172,7 +172,7 @@ public interface ItemStackComponentHolder extends DataComponentHolder {
   }
 
   default boolean canPlaceOnBlockInAdventureMode(net.minecraft.world.level.block.state.pattern.BlockInWorld block) {
-    return ((ItemStack) (Object) this).hasAdventureModePlaceTagForBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK, block);
+    return ((ItemStack) (Object) this).hasAdventureModePlaceTagForBlock(/^? if <1.18.2 {^//^net.minecraft.tags.SerializationTags.getInstance()^//^?} else {^/net.minecraft.core.registries.BuiltInRegistries.BLOCK/^?}^/, block);
   }
 
   default void hurtAndBreak(int amount, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.EquipmentSlot slot) {

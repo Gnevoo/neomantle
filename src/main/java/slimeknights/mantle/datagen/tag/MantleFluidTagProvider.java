@@ -2,7 +2,7 @@ package slimeknights.mantle.datagen.tag;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
-import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.material.Fluids;
 
 import org.jetbrains.annotations.ApiStatus.Internal;
@@ -18,13 +18,17 @@ import static slimeknights.mantle.datagen.MantleTags.Fluids.WATER;
 
 /** Provider for tags added by mantle, generally not useful for other mods */
 @Internal
+//? if <1.19.3 {
+/*public class MantleFluidTagProvider extends slimeknights.mantle.compat.data.LookupTagProvider.FluidTagProvider {
+*///?} else {
 public class MantleFluidTagProvider extends FabricTagProvider.FluidTagProvider {
-  public MantleFluidTagProvider(FabricDataOutput output, CompletableFuture<Provider> holders) {
+//?}
+  public MantleFluidTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> holders) {
     super(output, holders);
   }
 
   @Override
-  protected void addTags(Provider pProvider) {
+  protected void addTags(HolderLookup.Provider pProvider) {
     //? if >=26.2 {
     /*builder(WATER).add(key(Fluids.WATER)/^? if <26.4 {^/, key(Fluids.FLOWING_WATER)/^?}^/);
     builder(LAVA).add(key(Fluids.LAVA)/^? if <26.4 {^/, key(Fluids.FLOWING_LAVA)/^?}^/);

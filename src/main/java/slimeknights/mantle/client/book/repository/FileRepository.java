@@ -42,7 +42,7 @@ public class FileRepository extends BookRepository {
 
       //noinspection ConstantConditions - this was proven to be null once
       if (Minecraft.getInstance().getLanguageManager() != null && Minecraft.getInstance().getLanguageManager().getSelected() != null) {
-        langPath = Minecraft.getInstance().getLanguageManager().getSelected();
+        langPath = Minecraft.getInstance().getLanguageManager().getSelected()/*? if <1.19.4 {*//*.getCode()*//*?}*/;
       }
 
       String defaultLangPath = "en_us";
@@ -52,16 +52,16 @@ public class FileRepository extends BookRepository {
       // TODO: this can be optimized if we return the resource instead of the location, how feasible is that in practice?
       //noinspection ConstantConditions - see above
       if (langPath != null) {
-        res = this.location.withSuffix("/" + langPath + "/" + path);
+        res = /*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(this.location, "/" + langPath + "/" + path)*//*?} else {*/this.location.withSuffix("/" + langPath + "/" + path)/*?}*/;
         if (this.resourceExists(res)) {
           return res;
         }
       }
-      res = this.location.withSuffix("/" + defaultLangPath + "/" + path);
+      res = /*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(this.location, "/" + defaultLangPath + "/" + path)*//*?} else {*/this.location.withSuffix("/" + defaultLangPath + "/" + path)/*?}*/;
       if (this.resourceExists(res)) {
         return res;
       }
-      res = this.location.withSuffix("/" + path);
+      res = /*? if <1.19.4 {*//*slimeknights.mantle.compat.CompatUtil.withSuffix(this.location, "/" + path)*//*?} else {*/this.location.withSuffix("/" + path)/*?}*/;
       if (this.resourceExists(res)) {
         return res;
       }

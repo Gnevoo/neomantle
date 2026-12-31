@@ -88,7 +88,16 @@ public abstract class SingleItemContainer<T extends MantleBlockEntity> implement
 
   @Override
   public boolean stillValid(Player player) {
+    //? if <1.19.4 {
+    /*net.minecraft.world.level.Level level = parent.getLevel();
+    net.minecraft.core.BlockPos pos = parent.getBlockPos();
+    if (level == null) {
+      return false;
+    }
+    return level.getBlockEntity(pos) == parent && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;
+    *///?} else {
     return Container.stillValidBlockEntity(parent, player);
+    //?}
   }
 
   @Override

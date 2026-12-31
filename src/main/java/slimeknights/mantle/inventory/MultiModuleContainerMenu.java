@@ -110,13 +110,13 @@ public class MultiModuleContainerMenu<TILE extends BlockEntity> extends BaseCont
   }
 
   @Override
-  public void clicked(int slotId, int dragType, ClickType type, Player player) {
+  public /*? if <1.17 {*//*ItemStack*//*?} else {*/void/*?}*/ clicked(int slotId, int dragType, ClickType type, Player player) {
     if (slotId == -999 && type == ClickType.QUICK_CRAFT) {
       for (AbstractContainerMenu container : this.subContainers) {
         container.clicked(slotId, dragType, type, player);
       }
     }
-    super.clicked(slotId, dragType, type, player);
+    /*? if <1.17 {*//*return *//*?}*/super.clicked(slotId, dragType, type, player);
   }
 
   // More sophisticated version of the one in BaseContainer

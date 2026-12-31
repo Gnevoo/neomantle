@@ -1,13 +1,16 @@
 package slimeknights.mantle.command.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+//? if >=1.17
 import com.mojang.blaze3d.pipeline.TextureTarget;
 //? if <1.21.5
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+//? if >=1.20 {
 import com.mojang.blaze3d.vertex.VertexSorting;
+//?}
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -26,6 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.text.WordUtils;
 import org.joml.Matrix4f;
+//? if >=1.19.3
 import org.joml.Matrix4fStack;
 import org.lwjgl.opengl.GL11;
 import slimeknights.mantle.Mantle;
@@ -181,7 +185,7 @@ public class BookCommand {
 
     Path gameDirectory = Minecraft.getInstance().gameDirectory.toPath();
     // images go in screenshots
-    Path screenshotDir = Paths.get(gameDirectory.toString(), Screenshot.SCREENSHOT_DIR, "mantle_book", book.getNamespace(), book.getPath());
+    Path screenshotDir = Paths.get(gameDirectory.toString(), /*? if <1.19.3 {*//*"screenshots"*//*?} else {*/Screenshot.SCREENSHOT_DIR/*?}*/, "mantle_book", book.getNamespace(), book.getPath());
     // html goes in root folder
     Path htmlDir = html ? Paths.get(gameDirectory.toString(), "mantle_book", book.getNamespace(), book.getPath().replace('_', '-')) : null;
     if (bookData != null) {
@@ -220,8 +224,24 @@ public class BookCommand {
         new net.minecraft.client.gui.render.pip.GuiEntityRenderer(Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().getEntityRenderDispatcher())));
       //?}
       *///?} else {
-      Matrix4f matrix = (new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar);
-      RenderSystem.setProjectionMatrix(matrix, /*? if >=1.21.2 {*//*com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC*//*?} else {*/VertexSorting.ORTHOGRAPHIC_Z/*?}*/);
+      //? if <1.17 {
+      /*RenderSystem.matrixMode(GL11.GL_PROJECTION);
+      RenderSystem.loadIdentity();
+      RenderSystem.ortho(0.0D, width, height, 0.0D, 1000.0D, zFar);
+      RenderSystem.matrixMode(GL11.GL_MODELVIEW);
+      RenderSystem.pushMatrix();
+      RenderSystem.loadIdentity();
+      RenderSystem.translatef(0, 0, 1000F - zFar);
+      RenderSystem.scalef(scale, scale, 1);
+      *///?} else {
+      Matrix4f matrix = /*? if <1.19.3 {*//*Matrix4f.orthographic(0.0F, width, 0.0F, height, 1000.0F, zFar)*//*?} else {*/(new Matrix4f()).setOrtho(0.0F, width, height, 0.0F, 1000.0F, zFar)/*?}*/;
+      //? if <1.20 {
+      /*RenderSystem.setProjectionMatrix(matrix);
+      *///?} elif >=1.21.2 {
+      /*RenderSystem.setProjectionMatrix(matrix, com.mojang.blaze3d.ProjectionType.ORTHOGRAPHIC);
+      *///?} else {
+      RenderSystem.setProjectionMatrix(matrix, VertexSorting.ORTHOGRAPHIC_Z);
+      //?}
 
       //? if >=1.20.5 {
       Matrix4fStack stack = RenderSystem.getModelViewStack();
@@ -237,10 +257,11 @@ public class BookCommand {
       stack.scale(scale, scale, 1);
       *///?}
       RenderSystem.applyModelViewMatrix();
+      //?}
       Lighting.setupFor3DItems();
       //?}
 
-      RenderTarget target = new TextureTarget(/*? if >=1.21.5 {*//*"mantle_book_export", *//*?}*/width, height, /*? if >=26.3 {*//*com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, com.mojang.blaze3d.GpuFormat.D32_FLOAT*//*?} else {*/true/*?}*//*? if >=26.2 <26.3 {*//*, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM*//*?} elif <1.21.2 {*/, Minecraft.ON_OSX/*?}*/);
+      RenderTarget target = new /*? if <1.17 {*//*RenderTarget*//*?} else {*/TextureTarget/*?}*/(/*? if >=1.21.5 {*//*"mantle_book_export", *//*?}*/width, height, /*? if >=26.3 {*//*com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, com.mojang.blaze3d.GpuFormat.D32_FLOAT*//*?} else {*/true/*?}*//*? if >=26.2 <26.3 {*//*, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM*//*?} elif <1.21.2 {*/, Minecraft.ON_OSX/*?}*/);
       //? if >=1.21.5
       /*RenderTarget previousTarget = Minecraft.getInstance().getMainRenderTarget();*/
 
@@ -258,7 +279,11 @@ public class BookCommand {
         target.bindWrite(true);
         //?}
 
+        //? if <1.20 {
+        /*GuiGraphics gui = new GuiGraphics(new com.mojang.blaze3d.vertex.PoseStack());
+        *///?} else {
         GuiGraphics gui = new GuiGraphics(Minecraft.getInstance(), /*? if >=1.21.11 {*//*renderState, 0, 0*//*?} elif >=1.21.6 {*//*renderState*//*?} else {*/buffer/*?}*/);
+        //?}
 
         // title goes export title -> regular title -> path
         String exportTitle = bookData.appearance.exportTitle;
@@ -311,8 +336,17 @@ public class BookCommand {
 
             if (page == -1) { // the cover is half the width
               try (NativeImage scaled = new NativeImage(image.format(), width / 2, height, false)) {
+                //? if <1.19.3 {
+                /*int left = image.getWidth() / 2 - width / 4;
+                for (int y = 0; y < height; y++) {
+                  for (int x = 0; x < width / 2; x++) {
+                    scaled.setPixelRGBA(x, y, image.getPixelRGBA(left + x, y));
+                  }
+                }
+                *///?} else {
                 image.copyRect(scaled, image.getWidth() / 2 - width / 4, 0, 0, 0,
                   width / 2, height, false, false);
+                //?}
                 scaled.writeToFile(path);
               } catch (Exception e) {
                 Mantle.logger.error("Failed to save screenshot", e);
@@ -356,9 +390,12 @@ public class BookCommand {
         *///?} else {
         //? if >=1.20.5 {
         stack.popMatrix();
-        //?} else {
+        //?} elif <1.17 {
+        /*RenderSystem.popMatrix();
+        *///?} else {
         /*stack.popPose();
         *///?}
+        //? if >=1.17
         RenderSystem.applyModelViewMatrix();
         //?}
         //? if >=1.21.5 {

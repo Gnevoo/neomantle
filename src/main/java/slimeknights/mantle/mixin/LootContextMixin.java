@@ -16,7 +16,11 @@ import java.util.Set;
 public abstract class LootContextMixin implements RootLootTable {
   @Shadow
   @Final
+  //? if <1.20 {
+  /*private Set<LootTable> visitedTables;
+  *///?} else {
   private Set<LootContext.VisitedEntry<?>> visitedElements;
+  //?}
 
   @Unique
   @Nullable
@@ -35,6 +39,10 @@ public abstract class LootContextMixin implements RootLootTable {
 
   @Override
   public boolean mantle$isRolling() {
+    //? if <1.20 {
+    /*return !this.visitedTables.isEmpty();
+    *///?} else {
     return !this.visitedElements.isEmpty();
+    //?}
   }
 }

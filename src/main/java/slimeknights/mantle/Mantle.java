@@ -2,6 +2,7 @@ package slimeknights.mantle;
 
 import net.fabricmc.api.ModInitializer;
 //? if <26.4
+//? if >=1.19
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.Util;
@@ -44,6 +45,13 @@ public class Mantle implements ModInitializer {
   public void onInitialize() {
     //? if <1.20.5
     /*slimeknights.mantle.compat.component.DataComponentRegistry.trackServer();*/
+    //? if <1.19.4
+    /*slimeknights.mantle.compat.damage.DamageTypeManager.init();*/
+    //? if >=1.17 <1.18.2
+    /*slimeknights.mantle.compat.registry.Holders.addTagTypes();*/
+    //? if <1.17 {
+    /*ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> slimeknights.mantle.compat.tag.OldTags.send(player));
+    *///?}
     //? if >=26.1
     /*slimeknights.mantle.util.RegistryCompat.trackServer();*/
     Config.init();
@@ -57,6 +65,10 @@ public class Mantle implements ModInitializer {
     MantleLoot.init();
     //? if >=26.4 {
     /*net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.COMMAND_ARGUMENT_TYPE, getResource("resource_or_tag_key"), ResourceOrTagKeyArgument.TYPE);
+    *///?} elif <1.19 {
+    /*net.minecraft.commands.synchronization.ArgumentTypes.register(getResource("resource_or_tag_key").toString(), RegistrationHelper.genericArgumentType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info<>());
+    // the types of ingredient that the Fabric API has since 1.19
+    slimeknights.mantle.compat.ingredient.DefaultCustomIngredients.init();
     *///?} else
     ArgumentTypeRegistry.registerArgumentType(getResource("resource_or_tag_key"), RegistrationHelper.genericArgumentType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info<>());
     ModRegistrar.of(modId).registerAll();

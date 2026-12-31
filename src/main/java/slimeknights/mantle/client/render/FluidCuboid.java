@@ -96,7 +96,7 @@ public class FluidCuboid {
    */
   public Vector3f getFromScaled() {
     if (fromScaled == null) {
-      fromScaled = new Vector3f(from);
+      fromScaled = /*? if <1.19.3 {*//*from.copy()*//*?} else {*/new Vector3f(from)/*?}*/;
       fromScaled.mul(1 / 16f);
     }
     return fromScaled;
@@ -108,7 +108,7 @@ public class FluidCuboid {
    */
   public Vector3f getToScaled() {
     if (toScaled == null) {
-      toScaled = new Vector3f(to);
+      toScaled = /*? if <1.19.3 {*//*to.copy()*//*?} else {*/new Vector3f(to)/*?}*/;
       toScaled.mul(1 / 16f);
     }
     return toScaled;

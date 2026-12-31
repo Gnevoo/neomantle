@@ -96,14 +96,14 @@ public class LayeredModel extends ForwardingBakedModel {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
     for (BakedModel layer : layers) {
-      layer.emitBlockQuads(blockView, state, pos, randomSupplier, context);
+      /*? if <1.19.4 {*//*((net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel) layer)*//*?} else {*/layer/*?}*/.emitBlockQuads(blockView, state, pos, randomSupplier, context);
     }
   }
 
   @Override
   public void emitItemQuads(ItemStack stack, Supplier<RandomSource> randomSupplier, RenderContext context) {
     for (BakedModel layer : layers) {
-      layer.emitItemQuads(stack, randomSupplier, context);
+      /*? if <1.19.4 {*//*((net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel) layer)*//*?} else {*/layer/*?}*/.emitItemQuads(stack, randomSupplier, context);
     }
   }
   //?}

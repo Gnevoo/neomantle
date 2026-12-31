@@ -18,6 +18,32 @@ public class ArgumentTypeDeferredRegister extends DeferredRegisterWrapper<Serial
     return register.register(name, supplier);
   }
 }
+*///?} elif <1.19 {
+/*import com.mojang.brigadier.arguments.ArgumentType;
+import net.minecraft.commands.synchronization.ArgumentSerializer;
+import net.minecraft.commands.synchronization.ArgumentTypes;
+import net.minecraft.commands.synchronization.EmptyArgumentSerializer;
+
+import java.util.function.Supplier;
+
+/^* Register for argument types, which had no registry ^/
+public class ArgumentTypeDeferredRegister {
+  private final String modID;
+
+  public ArgumentTypeDeferredRegister(String modID) {
+    this.modID = modID;
+  }
+
+  /^* Registers an argument type ^/
+  public <A extends ArgumentType<?>> void register(String name, Class<A> argumentClass, Supplier<ArgumentSerializer<A>> supplier) {
+    ArgumentTypes.register(modID + ":" + name, argumentClass, supplier.get());
+  }
+
+  /^* Registers an argument type without properties ^/
+  public <A extends ArgumentType<?>> void registerSingleton(String name, Class<A> argumentClass, Supplier<A> supplier) {
+    register(name, argumentClass, () -> new EmptyArgumentSerializer<>(supplier));
+  }
+}
 *///?} else {
 import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;

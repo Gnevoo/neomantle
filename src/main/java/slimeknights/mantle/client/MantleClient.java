@@ -2,8 +2,12 @@ package slimeknights.mantle.client;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+//? if <1.20 {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 /*? if <26.1 {*/import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;/*?}*/
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+//? if >=1.19.3
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
 import slimeknights.mantle.Mantle;
@@ -72,19 +76,37 @@ public class MantleClient implements ClientModInitializer {
     MantleShaders.init();
     //?}
     MantleFluidRenderHandler.registerAll();
+    //? if <1.17 {
+    /*net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(slimeknights.mantle.compat.tag.OldTags.PACKET, (client, handler, buffer, sender) -> client.execute(slimeknights.mantle.compat.tag.OldTags.read(buffer)));
+    *///?}
+    //? if <1.19.3 {
+    /*// the atlas has every texture of these folders since 1.19.3, before that only the ones that the vanilla models name
+    net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback.event(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).register((atlas, registry) -> {
+      slimeknights.mantle.compat.resource.FileToIdConverter textures = new slimeknights.mantle.compat.resource.FileToIdConverter("textures", ".png");
+      for (String folder : new String[] {"textures/block", "textures/item", "textures/fluid"}) {
+        net.minecraft.client.Minecraft.getInstance().getResourceManager().listResources(folder, file -> file.getPath().endsWith(".png")).keySet()
+          .forEach(file -> registry.register(textures.fileToId(file)));
+      }
+    });
+    *///?}
     //? if >=26.4 {
     /*registerRenderer(MantleRegistrations.SIGN.get(), SignRenderer::new);
     registerRenderer(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
     *///?} else {
-    BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), SignRenderer::new);
+    BlockEntityRenderers.register(MantleRegistrations.SIGN.get(), /*? if <1.17 {*//*context -> new SignRenderer(context.getBlockEntityRenderDispatcher())*//*?} else {*/SignRenderer::new/*?}*/);
+    //? if >=1.19.3
     BlockEntityRenderers.register(MantleRegistrations.HANGING_SIGN.get(), HangingSignRenderer::new);
     //?}
     //? if >=26.4 {
     /*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Mantle.getResource("overlay"), graphics -> {
     *///?} elif >=26.1 {
     /*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Mantle.getResource("overlay"), (graphics, tickCounter) -> {
-    *///?} else
+    *///?} elif <1.20 {
+    /*HudRenderCallback.EVENT.register((poseStack, tickCounter) -> {
+      GuiGraphics graphics = new GuiGraphics(poseStack);
+    *///?} else {
     HudRenderCallback.EVENT.register((graphics, tickCounter) -> {
+    //?}
       OffhandCooldownIndicator.render(graphics);
       GaugeTooltip.render(graphics);
     });

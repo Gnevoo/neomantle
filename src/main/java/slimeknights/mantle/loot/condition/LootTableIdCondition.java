@@ -56,7 +56,9 @@ public record LootTableIdCondition(ResourceLocation targetLootTableId) implement
     *///?} elif >=1.20.5 {
     ResourceLocation id = context.getLevel().getServer().reloadableRegistries().get().registryOrThrow(Registries.LOOT_TABLE).getKey(table);
     return targetLootTableId.equals(id);
-    //?} else {
+    //?} elif <1.20 {
+    /*return context.getLevel().getServer().getLootTables().get(targetLootTableId) == table;
+    *///?} else {
     /*return context.getLevel().getServer().getLootData().getLootTable(targetLootTableId) == table;
     *///?}
   }

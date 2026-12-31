@@ -105,7 +105,7 @@ public class NBTKeyModel implements UnbakedGeometry {
     private final Map<String,BakedModel> variants;
 
     @Override
-    public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity livingEntity, int pSeed) {
+    public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity livingEntity/*? if >=1.17 {*/, int pSeed/*?}*/) {
       CustomData data = stack.get(DataComponents.CUSTOM_DATA);
       //? if >=1.21.9 {
       /*CompoundTag tag = data == null ? null : data.copyTag();

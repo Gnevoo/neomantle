@@ -7,7 +7,7 @@ package slimeknights.mantle.compat;
 public enum ItemInteractionResult {
   SUCCESS(InteractionResult.SUCCESS),
   CONSUME(InteractionResult.CONSUME),
-  CONSUME_PARTIAL(InteractionResult.CONSUME_PARTIAL),
+  CONSUME_PARTIAL(/^? if <1.17 {^//^InteractionResult.CONSUME^//^?} else {^/InteractionResult.CONSUME_PARTIAL/^?}^/),
   PASS_TO_DEFAULT_BLOCK_INTERACTION(InteractionResult.PASS),
   SKIP_DEFAULT_BLOCK_INTERACTION(InteractionResult.PASS),
   FAIL(InteractionResult.FAIL);

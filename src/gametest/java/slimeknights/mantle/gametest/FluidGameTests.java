@@ -3,6 +3,7 @@ package slimeknights.mantle.gametest;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+//? if >=1.19
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.SingleFluidStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -60,16 +61,16 @@ public class FluidGameTests implements FabricGameTest {
 
   @GameTest(template = EMPTY_STRUCTURE)
   public void bucketsMoveWholeBuckets(GameTestHelper helper) {
-    SingleFluidStorage tank = SingleFluidStorage.withFixedCapacity(FluidConstants.BUCKET * 2, () -> {});
+    /*? if <1.19 {*//*net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage<FluidVariant> tank = OldChecks.tank(FluidConstants.BUCKET * 2);*//*?} else {*/SingleFluidStorage tank = SingleFluidStorage.withFixedCapacity(FluidConstants.BUCKET * 2, () -> {});/*?}*/
     ItemStack bucket = new ItemStack(TestContent.OIL.asItem());
     helper.assertTrue(FluidTransferHelper.isFluidContainer(bucket), "The bucket is not a fluid container");
 
     TransferResult emptied = FluidTransferHelper.interactWithStack(tank, bucket, TransferDirection.EMPTY_ITEM);
-    helper.assertTrue(emptied != null && emptied.stack().is(Items.BUCKET), "The bucket was not emptied");
+    helper.assertTrue(emptied != null && emptied.stack().getItem() == Items.BUCKET, "The bucket was not emptied");
     helper.assertTrue(tank.amount == FluidConstants.BUCKET && tank.variant.equals(FluidVariant.of(TestContent.OIL.get())), "The tank does not have a bucket of oil");
 
     TransferResult filled = FluidTransferHelper.interactWithStack(tank, new ItemStack(Items.BUCKET), TransferDirection.FILL_ITEM);
-    helper.assertTrue(filled != null && filled.stack().is(TestContent.OIL.asItem()), "The bucket was not filled");
+    helper.assertTrue(filled != null && filled.stack().getItem() == TestContent.OIL.asItem(), "The bucket was not filled");
     helper.assertTrue(tank.amount == 0, "The tank kept fluid");
     helper.succeed();
   }
@@ -77,10 +78,10 @@ public class FluidGameTests implements FabricGameTest {
   @GameTest(template = EMPTY_STRUCTURE)
   public void potionsFillFromDataPack(GameTestHelper helper) {
     // comes from data/mantle/mantle/fluid_transfer
-    SingleFluidStorage tank = SingleFluidStorage.withFixedCapacity(FluidConstants.BUCKET, () -> {});
+    /*? if <1.19 {*//*net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage<FluidVariant> tank = OldChecks.tank(FluidConstants.BUCKET);*//*?} else {*/SingleFluidStorage tank = SingleFluidStorage.withFixedCapacity(FluidConstants.BUCKET, () -> {});/*?}*/
     FluidTransferHelper.fill(tank, new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), null);
     TransferResult filled = FluidTransferHelper.interactWithStack(tank, new ItemStack(Items.GLASS_BOTTLE), TransferDirection.FILL_ITEM);
-    helper.assertTrue(filled != null && filled.stack().is(Items.POTION), "The bottle was not filled with water");
+    helper.assertTrue(filled != null && filled.stack().getItem() == Items.POTION, "The bottle was not filled with water");
     helper.succeed();
   }
 }
