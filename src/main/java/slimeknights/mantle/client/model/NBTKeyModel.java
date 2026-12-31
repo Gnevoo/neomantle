@@ -15,6 +15,8 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockMath;
 import net.minecraft.core.component.DataComponents;
+//? if >=1.21.9
+/*import net.minecraft.nbt.CompoundTag;*/
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.LivingEntity;
@@ -105,9 +107,16 @@ public class NBTKeyModel implements UnbakedGeometry {
     @Override
     public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel world, @Nullable LivingEntity livingEntity, int pSeed) {
       CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+      //? if >=1.21.9 {
+      /*CompoundTag tag = data == null ? null : data.copyTag();
+      if (tag != null && tag.contains(nbtKey)) {
+        return variants.getOrDefault(tag.getStringOr(nbtKey, ""), model);
+      }
+      *///?} else {
       if (data != null && data.contains(nbtKey)) {
         return variants.getOrDefault(data.getUnsafe().getString(nbtKey), model);
       }
+      //?}
       return model;
     }
 

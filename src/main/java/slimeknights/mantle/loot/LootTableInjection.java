@@ -43,10 +43,17 @@ public record LootTableInjection(ResourceLocation name, List<LootPoolInjection> 
     public void inject(LootTable table, ResourceLocation tableId) {
       LootPool pool = findPool(table, name);
       if (pool != null) {
+        //? if >=1.20.2 {
         // LootPool.entries may be immutable; rebuild it as a mutable list with the injected entries appended.
         List<LootPoolEntryContainer> merged = new ArrayList<>(pool.entries);
         Collections.addAll(merged, entries);
         pool.entries = merged;
+        //?} else {
+        /*LootPoolEntryContainer[] merged = new LootPoolEntryContainer[pool.entries.length + entries.length];
+        System.arraycopy(pool.entries, 0, merged, 0, pool.entries.length);
+        System.arraycopy(entries, 0, merged, pool.entries.length, entries.length);
+        pool.entries = merged;
+        *///?}
       } else {
         Mantle.logger.warn("Failed to inject loot into {} pool {}", tableId, name);
       }
@@ -68,8 +75,13 @@ public record LootTableInjection(ResourceLocation name, List<LootPoolInjection> 
       } else {
         return null;
       }
+      //? if >=1.20.2 {
       List<LootPool> pools = table.pools;
       return index >= 0 && index < pools.size() ? pools.get(index) : null;
+      //?} else {
+      /*LootPool[] pools = table.pools;
+      return index >= 0 && index < pools.length ? pools[index] : null;
+      *///?}
     }
   }
 

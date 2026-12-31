@@ -312,7 +312,7 @@ public class FluidTransferHelper {
       bucket.checkExtraContent(player, world, held, pos.relative(offset));
       playEmptySound(world, pos, player, fluid);
       if (!player.isCreative()) {
-        player.setItemInHand(hand, held.getRecipeRemainder());
+        player.setItemInHand(hand, slimeknights.mantle.item.ContainerFoodItem.getRemainder(held));
       }
       return FluidInteractionResult.DRAINED_STACK;
     }
@@ -466,7 +466,7 @@ public class FluidTransferHelper {
       return filledStack;
     }
     if (!player.getInventory().add(filledStack)) {
-      player.drop(filledStack, false);
+      player.drop(filledStack, false/*? if >=26.3 {*//*, net.minecraft.util.Prediction.PREDICTED*//*?}*/);
     }
     return emptyStack;
   }

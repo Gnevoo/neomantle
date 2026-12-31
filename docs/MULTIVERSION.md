@@ -5,6 +5,9 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 
 | Proyecto | Minecraft | Notas |
 |---|---|---|
+| `1.19.4` | 1.19.4 | Java 17. Como 1.20.1 y, además, las pantallas dibujan sin `GuiGraphics`, que imita `slimeknights.mantle.compat.client.GuiGraphics`, y el botín no tiene `LootParams`. |
+| `1.20.1` | 1.20 y 1.20.1 | Java 17. Sin `RecipeHolder`, `AdvancementHolder` ni paquetes con tipo, y el botín se lee con Gson: los imita `slimeknights.mantle.compat`. |
+| `1.20.2` | 1.20.2 | Java 17. Sin `ShapedRecipePattern`, con el `RecipeOutput` propio de esa versión y sin `BlockState` en algunos métodos (`BlockCompat`). |
 | `1.20.4` | 1.20.3 y 1.20.4 | Java 17. Minecraft aún no tenía componentes en los objetos ni `StreamCodec`: `slimeknights.mantle.compat` los imita sobre el NBT. |
 | `1.20.6` | 1.20.5 y 1.20.6 | Sin JEI, porque su API para 1.20.6 es anterior a la que usa el mod. |
 | `1.21.1` | 1.21 y 1.21.1 | La versión en la que está escrito el código. |
@@ -12,6 +15,12 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 | `1.21.4` | 1.21.4 | Minecraft ya no admite `overrides` ni tintes por código en los objetos: `mantle:item` (`OverridesItemModel`) dibuja los modelos de siempre, y `convert-resources.gradle` crea los `assets/*/items`. |
 | `1.21.5` | 1.21.5 | Los modelos de bloque son `BlockStateModel` y partes: Mantle conserva su propio `BakedModel` como capa encima. El dibujado usa `RenderPipeline`, y los getters de NBT devuelven `Optional` (`NbtCompat`). |
 | `1.21.8` | 1.21.6, 1.21.7 y 1.21.8 | Las pantallas se dibujan en 2D y por orden de llamada (`GuiPose`, `GuiCompat`), y las estructuras de los libros usan su propio dibujo (`StructureRenderer`). Los bloques guardan en `ValueOutput`: `MantleBlockEntity` lo pasa a las etiquetas de siempre. Los shaders van en `src/compat/uniform_blocks`. |
+| `1.21.10` | 1.21.9 y 1.21.10 | El mundo se dibuja por envíos (`SubmitNodeCollector`): `SubmitBufferSource` y `DirectBlockEntityRenderer` dejan que nuestros bloques sigan dibujando en un `MultiBufferSource`. Los atlas se piden a `AtlasCompat`, y el ratón y el teclado llegan como eventos. |
+| `1.21.11` | 1.21.11 | `ResourceLocation` pasa a llamarse `Identifier`, los `RenderType` se hacen con `RenderSetup` y los permisos son conjuntos. Los `BakedQuad` ya no llevan un color por vértice: `ColoredQuad` lo guarda aparte. |
+| `26.1.2` | 26.1, 26.1.1 y 26.1.2 | Java 25. Minecraft ya no viene ofuscado: Loom no remapea y el jar sale de `jar`, no de `remapJar`. Muchas clases cambian de nombre o de paquete (`>=26.1` en `stonecutter.gradle`), las pantallas usan `extract*` en lugar de `render*`, y los quads guardan color y luz con `QuadTransforms.VertexData`. |
+| `26.2` | 26.2 | `MultiBufferSource` desaparece y Mantle lleva una copia de la interfaz. Lo que se dibuja encima del juego está en `Hud`. |
+| `26.3` | 26.3 | El dibujado bajo nivel pasa a `com.mojang.renderpearl` y los shaders se compilan también para Vulkan: `convert-resources.gradle` les pone los `layout(location)`. Necesita Fabric Loader 0.19.3. |
+| `26.4.1` | 26.4 y 26.4.1 | Un fluido es a la vez quieto y en movimiento, así que no hay `flowing_x`. Los argumentos y permisos de los comandos tienen que ser de Minecraft (`SuggestionCompat`, `PermissionCompat`) y las casillas son widgets. La Fabric API para 26.4.1 pide Fabric Loader 0.20. |
 
 ## Uso
 
@@ -21,7 +30,8 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 ./gradlew :1.20.6:build :1.20.6:runGameTest
 ```
 
-El jar queda en `versions/<proyecto>/build/libs`. Los datos generados de 1.21.1 están en `src/generated/resources`; los de
+El jar queda en `versions/<proyecto>/build/libs`. Para abrir 26.3 o más nuevas en una pantalla virtual (Xvfb) hacen falta
+`SDL_VIDEO_FORCE_EGL=1` y `SDL_VIDEO_X11_FORCE_EGL=1`. Los datos generados de 1.21.1 están en `src/generated/resources`; los de
 1.20.6 cambian de formato y no se guardan en el repositorio, van a `versions/1.20.6/build/generated/data`. Desde 1.21.2 no hay
 que generar nada, y tampoco en 1.20.4 y anteriores: `gradle/convert-resources.gradle`, igual en los dos repositorios, pasa los de 1.21.1 al formato de esa versión al
 compilar. Las etiquetas `c:` que le falten a la Fabric API de una versión van en `src/compat/<proyecto>/data`.

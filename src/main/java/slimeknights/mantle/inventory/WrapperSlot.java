@@ -16,7 +16,7 @@ public class WrapperSlot extends Slot {
   public final Slot parent;
 
   public WrapperSlot(Slot slot) {
-    super(slot.container, slot.getContainerSlot(), slot.x, slot.y);
+    super(slot.container, slot.getContainerSlot(), slot.x, slot.y/*? if >=26.4 {*//*, slot.getSection()*//*?}*/);
     this.parent = slot;
   }
 
@@ -50,10 +50,12 @@ public class WrapperSlot extends Slot {
     this.parent.setByPlayer(stack);
   }
 
+  //? if >=1.20.2 {
   @Override
   public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
     this.parent.setByPlayer(newStack, oldStack);
   }
+  //?}
 
   @Override
   public void set(ItemStack stack) {
@@ -115,13 +117,17 @@ public class WrapperSlot extends Slot {
     return this.parent.allowModification(pPlayer);
   }
 
+  //? if >=1.20 {
   @Override
   public boolean isHighlightable() {
     return this.parent.isHighlightable();
   }
+  //?}
 
+  //? if >=1.20.3 {
   @Override
   public boolean isFake() {
     return this.parent.isFake();
   }
+  //?}
 }

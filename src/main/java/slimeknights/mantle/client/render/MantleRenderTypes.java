@@ -2,19 +2,21 @@ package slimeknights.mantle.client.render;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+/*? if <26.1 {*/import com.mojang.blaze3d.vertex.VertexFormat.Mode;/*?}*/
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.client.renderer.RenderStateShard;
+/*? if <1.21.11 {*/import net.minecraft.client.renderer.RenderStateShard;/*?}*/
 import net.minecraft.client.renderer.RenderType;
 import slimeknights.mantle.Mantle;
 
 /**
  * Class for render types defined by Mantle
  */
-public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes extends RenderType {
+public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes /*? if <1.21.11 {*/extends RenderType /*?}*/{
 
-  //? if >=1.21.5 {
+  //? if >=1.21.11 {
+  /*private MantleRenderTypes() {}
+  *///?} elif >=1.21.5 {
   /*private MantleRenderTypes(String name, int bufferSize, boolean affectsCrumbling, boolean sortOnUpload, Runnable setupTaskIn, Runnable clearTaskIn) {
     super(name, bufferSize, affectsCrumbling, sortOnUpload, setupTaskIn, clearTaskIn);
   }
@@ -36,12 +38,19 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes extends Ren
    * {@link #FLUID_SHADER} / {@code POSITION_COLOR_TEX_LIGHTMAP} render type was invisible under Iris/Oculus, which only
    * render geometry on render types they recognize; the vanilla entity-translucent shader is fully supported.
    */
+  //? if >=26.1 {
+  /*public static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes./^? if >=26.3 {^//^entityTranslucentCull^//^?} else {^/entityTranslucentCullItemTarget/^?}^/(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+  *///?} elif >=1.21.11 {
+  /*public static final RenderType FLUID = net.minecraft.client.renderer.rendertype.RenderTypes.itemEntityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
+  *///?} else
   public static final RenderType FLUID = entityTranslucentCull(InventoryMenu.BLOCK_ATLAS);
 
   /**
    * Render type used for the structure renderer
    */
-  //? if >=1.21 {
+  //? if >=26.2 {
+  /*public static final VertexFormat BLOCK_WITH_OVERLAY = DefaultVertexFormat.ENTITY;
+  *///?} elif >=1.21 {
   public static final VertexFormat BLOCK_WITH_OVERLAY = VertexFormat.builder()
     .add("Position", VertexFormatElement.POSITION)
     .add("Color", VertexFormatElement.COLOR)
@@ -63,7 +72,23 @@ public /*? if >=1.21.5 {*//*abstract *//*?}*/class MantleRenderTypes extends Ren
     .build());
   *///?}
 
-  //? if >=1.21.5 {
+  //? if >=26.1 {
+  /*public static final RenderType TRANSLUCENT_FULLBRIGHT = RenderType.create(
+    Mantle.modId + ":translucent_fullbright",
+    net.minecraft.client.renderer.rendertype.RenderSetup./^? if >=26.4 {^//^nonOitBuilder^//^?} else {^/builder/^?}^/(MantleShaders.BLOCK_FULL_BRIGHT)
+      .withTexture("Sampler0", net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
+      .useOverlay()
+      /^? if >=26.3 {^//^.withForcedSolidModelPhase()^//^?} elif <26.2 {^/.bufferSize(256)/^?}^/
+      .createRenderSetup());
+  *///?} elif >=1.21.11 {
+  /*public static final RenderType TRANSLUCENT_FULLBRIGHT = RenderType.create(
+    Mantle.modId + ":translucent_fullbright",
+    net.minecraft.client.renderer.rendertype.RenderSetup.builder(MantleShaders.BLOCK_FULL_BRIGHT)
+      .withTexture("Sampler0", InventoryMenu.BLOCK_ATLAS)
+      .useOverlay()
+      .bufferSize(256)
+      .createRenderSetup());
+  *///?} elif >=1.21.5 {
   /*public static final RenderType TRANSLUCENT_FULLBRIGHT = create(
     Mantle.modId + ":translucent_fullbright",
     256, false, false,

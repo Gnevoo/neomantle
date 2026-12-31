@@ -62,10 +62,17 @@ public class ArrowButton extends Button {
     renderButton(graphics, bookData);
   }
 
+  //? if <1.20 {
+  /*@Override
+  public void renderWidget(com.mojang.blaze3d.vertex.PoseStack poseStack, int pMouseX, int pMouseY, float pPartialTick) {
+    renderButton(new GuiGraphics(poseStack), bookData);
+  }
+  *///?} else {
   @Override
-  protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+  protected void /*? if >=26.1 {*//*extractContents*//*?} elif >=1.21.11 {*//*renderContents*//*?} else {*/renderWidget/*?}*/(GuiGraphics graphics/*? if <26.4 {*/, int pMouseX, int pMouseY, float pPartialTick/*?}*/) {
     renderButton(graphics, bookData);
   }
+  //?}
 
   public enum ArrowType {
     NEXT(412, 0),

@@ -1,18 +1,21 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap'
     id 'maven-publish'
 }
 
+// Minecraft is not obfuscated since 26.1, so nothing has to be remapped
+def isUnobfuscated = stonecutter.eval(stonecutter.current.version, '>=26.1')
+apply plugin: isUnobfuscated ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+
 def minecraft_version = stonecutter.current.version
 def isLegacy = stonecutter.eval(minecraft_version, '<1.20.5')
-def java_version = isLegacy ? 17 : 21
+def java_version = isUnobfuscated ? 25 : isLegacy ? 17 : 21
 
 group = 'slimeknights.mantle'
 version = "${minecraft_version}-${mod_version}-v${upstream_version}-fabric.${fabric_revision}"
 base { archivesName = 'NeoMantle' }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(Math.max(java_version, 21))
     withSourcesJar()
 }
 
@@ -26,6 +29,10 @@ repositories {
 
 loom {
     accessWidenerPath = stonecutter.process(rootProject.file('src/main/resources/mantle.accesswidener'), 'build/processed.accesswidener')
+    if (isUnobfuscated) {
+        def widener = accessWidenerPath.get().asFile
+        widener.text = widener.text.replaceFirst('named', 'official')
+    }
 }
 
 // The data of the version in version control is kept there. Older versions generate their own when building,
@@ -51,18 +58,20 @@ fabricApi {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        if (project.hasProperty('parchment_version')) {
-            parchment "org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip"
+    if (!isUnobfuscated) {
+        mappings loom.layered {
+            officialMojangMappings()
+            if (project.hasProperty('parchment_version')) {
+                parchment "org.parchmentmc.data:parchment-${minecraft_version}:${parchment_version}@zip"
+            }
         }
     }
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    add(isUnobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc:fabric-loader:${fabric_loader_version}")
+    add(isUnobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 
     // JEI has no version for Fabric 1.21.2 to 1.21.4
     if (project.hasProperty('jei_version')) {
-        modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+        add isUnobfuscated ? 'compileOnly' : 'modCompileOnly', "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     }
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
@@ -137,6 +146,11 @@ processResources {
     dependsOn compileJava
     def classes = compileJava.destinationDirectory
     doLast {
+        if (isUnobfuscated) {
+            // there are no other names since Minecraft 26.1
+            def widener = new File(destinationDir, 'mantle.accesswidener')
+            widener.text = widener.text.replaceFirst('named', 'official')
+        }
         def file = new File(destinationDir, 'mantle.mixins.json')
         def config = new groovy.json.JsonSlurper().parse(file)
         if (isLegacy) {

@@ -94,8 +94,12 @@ public final class ReloadListeners {
     }
 
     @Override
-    public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler, Executor prepareExecutor, Executor applyExecutor) {
+    public CompletableFuture<Void> reload(/*? if >=1.21.9 {*//*SharedState sharedState, Executor prepareExecutor, PreparationBarrier barrier, Executor applyExecutor*//*?} else {*/PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler, Executor prepareExecutor, Executor applyExecutor/*?}*/) {
+      //? if >=1.21.9 {
+      /*return listener.reload(sharedState, prepareExecutor, barrier, applyExecutor);
+      *///?} else {
       return listener.reload(barrier, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor);
+      //?}
     }
   }
 }

@@ -39,10 +39,24 @@ public abstract class DynamicModel extends ForwardingBakedModel {
 
   /** Gets the render data of the block entity at the position */
   public static TypedMap getRenderData(BlockAndTintGetter level, BlockPos pos) {
+    //? if <1.20 {
+    /*return ((net.fabricmc.fabric.api.rendering.data.v1.RenderAttachedBlockView) level).getBlockEntityRenderAttachment(pos) instanceof TypedMap data ? data : TypedMap.empty();
+    *///?} else {
     return level.getBlockEntityRenderData(pos) instanceof TypedMap data ? data : TypedMap.empty();
+    //?}
   }
 
-  //? if >=1.21.5 {
+  //? if >=26.1 {
+  /*@Override
+  public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
+    return new net.minecraft.client.resources.model.sprite.Material.Baked(getParticleIcon(getRenderData(blockView, pos)), false);
+  }
+
+  @Override
+  public int materialFlags(BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random) {
+    return getModel(state, getRenderData(blockView, pos)).materialFlags();
+  }
+  *///?} elif >=1.21.5 {
   /*@Override
   public TextureAtlasSprite particleSprite(BlockAndTintGetter blockView, BlockPos pos, BlockState state) {
     return getParticleIcon(getRenderData(blockView, pos));

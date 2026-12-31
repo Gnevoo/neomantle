@@ -139,7 +139,7 @@ public final class FluidStack implements DataComponentHolder {
   /** Creates a stack from a transfer API resource and an amount in millibuckets */
   public static FluidStack of(FluidVariant variant, int amount) {
     //? if >=1.20.5 {
-    return variant.isBlank() || amount <= 0 ? EMPTY : new FluidStack(variant.getFluid(), amount, variant.getComponents());
+    return variant.isBlank() || amount <= 0 ? EMPTY : new FluidStack(variant.getFluid(), amount, variant./*? if >=26.1 {*//*getComponentsPatch()*//*?} else {*/getComponents()/*?}*/);
     //?} else {
     /*if (variant.isBlank() || amount <= 0) {
       return EMPTY;

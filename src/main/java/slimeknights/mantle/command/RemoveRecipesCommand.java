@@ -14,6 +14,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+//? if >=26.4 {
+/*import slimeknights.mantle.command.argument.ResourceOrTagKeyArgument;
+*///?} else
 import net.minecraft.commands.arguments.ResourceOrTagKeyArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -74,8 +77,8 @@ public class RemoveRecipesCommand {
   public static FileToIdConverter PRESETS = FileToIdConverter.json("mantle/remove_recipes");
 
   /** Suggestion builder for recipe IDs */
-  private static final SuggestionProvider<CommandSourceStack> SUGGESTS_RECIPES = (context, builder)
-    -> SharedSuggestionProvider.suggestResource(/*? if >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder);
+  private static final SuggestionProvider<CommandSourceStack> SUGGESTS_RECIPES = /*? if >=26.4 {*//*slimeknights.mantle.command.argument.SuggestionCompat.server(*//*?}*/(context, builder)
+    -> SharedSuggestionProvider.suggestResource(/*? if >=26.4 {*//*context.getSource().server().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} elif >=1.21.2 {*//*context.getSource().getServer().getRecipeManager().getRecipes().stream().map(holder -> holder.id().location())*//*?} else {*/context.getSource().getRecipeNames()/*?}*/, builder)/*? if >=26.4 {*//*)*//*?}*/;
   /** Suggests presets for the command */
   private static final SuggestionProvider<CommandSourceStack> SUGGEST_PRESETS = SourcesCommand.suggestFolder(PRESETS);
 
@@ -91,14 +94,14 @@ public class RemoveRecipesCommand {
         .then(Commands.argument("preset", ResourceLocationArgument.id()).suggests(SUGGEST_PRESETS)
           .executes(RemoveRecipesCommand::runPreset)))
       .then(Commands.literal("result")
-        .then(Commands.argument("recipe_type", ResourceArgument.resource(context, Registries.RECIPE_TYPE))
-          .then(Commands.argument("result", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM))
+        .then(Commands.argument("recipe_type", ResourceArgument.resource(/*? if <26.4 {*/context, /*?}*/Registries.RECIPE_TYPE))
+          .then(Commands.argument("result", ResourceOrTagKeyArgument./*? if >=26.4 {*//*registry*//*?} else {*/resourceOrTagKey/*?}*/(Registries.ITEM))
             .executes(RemoveRecipesCommand::runByResult)
-            .then(Commands.argument("input", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM))
+            .then(Commands.argument("input", ResourceOrTagKeyArgument./*? if >=26.4 {*//*registry*//*?} else {*/resourceOrTagKey/*?}*/(Registries.ITEM))
               .executes(RemoveRecipesCommand::runResultInput)))))
       .then(Commands.literal("input")
-        .then(Commands.argument("recipe_type", ResourceArgument.resource(context, Registries.RECIPE_TYPE))
-          .then(Commands.argument("input", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM))
+        .then(Commands.argument("recipe_type", ResourceArgument.resource(/*? if <26.4 {*/context, /*?}*/Registries.RECIPE_TYPE))
+          .then(Commands.argument("input", ResourceOrTagKeyArgument./*? if >=26.4 {*//*registry*//*?} else {*/resourceOrTagKey/*?}*/(Registries.ITEM))
             .executes(RemoveRecipesCommand::runByInput))))
       .then(Commands.literal("id")
         .then(Commands.argument("recipe", ResourceLocationArgument.id()).suggests(SUGGESTS_RECIPES)
@@ -108,6 +111,10 @@ public class RemoveRecipesCommand {
   /** Gets the item predicate */
   @SuppressWarnings("deprecation")
   private static Predicate<Item> getPredicate(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    //? if >=26.4 {
+    /*ResourceOrTagKeyArgument.Result result = ResourceOrTagKeyArgument.get(context, name);
+    Either<ResourceKey<Item>, TagKey<Item>> items = result.isTag() ? Either.right(result.tag(Registries.ITEM)) : Either.left(ResourceKey.create(Registries.ITEM, result.location()));
+    *///?} else
     Either<ResourceKey<Item>, TagKey<Item>> items = ResourceOrTagKeyArgument.getResourceOrTagKey(context, name, Registries.ITEM, ITEM_NOT_FOUND).unwrap();
     return items.map(
       key -> item -> item.builtInRegistryHolder().is(key),
@@ -172,13 +179,23 @@ public class RemoveRecipesCommand {
   /** Finds all advancements relevant to the given list of recipes and places their IDs in {@code advancements}. */
   private static void findAdvancements(ServerLevel level, List<ResourceLocation> recipes, List<ResourceLocation> advancements) {
     Set<ResourceLocation> isRelevant = new HashSet<>(recipes);
+    //? if >=1.20.2 {
     for (AdvancementHolder advancement : level.getServer().getAdvancements().getAllAdvancements()) {
       for (/*? if >=1.21.2 {*//*var*//*?} else {*/ResourceLocation/*?}*/ reward : advancement.value().rewards().recipes()) {
-        if (isRelevant.contains(reward/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/)) {
+        if (isRelevant.contains(reward/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?} else {*//*?}*/)) {
           advancements.add(advancement.id());
         }
       }
     }
+    //?} else {
+    /*for (net.minecraft.advancements.Advancement advancement : level.getServer().getAdvancements().getAllAdvancements()) {
+      for (ResourceLocation reward : advancement.getRewards().getRecipes()) {
+        if (isRelevant.contains(reward)) {
+          advancements.add(advancement.getId());
+        }
+      }
+    }
+    *///?}
   }
 
   /** Saves the JSON that removes a recipe or advancement at the given ID */
@@ -207,20 +224,20 @@ public class RemoveRecipesCommand {
     RegistryAccess access = level.registryAccess();
     List<ResourceLocation> recipes = new ArrayList<>();
     for (RecipeType<?> recipeType : recipeTypes) {
-      for (RecipeHolder<T> holder : level.getRecipeManager()./*? if >=1.21.2 {*//*byType(*//*?} else {*/getAllRecipesFor(/*?}*/(RecipeType<T>) recipeType)) {
+      for (RecipeHolder<T> holder : /*? if >=1.21.2 {*//*level.getRecipeManager().byType((RecipeType<T>) recipeType)*//*?} elif >=1.20.2 {*/level.getRecipeManager().getAllRecipesFor((RecipeType<T>) recipeType)/*?} else {*//*RecipeHolder.getAllRecipesFor(level.getRecipeManager(), (RecipeType<T>) recipeType)*//*?}*/) {
         Recipe<I> recipe = holder.value();
         // result must match or not be requested
         if (removeResult == null || removeResult.test(/*? if >=1.21.2 {*//*RecipeHelper.getResultItem(recipe, access)*//*?} else {*/recipe.getResultItem(access)/*?}*/.getItem())) {
           // no input predicate? we are done
           if (removeInput == null) {
-            recipes.add(holder.id()/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
+            recipes.add(holder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
           } else {
             // at least one ingredient must match the ingredient predicate
             ingredientLoop:
             for (Ingredient ingredient : /*? if >=1.21.2 {*//*RecipeHelper.getIngredients(recipe)*//*?} else {*/recipe.getIngredients()/*?}*/) {
               for (ItemStack stack : ingredient.getItems()) {
                 if (removeInput.test(stack.getItem())) {
-                  recipes.add(holder.id()/*? if >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
+                  recipes.add(holder.id()/*? if >=1.21.11 {*//*.identifier()*//*?} elif >=1.21.2 {*//*.location()*//*?} else {*//*?}*/);
                   break ingredientLoop;
                 }
               }

@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** Variant of {@link net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition} that allows using a tag for block type instead of a block */
-public record BlockTagLootCondition(TagKey<Block> tag, Optional<StatePropertiesPredicate> properties) implements LootItemCondition {
+public record BlockTagLootCondition(TagKey<Block> tag, Optional<StatePropertiesPredicate> properties) implements LootItemCondition/*? if >=26.4 {*//*.ContextUser*//*?}*/ {
   /** Codec for this condition */
   public static final MapCodec<BlockTagLootCondition> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
     TagKey.codec(Registries.BLOCK).fieldOf("tag").forGetter(BlockTagLootCondition::tag),
@@ -30,8 +30,13 @@ public record BlockTagLootCondition(TagKey<Block> tag, Optional<StatePropertiesP
   }
 
   public BlockTagLootCondition(TagKey<Block> tag, StatePropertiesPredicate.Builder builder) {
-    this(tag, builder.build());
+    this(tag, /*? if >=26.4 || <1.20.2 {*//*Optional.of(builder.build())*//*?} else {*/builder.build()/*?}*/);
   }
+
+  //? if >=26.4 {
+  /*@Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+  *///?}
 
   @Override
   public boolean test(LootContext context) {
@@ -40,12 +45,18 @@ public record BlockTagLootCondition(TagKey<Block> tag, Optional<StatePropertiesP
   }
 
   @Override
-  public Set<LootContextParam<?>> getReferencedContextParams() {
+  public Set<LootContextParam<?>> /*? if >=26.4 {*//*requiredContextParams*//*?} else {*/getReferencedContextParams/*?}*/() {
     return Set.of(LootContextParams.BLOCK_STATE);
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<BlockTagLootCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemConditionType getType() {
     return MantleLoot.BLOCK_TAG_CONDITION.get();
   }
+  //?}
 }

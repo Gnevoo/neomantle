@@ -27,6 +27,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
+//? if <1.20 {
+/*import net.minecraft.world.level.material.Material;
+*///?}
 import net.minecraft.world.level.material.PushReaction;
 import slimeknights.mantle.registration.RegistryEntry;
 import slimeknights.mantle.block.MantleCeilingHangingSignBlock;
@@ -60,7 +63,7 @@ import java.util.function.Supplier;
  */
 @SuppressWarnings({"WeakerAccess", "unused"})
 public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
-  private static final BlockBehaviour.Properties POTTED_PROPS = BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY);
+  private static final BlockBehaviour.Properties POTTED_PROPS = BlockBehaviour.Properties.of(/*? if <1.20 {*//*Material.DECORATION*//*?}*/)/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/.instabreak().noOcclusion();
 
   protected final SynchronizedDeferredRegister<Item> itemRegister;
   public BlockDeferredRegister(String modID) {
@@ -214,8 +217,12 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    * @return Wood object
    */
   public WoodBlockObject registerWood(String name, Function<WoodVariant,BlockBehaviour.Properties> behaviorCreator, boolean flammable) {
+    //? if >=26.4 {
+    /*BlockSetType setType = BlockSetType.DEFAULT_WOOD;
+    *///?} else
     BlockSetType setType = new BlockSetType(resourceName(name));
     WoodType woodType = new WoodType(resourceName(name), setType);
+    //? if <26.4
     BlockSetType.register(setType);
     RegistrationHelper.registerWoodType(woodType);
     Item.Properties itemProps = new Item.Properties();
@@ -235,35 +242,35 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
       Function<? super Block, ? extends BlockItem> defaultItemBlock = block -> new BlockItem(block, itemProps);
       burnableItem = burnTime -> defaultItemBlock;
       burnableTallItem = block -> new DoubleHighBlockItem(block, itemProps);
-      burnableSignItem = (standing, wall) -> /*? if >=1.21.2 {*//*new SignItem(standing, wall, signProps)*//*?} else {*/new SignItem(signProps, standing, wall)/*?}*/;
-      burnableHangingSignItem = (standing, wall) -> new HangingSignItem(standing, wall, signProps);
+      burnableSignItem = (standing, wall) -> /*? if >=26.3 {*//*new net.minecraft.world.item.StandingAndWallBlockItem(standing, wall, net.minecraft.core.Direction.DOWN, signProps.signText())*//*?} elif >=1.21.2 {*//*new SignItem(standing, wall, signProps)*//*?} else {*/new SignItem(signProps, standing, wall)/*?}*/;
+      burnableHangingSignItem = (standing, wall) -> new HangingSignItem(standing, wall, signProps/*? if >=26.3 {*//*.signText()*//*?}*/);
     }
 
     // planks
     Function<? super Block, ? extends BlockItem> burnable300 = burnableItem.apply(300);
-    BlockBehaviour.Properties planksProps = behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0f);
+    BlockBehaviour.Properties planksProps = behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(2.0f, 3.0f);
     BuildingBlockObject planks = registerBuilding(name + "_planks", planksProps, block -> burnableItem.apply(block instanceof SlabBlock ? 150 : 300).apply(block));
-    ItemObject<FenceBlock> fence = register(name + "_fence", () -> new FenceBlock(Properties.ofFullCopy(planks.get()).forceSolidOn()), burnable300);
+    ItemObject<FenceBlock> fence = register(name + "_fence", () -> new FenceBlock(Properties.ofFullCopy(planks.get())/*? if >=1.20 {*/.forceSolidOn()/*?}*/), burnable300);
     // logs and wood
-    Supplier<? extends RotatedPillarBlock> stripped = () -> new RotatedPillarBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).strength(2.0f));
+    Supplier<? extends RotatedPillarBlock> stripped = () -> new RotatedPillarBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(2.0f));
     ItemObject<RotatedPillarBlock> strippedLog = register("stripped_" + name + "_log", stripped, burnable300);
     ItemObject<RotatedPillarBlock> strippedWood = register("stripped_" + name + "_wood", stripped, burnable300);
-    ItemObject<RotatedPillarBlock> log = register(name + "_log", () -> new StrippableLogBlock(strippedLog, behaviorCreator.apply(WoodBlockObject.WoodVariant.LOG).instrument(NoteBlockInstrument.BASS).strength(2.0f)), burnable300);
-    ItemObject<RotatedPillarBlock> wood = register(name + "_wood", () -> new StrippableLogBlock(strippedWood, behaviorCreator.apply(WoodBlockObject.WoodVariant.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0f)), burnable300);
+    ItemObject<RotatedPillarBlock> log = register(name + "_log", () -> new StrippableLogBlock(strippedLog, behaviorCreator.apply(WoodBlockObject.WoodVariant.LOG)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(2.0f)), burnable300);
+    ItemObject<RotatedPillarBlock> wood = register(name + "_wood", () -> new StrippableLogBlock(strippedWood, behaviorCreator.apply(WoodBlockObject.WoodVariant.WOOD)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(2.0f)), burnable300);
 
     // doors
-    ItemObject<DoorBlock> door = register(name + "_door", () -> new DoorBlock(setType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().pushReaction(PushReaction.DESTROY)), burnableTallItem);
-    ItemObject<TrapDoorBlock> trapdoor = register(name + "_trapdoor", () -> new TrapDoorBlock(setType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn(Blocks::never)), burnable300);
+    ItemObject<DoorBlock> door = register(name + "_door", () -> new DoorBlock(setType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(3.0F).noOcclusion()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/), burnableTallItem);
+    ItemObject<TrapDoorBlock> trapdoor = register(name + "_trapdoor", () -> new TrapDoorBlock(setType, behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.strength(3.0F).noOcclusion().isValidSpawn(Blocks::never)), burnable300);
     ItemObject<FenceGateBlock> fenceGate = register(name + "_fence_gate", () -> new FenceGateBlock(woodType, BlockBehaviour.Properties.ofFullCopy(fence.get())), burnable300);
     // redstone
-    BlockBehaviour.Properties redstoneProps = behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().pushReaction(PushReaction.DESTROY).strength(0.5F);
+    BlockBehaviour.Properties redstoneProps = behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.forceSolidOn()/*?}*/ /*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/.noCollission()/*? if >=1.20 {*/.pushReaction(PushReaction.DESTROY)/*?}*/.strength(0.5F);
     ItemObject<PressurePlateBlock> pressurePlate = register(name + "_pressure_plate", () -> new PressurePlateBlock(setType, redstoneProps), burnable300);
     ItemObject<ButtonBlock> button = register(name + "_button", () -> new ButtonBlock(setType, 30, redstoneProps), burnableItem.apply(100));
     // signs
-    RegistryEntry<Block, StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new MantleStandingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    RegistryEntry<Block, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(standingSign.get().getLootTable()).overrideDescription(standingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(standingSign.get())/*?}*/, woodType));
-    RegistryEntry<Block, MantleCeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new MantleCeilingHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    RegistryEntry<Block, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(hangingSign.get().getLootTable()).overrideDescription(hangingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(hangingSign.get())/*?}*/, woodType));
+    RegistryEntry<Block, StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new MantleStandingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F), woodType));
+    RegistryEntry<Block, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(standingSign.get().getLootTable()).overrideDescription(standingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(standingSign.get())/*?}*/, woodType));
+    RegistryEntry<Block, MantleCeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new MantleCeilingHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F), woodType));
+    RegistryEntry<Block, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS)/*? if >=1.20 {*/.instrument(NoteBlockInstrument.BASS)/*?}*/ /*? if >=1.20 {*/.forceSolidOn()/*?}*/.noCollission().strength(1.0F)/*? if >=1.21.2 {*//*.overrideLootTable(hangingSign.get().getLootTable()).overrideDescription(hangingSign.get().getDescriptionId())*//*?} else {*/.dropsLike(hangingSign.get())/*?}*/, woodType));
     // sign is included automatically in asItem of the standing sign
     this.itemRegister.register(name + "_sign", () -> burnableSignItem.apply(standingSign.get(), wallSign.get()));
     this.itemRegister.register(name + "_hanging_sign", () -> burnableHangingSignItem.apply(hangingSign.get(), wallHangingSign.get()));

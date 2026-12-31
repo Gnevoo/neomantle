@@ -40,14 +40,56 @@ public class BackgroundContainerScreen<T extends AbstractContainerMenu> extends 
 		this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
 	}
 
-	@Override
+//? if <1.20 {
+	/*@Override
+	public void render(com.mojang.blaze3d.vertex.PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+		this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+	}
+	*///?}
+
+//? if <1.20 {
+	/*@Override
+	protected void renderBg(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks, int mouseX, int mouseY) {
+		this.renderBg(new GuiGraphics(poseStack), partialTicks, mouseX, mouseY);
+	}
+	*///?}
+
+	//? if >=26.4 {
+	/*@Override
+	public void extractRenderState(GuiGraphics graphics) {
+		this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
+	*///?}
+
+	/*? if >=1.20 <26.4 {*/@Override/*?}*/
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		// 1.21: super.render() already calls renderBackground (dim overlay + renderBg). Manual call here double-dimmed.
+		/*? if <1.20 {*//*this.renderBackground(graphics.pose());*//*?} elif <1.20.2 {*//*this.renderBackground(graphics);*//*?}*/
+		//? if >=26.4 {
+		/*super.extractRenderState(graphics);
+		*///?} elif >=1.20 {
 		super.render(graphics, mouseX, mouseY, partialTicks);
-		this.renderTooltip(graphics, mouseX, mouseY);
+		//?} else {
+		/*super.render(graphics.pose(), mouseX, mouseY, partialTicks);
+		*///?}
+		/*? if <1.20 {*//*this.renderTooltip(graphics.pose(), mouseX, mouseY);*//*?} elif <26.1 {*/this.renderTooltip(graphics, mouseX, mouseY);/*?}*/
 	}
 
-	@Override
+	//? if >=26.4 {
+	/*@Override
+	public void extractBackground(GuiGraphics graphics) {
+		super.extractBackground(graphics);
+		this.renderBg(graphics, graphics.partialTicks(), graphics.mouseX(), graphics.mouseY());
+	}
+	*///?} elif >=26.1 {
+	/*@Override
+	public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+		this.renderBg(graphics, partialTicks, mouseX, mouseY);
+	}
+	*///?}
+
+	/*? if >=1.20 <26.1 {*/@Override/*?}*/
 	protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
 		graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 		graphics.blit(this.background, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);

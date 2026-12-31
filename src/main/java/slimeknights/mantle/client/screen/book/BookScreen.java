@@ -3,13 +3,23 @@ package slimeknights.mantle.client.screen.book;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.advancements.Advancement;
+//? if >=1.20.2 {
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
+//?}
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+//? if >=1.21.9 {
+/*import net.minecraft.client.gui.GlyphSource;
+import net.minecraft.client.gui.font.glyphs.EffectGlyph;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.network.chat.FontDescription;
+*///?}
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.renderer.GameRenderer;
@@ -103,12 +113,16 @@ public class BookScreen extends Screen {
     this.pageUpdater = pageUpdater;
     this.bookPickup = bookPickup;
 
+    //? if <1.21.11 {
     this.minecraft = Minecraft.getInstance();
     this.font = this.minecraft.font;
+    //?}
 
     this.advancementCache = new AdvancementCache();
     if (this.minecraft.player != null) {
       this.minecraft.player.connection.getAdvancements().setListener(this.advancementCache);
+      //? if >=26.3
+      /*this.advancementCache.onAdvancementsUpdated();*/
     }
     this.openPage(book.findPageNumber(page, this.advancementCache));
   }
@@ -121,13 +135,29 @@ public class BookScreen extends Screen {
    */
   private static Font createReplacedFont(ResourceLocation font) {
     Font base = Minecraft.getInstance().font;
+    //? if >=1.21.9 {
+    /*// the provider of the main font, resolving every style with the given font
+    Font.Provider provider = base.provider;
+    return new Font(new Font.Provider() {
+      @Override
+      public GlyphSource glyphs(FontDescription description) {
+        return provider.glyphs(new FontDescription.Resource(font));
+      }
+
+      @Override
+      public EffectGlyph effect() {
+        return provider.effect();
+      }
+    });
+    *///?} else {
     return new Font(rl -> base.getFontSet(font), false);
+    //?}
   }
 
   /** Gets the alt Minecraft font */
   public static Font getAltFont() {
     if (altFont == null) {
-      altFont = createReplacedFont(Minecraft.ALT_FONT);
+      altFont = createReplacedFont(/*? if >=26.2 {*//*ResourceLocation.withDefaultNamespace("alt")*//*?} else {*/Minecraft.ALT_FONT/*?}*/);
     }
     return altFont;
   }
@@ -135,7 +165,7 @@ public class BookScreen extends Screen {
   /** Gets the uniform version of the Minecraft font */
   public static Font getUniformFont() {
     if (uniformFont == null) {
-      uniformFont = createReplacedFont(Minecraft.UNIFORM_FONT);
+      uniformFont = createReplacedFont(/*? if >=26.2 {*//*ResourceLocation.withDefaultNamespace("uniform")*//*?} else {*/Minecraft.UNIFORM_FONT/*?}*/);
     }
     return uniformFont;
   }
@@ -166,7 +196,21 @@ public class BookScreen extends Screen {
     return new Vector4f(r, g, b, a);
   }
 
-  @Override
+  //? if <1.20 {
+  /*@Override
+  public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+    this.render(new GuiGraphics(poseStack), mouseX, mouseY, partialTicks);
+  }
+  *///?}
+
+  //? if >=26.4 {
+  /*@Override
+  public void extractRenderState(GuiGraphics graphics) {
+    this.extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+  }
+  *///?}
+
+  /*? if >=1.20 <26.4 {*/@Override/*?}*/
   public void render(GuiGraphics graphics, int mouseX ,int mouseY, float partialTicks) {
     if(this.minecraft == null) {
       return;
@@ -177,8 +221,9 @@ public class BookScreen extends Screen {
     // The old code drew the book first and only called super.render() at the end, so the blur
     // pass smeared the whole book (and held item, and world). Render the backdrop first, then the
     // book content, then the widgets manually so the blur stays behind the book.
-    //? if <1.21.6
+    //? if >=1.20.2 <1.21.6
     this.renderBackground(graphics, mouseX, mouseY, partialTicks);
+    /*? if <1.20 {*//*this.renderBackground(graphics.pose());*//*?} elif <1.20.2 {*//*this.renderBackground(graphics);*//*?}*/
 
     renderPages(graphics, mouseX, mouseY, partialTicks);
 
@@ -186,7 +231,13 @@ public class BookScreen extends Screen {
     // renderBackground()/renderBlurredBackground() and blur the already-drawn book. This mirrors
     // Screen.render() minus the (already-done) background pass.
     for (net.minecraft.client.gui.components.Renderable renderable : this.renderables) {
+      //? if >=26.4 {
+      /*renderable.extractRenderState(graphics);
+      *///?} elif >=1.20 {
       renderable.render(graphics, mouseX, mouseY, partialTicks);
+      //?} else {
+      /*renderable.render(graphics.pose(), mouseX, mouseY, partialTicks);
+      *///?}
     }
   }
 
@@ -434,19 +485,19 @@ public class BookScreen extends Screen {
   public void tick() {
     super.tick();
 
-    this.previousArrow.visible = this.page != -1 && drawArrows;
-    this.nextArrow.visible = this.page + 1 < this.book.getFullPageCount(this.advancementCache) && drawArrows;
-    this.backArrow.visible = this.oldPage >= -1 && drawArrows;
+    this.previousArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/this.page != -1 && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
+    this.nextArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/this.page + 1 < this.book.getFullPageCount(this.advancementCache) && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
+    this.backArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/this.oldPage >= -1 && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
 
     if (this.page == -1) {
       this.nextArrow.setX(this.width / 2 + 80);
-      this.indexArrow.visible = false;
+      this.indexArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/false/*? if >=26.4 {*//*)*//*?}*/;
     } else {
       this.previousArrow.setX(this.width / 2 - 184);
       this.nextArrow.setX(this.width / 2 + 165);
 
       SectionData index = this.book.findSection("index", this.advancementCache);
-      this.indexArrow.visible = index != null && (this.page - 1) * 2 + 2 > index.getPageCount() && drawArrows;
+      this.indexArrow./*? if >=26.4 {*//*setVisible(*//*?} else {*/visible = /*?}*/index != null && (this.page - 1) * 2 + 2 > index.getPageCount() && drawArrows/*? if >=26.4 {*//*)*//*?}*/;
     }
 
     this.previousArrow.setY(this.height / 2 + 75);
@@ -482,9 +533,23 @@ public class BookScreen extends Screen {
     return true;
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean keyPressed(KeyEvent keyEvent) {
+    return this.keyPressed(keyEvent.key(), /^? if >=26.3 {^//^keyEvent.keycode()^//^?} else {^/keyEvent.scancode()/^?}^/, keyEvent.modifiers());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    //? if >=26.4 {
+    /*super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
+    *///?} elif >=1.21.9 {
+    /*super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     super.keyPressed(keyCode, scanCode, modifiers);
+    //?}
 
     switch (keyCode) {
       case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> {
@@ -501,11 +566,17 @@ public class BookScreen extends Screen {
       }
     }
 
+    //? if >=26.4 {
+    /*return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers, false));
+    *///?} elif >=1.21.9 {
+    /*return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
+    *///?} else {
     return super.keyPressed(keyCode, scanCode, modifiers);
+    //?}
   }
 
   @Override
-  public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollDelta) {
+  public boolean mouseScrolled(double mouseX, double mouseY, /*? if >=1.20.2 {*/double scrollX, /*?}*/double scrollDelta) {
     if (scrollDelta < 0.0D) {
       nextPage();
       return true;
@@ -514,9 +585,17 @@ public class BookScreen extends Screen {
       return true;
     }
 
-    return super.mouseScrolled(mouseX, mouseY, scrollX, scrollDelta);
+    return super.mouseScrolled(mouseX, mouseY, /*? if >=1.20.2 {*/scrollX, /*?}*/scrollDelta);
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    return this.mouseClicked(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseClicked(double originalMouseX, double originalMouseY, int mouseButton) {
     boolean right = false;
@@ -542,9 +621,21 @@ public class BookScreen extends Screen {
       }
     }
 
+    //? if >=1.21.9 {
+    /*return super.mouseClicked(new MouseButtonEvent(originalMouseX, originalMouseY, new MouseButtonInfo(mouseButton, 0)), false);
+    *///?} else {
     return super.mouseClicked(originalMouseX, originalMouseY, mouseButton);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseReleased(MouseButtonEvent event) {
+    return this.mouseReleased(event.x(), event.y(), event.button());
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseReleased(double originalMouseX, double originalMouseY, int mouseButton) {
     boolean right = false;
@@ -565,9 +656,21 @@ public class BookScreen extends Screen {
     lastClick = null;
     lastDrag = null;
 
+    //? if >=1.21.9 {
+    /*return super.mouseReleased(new MouseButtonEvent(originalMouseX, originalMouseY, new MouseButtonInfo(mouseButton, 0)));
+    *///?} else {
     return super.mouseReleased(originalMouseX, originalMouseY, mouseButton);
+    //?}
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    return this.mouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+  }
+  *///?}
+
+  //? if <1.21.9
   @Override
   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
     boolean right = false;
@@ -651,7 +754,7 @@ public class BookScreen extends Screen {
       return -1;
     }
 
-    return (int) ((Minecraft.getInstance().mouseHandler.xpos() * this.width / this.minecraft.getWindow().getScreenWidth() - this.leftOffset(rightSide)) / PAGE_SCALE);
+    return (int) ((/*? if >=26.4 {*//*this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow())*//*?} else {*/Minecraft.getInstance().mouseHandler.xpos() * this.width / this.minecraft.getWindow().getScreenWidth()/*?}*/ - this.leftOffset(rightSide)) / PAGE_SCALE);
   }
 
   protected int getMouseY() {
@@ -660,7 +763,7 @@ public class BookScreen extends Screen {
       return -1;
     }
 
-    return (int) ((Minecraft.getInstance().mouseHandler.ypos() * this.height / this.minecraft.getWindow().getScreenHeight() - 1 - this.topOffset()) / PAGE_SCALE);
+    return (int) ((/*? if >=26.4 {*//*this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow())*//*?} else {*/Minecraft.getInstance().mouseHandler.ypos() * this.height / this.minecraft.getWindow().getScreenHeight()/*?}*/ - 1 - this.topOffset()) / PAGE_SCALE);
   }
 
   public int openPage(int page) {
@@ -873,6 +976,22 @@ public class BookScreen extends Screen {
       return this.nameCache.get(ResourceLocation.parse(id));
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public void onAdvancementsUpdated() {
+      onAdvancementsCleared();
+      if (Minecraft.getInstance().player != null) {
+        ClientAdvancements advancements = Minecraft.getInstance().player.connection.getAdvancements();
+        advancements.tree().nodes().forEach(node -> this.nameCache.put(node.holder().id(), node.holder().value()));
+        advancements.progress().forEach((holder, progress) -> this.progress.put(holder.value(), progress));
+      }
+    }
+
+    @Override
+    public void onSelectedTabChanged(@Nullable AdvancementHolder advancement) {
+      // noop
+    }
+    *///?} elif >=1.20.2 {
     @Override
     public void onUpdateAdvancementProgress(AdvancementNode advancement, AdvancementProgress advancementProgress) {
       this.progress.put(advancement.holder().value(), advancementProgress);
@@ -904,6 +1023,39 @@ public class BookScreen extends Screen {
       this.progress.remove(advancement.holder().value());
       this.nameCache.remove(advancement.holder().id());
     }
+    //?} else {
+    /*@Override
+    public void onUpdateAdvancementProgress(Advancement advancement, AdvancementProgress advancementProgress) {
+      this.progress.put(advancement, advancementProgress);
+    }
+
+    @Override
+    public void onSelectedTabChanged(@Nullable Advancement advancement) {
+      // noop
+    }
+
+    @Override
+    public void onAddAdvancementRoot(Advancement advancement) {
+      this.nameCache.put(advancement.getId(), advancement);
+    }
+
+    @Override
+    public void onRemoveAdvancementRoot(Advancement advancement) {
+      this.progress.remove(advancement);
+      this.nameCache.remove(advancement.getId());
+    }
+
+    @Override
+    public void onAddAdvancementTask(Advancement advancement) {
+      this.nameCache.put(advancement.getId(), advancement);
+    }
+
+    @Override
+    public void onRemoveAdvancementTask(Advancement advancement) {
+      this.progress.remove(advancement);
+      this.nameCache.remove(advancement.getId());
+    }
+    *///?}
 
     @Override
     public void onAdvancementsCleared() {

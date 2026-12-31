@@ -4,13 +4,22 @@
   "curseforge": 1900147,
   "environment": "client_and_server",
   "jars": {
+    "1.19.4": { "minecraft": ["1.19.4"], "java": 17 },
+    "1.20.1": { "minecraft": ["1.20", "1.20.1"], "java": 17 },
+    "1.20.2": { "minecraft": ["1.20.2"], "java": 17 },
     "1.20.4": { "minecraft": ["1.20.3", "1.20.4"], "java": 17 },
     "1.20.6": { "minecraft": ["1.20.5", "1.20.6"], "java": 21 },
     "1.21.1": { "minecraft": ["1.21", "1.21.1"], "java": 21 },
     "1.21.3": { "minecraft": ["1.21.2", "1.21.3"], "java": 21 },
     "1.21.4": { "minecraft": ["1.21.4"], "java": 21 },
     "1.21.5": { "minecraft": ["1.21.5"], "java": 21 },
-    "1.21.8": { "minecraft": ["1.21.6", "1.21.7", "1.21.8"], "java": 21 }
+    "1.21.8": { "minecraft": ["1.21.6", "1.21.7", "1.21.8"], "java": 21 },
+    "1.21.10": { "minecraft": ["1.21.9", "1.21.10"], "java": 21 },
+    "1.21.11": { "minecraft": ["1.21.11"], "java": 21 },
+    "26.1.2": { "minecraft": ["26.1", "26.1.1", "26.1.2"], "java": 25 },
+    "26.2": { "minecraft": ["26.2"], "java": 25 },
+    "26.3": { "minecraft": ["26.3"], "java": 25 },
+    "26.4.1": { "minecraft": ["26.4", "26.4.1"], "java": 25 }
   },
   "dependencies": [
     { "modrinth": "P7dR8mSH", "curseforge": "fabric-api", "type": "required" }

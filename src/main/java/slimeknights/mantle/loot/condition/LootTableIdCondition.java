@@ -24,9 +24,26 @@ public record LootTableIdCondition(ResourceLocation targetLootTableId) implement
   }
 
   @Override
+  //? if >=26.1 {
+  /*public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.storage.loot.predicates.LootItemCondition> codec() {
+    return CODEC;
+  }
+  *///?} else {
   public LootItemConditionType getType() {
     return MantleLoot.LOOT_TABLE_ID.get();
   }
+  //?}
+
+  //? if >=26.4 {
+  /*@Override
+  public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {}
+
+  @javax.annotation.Nullable
+  @Override
+  public Boolean constantValue(ConstantConditionEvaluationContext context) {
+    return null;
+  }
+  *///?}
 
   @Override
   public boolean test(LootContext context) {
@@ -39,7 +56,9 @@ public record LootTableIdCondition(ResourceLocation targetLootTableId) implement
     *///?} elif >=1.20.5 {
     ResourceLocation id = context.getLevel().getServer().reloadableRegistries().get().registryOrThrow(Registries.LOOT_TABLE).getKey(table);
     return targetLootTableId.equals(id);
-    //?} else {
+    //?} elif <1.20 {
+    /*return context.getLevel().getServer().getLootTables().get(targetLootTableId) == table;
+    *///?} else {
     /*return context.getLevel().getServer().getLootData().getLootTable(targetLootTableId) == table;
     *///?}
   }

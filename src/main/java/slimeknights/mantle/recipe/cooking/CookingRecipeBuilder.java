@@ -133,7 +133,7 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
     if (ingredient == Ingredient.EMPTY) {
       throw new IllegalStateException("Ingredient must be set");
     }
-    output.accept(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/, cookingType.create(group, category, ingredient, result, experience, cookingTime, forceItemOutput), buildOptionalAdvancement(id, "cooking"));
+    output.accept(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/, cookingType.create(/*? if <1.20.2 {*//*id, *//*?}*/group, category, ingredient, result, experience, cookingTime, forceItemOutput), buildOptionalAdvancement(id, "cooking"));
     return self();
   }
 
@@ -170,13 +170,27 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
   /** Helper to change the cooking type in {@link #save(RecipeOutput, ResourceLocation)} for conditional recipe wrappers */
   @RequiredArgsConstructor
   public enum CookingType {
-    SMELTING(SmeltingRecipe::new, SmeltingResultRecipe::new),
-    BLASTING(BlastingRecipe::new, BlastingResultRecipe::new),
-    SMOKING(SmokingRecipe::new, SmokingResultRecipe::new),
-    CAMPFIRE(CampfireCookingRecipe::new, CampfireResultRecipe::new);
+    SMELTING(/*? if >=26.1 {*//*vanilla(SmeltingRecipe::new)*//*?} else {*/SmeltingRecipe::new/*?}*/, SmeltingResultRecipe::new),
+    BLASTING(/*? if >=26.1 {*//*vanilla(BlastingRecipe::new)*//*?} else {*/BlastingRecipe::new/*?}*/, BlastingResultRecipe::new),
+    SMOKING(/*? if >=26.1 {*//*vanilla(SmokingRecipe::new)*//*?} else {*/SmokingRecipe::new/*?}*/, SmokingResultRecipe::new),
+    CAMPFIRE(/*? if >=26.1 {*//*vanilla(CampfireCookingRecipe::new)*//*?} else {*/CampfireCookingRecipe::new/*?}*/, CampfireResultRecipe::new);
 
+    //? if >=1.20.2 {
     private final Function6<String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanillaConstructor;
     private final Function6<String,CookingBookCategory,Ingredient,ItemOutput,Float,Integer,Recipe<?>> mantleConstructor;
+    //?} else {
+    /*private final com.mojang.datafixers.util.Function7<ResourceLocation,String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanillaConstructor;
+    private final com.mojang.datafixers.util.Function7<ResourceLocation,String,CookingBookCategory,Ingredient,ItemOutput,Float,Integer,Recipe<?>> mantleConstructor;
+    *///?}
+
+    //? if >=26.1 {
+    /*/^* Adapts the constructor of Minecraft, that groups some of the arguments ^/
+    private static <T extends net.minecraft.world.item.crafting.AbstractCookingRecipe> Function6<String,CookingBookCategory,Ingredient,ItemStack,Float,Integer,Recipe<?>> vanilla(net.minecraft.world.item.crafting.AbstractCookingRecipe.Factory<T> factory) {
+      return (group, category, ingredient, result, experience, time) -> factory.create(
+        new Recipe.CommonInfo(true), new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(category, group),
+        ingredient, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result), experience, time);
+    }
+    *///?}
 
     /** Gets the cook time for the given serializer */
     public int getTime(int cookingTime) {
@@ -191,6 +205,7 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
     }
 
     /** Creates a recipe of this type */
+    //? if >=1.20.2 {
     public Recipe<?> create(String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime, boolean forceItemOutput) {
       // use vanilla constructor if possible, the 1.21 vanilla recipes serialize themselves through their own codec
       if (!forceItemOutput && result.getTag() == null) {
@@ -199,5 +214,13 @@ public class CookingRecipeBuilder<T extends CookingRecipeBuilder<T>> extends Abs
       // use mantle if required
       return mantleConstructor.apply(group, category, ingredient, result, experience, getTime(cookingTime));
     }
+    //?} else {
+    /*public Recipe<?> create(ResourceLocation id, String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime, boolean forceItemOutput) {
+      if (!forceItemOutput && result.getTag() == null) {
+        return vanillaConstructor.apply(id, group, category, ingredient, result.get(), experience, getTime(cookingTime));
+      }
+      return mantleConstructor.apply(id, group, category, ingredient, result, experience, getTime(cookingTime));
+    }
+    *///?}
   }
 }

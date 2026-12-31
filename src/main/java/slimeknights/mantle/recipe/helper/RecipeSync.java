@@ -60,7 +60,7 @@ public final class RecipeSync {
         return;
       }
       List<RecipeHolder<?>> recipes = new ArrayList<>();
-      for (RecipeHolder<?> holder : player.server.getRecipeManager().getRecipes()) {
+      for (RecipeHolder<?> holder : player.level().getServer().getRecipeManager().getRecipes()) {
         if (TYPES.contains(holder.value().getType())) {
           recipes.add(holder);
         }
@@ -79,12 +79,24 @@ public final class RecipeSync {
     }
     PENDING.addAll(payload.recipes);
     if (payload.last) {
-      received = RecipeMap.create(PENDING);
+      received = /^? if >=26.3 {^//^createMap(PENDING)^//^?} else {^/RecipeMap.create(PENDING)/^?}^/;
       PENDING.clear();
       IngredientHelper.invalidate();
       LISTENERS.forEach(Runnable::run);
     }
   }
+
+  //? if >=26.3 {
+  /^private static RecipeMap createMap(List<RecipeHolder<?>> recipes) {
+    com.google.common.collect.ImmutableMultimap.Builder<RecipeType<?>, RecipeHolder<?>> byType = com.google.common.collect.ImmutableMultimap.builder();
+    java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>>, RecipeHolder<?>> byKey = new java.util.HashMap<>();
+    for (RecipeHolder<?> holder : recipes) {
+      byType.put(holder.value().getType(), holder);
+      byKey.put(holder.id(), holder);
+    }
+    return new RecipeMap(byType.build(), byKey);
+  }
+  ^///?}
 
   /^* Forgets the recipes when leaving a server ^/
   public static void clear() {

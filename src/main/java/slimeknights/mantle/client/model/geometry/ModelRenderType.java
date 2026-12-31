@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 public enum ModelRenderType {
   SOLID(BlendMode.SOLID),
   CUTOUT(BlendMode.CUTOUT),
-  CUTOUT_MIPPED(BlendMode.CUTOUT_MIPPED),
+  CUTOUT_MIPPED(BlendMode./*? if >=1.21.11 {*//*CUTOUT*//*?} else {*/CUTOUT_MIPPED/*?}*/),
   TRANSLUCENT(BlendMode.TRANSLUCENT);
 
   private final BlendMode blendMode;

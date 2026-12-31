@@ -58,6 +58,17 @@ public class SafeClientAccess {
   private static class ClientOnly {
     /** Gets the currently pressed key modifier for tooltips */
     public static TooltipKey getPressedKey() {
+      //? if >=1.21.9 {
+      /*if (Minecraft.getInstance().hasShiftDown()) {
+        return TooltipKey.SHIFT;
+      }
+      if (Minecraft.getInstance().hasControlDown()) {
+        return TooltipKey.CONTROL;
+      }
+      if (Minecraft.getInstance().hasAltDown()) {
+        return TooltipKey.ALT;
+      }
+      *///?} else {
       if (Screen.hasShiftDown()) {
         return TooltipKey.SHIFT;
       }
@@ -67,6 +78,7 @@ public class SafeClientAccess {
       if (Screen.hasAltDown()) {
         return TooltipKey.ALT;
       }
+      //?}
       return TooltipKey.NORMAL;
     }
 

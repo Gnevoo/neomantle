@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 /** Slot that only accepts the items its container accepts */
 public class SmartContainerSlot extends Slot {
   public SmartContainerSlot(Container container, int index, int xPosition, int yPosition) {
-    super(container, index, xPosition, yPosition);
+    super(container, index, xPosition, yPosition/*? if >=26.4 {*//*, Slot.Section.CONTAINER*//*?}*/);
   }
 
   @Override

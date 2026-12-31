@@ -1,6 +1,7 @@
 package slimeknights.mantle;
 
 import net.fabricmc.api.ModInitializer;
+//? if <26.4
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.Util;
@@ -43,6 +44,8 @@ public class Mantle implements ModInitializer {
   public void onInitialize() {
     //? if <1.20.5
     /*slimeknights.mantle.compat.component.DataComponentRegistry.trackServer();*/
+    //? if >=26.1
+    /*slimeknights.mantle.util.RegistryCompat.trackServer();*/
     Config.init();
     ConfigSync.init();
     MantleNetwork.registerPackets();
@@ -52,8 +55,10 @@ public class Mantle implements ModInitializer {
     MantleRegistrations.init();
     MantleRecipes.init();
     MantleLoot.init();
-    ArgumentTypeRegistry.registerArgumentType(
-      getResource("resource_or_tag_key"), RegistrationHelper.genericArgumentType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info<>());
+    //? if >=26.4 {
+    /*net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.COMMAND_ARGUMENT_TYPE, getResource("resource_or_tag_key"), ResourceOrTagKeyArgument.TYPE);
+    *///?} else
+    ArgumentTypeRegistry.registerArgumentType(getResource("resource_or_tag_key"), RegistrationHelper.genericArgumentType(ResourceOrTagKeyArgument.class), new ResourceOrTagKeyArgument.Info<>());
     ModRegistrar.of(modId).registerAll();
 
     // JSON types

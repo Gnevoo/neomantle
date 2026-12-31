@@ -2,7 +2,9 @@ package slimeknights.mantle.recipe.data;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
+//? if >=1.20.2 {
 import net.minecraft.advancements.AdvancementRequirements;
+//?}
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
@@ -38,11 +40,25 @@ public abstract class AbstractRecipeBuilder<T extends AbstractRecipeBuilder<T>> 
    * @param criterion Criterion instance
    * @return  Builder
    */
+  //? if >=1.20.2 {
   public T unlockedBy(String name, Criterion<?> criterion) {
     this.advancementBuilder.addCriterion(name, criterion);
     this.hasCriteria = true;
     return self();
   }
+  //?} else {
+  /*public T unlockedBy(String name, net.minecraft.advancements.CriterionTriggerInstance criterion) {
+    this.advancementBuilder.addCriterion(name, criterion);
+    this.hasCriteria = true;
+    return self();
+  }
+
+  public T unlockedBy(String name, Criterion criterion) {
+    this.advancementBuilder.addCriterion(name, criterion);
+    this.hasCriteria = true;
+    return self();
+  }
+  *///?}
 
   /**
    * Sets the group for this recipe
@@ -97,10 +113,14 @@ public abstract class AbstractRecipeBuilder<T extends AbstractRecipeBuilder<T>> 
     this.advancementBuilder
         .parent(ResourceLocation.withDefaultNamespace("recipes/root"))
         .rewards(AdvancementRewards.Builder.recipe(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/))
-        .requirements(AdvancementRequirements.Strategy.OR)
-        .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(/*? if >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/));
+        .requirements(/*? if >=1.20.2 {*/AdvancementRequirements.Strategy.OR/*?} else {*//*net.minecraft.advancements.RequirementsStrategy.OR*//*?}*/)
+        .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(/*? if >=26.3 {*//*slimeknights.mantle.util.RegistryCompat.recipeHolder(id)*//*?} elif >=1.21.2 {*//*slimeknights.mantle.util.RegistryCompat.recipe(id)*//*?} else {*/id/*?}*/));
     ResourceLocation advancementId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "recipes/" + folder + "/" + id.getPath());
+    //? if >=1.20.2 {
     return this.advancementBuilder.build(advancementId);
+    //?} else {
+    /*return new AdvancementHolder(advancementId, this.advancementBuilder);
+    *///?}
   }
 
   /**

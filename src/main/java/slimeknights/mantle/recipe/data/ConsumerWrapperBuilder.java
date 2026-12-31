@@ -62,18 +62,36 @@ public class ConsumerWrapperBuilder {
     Preconditions.checkArgument(conditions.length > 0, "Must add at least one condition.");
     ResourceCondition[] copy = conditions.clone();
     return new RecipeOutput() {
+      //? if >=1.20.3 {
       @Override
       public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
         FabricDataGenHelper.addConditions(recipe, copy);
         output.accept(id, recipe, advancement);
       }
+      //?} else {
+      /*@Override
+      public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+        FabricDataGenHelper.addConditions(finished, copy);
+        output.accept(finished);
+      }
+      *///?}
 
       @Override
       public Advancement.Builder advancement() {
         return output.advancement();
       }
 
-      //? if >=1.21.2 {
+      //? if >=26.3 {
+      /*@Override
+      public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+        return output.lookup(key);
+      }
+  
+      @Override
+      public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+        return output.listContextElements(key);
+      }
+      *///?} elif >=1.21.2 {
       /*@Override
       public void includeRootAdvancement() {
         output.includeRootAdvancement();

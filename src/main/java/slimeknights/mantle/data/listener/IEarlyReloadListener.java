@@ -12,12 +12,21 @@ import java.util.concurrent.Executor;
  * This is used mainly as models load during the prepare phase, so it ensures they are loaded soon enough.
  */
 public interface IEarlyReloadListener extends PreparableReloadListener {
+  //? if >=1.21.9 {
+  /*@Override
+  default CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor, PreparationBarrier stage, Executor gameExecutor) {
+    return CompletableFuture.runAsync(() -> {
+      this.onResourceManagerReload(sharedState.resourceManager());
+    }, backgroundExecutor).thenCompose(stage::wait);
+  }
+  *///?} else {
   @Override
   default CompletableFuture<Void> reload(PreparationBarrier stage, ResourceManager resourceManager, ProfilerFiller preparationsProfiler, ProfilerFiller reloadProfiler, Executor backgroundExecutor, Executor gameExecutor) {
     return CompletableFuture.runAsync(() -> {
       this.onResourceManagerReload(resourceManager);
     }, backgroundExecutor).thenCompose(stage::wait);
   }
+  //?}
 
   /** @param resourceManager the resource manager being reloaded */
   void onResourceManagerReload(ResourceManager resourceManager);

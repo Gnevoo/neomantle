@@ -60,19 +60,99 @@ public class ShapedFallbackRecipeBuilder {
 
   /** Recipe output wrapper that re-emits the built shaped recipe wrapped in a {@link ShapedFallbackRecipe} */
   private record Output(RecipeOutput parent, List<ResourceLocation> alternatives) implements RecipeOutput {
+    //? if >=1.20.3 {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
-      ShapedFallbackRecipe fallback = new ShapedFallbackRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result, shaped.showNotification(), alternatives);
+      ShapedFallbackRecipe fallback = new ShapedFallbackRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result/*? if >=26.1 {*//*.create()*//*?}*/, shaped.showNotification(), alternatives);
       parent.accept(id, fallback, advancement);
     }
+    //?} elif >=1.20.2 {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      parent.accept(new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+          for (ResourceLocation alt : alternatives) {
+            array.add(alt.toString());
+          }
+          json.add("alternatives", array);
+        }
+
+        @Override
+        public ResourceLocation id() {
+          return finished.id();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> type() {
+          return slimeknights.mantle.recipe.MantleRecipes.CRAFTING_SHAPED_FALLBACK.get();
+        }
+
+        @Nullable
+        @Override
+        public AdvancementHolder advancement() {
+          return finished.advancement();
+        }
+      });
+    }
+    *///?} else {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      parent.accept(new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+          for (ResourceLocation alt : alternatives) {
+            array.add(alt.toString());
+          }
+          json.add("alternatives", array);
+        }
+
+        @Override
+        public ResourceLocation getId() {
+          return finished.getId();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> getType() {
+          return slimeknights.mantle.recipe.MantleRecipes.CRAFTING_SHAPED_FALLBACK.get();
+        }
+
+        @Nullable
+        @Override
+        public com.google.gson.JsonObject serializeAdvancement() {
+          return finished.serializeAdvancement();
+        }
+
+        @Nullable
+        @Override
+        public ResourceLocation getAdvancementId() {
+          return finished.getAdvancementId();
+        }
+      });
+    }
+    *///?}
 
     @Override
     public Advancement.Builder advancement() {
       return parent.advancement();
     }
 
-    //? if >=1.21.2 {
+    //? if >=26.3 {
+    /*@Override
+    public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return parent.lookup(key);
+    }
+
+    @Override
+    public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return parent.listContextElements(key);
+    }
+    *///?} elif >=1.21.2 {
     /*@Override
     public void includeRootAdvancement() {
       parent.includeRootAdvancement();

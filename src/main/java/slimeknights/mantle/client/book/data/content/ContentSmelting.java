@@ -28,6 +28,7 @@ import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlGroup;
 import slimeknights.mantle.util.html.HtmlSerializable;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +37,9 @@ import static slimeknights.mantle.client.screen.book.Textures.TEX_SMELTING;
 public class ContentSmelting extends PageContent {
   public static final ResourceLocation ID = Mantle.getResource("smelting");
 
-  private static final NonNullList<ItemStack> FUELS;
+  /** Default fuels to display, made on first use as item stacks may not exist before registries load */
+  @Nullable
+  private static NonNullList<ItemStack> FUELS;
 
   public static final transient int TEX_SIZE = 128;
   public static final transient ImageData IMG_SMELTING = new ImageData(TEX_SMELTING, 0, 0, 110, 114, TEX_SIZE, TEX_SIZE);
@@ -95,6 +98,9 @@ public class ContentSmelting extends PageContent {
       return this.fuel.getItems();
     }
 
+    if (FUELS == null) {
+      FUELS = createDefaultFuels();
+    }
     return FUELS;
   }
 
@@ -108,9 +114,11 @@ public class ContentSmelting extends PageContent {
       //? if >=1.21.2 {
       /*RecipeHolder<?> holder = slimeknights.mantle.recipe.helper.RecipeHelper.recipes(level).byKey(slimeknights.mantle.util.RegistryCompat.recipe(ResourceLocation.parse(this.recipe)));
       Recipe<?> recipe = holder == null ? null : holder.value();
-      *///?} else {
+      *///?} elif >=1.20.2 {
       Recipe<?> recipe = level.getRecipeManager().byKey(ResourceLocation.parse(this.recipe)).map(RecipeHolder::value).orElse(null);
-      //?}
+      //?} else {
+      /*Recipe<?> recipe = level.getRecipeManager().byKey(ResourceLocation.parse(this.recipe)).orElse(null);
+      *///?}
 
       if (recipe instanceof AbstractCookingRecipe) {
         this.input = IngredientData.getItemStackData(NonNullList.of(ItemStack.EMPTY, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.getItems(slimeknights.mantle.recipe.helper.RecipeHelper.getIngredients(recipe).get(0))*//*?} else {*/recipe.getIngredients().get(0).getItems()/*?}*/));
@@ -128,8 +136,9 @@ public class ContentSmelting extends PageContent {
     );
   }
 
-  static {
-    FUELS = NonNullList.of(ItemStack.EMPTY,
+  /** Makes the list of default fuels */
+  private static NonNullList<ItemStack> createDefaultFuels() {
+    return NonNullList.of(ItemStack.EMPTY,
       new ItemStack(Blocks.OAK_SLAB),
       new ItemStack(Blocks.SPRUCE_SLAB),
       new ItemStack(Blocks.BIRCH_SLAB),

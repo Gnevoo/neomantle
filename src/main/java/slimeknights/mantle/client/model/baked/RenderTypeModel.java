@@ -65,6 +65,14 @@ public class RenderTypeModel extends ForwardingBakedModel {
     return false;
   }
 
+  //? if >=26.1 {
+  /*@Override
+  public int materialFlags() {
+    int flags = super.materialFlags();
+    return layer == ChunkSectionLayer.TRANSLUCENT ? flags | BakedQuad.FLAG_TRANSLUCENT : flags;
+  }
+  *///?}
+
   //? if >=1.21.5 {
   /*@Override
   public void emitQuads(QuadEmitter emitter, Predicate<Direction> cullTest) {
@@ -88,7 +96,7 @@ public class RenderTypeModel extends ForwardingBakedModel {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
     // a transform may move the face, so it says nothing about the culling
-    emitQuads(state, randomSupplier, context, context.hasTransform() ? face -> false : context::isFaceCulled);
+    emitQuads(state, randomSupplier, context, /*? if <1.20 {*//*face -> false*//*?} else {*/context.hasTransform() ? face -> false : context::isFaceCulled/*?}*/);
   }
 
   @Override
@@ -104,8 +112,18 @@ public class RenderTypeModel extends ForwardingBakedModel {
       Direction face = ModelHelper.faceFromIndex(i);
       if (!isCulled.test(face)) {
         for (BakedQuad quad : wrapped.getQuads(state, face, randomSupplier.get())) {
-          //? if >=1.21.6 {
+          //? if >=26.1 {
+          /*slimeknights.mantle.client.model.util.QuadTransforms.copyTo(quad, emitter);
+          emitter.cullFace(face).ambientOcclusion(ambientOcclusion);
+          if (layer != null) {
+            emitter.chunkLayer(layer).itemRenderType(layer == ChunkSectionLayer.TRANSLUCENT ? net.minecraft.client.renderer.Sheets.translucentBlockItemSheet() : net.minecraft.client.renderer.Sheets.cutoutBlockItemSheet());
+          }
+          *///?} elif >=1.21.6 {
           /*emitter.fromBakedQuad(quad).cullFace(face).renderLayer(layer).ambientOcclusion(ambientOcclusion);
+          /^? if >=1.21.11 {^/
+          /^int color = slimeknights.mantle.client.model.util.QuadTransforms.getColor(quad);
+          emitter.color(color, color, color, color);
+          ^//^?}^/
           *///?} else {
           emitter.fromVanilla(quad, material, face);
           //?}

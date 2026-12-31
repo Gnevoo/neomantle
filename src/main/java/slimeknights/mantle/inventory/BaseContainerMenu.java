@@ -42,7 +42,11 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends AbstractContain
 
   public void syncOnOpen(ServerPlayer playerOpened) {
     // find another player that already has the gui for this tile open
+    //? if <1.20 {
+    /*ServerLevel server = (ServerLevel) playerOpened.getLevel();
+    *///?} else {
     ServerLevel server = playerOpened.serverLevel();
+    //?}
 
     for (Player player : server.players()) {
       if (player == playerOpened) {
@@ -141,13 +145,13 @@ public class BaseContainerMenu<TILE extends BlockEntity> extends AbstractContain
 
     for (int slotY = 0; slotY < 3; slotY++) {
       for (int slotX = 0; slotX < 9; slotX++) {
-        addSlot(new Slot(inv, slotX + slotY * 9 + 9, xOffset + slotX * 18, yOffset + slotY * 18));
+        addSlot(new Slot(inv, slotX + slotY * 9 + 9, xOffset + slotX * 18, yOffset + slotY * 18/*? if >=26.4 {*//*, Slot.Section.INVENTORY*//*?}*/));
       }
     }
 
     yOffset += 58;
     for (int slotY = 0; slotY < 9; slotY++) {
-      addSlot(new Slot(inv, slotY, xOffset + slotY * 18, yOffset));
+      addSlot(new Slot(inv, slotY, xOffset + slotY * 18, yOffset/*? if >=26.4 {*//*, Slot.Section.HOTBAR*//*?}*/));
     }
 
     this.playerInventoryStart = start;

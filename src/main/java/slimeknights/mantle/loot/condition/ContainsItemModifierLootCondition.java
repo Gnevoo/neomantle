@@ -51,8 +51,10 @@ public class ContainsItemModifierLootCondition implements ILootModifierCondition
     json.addProperty("type", ID.toString());
     //? if >=1.20.5 {
     json.add("ingredient", Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient).getOrThrow(JsonParseException::new));
-    //?} else {
+    //?} elif >=1.20.2 {
     /*json.add("ingredient", net.minecraft.Util.getOrThrow(Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient), JsonParseException::new));
+    *///?} else {
+    /*json.add("ingredient", ingredient.toJson());
     *///?}
     if (amountNeeded != 1) {
       json.addProperty("needed", amountNeeded);
@@ -65,8 +67,10 @@ public class ContainsItemModifierLootCondition implements ILootModifierCondition
     JsonObject json = GsonHelper.convertToJsonObject(element, "condition");
     //? if >=1.20.5 {
     Ingredient ingredient = Ingredient.CODEC.parse(JsonOps.INSTANCE, /*? if >=1.21.2 {*//*slimeknights.mantle.recipe.helper.IngredientHelper.fixJson(GsonHelper.getNonNull(json, "ingredient"))*//*?} else {*/GsonHelper.getAsJsonObject(json, "ingredient")/*?}*/).getOrThrow(JsonParseException::new);
-    //?} else {
+    //?} elif >=1.20.2 {
     /*Ingredient ingredient = net.minecraft.Util.getOrThrow(Ingredient.CODEC.parse(JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "ingredient")), JsonParseException::new);
+    *///?} else {
+    /*Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"));
     *///?}
     int needed = GsonHelper.getAsInt(json, "needed", 1);
     return new ContainsItemModifierLootCondition(ingredient, needed);

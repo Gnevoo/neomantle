@@ -22,16 +22,33 @@ import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 public class BlastingResultRecipe extends BlastingRecipe implements CookingResultRecipe {
   public static LoadableField<Integer, AbstractCookingRecipe> COOKING_TIME_FIELD = IntLoadable.FROM_ONE.defaultField("cooking_time", 100, true, AbstractCookingRecipe::getCookingTime);
   public static final RecordLoadable<BlastingResultRecipe> LOADABLE = RecordLoadable.create(
+    //? if <1.20.2 {
+    /*slimeknights.mantle.data.loadable.field.ContextKey.ID.requiredField(),
+    *///?}
     LoadableRecipeSerializer.RECIPE_GROUP, CookingResultRecipe.CATEGORY_FIELD,
     IngredientLoadable.DISALLOW_EMPTY.requiredField("ingredient", r -> r./*? if >=1.21.2 {*//*input()*//*?} else {*/ingredient/*?}*/),
     RESULT_FIELD, EXPERIENCE_FIELD, COOKING_TIME_FIELD,
     BlastingResultRecipe::new);
 
   private final ItemOutput result;
+  //? if >=1.20.2 {
   public BlastingResultRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
+    //? if >=26.1 {
+    /*super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(true), new CookingBookInfo(category, group), ingredient, CookingResultRecipe.vanillaResult(result), experience, cookingTime);
+    *///?} else
     super(group, category, ingredient, ItemStack.EMPTY, experience, cookingTime);
     this.result = result;
   }
+  //?} else {
+  /*public BlastingResultRecipe(net.minecraft.resources.ResourceLocation id, String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
+    super(id, group, category, ingredient, ItemStack.EMPTY, experience, cookingTime);
+    this.result = result;
+  }
+
+  public BlastingResultRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemOutput result, float experience, int cookingTime) {
+    this(new net.minecraft.resources.ResourceLocation("mantle", "unknown"), group, category, ingredient, result, experience, cookingTime);
+  }
+  *///?}
 
   @Override
   public RecipeSerializer<?> getSerializer() {
@@ -45,7 +62,20 @@ public class BlastingResultRecipe extends BlastingRecipe implements CookingResul
   }
 
   @Override
-  public ItemStack assemble(SingleRecipeInput input, /*? if >=1.20.5 {*/HolderLookup.Provider/*?} else {*//*net.minecraft.core.RegistryAccess*//*?}*/ registries) {
+  //? if >=26.1 {
+  /*public ItemStack assemble(SingleRecipeInput input) {
+  *///?} else if >=1.20.5 {
+  public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
+  //?} else {
+  /*public ItemStack assemble(SingleRecipeInput input, net.minecraft.core.RegistryAccess registries) {
+  *///?}
     return result.copy();
   }
+
+  //? if >=26.1 {
+  /*@Override
+  public java.util.List<net.minecraft.world.item.crafting.display.RecipeDisplay> display() {
+    return CookingResultRecipe.display(this, result, furnaceIcon());
+  }
+  *///?}
 }

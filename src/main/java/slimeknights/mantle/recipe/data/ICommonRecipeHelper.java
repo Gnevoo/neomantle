@@ -35,9 +35,10 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
    * the public criteria call the inherited vanilla statics directly. */
 
   /** Creates an inventory change criterion for the given item predicates */
+  //? if >=1.20.2 {
   private Criterion<InventoryChangeTrigger.TriggerInstance> criterion(ItemPredicate... predicates) {
     return CriteriaTriggers.INVENTORY_CHANGED.createCriterion(
-      new InventoryChangeTrigger.TriggerInstance(Optional.empty(), InventoryChangeTrigger.TriggerInstance.Slots.ANY, List.of(predicates)));
+      new InventoryChangeTrigger.TriggerInstance(Optional.empty(), /*? if >=1.20.3 {*/InventoryChangeTrigger.TriggerInstance.Slots.ANY/*?} else {*//*net.minecraft.advancements.critereon.MinMaxBounds.Ints.ANY, net.minecraft.advancements.critereon.MinMaxBounds.Ints.ANY, net.minecraft.advancements.critereon.MinMaxBounds.Ints.ANY*//*?}*/, List.of(predicates)));
   }
 
   /** Criterion for having the given item */
@@ -49,6 +50,19 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
   private Criterion<InventoryChangeTrigger.TriggerInstance> hasTag(TagKey<Item> tag) {
     return criterion(ItemPredicate.Builder.item().of(tag).build());
   }
+  //?} else {
+  /*private InventoryChangeTrigger.TriggerInstance criterion(ItemPredicate... predicates) {
+    return InventoryChangeTrigger.TriggerInstance.hasItems(predicates);
+  }
+
+  private InventoryChangeTrigger.TriggerInstance hasItem(ItemLike item) {
+    return criterion(ItemPredicate.Builder.item().of(item).build());
+  }
+
+  private InventoryChangeTrigger.TriggerInstance hasTag(TagKey<Item> tag) {
+    return criterion(ItemPredicate.Builder.item().of(tag).build());
+  }
+  *///?}
 
 
   /* Metals */
@@ -138,7 +152,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
   default void slabStairsCrafting(RecipeOutput consumer, BuildingBlockObject building, String folder, boolean addStonecutter) {
     Item item = building.asItem();
     ResourceLocation itemId = id(item);
-    Criterion<InventoryChangeTrigger.TriggerInstance> hasBlock = hasItem(item);
+    /*? if >=1.20.2 {*/Criterion<InventoryChangeTrigger.TriggerInstance>/*?} else {*//*InventoryChangeTrigger.TriggerInstance*//*?}*/ hasBlock = hasItem(item);
     // slab
     ItemLike slab = building.getSlab();
     ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, slab, 6)
@@ -180,7 +194,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
     // wall
     Item item = building.asItem();
     ResourceLocation itemId = id(item);
-    Criterion<InventoryChangeTrigger.TriggerInstance> hasBlock = hasItem(item);
+    /*? if >=1.20.2 {*/Criterion<InventoryChangeTrigger.TriggerInstance>/*?} else {*//*InventoryChangeTrigger.TriggerInstance*//*?}*/ hasBlock = hasItem(item);
     ItemLike wall = building.getWall();
     ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, wall, 6)
                        .define('B', item)
@@ -205,7 +219,7 @@ public interface ICommonRecipeHelper extends IRecipeHelper {
    * @param folder    Wood folder
    */
   default void woodCrafting(RecipeOutput consumer, WoodBlockObject wood, String folder) {
-    Criterion<InventoryChangeTrigger.TriggerInstance> hasPlanks = hasItem(wood);
+    /*? if >=1.20.2 {*/Criterion<InventoryChangeTrigger.TriggerInstance>/*?} else {*//*InventoryChangeTrigger.TriggerInstance*//*?}*/ hasPlanks = hasItem(wood);
 
     // planks
     ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, wood, 4).requires(wood.getLogItemTag())

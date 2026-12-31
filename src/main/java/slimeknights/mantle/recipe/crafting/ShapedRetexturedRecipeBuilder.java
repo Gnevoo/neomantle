@@ -87,19 +87,97 @@ public class ShapedRetexturedRecipeBuilder {
       this.wrapped = wrapped;
     }
 
+    //? if >=1.20.3 {
     @Override
     public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
       ShapedRecipe shaped = (ShapedRecipe) recipe;
-      ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result, shaped.showNotification(), texture, matchAll);
+      ShapedRetexturedRecipe retextured = new ShapedRetexturedRecipe(shaped.getGroup(), shaped.category(), shaped.pattern, shaped.result/*? if >=26.1 {*//*.create()*//*?}*/, shaped.showNotification(), texture, matchAll);
       wrapped.accept(id, retextured, advancement);
     }
+    //?} elif >=1.20.2 {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      wrapped.accept(new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          json.add("texture", texture.toJson(true));
+          if (matchAll) {
+            json.addProperty("match_all", true);
+          }
+        }
+
+        @Override
+        public ResourceLocation id() {
+          return finished.id();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> type() {
+          return slimeknights.mantle.recipe.MantleRecipes.CRAFTING_SHAPED_RETEXTURED.get();
+        }
+
+        @Nullable
+        @Override
+        public AdvancementHolder advancement() {
+          return finished.advancement();
+        }
+      });
+    }
+    *///?} else {
+    /*@Override
+    public void accept(net.minecraft.data.recipes.FinishedRecipe finished) {
+      wrapped.accept(new net.minecraft.data.recipes.FinishedRecipe() {
+        @Override
+        public void serializeRecipeData(com.google.gson.JsonObject json) {
+          finished.serializeRecipeData(json);
+          json.add("texture", texture.toJson());
+          if (matchAll) {
+            json.addProperty("match_all", true);
+          }
+        }
+
+        @Override
+        public ResourceLocation getId() {
+          return finished.getId();
+        }
+
+        @Override
+        public net.minecraft.world.item.crafting.RecipeSerializer<?> getType() {
+          return slimeknights.mantle.recipe.MantleRecipes.CRAFTING_SHAPED_RETEXTURED.get();
+        }
+
+        @Nullable
+        @Override
+        public com.google.gson.JsonObject serializeAdvancement() {
+          return finished.serializeAdvancement();
+        }
+
+        @Nullable
+        @Override
+        public ResourceLocation getAdvancementId() {
+          return finished.getAdvancementId();
+        }
+      });
+    }
+    *///?}
 
     @Override
     public Advancement.Builder advancement() {
       return wrapped.advancement();
     }
 
-    //? if >=1.21.2 {
+    //? if >=26.3 {
+    /*@Override
+    public <S> net.minecraft.core.HolderGetter<S> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return wrapped.lookup(key);
+    }
+
+    @Override
+    public <S> java.util.stream.Stream<net.minecraft.core.Holder.Reference<S>> listContextElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends S>> key) {
+      return wrapped.listContextElements(key);
+    }
+    *///?} elif >=1.21.2 {
     /*@Override
     public void includeRootAdvancement() {
       wrapped.includeRootAdvancement();

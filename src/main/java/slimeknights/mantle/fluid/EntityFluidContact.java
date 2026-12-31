@@ -139,6 +139,8 @@ public final class EntityFluidContact {
     if (flow.lengthSqr() > 0) {
       push(entity, flow.scale(1.0 / flowing), attributes.getMotionScale());
     }
+    // since Minecraft 26.4 the fluid itself tells it, see MantleFlowingFluid
+    //? if <26.4
     entity.fallDistance *= attributes.getFallDistanceModifier();
     if (attributes.canExtinguish()) {
       entity.clearFire();

@@ -111,7 +111,27 @@ public final class EntityIconRenderer {
     pose.translate(-x, -y, 0);
     try {
       // mouse at the anchor (bottom center) makes the entity face forward
+      //? if >=26.4 {
+      /*net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0.0F, entity);
+      *///?} elif >=1.20.2 {
       InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x, y, x + size, y + size, scale, 0.0F, x + size / 2f, y + size, entity);
+      //?} elif <1.20 {
+      /*graphics.enableScissor(x, y, x + size, y + size);
+      try {
+        int anchorY = y + size / 2 + Math.round(scale * entity.getBbHeight() / 2.0F);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics.pose(), x + size / 2, anchorY, scale, 0.0F, 0.0F, entity);
+      } finally {
+        graphics.disableScissor();
+      }
+      *///?} else {
+      /*graphics.enableScissor(x, y, x + size, y + size);
+      try {
+        int anchorY = y + size / 2 + Math.round(scale * entity.getBbHeight() / 2.0F);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x + size / 2, anchorY, scale, 0.0F, 0.0F, entity);
+      } finally {
+        graphics.disableScissor();
+      }
+      *///?}
     } finally {
       pose.popPose();
     }

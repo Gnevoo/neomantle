@@ -192,11 +192,19 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
     return entityplayer.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D) <= 64D;
   }
 
+  //? if >=1.21.9 {
+  /*@Override
+  public void startOpen(net.minecraft.world.entity.ContainerUser user) {}
+
+  @Override
+  public void stopOpen(net.minecraft.world.entity.ContainerUser user) {}
+  *///?} else {
   @Override
   public void startOpen(Player player) {}
 
   @Override
   public void stopOpen(Player player) {}
+  //?}
 
   /* NBT */
 

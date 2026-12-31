@@ -57,6 +57,10 @@ public class BlockModelContext implements GeometryContext {
 
   @Override
   public Material getMaterial(String name) {
+    //? if >=26.1 {
+    /^net.minecraft.client.resources.model.sprite.Material found = textures().getMaterial(name);
+    Material material = found == null ? null : new Material(TextureAtlas.LOCATION_BLOCKS, found.sprite());
+    ^///?} else
     Material material = textures().getMaterial(name);
     return material == null ? new Material(TextureAtlas.LOCATION_BLOCKS, MissingTextureAtlasSprite.getLocation()) : material;
   }
@@ -106,7 +110,7 @@ public class BlockModelContext implements GeometryContext {
     Map<String,Either<Material,String>> map = new HashMap<>();
     data.values().forEach((key, contents) -> {
       if (contents instanceof TextureSlots.Value value) {
-        map.put(key, Either.left(value.material()));
+        map.put(key, Either.left(/^? if >=26.1 {^//^new Material(TextureAtlas.LOCATION_BLOCKS, value.material().sprite())^//^?} else {^/value.material()/^?}^/));
       } else if (contents instanceof TextureSlots.Reference reference) {
         map.put(key, Either.right(reference.target()));
       }

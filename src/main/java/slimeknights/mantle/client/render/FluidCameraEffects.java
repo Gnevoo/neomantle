@@ -37,12 +37,12 @@ public final class FluidCameraEffects {
   }
 
   /** Draws the texture of the fluid over the screen, if it has one */
-  public static void renderOverlay(Minecraft minecraft, PoseStack poseStack) {
-    FluidTexture data = getTexture(minecraft.gameRenderer.getMainCamera());
+  public static void renderOverlay(Minecraft minecraft, PoseStack poseStack/*? if >=26.2 {*//*, net.minecraft.client.renderer.SubmitNodeCollector collector*//*?}*/) {
+    FluidTexture data = getTexture(minecraft.gameRenderer./*? if >=26.2 {*//*mainCamera()*//*?} else {*/getMainCamera()/*?}*/);
     if (data != null) {
       ResourceLocation overlay = data.camera();
       if (overlay != null) {
-        FluidRenderer.renderCamera(minecraft, poseStack, overlay, data.cameraOpacity(), data.color());
+        FluidRenderer.renderCamera(minecraft, poseStack, /*? if >=26.2 {*//*collector, *//*?}*/overlay, data.cameraOpacity(), data.color());
       }
     }
   }

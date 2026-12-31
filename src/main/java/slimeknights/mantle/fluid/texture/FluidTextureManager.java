@@ -3,6 +3,12 @@ package slimeknights.mantle.fluid.texture;
 import com.google.gson.JsonElement;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+//? if <1.20 {
+/*import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.server.packs.resources.Resource;
+import java.io.IOException;
+import java.io.Reader;
+*///?}
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
@@ -45,7 +51,18 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     long time = System.nanoTime();
     // fetch JSONs
     Map<ResourceLocation,JsonElement> jsons = new HashMap<>();
+    //? if <1.20 {
+    /*FileToIdConverter converter = FileToIdConverter.json(FOLDER);
+    for (Map.Entry<ResourceLocation, Resource> entry : converter.listMatchingResources(resourceManager).entrySet()) {
+      try (Reader reader = entry.getValue().openAsReader()) {
+        jsons.put(converter.fileToId(entry.getKey()), GsonHelper.fromJson(JsonHelper.DEFAULT_GSON, reader, JsonElement.class));
+      } catch (IOException e) {
+        Mantle.logger.error("Couldn't parse data file {}", entry.getKey(), e);
+      }
+    }
+    *///?} else {
     SimpleJsonResourceReloadListener.scanDirectory(resourceManager, FOLDER, JsonHelper.DEFAULT_GSON, jsons);
+    //?}
 
     // start building fluid map
     Map<Fluid, FluidTexture> map = new HashMap<>();
@@ -68,11 +85,18 @@ public class FluidTextureManager implements IEarlySafeManagerReloadListener {
     Mantle.logger.info("Loaded {} fluid textures in {} ms", map.size(), (System.nanoTime() - time) / 1000000f);
   }
 
+  /** Loads the textures right away, for those that need them before the listener runs */
+  public static void reload(ResourceManager manager) {
+    INSTANCE.onReloadSafe(manager);
+  }
+
   /** Gets the texture for the given fluid, using the still fluid's texture for flowing fluids */
   public static FluidTexture getData(Fluid fluid) {
+    //? if <26.4 {
     if (fluid instanceof FlowingFluid flowing) {
       fluid = flowing.getSource();
     }
+    //?}
     return INSTANCE.textures.getOrDefault(fluid, FALLBACK);
   }
 
