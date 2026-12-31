@@ -326,6 +326,7 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible method net/minecraft/world/item/crafting/RecipeMap <init> (Lcom/google/common/collect/Multimap;Ljava/util/Map;)V
 #?}
 #? if <1.19.3 {
+#accessible class net/minecraft/world/item/crafting/SimpleCookingSerializer$CookieBaker
 #accessible field com/mojang/math/Vector3f x F
 #accessible field com/mojang/math/Vector3f y F
 #accessible field com/mojang/math/Vector3f z F
@@ -352,9 +353,8 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
 #accessible method net/minecraft/world/item/crafting/Ingredient <init> (Ljava/util/stream/Stream;)V
 #accessible field net/minecraft/world/item/crafting/Ingredient itemStacks [Lnet/minecraft/world/item/ItemStack;
 #extendable method net/minecraft/world/item/crafting/Ingredient dissolve ()V
-#accessible class net/minecraft/world/item/crafting/SimpleCookingSerializer$CookieBaker
 #?}
-#? if >=1.17 <1.19 {
+#? if >=1.17 <1.19.3 {
 #accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
 #accessible method net/minecraft/client/renderer/blockentity/BlockEntityRenderers register (Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V
 #?}

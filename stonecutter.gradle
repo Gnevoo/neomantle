@@ -115,6 +115,8 @@ stonecutter.parameters {
     if (current.parsed.matches('<1.19.3')) {
         replacements {
             string(true) {
+                replace('LandPathNodeTypesRegistry', 'BlockPathTypeRegistry')
+                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'slimeknights.mantle.compat.BlockPathTypeRegistry')
                 replace('net.minecraft.core.registries.', 'slimeknights.mantle.compat.registry.')
                 replace('import net.minecraft.core.HolderLookup;', 'import net.minecraft.core.RegistryAccess;')
                 replace('HolderLookup.Provider', 'RegistryAccess')
@@ -242,6 +244,14 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.19 <1.19.3')) {
+        replacements {
+            string(true) {
+                // the same jar runs on 1.19 and 1.19.1, whose Fabric API does not have it
+                replace('net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback', 'slimeknights.mantle.compat.client.CoreShaderRegistrationCallback')
+            }
+        }
+    }
     if (current.parsed.matches('<1.18.2')) {
         // the registries had neither holders nor tags
         def owner = '((?:\\w+(?:\\([\\w.]*\\))?\\.)*\\w+(?:\\([\\w.]*\\))?)'
@@ -316,8 +326,6 @@ stonecutter.parameters {
                 replace('cache.writeIfNeeded(', 'slimeknights.mantle.compat.data.StableJson.writeIfNeeded(cache, ')
                 replace('DataProvider.KEY_COMPARATOR', 'slimeknights.mantle.compat.data.StableJson.KEY_COMPARATOR')
                 replace('BufferUploader.drawWithShader(buffer.end())', 'slimeknights.mantle.compat.CompatUtil.draw(buffer)')
-                replace('LandPathNodeTypesRegistry', 'BlockPathTypeRegistry')
-                replace('net.fabricmc.fabric.api.registry.LandPathNodeTypesRegistry', 'slimeknights.mantle.compat.BlockPathTypeRegistry')
                 replace('.noLootTable()', '.noDrops()')
                 replace('BuiltinDimensionTypes.OVERWORLD', 'DimensionType.OVERWORLD_LOCATION')
                 replace('import net.minecraft.world.level.dimension.BuiltinDimensionTypes;', 'import net.minecraft.world.level.dimension.DimensionType;')

@@ -1,6 +1,6 @@
 package slimeknights.mantle.compat.client;
 
-//? if >=1.17 <1.18.2 {
+//? if (>=1.17 <1.18.2) || (>=1.19 <1.19.3) {
 /*import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;

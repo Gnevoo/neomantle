@@ -1,6 +1,6 @@
 package slimeknights.mantle.mixin.client;
 
-//? if >=1.17 <1.19 {
+//? if >=1.17 <1.19.3 {
 /*import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.resources.ResourceLocation;

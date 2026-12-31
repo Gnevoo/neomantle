@@ -150,7 +150,19 @@ public class BookScreen extends Screen {
       }
     });
     *///?} else {
-    return new Font(rl -> base.getFontSet(font)/*? if >=1.19 {*/, false/*?}*/);
+    //? if >=1.19 <1.19.3 {
+    /*// the second parameter came with 1.19.1
+    java.util.function.Function<ResourceLocation,net.minecraft.client.gui.font.FontSet> fonts = rl -> base.getFontSet(font);
+    try {
+      java.lang.reflect.Constructor<?> constructor = Font.class.getConstructors()[0];
+      return (Font)(constructor.getParameterCount() == 1 ? constructor.newInstance(fonts) : constructor.newInstance(fonts, false));
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException("Cannot create the font of the book", e);
+    }
+    *///?} elif <1.19 {
+    /*return new Font(rl -> base.getFontSet(font));
+    *///?} else
+    return new Font(rl -> base.getFontSet(font), false);
     //?}
   }
 

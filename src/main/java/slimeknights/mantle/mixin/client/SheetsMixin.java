@@ -1,6 +1,6 @@
 package slimeknights.mantle.mixin.client;
 
-//? if <1.19 {
+//? if <1.19.3 {
 /*import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Finds the textures of the signs of mods in their own folder, which the Fabric API does since 1.19
+// Finds the textures of the signs of mods in their own folder, which the Fabric API does since the last ones of 1.19.2
 @Mixin(Sheets.class)
 public class SheetsMixin {
   @Inject(method = /^? if >=1.17 {^/"createSignMaterial"/^?} else {^//^"signTexture"^//^?}^/, at = @At("HEAD"), cancellable = true)

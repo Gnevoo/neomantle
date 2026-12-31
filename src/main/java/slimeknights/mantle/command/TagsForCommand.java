@@ -180,7 +180,7 @@ public class TagsForCommand {
   private static int heldFluid(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
     CommandSourceStack source = context.getSource();
     ItemStack stack = source.getPlayerOrException().getMainHandItem();
-    Fluid fluid = getStoredFluid(ContainerItemContext./*? if <1.19 {*//*withInitial*//*?} else {*/withConstant/*?}*/(stack).find(FluidStorage.ITEM));
+    Fluid fluid = getStoredFluid(ContainerItemContext./*? if <1.19.3 {*//*withInitial*//*?} else {*/withConstant/*?}*/(stack).find(FluidStorage.ITEM));
     if (fluid != null) {
       return printOwningTags(context, BuiltInRegistries.FLUID, fluid);
     }

@@ -69,6 +69,11 @@ dependencies {
     add(isUnobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc:fabric-loader:${fabric_loader_version}")
     add(isUnobfuscated ? 'implementation' : 'modImplementation', "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 
+    if (stonecutter.current.version == '1.19.2') {
+        // the custom ingredients, for the Fabric API of 1.19 and 1.19.1. The loader takes the one of the Fabric API if it is newer
+        include "net.fabricmc.fabric-api:fabric-recipe-api-v1:${fabric_recipe_api_version}"
+    }
+
     // JEI has no version for Fabric 1.21.2 to 1.21.4
     if (project.hasProperty('jei_version')) {
         add isUnobfuscated ? 'compileOnly' : 'modCompileOnly', "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
@@ -103,7 +108,7 @@ if (isLegacy) {
 
 processResources {
     // Fabric API had another ID before 1.18
-    def values = [fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18') ? 'fabric' : 'fabric-api', version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
+    def values = [fabric_api_id: stonecutter.eval(stonecutter.current.version, '<1.18.2') || stonecutter.current.version == '1.19.2' ? 'fabric' : 'fabric-api', version: version, minecraft_version: minecraft_version, minecraft: minecraft_range, java_version: java_version, fabric_api: fabric_api_minimum]
     inputs.properties values
     filesMatching('fabric.mod.json') { expand values }
 }
@@ -115,7 +120,7 @@ if (stonecutter.eval(stonecutter.current.version, '<1.20.5')) {
     }
 }
 
-// the fog had one shape, and only the game had shaders so the names of ours have no namespace
+// the fog had one shape. Only the game had shaders, so the names of ours have no namespace
 if (stonecutter.eval(stonecutter.current.version, '<1.18')) {
     processResources {
         filesMatching('assets/mantle/shaders/core/fluid.vsh') { filter {
@@ -124,6 +129,11 @@ if (stonecutter.eval(stonecutter.current.version, '<1.18')) {
         filesMatching('assets/mantle/shaders/core/fluid.json') { filter {
             it.contains('"IViewRotMat"') || it.contains('"FogShape"') ? '' : it.replace('0.0, 0.0, 0.0, 0.0 ] },', '0.0, 0.0, 0.0, 0.0 ] }')
         } }
+    }
+}
+if (stonecutter.eval(stonecutter.current.version, '<1.18') || stonecutter.current.version == '1.19.2') {
+    // and the Fabric API of 1.19 and 1.19.1 does not load those of the mods
+    processResources {
         filesMatching('assets/mantle/shaders/core/*.json') { filter { it.replace('": "mantle:', '": "mantle/') } }
     }
 }
