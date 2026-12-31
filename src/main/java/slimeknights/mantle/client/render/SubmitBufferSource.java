@@ -39,11 +39,14 @@ public final class SubmitBufferSource implements MultiBufferSource {
   public void submit() {
     // the position is already in the vertices
     PoseStack pose = new PoseStack();
-    buffers.forEach((type, recorder) -> {
+    // the game draws the types of the same order in any order, but layers at the same place need to keep theirs
+    int order = 0;
+    for (Map.Entry<RenderType,Recorder> entry : buffers.entrySet()) {
+      Recorder recorder = entry.getValue();
       if (!recorder.data.isEmpty()) {
-        collector.submitCustomGeometry(pose, type, (last, consumer) -> recorder.replay(consumer));
+        collector.order(order++).submitCustomGeometry(pose, entry.getKey(), (last, consumer) -> recorder.replay(consumer));
       }
-    });
+    }
     buffers.clear();
   }
 
