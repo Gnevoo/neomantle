@@ -242,10 +242,14 @@ public class GuiGraphics {
 
   public void renderItemDecorations(Font font, ItemStack stack, int x, int y) {
     /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderGuiItemDecorations(font, stack, x, y));^//^?} else {^/this.minecraft.getItemRenderer().renderGuiItemDecorations(this.pose, font, stack, x, y);/^?}^/
+    // the text disables it, and then what is drawn later covers the item
+    RenderSystem.enableDepthTest();
   }
 
   public void renderItemDecorations(Font font, ItemStack stack, int x, int y, @Nullable String text) {
     /^? if <1.19.4 {^//^renderItemWithPose(() -> this.minecraft.getItemRenderer().renderGuiItemDecorations(font, stack, x, y, text));^//^?} else {^/this.minecraft.getItemRenderer().renderGuiItemDecorations(this.pose, font, stack, x, y, text);/^?}^/
+    // the text disables it, and then what is drawn later covers the item
+    RenderSystem.enableDepthTest();
   }
 
   //? if <1.17 {
