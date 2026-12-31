@@ -26,9 +26,10 @@ public final class Holders {
 
   // Access to the registries that do not depend on the world
   public static final RegistryAccess BUILTIN_ACCESS = new RegistryAccess() {
+    @SuppressWarnings("unchecked")
     @Override
     public <E> Optional<net.minecraft.core.WritableRegistry<E>> /^? if <1.17 {^//^registry(ResourceKey<? extends Registry<E>> key)^//^?} else {^/ownedRegistry(ResourceKey<? extends Registry<? extends E>> key)/^?}^/ {
-      return Optional.empty();
+      /^? if <1.17 {^//^return Optional.ofNullable((net.minecraft.core.WritableRegistry<E>)((Registry<Registry<?>>)Registry.REGISTRY).get(key.location()));^//^?} else {^/return Optional.empty();/^?}^/
     }
   };
 

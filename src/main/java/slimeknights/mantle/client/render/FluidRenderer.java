@@ -348,19 +348,19 @@ public class FluidRenderer {
     Vector3f to = cube.getToScaled();
     if (flip) {
       // if the scaled min is above the end, skip this cube entirely
-      if (scaledY > to.y) return;
+      if (scaledY > to.y()) return;
       // if the scaled min is below our start, render the full thing
-      if (scaledY > from.y) {
+      if (scaledY > from.y()) {
         from = /*? if <1.19.3 {*//*from.copy()*//*?} else {*/new Vector3f(from)/*?}*/;
-        from.y = scaledY;
+        from.set(from.x(), scaledY, from.z());
       }
     } else {
       // if the scaled max is below the start, skip this cube entirely
-      if (scaledY < from.y) return;
+      if (scaledY < from.y()) return;
       // if the scaled max is above our end, render the full thing
-      if (scaledY < to.y) {
+      if (scaledY < to.y()) {
         to = /*? if <1.19.3 {*//*to.copy()*//*?} else {*/new Vector3f(to)/*?}*/;
-        to.y = scaledY;
+        to.set(to.x(), scaledY, to.z());
       }
     }
     // draw cuboid
@@ -391,8 +391,8 @@ public class FluidRenderer {
     }
 
     // figure out the height to render the fluids
-    float minY = cube.getFromScaled().y;
-    float maxY = cube.getToScaled().y;
+    float minY = cube.getFromScaled().y();
+    float maxY = cube.getToScaled().y();
     float height = (fluid.getAmount() - offset) / capacity;
     boolean flip = flipGas && info.upsideDown();
     float scaledY;
@@ -433,8 +433,8 @@ public class FluidRenderer {
     VertexConsumer consumer = buffer.getBuffer(MantleRenderTypes.FLUID);
 
     // figure out the height to render the fluids
-    float minY = model.getMinScaled().y;
-    float maxY = model.getMaxScaled().y;
+    float minY = model.getMinScaled().y();
+    float maxY = model.getMaxScaled().y();
     float height = (fluid.getAmount() - offset) / capacity;
     boolean flip = flipGas && info.upsideDown();
     float scaledY;

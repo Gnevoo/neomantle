@@ -339,6 +339,11 @@ def downgradeTrimMaterial = { Map trim ->
     return trim
 }
 
+if (stonecutter.eval(stonecutter.current.version, '<1.17')) {
+    // items of 1.17 that the common tags have. A tag with a missing item is not loaded at all
+    missingIds << 'minecraft:copper_ingot'
+}
+
 def downgradeTag = { Map tag ->
     if (tag.values instanceof List) {
         tag.values = tag.values.findAll { entry ->
@@ -517,6 +522,7 @@ tasks.named('processResources') {
             }
             def file = new File(destinationDir, extra.path)
             def tag = new JsonSlurper().parse(extra.file)
+            downgradeTag(tag)
             if (file.exists()) {
                 tag.values = (tag.values + new JsonSlurper().parse(file).values).unique()
             }
