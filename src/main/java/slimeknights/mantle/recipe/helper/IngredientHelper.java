@@ -128,7 +128,7 @@ public final class IngredientHelper {
         return custom.getMatchingStacks().toArray(ItemStack[]::new);
       }
       // tags may contain air when a mod adds a block without an item
-      return key.items().stream().map(ItemStack::new).filter(stack -> !stack.isEmpty()).toArray(ItemStack[]::new);
+      return key.items()/^? if >=1.21.4 {^//^^//^?} else {^/.stream()/^?}^/.map(ItemStack::new).filter(stack -> !stack.isEmpty()).toArray(ItemStack[]::new);
     });
   }
 
@@ -142,8 +142,8 @@ public final class IngredientHelper {
     List<ItemStack> getMatchingStacks();
 
     @Override
-    default List<Holder<Item>> getMatchingItems() {
-      return getMatchingStacks().stream().map(ItemStack::getItemHolder).distinct().toList();
+    default /^? if >=1.21.4 {^//^java.util.stream.Stream^//^?} else {^/List/^?}^/<Holder<Item>> getMatchingItems() {
+      return getMatchingStacks().stream().map(ItemStack::getItemHolder).distinct()/^? if >=1.21.4 {^//^^//^?} else {^/.toList()/^?}^/;
     }
 
     @Override
@@ -180,8 +180,8 @@ public final class IngredientHelper {
     }
 
     @Override
-    public List<Holder<Item>> getMatchingItems() {
-      return List.of();
+    public /^? if >=1.21.4 {^//^java.util.stream.Stream^//^?} else {^/List/^?}^/<Holder<Item>> getMatchingItems() {
+      return /^? if >=1.21.4 {^//^java.util.stream.Stream^//^?} else {^/List/^?}^/.of();
     }
 
     @Override

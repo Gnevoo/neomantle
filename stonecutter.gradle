@@ -31,6 +31,38 @@ stonecutter.parameters {
             }
         }
     }
+    if (current.parsed.matches('>=1.21.2 <1.21.4')) {
+        replacements {
+            string(true) {
+                replace('net.minecraft.client.renderer.block.model.ItemOverrides', 'net.minecraft.client.renderer.block.model.BakedOverrides')
+                replace('getOverrides()', 'overrides()')
+                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
+            }
+        }
+    }
+    if (current.parsed.matches('>=1.21.4')) {
+        replacements {
+            string(true) {
+                // Mantle keeps the overrides, vanilla removed them
+                replace('net.minecraft.client.renderer.block.model.ItemOverrides', 'slimeknights.mantle.client.model.item.BakedOverrides')
+                replace('ItemOverrides getOverrides()', 'BakedOverrides overrides()')
+                replace('net.minecraft.client.renderer.item.ItemProperties;', 'slimeknights.mantle.client.model.item.ItemProperties;')
+                replace('net.minecraft.client.renderer.item.ItemPropertyFunction;', 'slimeknights.mantle.client.model.item.ItemPropertyFunction;')
+                replace('net.minecraft.client.color.item.ItemColor;', 'slimeknights.mantle.client.model.item.ItemColor;')
+                replace('ColorProviderRegistry.ITEM.', 'slimeknights.mantle.client.model.item.ItemColorRegistry.')
+                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
+                replace('InventoryMenu.BLOCK_ATLAS', 'net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS')
+                replace('BlockModel.FACE_BAKERY.', 'net.minecraft.client.renderer.block.model.FaceBakery.')
+                replace(' BlockModel.bakeFace(', ' SimpleBakedModel.bakeFace(')
+                replace('import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;', 'import slimeknights.mantle.client.model.baked.ForwardingBakedModel;')
+                replace('import net.fabricmc.fabric.api.renderer.v1.RendererAccess;', 'import net.fabricmc.fabric.api.renderer.v1.Renderer;')
+                replace('RendererAccess.INSTANCE.getRenderer()', 'Renderer.get()')
+            }
+            regex(true) {
+                replace('\\b(\\w+)\\.getOverrides\\(\\)', 'slimeknights.mantle.client.model.item.BakedOverrides.of($1)', '', '')
+            }
+        }
+    }
     if (current.parsed.matches('>=1.21.2')) {
         replacements {
             string(true) {
@@ -73,11 +105,9 @@ stonecutter.parameters {
                 replace('::getCookingTime', '::cookingTime')
                 replace('::getExperience', '::experience')
                 replace('.getNormal()', '.getUnitVec3i()')
-                replace('Function<ResourceLocation,UnbakedModel>', 'UnbakedModel.Resolver')
                 replace('modelGetter.apply(', 'modelGetter.resolve(')
                 replace('.resolveParents(modelGetter)', '.resolveDependencies(modelGetter)')
                 replace('extends ItemOverrides {', 'extends slimeknights.mantle.client.model.DynamicOverrides {')
-                replace('getOverrides()', 'overrides()')
                 replace('new SimpleBakedModel.Builder(', 'new slimeknights.mantle.client.model.util.BakedModelBuilder(')
                 replace('RenderType.entityTranslucentCull(', 'RenderType.itemEntityTranslucentCull(')
                 replace(' entityTranslucentCull(', ' itemEntityTranslucentCull(')
@@ -100,7 +130,7 @@ stonecutter.parameters {
                 replace('ItemPredicate.Builder.item().of(', 'ItemPredicate.Builder.item().of(slimeknights.mantle.util.RegistryCompat.ITEMS, ')
             }
             regex(true) {
-                replace('\\bItemOverrides\\b', 'BakedOverrides', '', '')
+                replace('(?<!block\\.model\\.)\\bItemOverrides\\b', 'BakedOverrides', '', '')
                 replace('\\bLootContextParamSet\\b', 'ContextKeySet', '', '')
                 replace('\\bLootContextParam\\b', 'ContextKey', '', '')
                 replace('(?<!/)\\bRecipeManager (manager|recipes)\\b', 'RecipeMap $1', '', '')

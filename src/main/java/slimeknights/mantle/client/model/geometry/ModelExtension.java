@@ -16,8 +16,8 @@ import java.util.function.Function;
  * @param rootTransform  Transformation from the key {@code transform}
  * @param renderType     Render type from the key {@code render_type}
  */
-public record ModelExtension(@Nullable UnbakedGeometry geometry, @Nullable RootTransform rootTransform, @Nullable ModelRenderType renderType) {
-  public static final ModelExtension EMPTY = new ModelExtension(null, null, null);
+public record ModelExtension(@Nullable UnbakedGeometry geometry, @Nullable RootTransform rootTransform, @Nullable ModelRenderType renderType/*? if >=1.21.4 {*//*, java.util.List<slimeknights.mantle.client.model.item.ItemOverride> overrides*//*?}*/) {
+  public static final ModelExtension EMPTY = new ModelExtension(null, null, null/*? if >=1.21.4 {*//*, java.util.List.of()*//*?}*/);
 
   /** Added to {@link BlockModel} with a mixin */
   public interface Holder {
@@ -27,14 +27,14 @@ public record ModelExtension(@Nullable UnbakedGeometry geometry, @Nullable RootT
   }
 
   /** Gets the extension of the model without its parents */
-  public static ModelExtension get(BlockModel model) {
-    return ((Holder)model).mantle$getExtension();
+  public static ModelExtension get(/*? if >=1.21.4 {*//*net.minecraft.client.resources.model.UnbakedModel*//*?} else {*/BlockModel/*?}*/ model) {
+    return /*? if >=1.21.4 {*//*!(model instanceof Holder) ? EMPTY : *//*?}*/((Holder)model).mantle$getExtension();
   }
 
   /** Gets a property from the model or the closest parent that has it */
   @Nullable
-  public static <T> T find(BlockModel model, Function<ModelExtension,T> property) {
-    for (BlockModel current = model; current != null; current = current.parent) {
+  public static <T> T find(/*? if >=1.21.4 {*//*net.minecraft.client.resources.model.UnbakedModel*//*?} else {*/BlockModel/*?}*/ model, Function<ModelExtension,T> property) {
+    for (/*? if >=1.21.4 {*//*net.minecraft.client.resources.model.UnbakedModel current = model; current != null; current = current.getParent()*//*?} else {*/BlockModel current = model; current != null; current = current.parent/*?}*/) {
       T value = property.apply(get(current));
       if (value != null) {
         return value;
@@ -48,6 +48,11 @@ public record ModelExtension(@Nullable UnbakedGeometry geometry, @Nullable RootT
     UnbakedGeometry geometry = GeometryLoaders.read(json, context);
     RootTransform transform = json.has("transform") ? RootTransform.read(json.get("transform")) : null;
     ModelRenderType renderType = json.has("render_type") ? ModelRenderType.byId(ResourceLocation.parse(GsonHelper.getAsString(json, "render_type"))) : null;
+    //? if >=1.21.4 {
+    /*var overrides = slimeknights.mantle.client.model.item.ItemOverride.read(json);
+    return geometry == null && transform == null && renderType == null && overrides.isEmpty() ? EMPTY : new ModelExtension(geometry, transform, renderType, overrides);
+    *///?} else {
     return geometry == null && transform == null && renderType == null ? EMPTY : new ModelExtension(geometry, transform, renderType);
+    //?}
   }
 }

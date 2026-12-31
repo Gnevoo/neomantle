@@ -67,7 +67,7 @@ public class SimpleBlockModel implements UnbakedGeometry {
   @Getter
   private final Map<String,Either<Material,String>> textures;
   @Getter
-  private BlockModel parent;
+  private /*? if >=1.21.4 {*//*UnbakedModel*//*?} else {*/BlockModel/*?}*/ parent;
 
   /**
    * Creates a new simple block model
@@ -96,7 +96,18 @@ public class SimpleBlockModel implements UnbakedGeometry {
    * @return  Elements in the model
    */
   public List<BlockElement> getElements() {
+    //? if >=1.21.4 {
+    /*if (parts.isEmpty()) {
+      for (UnbakedModel current = parent; current != null; current = current.getParent()) {
+        if (current instanceof BlockModel model && !model.getElements().isEmpty()) {
+          return model.getElements();
+        }
+      }
+    }
+    return parts;
+    *///?} else {
     return parts.isEmpty() && parent != null ? parent.getElements() : parts;
+    //?}
   }
 
   /**
@@ -104,6 +115,10 @@ public class SimpleBlockModel implements UnbakedGeometry {
    * @return  Iterable of texture maps
    */
   public Iterable<Map<String,Either<Material,String>>> getTextureMaps() {
+    //? if >=1.21.4 {
+    /*var parents = slimeknights.mantle.client.model.geometry.BlockModelContext.getTextureMaps(parent);
+    return textures.isEmpty() ? parents : com.google.common.collect.Iterables.concat(List.of(textures), parents);
+    *///?} else {
     return () -> new AbstractIterator<>() {
       private boolean returnedOwn = false;
       @Nullable
@@ -125,6 +140,7 @@ public class SimpleBlockModel implements UnbakedGeometry {
         return map;
       }
     };
+    //?}
   }
 
   /* Textures */
@@ -136,7 +152,9 @@ public class SimpleBlockModel implements UnbakedGeometry {
       return;
     }
 
-    //? if >=1.21.2 {
+    //? if >=1.21.4 {
+    /*parent = modelGetter.resolve(parentLocation);
+    *///?} elif >=1.21.2 {
     /*// the resolver also finds the parents of the parent, and warns about loops
     if (!(modelGetter.resolve(parentLocation) instanceof BlockModel blockModel)) {
       throw new IllegalStateException("BlockModel parent has to be a block model.");
@@ -316,13 +334,17 @@ public class SimpleBlockModel implements UnbakedGeometry {
     // textures, empty map if missing
     Map<String,Either<Material,String>> textureMap;
     if (json.has("textures")) {
-      ResourceLocation atlas = InventoryMenu.BLOCK_ATLAS;
       JsonObject textures = GsonHelper.getAsJsonObject(json, "textures");
+      //? if >=1.21.4 {
+      /*textureMap = Map.copyOf(slimeknights.mantle.client.model.geometry.BlockModelContext.getTextures(net.minecraft.client.renderer.block.model.TextureSlots.parseTextureMap(textures, InventoryMenu.BLOCK_ATLAS)));
+      *///?} else {
+      ResourceLocation atlas = InventoryMenu.BLOCK_ATLAS;
       Map<String,Either<Material,String>> builder = new HashMap<>(textures.size());
       for (Entry<String,JsonElement> entry : textures.entrySet()) {
         builder.put(entry.getKey(), BlockModel.Deserializer.parseTextureLocationOrReference(atlas, entry.getValue().getAsString()));
       }
       textureMap = Map.copyOf(builder);
+      //?}
     } else {
       textureMap = Map.of();
     }

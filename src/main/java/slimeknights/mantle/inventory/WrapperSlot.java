@@ -76,7 +76,7 @@ public class WrapperSlot extends Slot {
   }
 
   @Override
-  public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+  public /*? if >=1.21.4 {*//*ResourceLocation*//*?} else {*/Pair<ResourceLocation, ResourceLocation>/*?}*/ getNoItemIcon() {
     return this.parent.getNoItemIcon();
   }
 

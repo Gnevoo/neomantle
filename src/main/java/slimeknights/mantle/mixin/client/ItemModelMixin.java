@@ -1,6 +1,6 @@
 package slimeknights.mantle.mixin.client;
 
-//? if >=1.21.2 {
+//? if >=1.21.2 <1.21.4 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.block.model.BakedOverrides;

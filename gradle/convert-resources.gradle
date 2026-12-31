@@ -57,6 +57,16 @@ def convertAtlas = { String text ->
     text.replaceAll(/trims\/models\/armor\/(\w+)_leggings"/, 'trims/entity/humanoid_leggings/$1"').replace('trims/models/armor/', 'trims/entity/humanoid/')
 }
 
+/** Items name their model in another file. Ours draws the model as older versions did, skulls are drawn by vanilla */
+def itemFile = { String id, String text ->
+    def path = id.substring(id.indexOf(':') + 1)
+    def model = new JsonSlurper().parseText(text).parent == 'minecraft:item/template_skull'
+        ? [type: 'minecraft:special', base: 'minecraft:item/template_skull', model: [type: 'minecraft:head', kind: path - '_head']]
+        : [type: 'mantle:item', model: id.replace(':', ':item/')]
+    return JsonOutput.toJson([model: model])
+}
+def hasItemFiles = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
+
 // tags only this version needs, such as the conventional ones its Fabric API does not have. Added to the generated ones
 def extraTags = rootProject.fileTree("src/compat/${project.name}") { include 'data/*/tags/**/*.json' }
 
@@ -71,6 +81,14 @@ tasks.named('processResources') {
             def converted = path.startsWith('data/') ? convertData(path, text) : path.contains('/atlases/') ? convertAtlas(text) : convertShader(text)
             if (converted != text) {
                 file.setText(converted, 'UTF-8')
+            }
+        }
+        if (hasItemFiles) {
+            fileTree(destinationDir).matching { include 'assets/*/models/item/*.json' }.each { file ->
+                def assets = file.parentFile.parentFile.parentFile
+                def item = new File(assets, "items/${file.name}")
+                item.parentFile.mkdirs()
+                item.setText(itemFile("${assets.name}:${file.name - '.json'}", file.getText('UTF-8')), 'UTF-8')
             }
         }
         extraTags.visit { extra ->

@@ -51,6 +51,13 @@ public class TemplateLevel extends Level {
   private final Map<MapId, MapItemSavedData> maps = new HashMap<>();
   private final Scoreboard scoreboard = new Scoreboard();
   private final TickRateManager tickRateManager = new TickRateManager();
+  //? if >=1.21.4 {
+  /*@Override
+  public java.util.Collection<net.minecraft.world.entity.boss.EnderDragonPart> dragonParts() {
+    return List.of();
+  }
+  *///?}
+
   //? if <1.21.2
   private final RecipeManager recipeManager;
   private final TemplateChunkSource chunkSource;

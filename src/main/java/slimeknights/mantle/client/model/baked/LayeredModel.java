@@ -1,6 +1,7 @@
 package slimeknights.mantle.client.model.baked;
 
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
+//? if <1.21.4
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
@@ -59,6 +60,21 @@ public class LayeredModel extends ForwardingBakedModel {
     return quads;
   }
 
+  //? if >=1.21.4 {
+  /*@Override
+  public void emitBlockQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, java.util.function.Predicate<net.minecraft.core.Direction> cullTest) {
+    for (BakedModel layer : layers) {
+      layer.emitBlockQuads(emitter, blockView, state, pos, randomSupplier, cullTest);
+    }
+  }
+
+  @Override
+  public void emitItemQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter, Supplier<RandomSource> randomSupplier) {
+    for (BakedModel layer : layers) {
+      layer.emitItemQuads(emitter, randomSupplier);
+    }
+  }
+  *///?} else {
   @Override
   public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
     for (BakedModel layer : layers) {
@@ -72,6 +88,7 @@ public class LayeredModel extends ForwardingBakedModel {
       layer.emitItemQuads(stack, randomSupplier, context);
     }
   }
+  //?}
 
   /**
    * Builder that groups consecutive quads with the same {@link ModelRenderType} into layers.

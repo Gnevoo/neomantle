@@ -1,5 +1,6 @@
 package slimeknights.mantle.mixin.client;
 
+//? if <1.21.4 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -21,3 +22,4 @@ abstract class ItemModelGeneratorMixin {
     return generated;
   }
 }
+//?}

@@ -13,7 +13,7 @@ import slimeknights.mantle.client.render.FluidCameraEffects;
 @Mixin(ScreenEffectRenderer.class)
 abstract class ScreenEffectRendererMixin {
   @Inject(method = "renderScreenEffect", at = @At("TAIL"))
-  private static void mantle$fluidOverlay(Minecraft minecraft, PoseStack poseStack, CallbackInfo ci) {
+  private static void mantle$fluidOverlay(Minecraft minecraft, PoseStack poseStack, /*? if >=1.21.4 {*//*net.minecraft.client.renderer.MultiBufferSource buffer, *//*?} else {*//*?}*/CallbackInfo ci) {
     if (minecraft.player != null && !minecraft.player.isSpectator()) {
       FluidCameraEffects.renderOverlay(minecraft, poseStack);
     }

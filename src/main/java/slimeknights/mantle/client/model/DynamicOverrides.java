@@ -2,7 +2,7 @@ package slimeknights.mantle.client.model;
 
 //? if >=1.21.2 {
 /*import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.block.model.BakedOverrides;
+/^? if >=1.21.4 {^//^import slimeknights.mantle.client.model.item.BakedOverrides;^//^?} else {^/import net.minecraft.client.renderer.block.model.BakedOverrides;/^?}^/
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
