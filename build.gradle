@@ -78,6 +78,13 @@ dependencies {
         // the conditions of the data files, for the Fabric API of 1.18
         include "net.fabricmc.fabric-api:fabric-resource-conditions-api-v1:1.0.2+d7c144a865"
     }
+    if (stonecutter.current.version == '1.17.1') {
+        // parts that the Fabric API of 1.17 does not have or has older. They work on both versions, and the loader takes the newest ones
+        ['api-base:0.4.0+cf39a74318', 'api-lookup-api-v1:1.5.0+e821752d18', 'content-registries-v0:0.4.1+3447790d18', 'entity-events-v1:1.4.1+377137cc18',
+         'item-api-v1:1.3.0+6617390918', 'lifecycle-events-v1:1.4.6+0392f3a618', 'mining-level-api-v1:1.0.3+cf39a74318', 'rendering-fluids-v1:0.2.1+cf39a74318',
+         'resource-conditions-api-v1:1.0.1+591a0f2118', 'resource-loader-v0:0.4.10+f09604ce18', 'tag-extensions-v0:1.2.3+cf39a74318',
+         'tool-attribute-api-v1:1.3.3+3b96517518', 'transfer-api-v1:1.5.4+cf39a74318'].each { include "net.fabricmc.fabric-api:fabric-${it}" }
+    }
 
     // JEI has no version for Fabric 1.21.2 to 1.21.4
     if (project.hasProperty('jei_version')) {
