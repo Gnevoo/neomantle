@@ -68,7 +68,7 @@ public final class ModelBaking {
     BakedOverrides baked = overrides.isEmpty() ? BakedOverrides.EMPTY : new BakedOverrides(baker, overrides);
     UnbakedGeometry geometry = ModelExtension.find(model, ModelExtension::geometry);
     if (geometry != null) {
-      return geometry.bake(new BlockModelContext(model), baker, mat -> /^? if >=26.1 {^//^baker.materials().get(new net.minecraft.client.resources.model.sprite.Material(mat.texture()), model).sprite()^//^?} else {^/baker.sprites().get(mat, model)/^?}^/, state, baked);
+      return geometry.bake(new BlockModelContext(model), baker, mat -> /^? if >=26.1 {^//^baker.materials().get(new net.minecraft.client.resources.model.sprite.Material(mat.texture()), model).sprite()^//^?} elif >=1.21.11 {^//^baker.sprites().get(slimeknights.mantle.client.AtlasCompat.anyAtlas(mat), model)^//^?} else {^/baker.sprites().get(mat, model)/^?}^/, state, baked);
     }
     TextureSlots slots = model.getTopTextureSlots();
     QuadCollection quads = model.bakeTopGeometry(slots, baker, state);
