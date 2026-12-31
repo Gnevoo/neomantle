@@ -1,6 +1,6 @@
 package slimeknights.mantle.mixin.client;
 
-//? if <1.18.2 {
+//? if <1.18 {
 /*import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;

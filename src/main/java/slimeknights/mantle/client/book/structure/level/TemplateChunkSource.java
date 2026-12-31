@@ -54,7 +54,7 @@ public class TemplateChunkSource extends ChunkSource {
 
   //? if >=1.17 {
   @Override
-  public void tick(BooleanSupplier hasMoreTime/*? if >=1.18 {*/, boolean tickChunks/*?}*/) {}
+  public void tick(BooleanSupplier hasMoreTime/*? if >=1.18.2 {*/, boolean tickChunks/*?}*/) {}
 
   //?}
 

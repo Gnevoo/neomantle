@@ -310,11 +310,6 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   public net.minecraft.world.level.TickList<Fluid> getLiquidTicks() {
     return net.minecraft.world.level.EmptyTickList.empty();
   }
-
-  @Override
-  public net.minecraft.tags.TagContainer getTagManager() {
-    return net.minecraft.tags.SerializationTags.getInstance();
-  }
   *///?} else {
   @Nonnull
   @Override
@@ -329,6 +324,13 @@ public class TemplateLevel extends Level /*? if >=26.1 {*//*implements net.minec
   }
 
   //?}
+
+  //? if <1.18.2 {
+  /*@Override
+  public net.minecraft.tags.TagContainer getTagManager() {
+    return net.minecraft.tags.SerializationTags.getInstance();
+  }
+  *///?}
 
   @Nonnull
   @Override

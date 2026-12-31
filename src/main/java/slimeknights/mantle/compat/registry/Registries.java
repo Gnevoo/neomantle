@@ -29,7 +29,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 //? if >=1.19
 import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
-//? if >=1.18.2
+//? if >=1.18
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 //? if >=1.19
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -74,7 +74,7 @@ public final class Registries {
   public static final ResourceKey<Registry<MenuType<?>>> MENU = Registry.MENU_REGISTRY;
   public static final ResourceKey<Registry<MobEffect>> MOB_EFFECT = Registry.MOB_EFFECT_REGISTRY;
   public static final ResourceKey<Registry<ParticleType<?>>> PARTICLE_TYPE = Registry.PARTICLE_TYPE_REGISTRY;
-//? if >=1.18.2
+//? if >=1.18
   public static final ResourceKey<Registry<PlacedFeature>> PLACED_FEATURE = Registry.PLACED_FEATURE_REGISTRY;
   public static final ResourceKey<Registry<Potion>> POTION = Registry.POTION_REGISTRY;
   public static final ResourceKey<Registry<RecipeSerializer<?>>> RECIPE_SERIALIZER = Registry.RECIPE_SERIALIZER_REGISTRY;

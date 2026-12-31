@@ -259,7 +259,9 @@ stonecutter.parameters {
         replacements {
             string(true) {
                 replace('Lnet/minecraft/tags/TagKey;', 'Lnet/minecraft/tags/Tag;')
-                replace('.byNameCodec()', '')
+                if (current.parsed.matches('<1.18')) {
+                    replace('.byNameCodec()', '')
+                }
                 replace('net.minecraft.server.ReloadableServerResources', 'net.minecraft.server.ServerResources')
                 replace('@Mixin(ReloadableServerResources.class)', '@Mixin(ServerResources.class)')
                 replace('net.minecraft.core.RegistryAccess.RegistryEntry', 'slimeknights.mantle.compat.registry.Holders.RegistryEntry')
