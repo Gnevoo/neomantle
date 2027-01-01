@@ -264,6 +264,11 @@ public abstract class InventoryBlockEntity extends NameableBlockEntity implement
    * Reads an inventory from the tag. Overwrites current content
    */
   public void readInventoryFromNBT(CompoundTag tag, HolderLookup.Provider registries) {
+    // reading replaces the contents, otherwise slots that are empty in the tag keep their old stack
+    // tags without the list, such as most synced ones, say nothing about the contents
+    if (tag.contains(TAG_ITEMS)) {
+      this.inventory.clear();
+    }
     ListTag list = tag.getList(TAG_ITEMS, Tag.TAG_COMPOUND);
 
     for (int i = 0; i < list.size(); ++i) {

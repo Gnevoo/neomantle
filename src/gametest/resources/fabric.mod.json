@@ -10,7 +10,8 @@
     ],
     "fabric-gametest": [
       "slimeknights.mantle.gametest.FluidGameTests",
-      "slimeknights.mantle.gametest.PlayerGameTests"
+      "slimeknights.mantle.gametest.PlayerGameTests",
+      "slimeknights.mantle.gametest.InventoryGameTests"
     ]
   },
   "depends": {
