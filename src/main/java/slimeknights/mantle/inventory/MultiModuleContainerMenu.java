@@ -218,13 +218,15 @@ public class MultiModuleContainerMenu<TILE extends BlockEntity> extends BaseCont
       return false;
     }
 
+    boolean nothingDone = true;
     for (AbstractContainerMenu submodule : containers) {
-      if (this.moveToContainer(itemstack, submodule)) {
-        return true;
+      nothingDone &= this.moveToContainer(itemstack, submodule);
+      if (itemstack.isEmpty()) {
+        break;
       }
     }
 
-    return false;
+    return nothingDone;
   }
 
   protected boolean moveToContainer(ItemStack itemstack, AbstractContainerMenu container) {
@@ -237,13 +239,15 @@ public class MultiModuleContainerMenu<TILE extends BlockEntity> extends BaseCont
       return false;
     }
 
+    boolean nothingDone = true;
     for (AbstractContainerMenu submodule : containers) {
-      if (this.refillContainer(itemstack, submodule)) {
-        return true;
+      nothingDone &= this.refillContainer(itemstack, submodule);
+      if (itemstack.isEmpty()) {
+        break;
       }
     }
 
-    return false;
+    return nothingDone;
   }
 
   protected boolean refillContainer(ItemStack itemstack, AbstractContainerMenu container) {
