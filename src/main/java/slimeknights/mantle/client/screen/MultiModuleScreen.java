@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 //? if >=1.21.9 {
 /*import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 *///?}
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -411,7 +410,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-    return this.mouseClicked(event.x(), event.y(), event.button());
+    return this.mouseClicked(event.x(), event.y(), MouseButtons.fromGame(event.button()));
   }
   *///?}
 
@@ -427,7 +426,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
 
     //? if >=1.21.9 {
-    /*return super.mouseClicked(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(mouseButton, 0)), false);
+    /*return super.mouseClicked(MouseButtons.event(mouseX, mouseY, mouseButton), false);
     *///?} else {
     return super.mouseClicked(mouseX, mouseY, mouseButton);
     //?}
@@ -436,7 +435,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-    return this.mouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+    return this.mouseDragged(event.x(), event.y(), MouseButtons.fromGame(event.button()), dragX, dragY);
   }
   *///?}
 
@@ -452,7 +451,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
 
     //? if >=1.21.9 {
-    /*return super.mouseDragged(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(clickedMouseButton, 0)), timeSinceLastClick, unkowwn);
+    /*return super.mouseDragged(MouseButtons.event(mouseX, mouseY, clickedMouseButton), timeSinceLastClick, unkowwn);
     *///?} else {
     return super.mouseDragged(mouseX, mouseY, clickedMouseButton, timeSinceLastClick, unkowwn);
     //?}
@@ -474,7 +473,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseReleased(MouseButtonEvent event) {
-    return this.mouseReleased(event.x(), event.y(), event.button());
+    return this.mouseReleased(event.x(), event.y(), MouseButtons.fromGame(event.button()));
   }
   *///?}
 
@@ -495,7 +494,7 @@ public class MultiModuleScreen<CONTAINER extends MultiModuleContainerMenu<?>> ex
     }
 
     //? if >=1.21.9 {
-    /*return super.mouseReleased(new MouseButtonEvent(mouseX, mouseY, new MouseButtonInfo(state, 0)));
+    /*return super.mouseReleased(MouseButtons.event(mouseX, mouseY, state));
     *///?} else {
     return super.mouseReleased(mouseX, mouseY, state);
     //?}

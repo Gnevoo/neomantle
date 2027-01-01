@@ -1,5 +1,6 @@
 package slimeknights.mantle.client.screen.book.element;
 
+import slimeknights.mantle.client.screen.MouseButtons;
 import slimeknights.mantle.client.screen.book.ArrowButton;
 
 public class AnimationToggleElement extends ArrowElement {
@@ -22,7 +23,7 @@ public class AnimationToggleElement extends ArrowElement {
   public void mouseClicked(double mouseX, double mouseY, int mouseButton) {
     if (this.button != null && this.isHovered(mouseX, mouseY)) {
       //? if >=1.21.9 {
-      /*this.button.onPress(new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, new net.minecraft.client.input.MouseButtonInfo(mouseButton, 0)));
+      /*this.button.onPress(MouseButtons.event(mouseX, mouseY, mouseButton));
       *///?} else {
       this.button.onPress();
       //?}
