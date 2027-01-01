@@ -25,7 +25,7 @@ puede compartir jar es un proyecto de Gradle con el nombre de la más nueva:
 | `1.21.11` | 1.21.11 | `ResourceLocation` pasa a llamarse `Identifier`, los `RenderType` se hacen con `RenderSetup` y los permisos son conjuntos. Los `BakedQuad` ya no llevan un color por vértice: `ColoredQuad` lo guarda aparte. |
 | `26.1.2` | 26.1, 26.1.1 y 26.1.2 | Java 25. Minecraft ya no viene ofuscado: Loom no remapea y el jar sale de `jar`, no de `remapJar`. Muchas clases cambian de nombre o de paquete (`>=26.1` en `stonecutter.gradle`), las pantallas usan `extract*` en lugar de `render*`, y los quads guardan color y luz con `QuadTransforms.VertexData`. |
 | `26.2` | 26.2 | `MultiBufferSource` desaparece y Mantle lleva una copia de la interfaz. Lo que se dibuja encima del juego está en `Hud`. |
-| `26.3` | 26.3 | El dibujado bajo nivel pasa a `com.mojang.renderpearl` y los shaders se compilan también para Vulkan: `convert-resources.gradle` les pone los `layout(location)`. Necesita Fabric Loader 0.19.3. |
+| `26.3` | 26.3 | El dibujado bajo nivel pasa a `com.mojang.renderpearl` y los shaders se compilan también para Vulkan: `convert-resources.gradle` les pone los `layout(location)`. Necesita Fabric Loader 0.19.3. Los botones del ratón cambian de número (1 izquierdo, 2 central, 3 derecho): nuestras pantallas usan siempre 0, 1 y 2, y `MouseButtons` de Mantle los convierte al recibir un clic del juego o al pasarlo a un botón suyo. |
 | `26.4.1` | 26.4 y 26.4.1 | Un fluido es a la vez quieto y en movimiento, así que no hay `flowing_x`. Los argumentos y permisos de los comandos tienen que ser de Minecraft (`SuggestionCompat`, `PermissionCompat`) y las casillas son widgets. La Fabric API para 26.4.1 pide Fabric Loader 0.20. |
 
 ## Uso

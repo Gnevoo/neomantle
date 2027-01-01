@@ -17,7 +17,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.FontDescription;
 *///?}
 import net.minecraft.client.gui.screens.Screen;
@@ -33,6 +32,7 @@ import org.lwjgl.glfw.GLFW;
 import slimeknights.mantle.client.book.data.BookData;
 import slimeknights.mantle.client.book.data.PageData;
 import slimeknights.mantle.client.book.data.SectionData;
+import slimeknights.mantle.client.screen.MouseButtons;
 import slimeknights.mantle.client.screen.book.element.BookElement;
 import slimeknights.mantle.util.html.HtmlElement;
 import slimeknights.mantle.util.html.HtmlSerializable;
@@ -614,7 +614,7 @@ public class BookScreen extends Screen {
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-    return this.mouseClicked(event.x(), event.y(), event.button());
+    return this.mouseClicked(event.x(), event.y(), MouseButtons.fromGame(event.button()));
   }
   *///?}
 
@@ -645,7 +645,7 @@ public class BookScreen extends Screen {
     }
 
     //? if >=1.21.9 {
-    /*return super.mouseClicked(new MouseButtonEvent(originalMouseX, originalMouseY, new MouseButtonInfo(mouseButton, 0)), false);
+    /*return super.mouseClicked(MouseButtons.event(originalMouseX, originalMouseY, mouseButton), false);
     *///?} else {
     return super.mouseClicked(originalMouseX, originalMouseY, mouseButton);
     //?}
@@ -654,7 +654,7 @@ public class BookScreen extends Screen {
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseReleased(MouseButtonEvent event) {
-    return this.mouseReleased(event.x(), event.y(), event.button());
+    return this.mouseReleased(event.x(), event.y(), MouseButtons.fromGame(event.button()));
   }
   *///?}
 
@@ -680,7 +680,7 @@ public class BookScreen extends Screen {
     lastDrag = null;
 
     //? if >=1.21.9 {
-    /*return super.mouseReleased(new MouseButtonEvent(originalMouseX, originalMouseY, new MouseButtonInfo(mouseButton, 0)));
+    /*return super.mouseReleased(MouseButtons.event(originalMouseX, originalMouseY, mouseButton));
     *///?} else {
     return super.mouseReleased(originalMouseX, originalMouseY, mouseButton);
     //?}
@@ -689,7 +689,7 @@ public class BookScreen extends Screen {
   //? if >=1.21.9 {
   /*@Override
   public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-    return this.mouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+    return this.mouseDragged(event.x(), event.y(), MouseButtons.fromGame(event.button()), dragX, dragY);
   }
   *///?}
 
